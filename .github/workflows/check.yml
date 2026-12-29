@@ -3,6 +3,8 @@ name: Studio checks
 on:
   push:
     branches: [next]
+  pull_request:
+    paths-ignore: ['studio/**', 'apps/**']
 
 permissions:
   contents: read

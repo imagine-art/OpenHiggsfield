@@ -218,7 +218,7 @@ export function Desk({ first, sharing }: { first: CanvasDocument; sharing?: Shar
       unsubscribe();
       canvasFiles(mine.get()).forEach(id => seen.delete(id));
       // The last edit is saved first, while the page closes.
-      queueMicrotask(() => void releaseCanvasFiles(seen).catch(() => {}));
+      queueMicrotask(() => void releaseCanvasFiles(seen).catch(() => toast('Files this canvas no longer uses could not be removed, so they still take up space.', { bad: true })));
     };
   }, [graph, mine]);
   const update = (f: (x: Flow) => Flow, record: boolean, group?: unknown) => {

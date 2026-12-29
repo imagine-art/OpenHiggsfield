@@ -49,6 +49,7 @@
   "ConcatenateVideo",
   "ConditioningZeroOut",
   "CorridorKey2",
+  "CosmosPredict2ImageToVideoLatent",
   "CreateCameraInfo",
   "CreateList",
   "CreateVideo",

@@ -28,7 +28,6 @@
   "tests/examples-catalog.test.ts",
   "tests/faceless-api.test.ts",
   "tests/film-looks.test.ts",
-  "tests/fuobe-connect-nodes.test.ts",
   "tests/fx-compare.test.ts",
   "tests/fx-pairs.test.ts",
   "tests/hi3d-refine.test.ts",

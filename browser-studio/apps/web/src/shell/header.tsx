@@ -13,7 +13,7 @@ import { SearchPanel } from './search.tsx';
 
 const NAV: { id: string; name: string; href: string; menu?: string; isNew?: boolean }[] = [
   { id: 'home', name: 'Home', href: '#/' }, { id: 'image', name: 'Image', href: '#/ai/image', menu: 'image' }, { id: 'video', name: 'Video', href: '#/ai/video', menu: 'video' }, { id: 'audio', name: 'Audio', href: '#/audio' }, { id: 'mcp', name: 'MCP', href: '#/mcp' }, { id: 'agent', name: 'Agentic', href: '#/supercomputer' },
-  { id: 'studios', name: 'Studios', href: '#/generate', menu: 'studios', isNew: true }, { id: 'gpu', name: 'GPU', href: '#/gpu' }, { id: 'community', name: 'Community', href: '#/community', menu: 'community' }, { id: 'contests', name: 'Contests', href: '#/community/contests' }, { id: 'arena', name: 'Arena', href: '#/arena' }, { id: 'learn', name: 'Learn', href: '#/academy' }, { id: 'more', name: 'More', href: '#/apps', menu: 'more' },
+  { id: 'studios', name: 'Studios', href: '#/generate', menu: 'studios', isNew: true }, { id: 'gpu', name: 'GPU', href: '#/gpu' }, { id: 'rates', name: 'Rates', href: '#/rates' }, { id: 'community', name: 'Community', href: '#/community', menu: 'community' }, { id: 'contests', name: 'Contests', href: '#/community/contests' }, { id: 'arena', name: 'Arena', href: '#/arena' }, { id: 'learn', name: 'Learn', href: '#/academy' }, { id: 'more', name: 'More', href: '#/apps', menu: 'more' },
 ];
 function MegaMenu({ id }: { id: string }) {
   return <CreationMenu key={id} kind={id} menu={menus[id]!()} />;

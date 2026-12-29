@@ -55,6 +55,11 @@ async function links(page, queue, from, selector = 'a[href]') {
 }
 
 async function navigation(page, queue, mobile) {
+  // A first visit opens the welcome window over the page. Close it as a visitor would.
+  const welcome = page.getByRole('dialog', { name: 'Get started' });
+  await welcome.waitFor();
+  await welcome.getByRole('button', { name: 'Close', exact: true }).click();
+  await welcome.waitFor({state: 'detached'});
   if (mobile) {
     await page.getByRole('button', { name: 'Menu', exact: true }).tap();
     await page.locator('.drawer').waitFor();

@@ -56,6 +56,6 @@ export function Footer() {
         </div>
       </div>
     </div>
-    <div className="foot-bar"><span className="row"><Logo size={20} />OpenHiggsfield</span><span>Built in the open by ImagineArt and contributors.</span><a href="./third-party-notices.txt">Third-party notices</a></div>
+    <div className="foot-bar"><span className="row"><Logo size={20} />OpenHiggsfield</span><span>Free and open source, by ImagineArt and contributors.</span><a href="./third-party-notices.txt">Third-party notices</a></div>
   </footer>;
 }

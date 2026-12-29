@@ -7,6 +7,7 @@ import type { PageProps } from '../../features.ts';
 import { ContinueWork, DiscoverTools, PromptIdeas } from './discovery.tsx';
 import { FirstProject } from './first-project.tsx';
 import { go } from '../../kit/router.ts';
+import { REPO } from '../../kit/stub.tsx';
 import { useKept, useLive } from '../../kit/live.ts';
 import { modelRoute } from '../../kit/model-route.ts';
 import { makesVideo } from '../../kit/video-create.ts';
@@ -52,7 +53,7 @@ function Featured() {
   return <section className="launch-wrap" aria-label="Featured tools">
     <div ref={rail} className="launch">{LAUNCH.map(([name,href,file], index) => <a key={name} href={href} className="launch-card">
       <video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src={'./reel/'+file+'.mp4'} poster={'./reel/'+file+'.jpg'} />
-      {index === 0 && <div className="launch-intro"><h1>Make pictures, videos and sound in your browser.</h1>
+      {index === 0 && <div className="launch-intro"><h1>Make pictures, videos and sound in your browser.</h1><p>Free and open source</p>
         <span>Try your first project <ArrowRight size={15}/></span></div>}
       <h2>{name}</h2>
     </a>)}</div>
@@ -90,6 +91,11 @@ export default function Home({ query }: PageProps) {
         </a>)}
       </section>
       <ContinueWork/>
+      <section className="home-open">
+        <div><h2 className="display">Free and open source</h2>
+          <p>The studio costs nothing, and its code is public under the Apache 2.0 license. You only pay when you choose an online model, at the price that service lists.</p></div>
+        <div className="row wrap"><LinkButton href="#/rates">Compare rates</LinkButton><a className="btn btn-white" href={REPO} target="_blank" rel="noreferrer">View on GitHub</a></div>
+      </section>
       <DiscoverTools/>
       <Rail title="OpenHiggsfield MCP" href="#/mcp"><a className="model-feature" href="#/mcp"><video muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches} src="./reel/ember-tide.mp4" poster="./reel/ember-tide.jpg"/><div><h3>Connect your AI assistant</h3><p className="dim">Explore available models and create directly from your chat.</p><span className="btn btn-soft">Set up MCP</span></div></a></Rail>
       {mine.length > 0 && <Rail title="Your latest" href="#/library"><Results list={mine} /></Rail>}

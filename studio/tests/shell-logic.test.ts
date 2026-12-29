@@ -655,7 +655,7 @@ describe("gallery variety at rest", () => {
     expect(fx("Lens Crack")).toBe("crack");
     expect(fx("Disintegration")).toBe("wind");
     expect(fx("Floating Head")).toBe("glow");
-    expect(fx("Building Explosion")).toBe("explode");
+    expect(effectFx(EFFECTS.find((e) => e.id === "effect-building-explosion")!)).toBe("explode");
   });
 
   it("shows one effect per category on Home, the popular one when there is one", () => {

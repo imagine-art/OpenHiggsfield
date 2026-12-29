@@ -1,0 +1,46 @@
+name: Request a model
+description: Suggest a model for the browser, local runner, or a hosted provider.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Link public documentation only. Keep API keys, signed download links, and model files out of this issue.
+  - type: input
+    id: model
+    attributes:
+      label: Model name and version
+      description: Include the exact variant or provider model ID if known.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official model card or API documentation
+      description: Link to the source that describes the inputs, outputs, and terms of use.
+    validations:
+      required: true
+  - type: dropdown
+    id: destination
+    attributes:
+      label: Where would you like to run it?
+      multiple: true
+      options:
+        - In the browser
+        - Local runner or ComfyUI
+        - Hosted provider with my own key
+        - Other or unsure
+    validations:
+      required: true
+  - type: textarea
+    id: task
+    attributes:
+      label: How would you use it in the studio?
+      description: Describe the tool, example input, expected output, and what existing models cannot do for you.
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Known requirements
+      description: If available, link the weight license, download size, memory requirements, ComfyUI nodes, or provider pricing.

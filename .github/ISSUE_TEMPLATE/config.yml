@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Get help with OpenHiggsfield
+    url: https://github.com/imagine-art/OpenHiggsfield/blob/main/SUPPORT.md
+    about: Find setup instructions, troubleshooting steps, and community help.
+  - name: Report a security vulnerability privately
+    url: https://github.com/imagine-art/OpenHiggsfield/security/advisories/new
+    about: Tell maintainers about a potential security issue without posting it publicly.

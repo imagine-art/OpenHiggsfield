@@ -1,0 +1,51 @@
+name: Report a bug
+description: Describe something that went wrong in the studio or launcher.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. [Report security vulnerabilities privately](https://github.com/imagine-art/OpenHiggsfield/security/advisories/new).
+        Remove keys, pairing tokens, private prompts, and media. Editable projects can contain full source files.
+  - type: dropdown
+    id: setup
+    attributes:
+      label: How did you open the studio?
+      options:
+        - GitHub Pages
+        - Desktop download
+        - Source checkout
+        - Self-hosted site
+        - Other or unsure
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include your operating system, browser and version, and the release tag or commit if known.
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model and connection, if relevant
+      description: Name the model and where it ran, such as the browser, ComfyUI, or a provider.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Start with the tool name. Use sample media or describe the file type, size, and duration.
+      placeholder: |
+        1. Open Editing Room and choose the sample clip.
+        2. Select Moments and trim the range.
+        3. Export the movie.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect and what happened instead?
+      description: Include the exact error message if you can share it safely.
+    validations:
+      required: true

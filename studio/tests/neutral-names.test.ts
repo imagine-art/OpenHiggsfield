@@ -112,7 +112,9 @@ describe("neutral names: the parity studio is never named", () => {
   });
 
   it("runs as CI's first check, before the install and the build", () => {
-    const yml = fs.readFileSync(path.join(ROOT, ".github/workflows/deploy.yml"), "utf8");
+    // The public repository keeps this studio in studio/ and its workflow one level up.
+    const own = path.join(ROOT, ".github/workflows/deploy.yml");
+    const yml = fs.readFileSync(fs.existsSync(own) ? own : path.join(ROOT, "../.github/workflows/studio.yml"), "utf8");
     const at = (s: string) => yml.indexOf(s);
     expect(at("node scripts/check-neutral-names.mjs")).toBeGreaterThan(at("actions/setup-node@"));
     expect(at("node scripts/check-neutral-names.mjs")).toBeLessThan(at("pnpm install --frozen-lockfile"));

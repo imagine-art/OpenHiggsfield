@@ -1,5 +1,13 @@
+import fs from "node:fs";
 import path from "node:path";
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+// These files open sample pictures, clips and recorded previews. The source edition leaves them out (docs/source-edition.md),
+// so they run only where public/samples exists. Every other test runs everywhere.
+const needsMedia: string[] = fs.existsSync(path.resolve(__dirname, "public/samples"))
+  ? []
+  : JSON.parse(fs.readFileSync(path.resolve(__dirname, "tests/needs-media.json"), "utf8"));
+if (needsMedia.length) console.log(`Skipping ${needsMedia.length} test files that need the sample media.`);
 
 export default defineConfig({
   resolve: {
@@ -10,6 +18,7 @@ export default defineConfig({
   },
   test: {
     include: ["tests/**/*.test.ts"],
+    exclude: [...configDefaults.exclude, ...needsMedia],
     environment: "node",
     // Every temp file of a run goes in one folder of its own, removed when the run ends (tests/setup/temp-root.ts).
     // Tests make their folders with tempDir() from tests/helpers/temp-dir.ts, which removes each after its file.

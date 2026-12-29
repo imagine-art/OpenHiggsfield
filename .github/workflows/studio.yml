@@ -35,6 +35,8 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Check names
+        run: node scripts/check-neutral-names.mjs
       - name: Install
         run: corepack enable && pnpm install --frozen-lockfile
       - name: Type check
@@ -69,4 +71,4 @@ jobs:
       - name: Install
         run: corepack enable && pnpm install --frozen-lockfile
       - name: Unit tests, part ${{ matrix.part }} of 6
-        run: pnpm test --shard=${{ matrix.part }}/6 --reporter=dot
+        run: pnpm exec vitest run --shard=${{ matrix.part }}/6 --reporter=dot

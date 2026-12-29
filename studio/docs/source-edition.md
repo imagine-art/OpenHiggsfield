@@ -2,7 +2,7 @@
 
 Use this edition to run the full server with your own inputs and model files. Extract the archive, enter the OpenHiggsfield folder and follow the [quick start](../README.md#quick-start). Choose a studio on the home screen. Import your own files through Library or directly in a tool.
 
-The source edition uses drawn covers as navigation. They carry no claim about a model's results. Recorded tours, sample inputs, inherited before-and-after pairs and placeholder generation are unavailable. A board or a narrated project that usually comes with sample files may require an image, clip or voice from you. The optional worker face check and development tests that read the omitted media fixtures need the corresponding local test inputs.
+The source edition uses drawn covers as navigation. They carry no claim about a model's results. Recorded tours, sample inputs, inherited before-and-after pairs and placeholder generation are unavailable. A board or a narrated project that usually comes with sample files may require an image, clip or voice from you. The optional worker face check and development tests that read the omitted media fixtures need the corresponding local test inputs. They are listed in `tests/needs-media.json` and run only where `public/samples` exists.
 
 ## Build a local archive
 

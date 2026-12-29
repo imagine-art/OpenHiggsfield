@@ -22,7 +22,8 @@ describe("the README's counts", () => {
     expect(numbers(/<b>(\d+) apps\.<\/b>/)).toEqual([APPS.length]);
   });
 
-  it("the showcase buttons name no count, in their pictures or their words", () => {
+  // The source edition has no button pictures.
+  it.skipIf(!fs.existsSync(path.join(process.cwd(), "docs/media/buttons")))("the showcase buttons name no count, in their pictures or their words", () => {
     const buttons = fs.readdirSync(path.join(process.cwd(), "docs/media/buttons")).filter((f) => f.startsWith("browse-"));
     expect(buttons.length).toBeGreaterThanOrEqual(8);
     for (const f of buttons) expect(read(`docs/media/buttons/${f}`), f).not.toMatch(/(?:aria-label="|<title>)Browse all \d/);

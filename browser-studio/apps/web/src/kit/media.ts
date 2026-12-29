@@ -12,7 +12,7 @@ export const input = (m: Media | undefined) => (m ? {
   ...(m.assetId ? { assetId: m.assetId } : {}),
 } : undefined);
 export function save(blob: Blob, name: string) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60_000); }
-export const ending = (type: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mp4': 'm4a', 'application/x-subrip': 'srt', 'text/vtt': 'vtt' })[type.split(';')[0]!] ?? 'bin';
+export const ending = (type: string) => ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov', 'video/mov': 'mov', 'video/x-matroska': 'mkv', 'video/matroska': 'mkv', 'audio/mpeg': 'mp3', 'audio/aac': 'aac', 'audio/aacp': 'aac', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/mp4': 'm4a', 'application/x-subrip': 'srt', 'text/vtt': 'vtt' })[type.split(';')[0]!.trim().toLowerCase()] ?? 'bin';
 export const fileName = (words: string, type: string) => `${words.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '').slice(0, 48) || 'openhiggsfield'}.${ending(type)}`;
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 export async function picture(blob: Blob): Promise<ImageBitmap> { try { return await createImageBitmap(blob); } catch { throw new Error('That picture could not be opened.'); } }

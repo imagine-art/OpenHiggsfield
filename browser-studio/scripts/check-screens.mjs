@@ -164,8 +164,11 @@ try {
     once(helper, 'exit').then(([code]) => { throw Error('Studio exited before startup: ' + code); }),
   ]);
   browser = await chromium.launch({headless: true});
-  await checkWidth(browser, 1440, 900, false);
-  await checkWidth(browser, 390, 844, true);
+  // STUDIO_SCREEN=desktop or phone visits one of the two, so that they can run at the same time.
+  const only = process.env.STUDIO_SCREEN;
+  if (only && !['desktop', 'phone'].includes(only)) throw Error('STUDIO_SCREEN is desktop or phone.');
+  if (only !== 'phone') await checkWidth(browser, 1440, 900, false);
+  if (only !== 'desktop') await checkWidth(browser, 390, 844, true);
   const urls = [...documents];
   for (let i = 0; i < urls.length; i += 4)
     await Promise.all(urls.slice(i, i + 4).map(([url, from]) => checkDocument(url, from)));

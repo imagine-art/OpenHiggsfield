@@ -44,21 +44,42 @@ jobs:
         if: "!cancelled() && steps.install.outcome == 'success'"
         run: node --test apps/runner/test/*.test.ts apps/runner/src/*.test.ts apps/teams/test/*.test.ts scripts/*.test.mjs
       - name: Build the studio
-        id: build
         if: "!cancelled() && steps.install.outcome == 'success'"
         run: npm run build
+
+  screens:
+    name: Every screen and link, ${{ matrix.screen }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        screen: [desktop, phone]
+    defaults:
+      run:
+        working-directory: browser-studio
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: browser-studio/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
       - name: Install Chromium
-        id: chromium
-        if: "!cancelled() && steps.build.outcome == 'success'"
         run: npx --no-install playwright-core install --with-deps chromium
-      - name: Start the built studio and check screens and links at both widths
-        if: "!cancelled() && steps.chromium.outcome == 'success'"
+      - name: Start the built studio and check its screens and links
+        env:
+          STUDIO_SCREEN: ${{ matrix.screen }}
         run: node scripts/check-screens.mjs
-      - name: Save desktop and phone screenshots
+      - name: Save screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: studio-screens
+          name: studio-screens-${{ matrix.screen }}
           path: browser-studio/screenshots/
           if-no-files-found: error
           retention-days: 7

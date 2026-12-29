@@ -130,7 +130,7 @@ function Duel({ round, record, archived }: {
       <div className="arena-split">{round.sides.map((side, i) =>
         <Result key={side.asset} side={side} i={i} image={round.track === 'image'} won={round.ballot?.pick === i}/>)}</div>
       {round.ballot.judgments && <ul className="row wrap">
-        {Object.entries(round.ballot.judgments).map(([name, pick]) => <li className="pill" key={name}>
+        {(Object.entries(round.ballot.judgments) as [string, number | string | undefined][]).map(([name, pick]) => <li className="pill" key={name}>
           {name} · {pick === 0 ? 'A' : pick === 1 ? 'B' : pick === 'tie' ? 'Draw' : 'Neither'}
         </li>)}
       </ul>}

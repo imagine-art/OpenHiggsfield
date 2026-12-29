@@ -85,12 +85,11 @@ export function Campaign(){
     </section>
     <div className="page stack">
       <div className="row between wrap">
-        <Segments label="Campaigns" value={tab} options={[[ 'templates','Templates'],['stars','Favourites'],['photos','Product photos'],['videos','Video ads'],['history','History']]} onChange={v=>{show(v);find('');groupBy('all');}}/>
-        {tab!=='photos' && tab!=='videos' && <SearchBox label={tab==='history'?'Search campaigns':'Search templates'} value={text} onChange={find}/>}
+        <Segments label="Campaigns" value={tab} options={[[ 'templates','Templates'],['stars','Favourites'],['photos','Product photos'],['history','History']]} onChange={v=>{show(v);find('');groupBy('all');}}/>
+        {tab!=='photos' && <SearchBox label={tab==='history'?'Search campaigns':'Search templates'} value={text} onChange={find}/>}
       </div>
-      {tab==='photos' || tab==='videos' ? <Suspense fallback={<span role="status">Opening the studio…</span>}>
-        <PhotoStudio key={tab} video={tab==='videos'} file={file} photo={photo} message={brief.message}
-          onProduct={(product,savedLink)=>write({...brief,product,savedLink})}/>
+      {tab==='photos' ? <Suspense fallback={<span role="status">Opening the studio…</span>}>
+        <PhotoStudio key={tab} file={file} photo={photo} message={brief.message}/>
       </Suspense> : tab==='history'?<div ref={results} className="stack">{history.map(p=><a className="panel" style={{padding:16}} key={p.id} href={'#/cinema/'+p.id}>{p.title} · {p.shots.length} shots ↗</a>)}
         {!history.length && <Empty title="No matching campaigns" action={<Button onClick={()=>{show('templates');find('');}}>Browse templates</Button>}/>}</div> :
       <>

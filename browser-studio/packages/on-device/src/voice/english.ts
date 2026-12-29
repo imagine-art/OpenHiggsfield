@@ -24,7 +24,7 @@ function numberWords(raw: string) {
   return ' ' + (raw.startsWith('-') ? 'minus ' : '') + words + ' ';
 }
 
-const abbreviations = new Map(Object.entries({ mr: 'mister', mrs: 'missus', ms: 'miz', dr: 'doctor', prof: 'professor', st: 'saint', jr: 'junior', sr: 'senior', vs: 'versus', etc: 'et cetera', 'e.g': 'for example', 'i.e': 'that is' }));
+const abbreviations = new Map<string, string>(Object.entries({ mr: 'mister', mrs: 'missus', ms: 'miz', dr: 'doctor', prof: 'professor', st: 'saint', jr: 'junior', sr: 'senior', vs: 'versus', etc: 'et cetera', 'e.g': 'for example', 'i.e': 'that is' }));
 const letters = 'ˈA bˈi sˈi dˈi ˈi ˈɛf ʤˈi ˈAʧ ˈI ʤˈA kˈA ˈɛl ˈɛm ˈɛn ˈO pˈi kjˈu ˈɑɹ ˈɛs tˈi jˈu vˈi dˈʌbəljˌu ˈɛks wˈI zˈi'.split(' ');
 const spell = (word: string) => [...word.toLowerCase()].map((c) => letters[c.charCodeAt(0) - 97]).join(' ');
 
@@ -64,7 +64,7 @@ export function readDictionary(text: string) {
   return words;
 }
 
-const common = new Map(Object.entries({ read: 'ɹˈid', wind: 'wˈɪnd', miz: 'mˈɪz', a: 'ə', an: 'ən', and: 'ənd', of: 'əv', to: 'tə', the: 'ðə', for: 'fəɹ', in: 'ɪn', is: 'ɪz', it: 'ɪt', was: 'wəz', are: 'ɑɹ', you: 'ju', my: 'mI', i: 'I', we: 'wi', he: 'hi', she: 'ʃi', your: 'jɔɹ', with: 'wɪð', from: 'fɹəm' }));
+const common = new Map<string, string>(Object.entries({ read: 'ɹˈid', wind: 'wˈɪnd', miz: 'mˈɪz', a: 'ə', an: 'ən', and: 'ənd', of: 'əv', to: 'tə', the: 'ðə', for: 'fəɹ', in: 'ɪn', is: 'ɪz', it: 'ɪt', was: 'wəz', are: 'ɑɹ', you: 'ju', my: 'mI', i: 'I', we: 'wi', he: 'hi', she: 'ʃi', your: 'jɔɹ', with: 'wɪð', from: 'fɹəm' }));
 const sounds: Record<string, string> = {
   tion: 'ʃən', sion: 'ʒən', tch: 'ʧ', dge: 'ʤ', igh: 'I', ch: 'ʧ', sh: 'ʃ', th: 'θ', ph: 'f', wh: 'w', ck: 'k', qu: 'kw', ng: 'ŋ',
   oo: 'u', ea: 'i', ee: 'i', oa: 'O', ai: 'A', ay: 'A', oy: 'Y', oi: 'Y', ou: 'W', ow: 'W', er: 'əɹ', ar: 'ɑɹ', or: 'ɔɹ',

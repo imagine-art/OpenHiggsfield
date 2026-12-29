@@ -75,7 +75,7 @@ export const fal: Provider = {
     const { models } = await callJson(NAME, `${LIST}?endpoint_id=${encodeURIComponent(model.id)}&expand=openapi-3.0`, c, { headers: auth(c) });
     const schemas = models?.[0]?.openapi?.components?.schemas ?? {};
     const body = models?.[0]?.openapi?.paths?.[`/${model.id}`]?.post?.requestBody?.content?.['application/json']?.schema?.$ref?.split('/').pop();
-    const schema = schemas[body] ?? Object.entries(schemas).find(([k]) => k.endsWith('Input'))?.[1];
+    const schema = schemas[body] ?? Object.entries(schemas as Record<string, any>).find(([k]) => k.endsWith('Input'))?.[1];
     if (!schema) throw new PlainError(`Could not read the settings of ${model.name}.`);
     return specFrom(model, readFields(schema));
   },

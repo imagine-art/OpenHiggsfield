@@ -70,7 +70,7 @@ export function Create({ use, replace, lock }: {
     }
     const input = text ? {} : multi ? photos : { front: photos.front };
     if (paid && !id && !approve('Tripo', '3D H3.1', 1, [
-      text ? prompt : Object.entries(input).filter(([, photo]) => !!photo).map(([view, photo]) => view + ' · ' + photo!.name).join('\n'),
+      text ? prompt : (Object.entries(input) as [string, Media | undefined][]).filter(([, photo]) => !!photo).map(([view, photo]) => view + ' · ' + photo!.name).join('\n'),
       faces + ' triangle target · ' + (textured ? 'with texture' : 'plain geometry'),
     ].join('\n'))) return;
     const control = new AbortController();

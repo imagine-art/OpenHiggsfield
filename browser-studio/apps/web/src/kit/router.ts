@@ -32,6 +32,6 @@ export function parse(hash: string): Route {
   };
 }
 export function useRoute(): Route { const hash = useSyncExternalStore((l) => { window.addEventListener('hashchange', l); return () => window.removeEventListener('hashchange', l); }, read); return useMemo(() => parse(hash), [hash]); }
-export function to(path: string, query: Record<string, string | undefined> = {}) { const q = new URLSearchParams(Object.entries(query).filter((e): e is [string, string] => Boolean(e[1]))).toString(); return `#/${path}${q ? `?${q}` : ''}`; }
+export function to(path: string, query: Record<string, string | undefined> = {}) { const q = new URLSearchParams(Object.entries(query).filter(e => Boolean(e[1])) as [string, string][]).toString(); return `#/${path}${q ? `?${q}` : ''}`; }
 export const go = (path: string, query?: Record<string, string | undefined>) => { window.location.hash = to(path, query).slice(1); };
 export const back = () => { if (window.history.length > 1) window.history.back(); else go(''); };

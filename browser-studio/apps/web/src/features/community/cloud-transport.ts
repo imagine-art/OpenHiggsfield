@@ -108,7 +108,7 @@ export function cloudTransport(client: PocketBase, user: string) {
         }
       }
       check(signal);
-      return verified(row);
+      return verified(row!);
     },
     async restore(row: CloudItem, signal: AbortSignal) {
       check(signal);

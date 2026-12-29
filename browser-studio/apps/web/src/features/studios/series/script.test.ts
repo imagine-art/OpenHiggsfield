@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { expect, it } from 'vitest';
-import { begin, loadSeries, move, parseScript, replaceScene, saveSeries, selected, signature, status } from './script.ts';
+import { begin, move, parseScript, replaceScene, selected, signature, status } from './script.ts';
 
 it('imports plain paragraphs or Fountain episodes and shares cast references across voice tags', () => {
   const before = begin(false);
@@ -27,8 +27,9 @@ it('keeps complete takes through retry, edits and episode reorders, and invalida
   show.cast[0]!.name = 'MINA';
   expect(status(show,first!)).toBe('Changed');
   expect(status(show,second!)).toBe('Ready');
-  await saveSeries('demo',{...show,episodes:move(show.episodes,0,1)});
-  const restored = (await loadSeries('demo'))!;
+  const {projectDraft} = await import('./workspace.tsx');
+  await projectDraft<typeof show>('demo','one').save({past:[],present:{...show,episodes:move(show.episodes,0,1)},future:[]});
+  const restored = (await projectDraft<typeof show>('demo','one').load())!.present;
   const scene = restored.episodes[1]!.scenes[1]!;
   expect(await selected(restored,scene)!.file.text()).toBe('two');
 });

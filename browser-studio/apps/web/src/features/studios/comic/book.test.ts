@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { expect,it } from 'vitest';
-import { begin, chapter, draft, margin, page, pagesIn, panel, paper, persist, slots } from './book.ts';
+import { begin, bookDraft, chapter, margin, page, pagesIn, panel, paper, slots } from './book.ts';
 
 it('keeps all panels on the page, in reading order, with no cropping or overlap',()=>{
   for(const layout of ['opening','grid','strip'] as const) {
@@ -26,9 +26,9 @@ it('preserves uploaded art in a separately saved edition and orders the whole bo
   const frame=book.chapters[0]!.pages[0]!.panels[0]!;
   frame.image={name:'picture',blob:new Blob(['saved'])};
   book.chapters.push(chapter('Second',[page(),page()]));
-  await persist(book);
+  await bookDraft().save(book);
   frame.image=undefined;
-  const copy=(await draft())!;
+  const copy=(await bookDraft().load())!;
   expect(await copy.chapters[0]!.pages[0]!.panels[0]!.image?.blob.text()).toBe('saved');
   expect(pagesIn(copy).map(p=>p.filename)).toEqual(['ch001-p001.png','ch002-p001.png','ch002-p002.png']);
 });

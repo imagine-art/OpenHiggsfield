@@ -7,10 +7,11 @@ import { fileName, picture, save, toMedia, type Media } from '../../kit/media.ts
 import { ratioOf } from '../../kit/local.ts';
 import { Results, useMade } from '../../kit/results.tsx';
 import { Art } from '../../kit/scene.tsx';
+import { newerDraft } from '../../kit/shared-draft.ts';
 import { first, paint, type Design } from './paint.ts';
 import {
-  chartExample, draft, dropVersion, frames, history, initial, issue, keepVersion, locate, minSeconds,
-  saveDraft, scene, startOf, templates, type Composition, type MotionDraft, type Scene, type Tab, type Version,
+  chartExample, designDraft, dropVersion, frames, history, initial, issue, keepVersion, locate, minSeconds,
+  scene, startOf, templates, type Composition, type MotionDraft, type Scene, type Tab, type Version,
 } from './project.ts';
 import { useSequence, type Frame } from './sequence.ts';
 import { Layers, Timing } from './controls.tsx';
@@ -63,6 +64,7 @@ const previousDesign = () => {
 };
 export default function MotionDesign() {
   const [base] = useState(() => initial(previousDesign() ?? first));
+  const [shared] = useState(designDraft);
   const [ready, open] = useState(false);
   const [versions, list] = useState<Version[]>([]);
   const [warning, warn] = useState('');
@@ -97,8 +99,11 @@ export default function MotionDesign() {
   const { past, future } = changes.history;
   const session = useMemo(() => ({ project, at:paused ?? 0, panel, selection, past, future }),
     [project,paused,panel,selection,past,future]);
-  const persist = useCallback((d:MotionDraft) => saveDraft({...d,at:latestFrame.current}), []);
-  const saving = useDraftSave(session, ready && !warning, persist);
+  const persist = useCallback(async (d:MotionDraft) => {
+    if (!await shared.save({...d,at:latestFrame.current})) toast(newerDraft, { bad:true });
+  }, [shared]);
+  // An export needs the project to stay as it is. Changes from other tabs wait until it ends.
+  const saving = useDraftSave(session, ready && !warning && !busy, persist);
   const running = useRef<MotionDraft>(undefined);
   useLayoutEffect(() => {
     running.current = ready && !warning && playing ? session : undefined;
@@ -150,7 +155,12 @@ export default function MotionDesign() {
   }
   useEffect(() => {
     let here = true;
-    void Promise.all([draft(), history()]).then(([p, saved]) => {
+    const stop = shared.follow(p => {
+      play(false);
+      changes.separate();
+      changes.reset(p.project, { present:p.project, past:p.past ?? [], future:p.future ?? [] });
+    }, () => !active.current);
+    void Promise.all([shared.load(), history()]).then(([p, saved]) => {
       if (!here) return;
       changes.reset(p?.project ?? base, p && { present:p.project, past:p.past ?? [], future:p.future ?? [] });
       seek(p?.at ?? Math.floor(base.scenes[0]!.seconds * base.fps * .55));
@@ -161,8 +171,8 @@ export default function MotionDesign() {
     }).catch(() => {
       if (here) warn('The saved designs could not be opened. Check storage and reload before editing.');
     }).finally(() => { if (here) open(true); });
-    return () => { here = false; active.current?.abort(); };
-  }, []);
+    return () => { here = false; stop(); active.current?.abort(); };
+  }, [shared]);
   function draw(target: HTMLCanvasElement, pose:Frame) {
     const point = locate(project, pose.at);
     const logo = point.scene.mark && logos.get(point.scene.mark.blob);

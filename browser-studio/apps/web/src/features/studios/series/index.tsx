@@ -3,7 +3,7 @@ import type { GenerateRequest } from '@openhiggsfield/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { go } from '../../../kit/router.ts';
 import { exportTimeline } from '../../../kit/edit-renderer/transport.ts';
-import { begin, episode, blankSeries, move, parseScript, part, replaceScene, selected, status,
+import { addTake, begin, episode, blankSeries, move, parseScript, part, replaceScene, selected, status,
   type Episode, type Part, type Series, type Tab } from './script.ts';
 import { Cast, Fields, Preview, Settings } from './details.tsx';
 import { renderScene, timeline } from './render.ts';
@@ -22,14 +22,15 @@ export default function SeriesStudio({vertical,script=false}:{vertical:boolean;s
   const [progress,report] = useState<{label:string;fraction?:number}>();
   const job = useRef<AbortController>(undefined);
   const workspace=useWorkspace<Series>(key,()=>begin(vertical),!!progress,()=>blankSeries(vertical));
-  const {doc:show,edit:{set,replace},active,locked:busy} = workspace;
-  const {episode:e,scene:i,tab:panel}=show.view ?? {episode:0,scene:0,tab:script?'script':'scene'};
+  const {doc:show,edit:{change:apply,replace},active,locked:busy} = workspace;
+  const {tab:panel,...place}=show.view ?? {episode:0,scene:0,tab:script?'script':'scene'};
   const view = (episode:number,scene:number,tab:Tab='scene')=>({episode,scene,tab});
-  const ep = show.episodes[e]!;
-  const scene = ep.scenes[i]!;
+  // Another tab can remove the episode or scene that is selected here.
+  const e = Math.min(place.episode,show.episodes.length-1), ep = show.episodes[e]!;
+  const i = Math.min(place.scene,ep.scenes.length-1), scene = ep.scenes[i]!;
   const checked = ep.scenes.filter(s=>status(show,s)==='Ready').length;
   const draft = show.draft ?? show.script;
-  const write = (draft:string)=>set({...show,draft});
+  const write = (draft:string)=>patch({draft});
   useEffect(()=>()=>job.current?.abort(),[]);
   useEffect(()=>{
     explain('');
@@ -40,9 +41,9 @@ export default function SeriesStudio({vertical,script=false}:{vertical:boolean;s
       fileInput.current?.scrollIntoView({block:'center'});
     });
   },[active,script]);
-  function patch(data:Partial<Series>) { set({ ...show,...data }); }
+  function patch(data:Partial<Series>) { apply(now=>({ ...now,...data })); }
   function change(data:Partial<Episode>,index=i) { patch({ episodes:show.episodes.with(e,{...ep,...data}),view:view(e,index) }); }
-  function edit(data:Partial<Part>) { set(replaceScene(show,ep,scene,data)); }
+  function edit(data:Partial<Part>) { apply(now=>replaceScene(now,ep,scene,data)); }
   function jump(next:number,at=0,tab:Tab='scene') { replace({...show,view:view(next,at,tab)});explain(''); }
   function importScript() {
     try {
@@ -77,26 +78,33 @@ export default function SeriesStudio({vertical,script=false}:{vertical:boolean;s
     if (job.current) return;
     const control = job.current = new AbortController();
     let working = show;
+    // The project may have changed in another tab by the time a scene is ready.
+    const look = (now:Series,id:string):Series=>{
+      const at = now.episodes.findIndex(item=>item.id===ep.id);
+      const scene = now.episodes[at]?.scenes.findIndex(item=>item.id===id) ?? -1;
+      return scene<0 ? now : {...now,view:view(at,scene)};
+    };
     explain('');
     try {
       for (const [n,row] of ep.scenes.entries()) {
         if (single ? n!==i : status(show,row)==='Ready') continue;
-        replace({...working,view:view(e,n)});
+        apply(now=>look(now,row.id),false);
         const progress = (fraction:number)=>report({label:'Rendering scene '+(n+1)+' of '+ep.scenes.length,fraction});
         progress(0);
+        let done:(now:Series)=>Series;
         try {
           const take = await renderScene(show,row,control.signal,progress);
-          working = replaceScene(working,ep,row,{takes:[...row.takes,take],chosen:take.id,error:undefined});
+          done = now=>addTake(now,ep,row,take);
         } catch (err) {
           if(control.signal.aborted) break;
-          working = replaceScene(working,ep,row,{error:(err as Error).message});
+          done = now=>replaceScene(now,ep,row,{error:(err as Error).message});
         }
-        working = {...working,view:view(e,n)};
-        set(working);
+        working = done(working);
+        apply(now=>look(done(now),row.id));
         if (control.signal.aborted) break;
       }
-      const failed = working.episodes[e]!.scenes.findIndex(s=>s.error);
-      if (failed>=0) replace({...working,view:view(e,failed)});
+      const failed = working.episodes[e]!.scenes.find(s=>s.error);
+      if (failed) apply(now=>look(now,failed.id),false);
     } finally { job.current=undefined;report(undefined); }
   }
   async function finish(download:boolean) {

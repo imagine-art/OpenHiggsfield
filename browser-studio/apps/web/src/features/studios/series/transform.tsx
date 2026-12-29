@@ -102,7 +102,8 @@ export default function TransformStudio({anime}:{anime:boolean}) {
   const {doc,edit,active,locked}=workspace;
   const patch=(data:Partial<Transfer>)=>{
     warn('');
-    edit.set({...doc,result:undefined,...data});
+    // A clip or a finished video can arrive after another tab changed the project.
+    edit.change(now=>({...now,result:undefined,...data}));
   };
   const modelMode=doc.mode==='model';
   const tool=useGenerator({kind:'video',settings:doc.settings,change:settings=>patch({settings}),

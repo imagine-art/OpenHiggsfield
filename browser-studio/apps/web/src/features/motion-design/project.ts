@@ -1,4 +1,5 @@
-import { createStore, del, get, set, update, values } from 'idb-keyval';
+import { createStore, del, set, update, values } from 'idb-keyval';
+import { sharedDraft } from '../../kit/shared-draft.ts';
 import { bars, first, stack, type Design, type Key } from './paint.ts';
 
 export interface Scene extends Design { id: string; mark?: { blob: Blob; name: string } }
@@ -66,15 +67,17 @@ export interface MotionDraft {
   project: Composition; at: number; panel: Tab; selection?: string;
   past?: Composition[]; future?: Composition[];
 }
-export async function draft(): Promise<MotionDraft | undefined> {
-  const saved = await get<MotionDraft | Composition>('draft', store());
-  if (!saved) return;
+function read(stored: unknown): MotionDraft {
+  const saved = stored as MotionDraft | Composition;
   if ('project' in saved) return {
-    ...saved, project:editable(saved.project), past:saved.past?.map(editable), future:saved.future?.map(editable),
+    ...saved, project:editable(saved.project), past:(saved.past ?? []).map(editable), future:(saved.future ?? []).map(editable),
   };
   return { project: editable(saved), panel:'design', at: Math.floor(saved.scenes[0]!.seconds * saved.fps * .55) };
 }
-export const saveDraft = (p: MotionDraft) => set('draft', p, store());
+// The playhead, panel and selected layer belong to one tab.
+export const designDraft = () => sharedDraft<MotionDraft>(store, 'openhiggsfield-motion', 'draft', {
+  read, same:(a,b) => a.project === b.project && a.past === b.past && a.future === b.future,
+});
 export async function keepVersion(input: Omit<Version,'number'>): Promise<Version> {
   let number = 0;
   await update<{ seq: number }>('sequence', old => ({ seq: number = (old?.seq ?? 0) + 1 }), store());

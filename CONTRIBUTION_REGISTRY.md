@@ -10,7 +10,7 @@ Originality means: not found in upstream `main`, its branches, fetched PR code a
 | C-04 | 2026-12-30 | Splitting a shot drops a waiting voice line | No fix in main or PRs | High | Implemented (in PR #49) |
 | C-05 | 2026-12-30 | Single checkpoint downloads restart from zero | Packs resumed, single files did not | Medium | Implemented (in PR #49) |
 | C-06 | 2026-12-30 | Two tabs erase each other's drafts (Episodes, guided studios, storyboard, Camera Moves, film stills) | Upstream #18/#19 covers Comic, Series, Motion Design only; no open PR seen for the rest | High | Implemented, `fix/drafts-across-tabs` |
-| C-07 | 2026-12-30 | Picture types such as BMP may export in a project that then cannot be imported | Not yet searched | High | Investigating, not reproduced |
+| C-07 | 2026-12-30 | BMP, MKV, M4V, MOV stop edit export or give a film project that will not open | No fix in upstream main; one web search found none | High | Implemented, `fix/unsupported-media-types` |
 | C-08 | 2026-12-30 | Restore in "replace" mode may leave an old draft revision mark, letting an open tab overwrite restored work | Part of C-01's own code | Medium | Pending, not reproduced (would go to the PR #49 branch) |
 
 ## Rejected

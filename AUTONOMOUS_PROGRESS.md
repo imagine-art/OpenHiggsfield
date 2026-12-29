@@ -13,7 +13,8 @@ The working environment is a temporary cloud session and may not survive. Only w
 
 ## Current status (2026-12-30)
 - Last completed: drafts across tabs, `fix/drafts-across-tabs` at `0f2f925`.
-- Current task: candidate C-07 (media types that export but cannot be imported).
+- Also completed: C-07 media types, `fix/unsupported-media-types` at `d182b32`.
+- Current task: candidate C-08 (restore versus an open tab).
 - Blockers: none. One screen check always fails on an outside link (`https://higgsfield.ai/`, HTTP 503).
 
 ## History
@@ -25,3 +26,4 @@ The working environment is a temporary cloud session and may not survive. Only w
 | 2026-12-30 | Voice line lost on split | feat/backup-interchange-doctor | aae7a6c |
 | 2026-12-30 | Resume checkpoint download | feat/backup-interchange-doctor | 212a7f9 |
 | 2026-12-30 | Drafts across tabs | fix/drafts-across-tabs | 0f2f925 |
+| 2026-12-30 | Shared files with BMP, MKV, M4V, MOV | fix/unsupported-media-types | d182b32 |

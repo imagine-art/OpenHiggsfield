@@ -16,7 +16,7 @@ await checkBrowser(async ({page, width, button, link, goto, capture, write, rout
 
   await goto('#/community');
   await inspect('community', '.show-feature');
-  // Public geometry from docs/public-screen-inventory.md and the saved phone measurements.
+  // Public geometry and saved phone measurements.
   const frame = await page.locator('.showcase').boundingBox();
   assert.ok(Math.abs(frame.y - (width === 390 ? 100 : 68)) <= 2);
   if (width === 1440) {

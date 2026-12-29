@@ -1,43 +1,33 @@
-// Share the screen guide's routes and screenshot pairs with the offline and hosted galleries.
-import { mkdir, readFile, writeFile, copyFile, stat } from 'node:fs/promises'
+// The offline gallery and the Pages copy share one screenshot manifest.
+import { mkdir, copyFile, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import './screens/guide-data.js'
 
 const docs = dirname(fileURLToPath(import.meta.url))
 const screens = join(docs, 'screens')
-const md = await readFile(join(docs, 'local-screen-check.md'), 'utf8')
-const rows = []
-const paths = new Set()
-const photos = []
-for (const line of md.split('\n')) {
-  if (!line.startsWith('| `#')) continue
-  const route = line.split('`')[1]
-  const images = Array.from(line.matchAll(/\(screens\/preview\/([a-zA-Z0-9._-]+\.jpg)\)/g), (m) => m[1])
-  const link = `[Open](https://imagine-art.github.io/OpenHiggsfield/${route}) |`
-  if (!route || paths.has(route) || images.length !== 2 || !line.trim().endsWith(link))
-    throw Error('Check the route, screenshot names and studio link in ' + line)
-  paths.add(route)
+const rows = globalThis.screenGuide
+const routes = new Set()
+const photos = new Set()
+if (!Array.isArray(rows) || !rows.length) throw Error('Empty screen guide')
+for (const [studio, route, ...images] of rows) {
+  if (studio !== 'OpenHiggsfield' || !route.startsWith('#/') || routes.has(route) || images.length !== 2)
+    throw Error('Check the screen guide entry for ' + route)
+  routes.add(route)
   for (const name of images) {
-    if (!(await stat(join(screens, 'preview', name))).isFile()) throw Error('Missing screenshot ' + name)
-    photos.push(name)
+    if (!/^preview\/[a-zA-Z0-9._-]+\.jpg$/.test(name) || photos.has(name))
+      throw Error('Invalid or duplicate screenshot ' + name)
+    if (!(await stat(join(screens, name))).isFile()) throw Error('Missing screenshot ' + name)
+    photos.add(name)
   }
-  rows.push(['OpenHiggsfield', route, ...images.map((n) => 'preview/' + n)])
 }
-if (!rows.length || new Set(photos).size !== rows.length * 2)
-  throw Error('Expected a distinct pair of images for each route.')
-const data = 'globalThis.screenGuide = ' + JSON.stringify(rows, null, 2) + '\n'
-const manifest = join(screens, 'guide-data.js')
 if (process.argv.includes('--site')) {
-  if ((await readFile(manifest, 'utf8')) !== data)
-    throw Error('Refresh the gallery with node docs/build-screen-guide.mjs')
   const dist = join(docs, '..', 'browser-studio/apps/web/dist')
   await stat(join(dist, 'index.html'))
   const target = join(dist, 'screen-guide')
   await mkdir(join(target, 'preview'), { recursive: true })
-  for (const name of ['guide.html', 'guide-data.js', 'guide.css', 'guide.js']) {
+  for (const name of ['guide.html', 'guide-data.js', 'guide.css', 'guide.js', ...photos]) {
     await copyFile(join(screens, name), join(target, name === 'guide.html' ? 'index.html' : name))
   }
-  for (const name of photos)
-    await copyFile(join(screens, 'preview', name), join(target, 'preview', name))
-} else await writeFile(manifest, data)
-console.log('OpenHiggsfield screen guide · ' + rows.length + ' routes · ' + photos.length + ' pictures')
+}
+console.log('OpenHiggsfield screen guide · ' + rows.length + ' routes · ' + photos.size + ' pictures')

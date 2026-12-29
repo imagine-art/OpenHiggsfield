@@ -115,10 +115,10 @@ Choose 3, 4 or 5 seconds, a ratio of `16:9`, `9:16` or `1:1`, and an integer see
 
 | POST route | How to use it |
 | --- | --- |
-| `/install` | After reviewing the [model and size](local-model.md#check-space-and-memory), send `{"id":"z-image"}` for an eligible machine. A 202 response starts the download. Poll `GET /status` until `installing` is false and check `error`. Restricted choices in `manualOptions` require a manual selection and licence acceptance. |
+| `/install` | After reviewing the [model and size](local-model.md#check-space-and-memory), send `{"id":"z-image"}` for an eligible machine. For a restricted model in `manualOptions`, send its `id` with `manual: true` and `acceptLicense: true` only after accepting its licence. A 202 response starts the download. Poll `GET /status` until `installing` is false and check `error`. |
 | `/agent` | Send `{}` to list local [Ollama models](../runtime/adapters/agent.mjs) on port 11434. Supply `model` and `messages` to draft an image prompt. |
 | `/media` | Paid [fal media jobs](../runtime/adapters/media.mjs) require `FAL_KEY`, a supported `kind` and an `action`. Use `submit` with `confirmed: true` only after reviewing charges. Use the returned `requestId` and the same kind for `status` or `cancel`. |
-| `/score` | [ACE-Step](../runtime/adapters/score.mjs) requires a separate local service on port 8001. Use `submit` for original work and `status` with the returned `requestId`. |
+| `/score` | [ACE-Step](../runtime/adapters/score.mjs) requires a separate local service on port 8001. For original work, send `action: "submit"`, `original: true`, a `prompt`, `lyrics` (empty string for instrumental), `seconds` (10–300) and `tempo` (60–180 or `null`). Poll with `action: "status"` and the returned `requestId` until `data` contains an MP3 data URL. |
 | `/start-comfy` | Reserved for the desktop launcher's own page and paired session. Open ComfyUI yourself with the standalone runner. |
 
 Runner errors return JSON with an `error` message. Check the request for **400**, refresh the token for **401**, check the host and origin for **403**, and inspect the device state or queue for **409**. Before retrying a paid job, check its provider history.

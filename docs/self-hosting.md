@@ -1,6 +1,6 @@
 # Self-host OpenHiggsfield
 
-The web studio runs in the browser. You can edit a photo, plan a storyboard or cut a video with just the static site. Some tools download models on first use. For ComfyUI or a private provider connection, [pair a local runner](#pair-a-local-runner).
+The web studio runs in the browser. You can edit a photo, plan a storyboard or cut a video with just the static site. Some tools download models on first use. For local generation, [pair a local runner](#pair-a-local-runner). For paid models, [connect a provider in Sources](provider.md#choose-from-a-providers-models).
 
 ## Start with Docker Compose
 
@@ -46,3 +46,19 @@ Open **Sources → Advanced**. Under **Find a model for my computer**, paste the
 The runner listens on `127.0.0.1:8789`. It accepts the local Compose address by default. For a trusted site at `https://studio.example.org/studio/`, set `STUDIO_ORIGIN` to `https://studio.example.org` in the runner’s shell before starting it. Keep the runner and ComfyUI on loopback.
 
 Only `STUDIO_PORT` in [.env.example](../.env.example) affects Compose. The other names document options for separate local processes. Those processes read their settings from the shell. Keep provider keys out of the web build and use the [private launcher prompt](../runtime/README.md#provider-keys-and-static-hosting) for a one-session connection.
+
+## Share a room between browser profiles
+
+[Live Canvas](tools/live-canvas.md) and [Write together](tools/live-script.md) can connect tabs in the same browser profile directly. For separate profiles on one computer, open the studio in both profiles at a local HTTP address such as `http://127.0.0.1:8080/`. The [room relay](../browser-studio/scripts/rooms.mjs) runs separately from Compose.
+
+With Node.js 24 and npm installed, open another terminal at the repository root. Skip the install step if you already installed the web dependencies.
+
+```sh
+cd browser-studio
+npm ci --ignore-scripts
+npm run rooms
+```
+
+Choose **Local relay** in Canvas or **Use local relay** in Cinema Studio on both sides. Start a room in one profile and join with its code in the other. Anyone with the code and relay access can edit. Save a copy before leaving.
+
+The relay listens on `127.0.0.1:1234` and keeps no project history. To work across computers, each editor needs a local studio page and a connection to the same relay, for example through an SSH tunnel forwarding local port 1234. Leave the relay on loopback. Stop it with Ctrl+C when everyone has saved.

@@ -10,4 +10,4 @@ Edit a [Canvas](canvas.md) together. Everyone with the room code on the same con
 4. Check the inputs, wiring and provider before running a shared workflow. A provider can receive your media and charge for generation.
 5. Each editor who needs a local copy should select **Save & exit**. The room disappears when the last person leaves.
 
-For separate profiles, use **Local relay**. Run `npm run rooms` from `browser-studio` and open the studio over HTTP on localhost. Both editors must reach the same trusted relay on port 1234. See [self-hosting](../self-hosting.md).
+For separate profiles, [start the room relay](../self-hosting.md#share-a-room-between-browser-profiles) and choose **Local relay** on both sides. Open the studio over HTTP on localhost.

@@ -28,33 +28,39 @@
 | [![A portrait crop over a wide video frame](docs/screens/preview/reframe-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/reframe) | [![Title and animation controls in Motion Design](docs/screens/preview/motion-design-1440.jpg)](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) |
 | [**Vertical clips**](https://imagine-art.github.io/OpenHiggsfield/#/reframe) · Crop a wide shot for a phone. | [**Animated titles**](https://imagine-art.github.io/OpenHiggsfield/#/motion-design) · Make a title or logo move. |
 
+[Try an editable project](examples/README.md) or [browse the desktop and phone screens](https://imagine-art.github.io/OpenHiggsfield/screen-guide/).
+
+## What runs where
+
+| Setup | What you can make |
+| --- | --- |
+| [In your browser](docs/getting-started.md) | Cut a video, retouch a photo, draw pixel art or generate a voiceover with Kokoro. |
+| [With a local model](docs/local-model.md) | Pair ComfyUI to generate images with Z-Image Turbo or run a video workflow on your GPU. |
+| [With a provider key](docs/provider.md) | Send a prompt or reference image to a supported model. The provider charges your account. |
+
 ## Quick start
 
-[Open Moments](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments) and choose **Use sample** on an empty timeline. Drag the ends of an effect to change its timing. Compare **Original** and **Edited**, then choose **Export** to save the movie.
+**In the browser** · Open [Moments](https://imagine-art.github.io/OpenHiggsfield/#/editing-room?tool=moments) and choose **Use sample** on an empty timeline. Drag the ends of an effect to change its timing. Compare **Original** and **Edited**, then choose **Export** to download the movie.
 
-Your library stays in this browser. [Save an editable copy](docs/tools/projects.md) before clearing site data or switching computers. You can also [try an example project](examples/README.md).
+Projects stay in this browser. To keep the cuts and source media together, choose **Edits → Share or import timeline → Save editable timeline**.
 
-| Where you work | What you can make | What you need |
-| --- | --- | --- |
-| In the browser | Photo edits, storyboards, animated titles and video cuts | A recent browser. [Pixel art and speech](docs/getting-started.md#try-a-browser-model) download small models on first use. |
-| With a local model | Images with Z-Image Turbo and clips with Wan | [Connect ComfyUI](docs/local-model.md) and install the matching model files. |
-| With your own key | Images from a text prompt through ImagineArt, fal or Replicate | A [provider account and launcher](docs/provider.md). The service receives the prompt and can charge for the request. |
+**On your computer** · [Download the launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest) for macOS, Windows or Linux, unzip it and follow the [setup guide](runtime/README.md).
 
-### Run on your computer
-
-[Download the launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest), unzip it and open **Start OpenHiggsfield**. For a source checkout, use Node.js 24 and npm.
+**From source** · Use Node.js 22.18 or later and npm.
 
 ```sh
 git clone https://github.com/imagine-art/OpenHiggsfield.git
 cd OpenHiggsfield/browser-studio
-npm start
+npm ci --ignore-scripts && npm start
 ```
 
-The first run installs dependencies, builds the site and opens the local studio. To connect ImagineArt from source, use `npm start -- --imagineart` and enter your key at the private prompt. To serve the browser tools in a container, see [Docker Compose](docs/self-hosting.md#start-with-docker-compose).
+**With Docker** · Run `docker compose up --build` from the repository root and open `http://127.0.0.1:8080/`. See [self-hosting](docs/self-hosting.md) for port settings and static hosting.
 
 ## Models and rates
 
-ImagineArt makes OpenHiggsfield. [Compare all models and estimate a batch](https://imagine-art.github.io/OpenHiggsfield/#/rates) in **Models and rates**, or use the [saved catalog](browser-studio/apps/web/src/data/rates.json). You can check prices without a key. Review the provider’s rate for your settings before submitting a job.
+ImagineArt makes OpenHiggsfield. Browser tools and local models have no per-request service fee. To use a paid model, open **Sources**, choose a provider and connect [your own key](docs/provider.md).
+
+[Compare every model and its price](https://imagine-art.github.io/OpenHiggsfield/#/rates) in the app, with ImagineArt first and the other providers from the lowest price up. Providers set the final charge.
 
 <!-- rates:start -->
 Ten lowest ImagineArt rates for one 1K image on 2026-12-29, in US dollars. A dash means no matching public quote was found.
@@ -73,31 +79,36 @@ Ten lowest ImagineArt rates for one 1K image on 2026-12-29, in US dollars. A das
 | GPT Image 2 | $0.048 | — |
 <!-- rates:end -->
 
-## How it works
+## How it is built
 
 ```mermaid
 flowchart LR
-  A[Browser studio] <--> B[(Local library)]
-  A --> C[Browser editors]
-  A <--> D[Local runner]
-  D <--> E[ComfyUI]
-  D <--> F[Provider API]
-  C --> G[Export]
-  B --> G
+    Studio[Browser studio] <--> Library[(IndexedDB)]
+    Studio --> Tools[Browser tools]
+    Studio --> Runner[Local runner]
+    Runner --> ComfyUI
+    Studio --> Provider[Provider API]
+    Runner --> Provider
 ```
+
+The [architecture guide](ARCHITECTURE.md) follows a job from the editor to the library. The [API guide](docs/api.md) covers pairing and local requests.
 
 ## Built on
 
-Thanks to [FreeCut](browser-studio/vendor/freecut/UPSTREAM.md) for the multitrack timeline, [miniPaint](browser-studio/apps/web/public/vendor/minipaint/UPSTREAM.md) for layer editing, [React](https://react.dev/) and [Vite](https://vite.dev/) for the web app, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for browser speech, [glfx.js](https://github.com/evanw/glfx.js) for video effects and [Yjs](https://yjs.dev/) for shared rooms. See the [architecture](ARCHITECTURE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Thanks to the teams behind React and Vite for the web app, Yjs for shared canvases and ComfyUI for local generation. See [third-party notices](THIRD_PARTY_NOTICES.md) for credits and licences.
 
-## Roadmap and contributing
+## Roadmap
 
-See [what changed](CHANGELOG.md) and [what’s being discussed](ROADMAP.md). The [contributing guide](CONTRIBUTING.md) covers setup, checks and adding a model or tool.
+Read the [changelog](CHANGELOG.md) for shipped work and the [roadmap](ROADMAP.md) for proposed improvements to export, project sharing and accessibility.
+
+## Contributing
+
+[Set up the project](CONTRIBUTING.md) to improve a tool or add a model. Please follow the [code of conduct](CODE_OF_CONDUCT.md) and [report security issues privately](SECURITY.md).
 
 ## Community
 
-[Join Discord](https://discord.gg/ETFn9MzWvG) · [Get help](SUPPORT.md) · [Report a bug or request a model](https://github.com/imagine-art/OpenHiggsfield/issues/new/choose) · [Code of conduct](CODE_OF_CONDUCT.md) · [Report a vulnerability privately](SECURITY.md)
+[Join Discord](https://discord.gg/ETFn9MzWvG), [get help](SUPPORT.md) or [report a bug](https://github.com/imagine-art/OpenHiggsfield/issues/new?template=bug.yml).
 
 ## Licence
 
-OpenHiggsfield is released under the [Apache License 2.0](LICENSE). Third-party code and model weights have their own terms.
+OpenHiggsfield uses the [Apache License 2.0](LICENSE). Model weights have their own terms.

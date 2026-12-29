@@ -34,6 +34,14 @@ Choose **Pick the best available model → Make a video**. If the launcher offer
 
 The launcher prefers a complete standard installation. It can select the compact pack if compatible ComfyUI-GGUF loaders are already installed. You install extensions yourself. See the [Wan setup notes](../runtime/workflows/VIDEO.md).
 
+## Connect ComfyUI for other workflows
+
+[Lip sync](tools/lip-sync.md), [Character swap](tools/recreate.md), Qwen Image Edit and [LoRA training](tools/train-lora.md) use the **ComfyUI** connection. Pairing the local runner alone leaves this connection off.
+
+1. Start ComfyUI, then open **GPU → Advanced → ComfyUI** in the desktop launcher. Keep the prefilled launcher address. If you use the [web helper](api.md#web-helper) instead, enter `http://127.0.0.1:4747/api/comfyui` for its default port.
+2. Choose **Test and connect**. Check **My devices** for the memory ComfyUI reports.
+3. Under **Explore local workflows**, select a workflow and choose **Check installation**. This checks the default inputs without starting a render. Review the listed licences, install any missing model files in the indicated ComfyUI folders and check again. For training, use **Image → Train a LoRA → Check training support** instead.
+
 ## Pair a runner manually
 
 Use this route to connect the [browser studio](https://imagine-art.github.io/OpenHiggsfield/#/sources) to a separate runner. With Node.js 22.23 or later and npm, open ComfyUI and run these commands at the repository root.

@@ -75,7 +75,7 @@ The helper listens on 127.0.0.1:8789. For another trusted Pages host, set **STUD
 
 ## Google GPU
 
-Upload [Studio-Colab.ipynb](Studio-Colab.ipynb) to [Colab](https://colab.research.google.com/). Pick a GPU runtime. Step 1 checks available memory before any weights download. Review the estimates and licences, then run the setup and render cells interactively. The default is Z-Image Turbo (Apache-2.0, 12.17 GB of files, 768 × 768). SDXL is a manual choice with use restrictions. Run `python3 runtime/tests/colab_test.py` for offline checks. Download the output and import it where supported. Stop and delete the runtime. This workflow requires no public tunnel. GPU availability varies. Read the [runtime comparison and restrictions](../docs/runtime-options.md).
+Upload [Studio-Colab.ipynb](Studio-Colab.ipynb) to [Colab](https://colab.research.google.com/). Pick a GPU runtime. Step 1 checks available memory before any weights download. Review the estimates and licences, then run the setup and render cells interactively. The default is Z-Image Turbo (Apache-2.0, 12.17 GB of files, 768 × 768). SDXL is a manual choice with use restrictions. Run `python3 runtime/tests/colab_test.py` for offline checks. Download the output and import it where supported. Stop and delete the runtime. This workflow requires no public tunnel. GPU availability varies. Read the [Colab setup guide](../docs/local-model.md#use-a-colab-session).
 
 Run `npm test --prefix runtime` for offline tests with simulated providers and small download fixtures.
 

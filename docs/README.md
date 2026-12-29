@@ -26,7 +26,7 @@ Start with [your first edit](getting-started.md) or open an [example project](..
 - [Local Python tools](local-model.md#install-a-python-tool) can dub speech, animate a face or cut a recording into highlights. Some options require a service key.
 - [Provider keys](provider.md) let you send a prompt to a service you pay directly. [Compare rates](provider.md#compare-rates) before submitting a job.
 
-See [where each tool runs](runtime-options.md) or browse [desktop and phone screenshots](local-screen-check.md).
+See [what runs where](../README.md#what-runs-where) or browse the [screen guide](screens/guide.html).
 
 ## Run and connect the studio
 

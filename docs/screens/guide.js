@@ -38,12 +38,11 @@ function show(i, move = true) {
   $('brand').textContent = name + '   ·   ' + (i + 1) + ' / ' + rows.length
   $('brand').style.setProperty('--color', colors[name])
   $('route').textContent = path
-  $('open').hidden = !hosted
-  $('open').href = '../' + path
-  $('home').href = hosted ? '../' : '../local-screen-check.md'
-  $('home').textContent = hosted ? '← ' + name : '← ' + name + ' screen index'
-  $('github').href =
-    'https://github.com/imagine-art/' + name + '/blob/main/docs/local-screen-check.md'
+  const studio = hosted ? '../' : 'https://imagine-art.github.io/' + name + '/'
+  $('open').href = studio + path
+  $('home').href = studio
+  $('home').textContent = '← ' + name
+  $('github').href = 'https://github.com/imagine-art/' + name + '/tree/main/docs'
   $('prev').disabled = i === 0
   $('next').disabled = i === rows.length - 1
   $('copy').textContent = hosted ? 'Copy link' : 'Copy route'

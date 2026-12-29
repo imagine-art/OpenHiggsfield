@@ -9,4 +9,4 @@ Coedit a film title, shot titles and action lines. Pictures, clips and camera se
 3. Try **Add shot** in one tab and edit its action in the other. Each participant can change or remove shots.
 4. Choose **Save a copy and open** before leaving to keep an independent [Cinema project](cinema.md).
 
-For another computer, both editors need access to the same trusted Yjs relay through localhost port 1234. Select **Use local relay** on each side. Anyone with the code and relay access can edit the script. For a file that includes media, [share the saved project](projects.md).
+For another profile or computer, [set up a shared room relay](../self-hosting.md#share-a-room-between-browser-profiles) and select **Use local relay** on each side. Anyone with the code and relay access can edit the script. For a file that includes media, [share the saved project](projects.md).

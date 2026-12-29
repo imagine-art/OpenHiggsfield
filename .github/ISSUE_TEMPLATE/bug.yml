@@ -37,9 +37,9 @@ body:
       label: How can we reproduce it?
       description: Start with the tool name. Use sample media or describe the file type, size, and duration.
       placeholder: |
-        1. Open Editing Room and choose the sample clip.
-        2. Select Moments and trim the range.
-        3. Export the movie.
+        1. In Editing Room, choose Edits → New edit.
+        2. Select Moments → Use sample.
+        3. Drag the end of an effect on the timeline, then select Export.
     validations:
       required: true
   - type: textarea

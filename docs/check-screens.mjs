@@ -1,18 +1,18 @@
-// Run after the production build. Read the screen map without overwriting reviewed evidence.
+// Capture the gallery routes in a temporary directory after a production build.
+import './screens/guide-data.js'
 import { createServer } from 'node:http'
-import { readFileSync, realpathSync, mkdtempSync, statSync, createReadStream } from 'node:fs'
+import { realpathSync, mkdtempSync, statSync, createReadStream } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { extname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-const { chromium } = createRequire(import.meta.url)('playwright-core')
+const { chromium } = createRequire(new URL('../browser-studio/package.json', import.meta.url))('playwright-core')
 const root = realpathSync(fileURLToPath(new URL('../browser-studio/apps/web/dist', import.meta.url)))
 const output = mkdtempSync(join(tmpdir(), 'OpenHiggsfield-screens-'))
-const rows = readFileSync(new URL('local-screen-check.md', import.meta.url), 'utf8')
-const inventory = [...rows.matchAll(/^\| `(#[^`]+|#)` \|/gm)].map((m) => m[1])
+const inventory = globalThis.screenGuide.map(([, route]) => route)
 const routes = process.argv.length > 2 ? process.argv.slice(2) : inventory
 if (!routes.length || routes.some((route) => !inventory.includes(route)))
-  throw Error('Use an exact route from the screen table including its # prefix.')
+  throw Error('Use an exact route from docs/screens/guide-data.js including its # prefix.')
 const types = {
   '.js': 'text/javascript',
   '.mjs': 'text/javascript',

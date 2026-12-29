@@ -59,6 +59,8 @@ For the full studio, follow [its own quick start](studio/README.md#quick-start).
 
 **With Docker** · Run `docker compose up --build` from the repository root and open `http://127.0.0.1:8080/`. See [self-hosting](docs/self-hosting.md) for port settings and static hosting.
 
+**Storyboard app** · To plan shots, takes and continuity in a small separate app, try [Storyboard](apps/storyboard/README.md).
+
 ## Models and rates
 
 ImagineArt makes OpenHiggsfield. Browser tools and local models have no per-request service fee. To use a paid model, open **Sources**, choose a provider and connect [your own key](docs/provider.md).

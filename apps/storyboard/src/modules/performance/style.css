@@ -1,0 +1,29 @@
+.perf { --mint:#adf1d9; color:#f1f3f5; font:14px/1.5 system-ui,sans-serif; text-align:left }
+.perf * { box-sizing:border-box }
+.perf .pf-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px }
+.perf h2 { font-size:24px; margin:4px 0; overflow-wrap:anywhere }
+.perf small,.perf output { color:var(--mint); font:12px/1.4 ui-monospace,monospace; letter-spacing:.05em }
+.perf label { display:grid; gap:6px; min-width:0 }
+.perf select { max-width:min(100%,240px) }
+.perf .pf-grid { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:24px; margin-top:20px }
+.perf aside { background:#13141a; border:1px solid #363640; padding:20px; border-radius:14px; align-self:start; min-width:0 }
+.perf p { color:#bfc0cc; overflow-wrap:anywhere }
+.perf textarea { width:100%; background:#1b1c24; padding:12px; line-height:1.75; margin-bottom:12px }
+.perf .pf-copy { background:var(--mint); color:#132722; font-weight:650 }
+.perf .pf-plot { height:104px; position:relative; margin:22px 10px 12px;
+ background:linear-gradient(90deg,#363640 1px, transparent 1px) 0 0/10% 100%,
+ linear-gradient(#363640 1px,transparent 1px) 0 0/100% 25%; border-bottom:1px solid #363640 }
+.perf .pf-plot svg { width:100%; height:100% }
+.perf .pf-plot i { position:absolute; top:0; bottom:0; width:1px; background:var(--mint) }
+.perf .pf-plot button { position:absolute; transform:translate(-50%,-50%); width:17px; height:17px; padding:0; border-radius:100%; border:2px solid #16161b }
+.perf .pf-plot button[aria-pressed=true] { outline:2px solid white; z-index:1 }
+.perf input { width:100%; min-width:0; accent-color:var(--mint); margin:0 }
+.perf .pf-moods { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:7px }
+.perf .pf-moods button { display:flex; align-items:center; gap:7px; padding:10px 8px }
+.perf .pf-moods span { width:9px; height:9px; border-radius:50% }
+.perf .pf-moods button[aria-pressed=true] { border-color:var(--mint); background:#253935 }
+.perf .pf-edit { display:grid; gap:12px; margin-top:20px }
+.perf .pf-edit button { justify-self:start; color:#ffb5ad }
+.perf .pf-carry { margin-top:12px }
+@media(max-width:740px) { .perf .pf-grid { grid-template-columns:minmax(0,1fr) } }
+.perf .pf-beats { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; font-size:12px }

@@ -14,7 +14,7 @@ The working environment is a temporary cloud session and may not survive. Only w
 ## Current status (2026-12-30)
 - Last completed: drafts across tabs, `fix/drafts-across-tabs` at `0f2f925`.
 - Also completed: C-07 media types, `fix/unsupported-media-types` at `d182b32`.
-- Current task: candidate C-08 (restore versus an open tab).
+- Current task: none in progress. Next is a search for new candidates (NEXT_TASKS.md). A follow-up is scheduled in the session for 2026-12-30 08:13 Asia/Karachi.
 - Blockers: none. One screen check always fails on an outside link (`https://higgsfield.ai/`, HTTP 503).
 
 ## History

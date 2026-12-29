@@ -1,4 +1,4 @@
-// Derive the offline gallery and the optional static build from the same checked table.
+// Share the screen guide's routes and screenshot pairs with the offline and hosted galleries.
 import { mkdir, readFile, writeFile, copyFile, stat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,8 +13,9 @@ for (const line of md.split('\n')) {
   if (!line.startsWith('| `#')) continue
   const route = line.split('`')[1]
   const images = Array.from(line.matchAll(/\(screens\/preview\/([a-zA-Z0-9._-]+\.jpg)\)/g), (m) => m[1])
-  if (!route || paths.has(route) || images.length !== 2 || !line.trim().endsWith('Rendered |'))
-    throw Error('Check the route, screenshot names and status in ' + line)
+  const link = `[Open](https://imagine-art.github.io/OpenHiggsfield/${route}) |`
+  if (!route || paths.has(route) || images.length !== 2 || !line.trim().endsWith(link))
+    throw Error('Check the route, screenshot names and studio link in ' + line)
   paths.add(route)
   for (const name of images) {
     if (!(await stat(join(screens, 'preview', name))).isFile()) throw Error('Missing screenshot ' + name)

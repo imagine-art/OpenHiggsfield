@@ -50,11 +50,11 @@ cd OpenHiggsfield/browser-studio
 npm start
 ```
 
-The first run installs dependencies, builds the site and opens the local studio. To serve the browser tools in a container, see [Docker Compose](docs/self-hosting.md#start-with-docker-compose).
+The first run installs dependencies, builds the site and opens the local studio. To connect ImagineArt from source, use `npm start -- --imagineart` and enter your key at the private prompt. To serve the browser tools in a container, see [Docker Compose](docs/self-hosting.md#start-with-docker-compose).
 
 ## Models and rates
 
-ImagineArt makes OpenHiggsfield. [Compare all models and estimate a batch](https://imagine-art.github.io/OpenHiggsfield/#/rates) in **Rates**, or use the [saved catalog](browser-studio/apps/web/src/data/rates.json). You can check prices without a key. Review the provider’s rate for your settings before submitting a job.
+ImagineArt makes OpenHiggsfield. [Compare all models and estimate a batch](https://imagine-art.github.io/OpenHiggsfield/#/rates) in **Models and rates**, or use the [saved catalog](browser-studio/apps/web/src/data/rates.json). You can check prices without a key. Review the provider’s rate for your settings before submitting a job.
 
 <!-- rates:start -->
 Ten lowest ImagineArt rates for one 1K image on 2026-12-29, in US dollars. A dash means no matching public quote was found.
@@ -88,7 +88,7 @@ flowchart LR
 
 ## Built on
 
-Thanks to [React](https://react.dev/) and [Vite](https://vite.dev/) for the web app, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for browser speech, [glfx.js](https://github.com/evanw/glfx.js) for video effects and [Yjs](https://yjs.dev/) for shared rooms. See the [architecture](ARCHITECTURE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+Thanks to [FreeCut](browser-studio/vendor/freecut/UPSTREAM.md) for the multitrack timeline, [miniPaint](browser-studio/apps/web/public/vendor/minipaint/UPSTREAM.md) for layer editing, [React](https://react.dev/) and [Vite](https://vite.dev/) for the web app, [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) for browser speech, [glfx.js](https://github.com/evanw/glfx.js) for video effects and [Yjs](https://yjs.dev/) for shared rooms. See the [architecture](ARCHITECTURE.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Roadmap and contributing
 

@@ -13,6 +13,8 @@ Start with [your first edit](getting-started.md) or open an [example project](..
 | Cut footage and adjust one moment | [Editing Room](tools/editing-room.md) and [Moments](tools/moments.md) |
 | Animate titles or graphics | [Motion Design](tools/motion-design.md) |
 | Turn a script into a voiceover | [Canvas](tools/canvas.md) |
+| Make a narrated short or find highlights in a recording | [Shorts Studio](tools/studios.md#make-a-short) |
+| Build a 3D scene or an interactive page | [3D Studio and Playables](tools/README.md#3d-and-interactive-projects) |
 | Edit a workflow with someone else | [Live Canvas](tools/live-canvas.md) |
 | Find saved media or bring in files | [Library](tools/library.md) |
 | Move an editable project to another computer | [Share or import projects](tools/projects.md) |
@@ -21,7 +23,10 @@ Start with [your first edit](getting-started.md) or open an [example project](..
 
 - [Browser models](getting-started.md#try-a-browser-model) draw pixel art and read US English aloud on your device.
 - [Local models](local-model.md) use a separate ComfyUI installation for images and clips. The same guide covers the [Colab notebook](local-model.md#use-a-colab-session).
-- [Provider keys](provider.md) let you send a prompt to a service you pay directly.
+- [Local Python tools](local-model.md#install-a-python-tool) can dub speech, animate a face or cut a recording into highlights. Some options require a service key.
+- [Provider keys](provider.md) let you send a prompt to a service you pay directly. [Compare rates](provider.md#compare-rates) before submitting a job.
+
+See [where each tool runs](runtime-options.md) or browse [desktop and phone screenshots](local-screen-check.md).
 
 ## Run and connect the studio
 

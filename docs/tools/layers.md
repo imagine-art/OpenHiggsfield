@@ -20,3 +20,9 @@ If you still see the selection controls, choose **View stack and export**.
 | **Layered file (.ora)** | An editable OpenRaster file with text, masks, hidden layers and original pixels behind masks. Choose **Reopen studio file (.ora)** in Layers to continue. |
 
 For a picture you plan to share, check the visible layers and export a single PNG. The editable formats can include content you hid.
+
+## Paint or crop a copy
+
+Choose **Edit a copy in the layer editor** to take the current stack into the painting workspace. You can also start there with **Edit a photo with layers**. Name the project and choose **Save draft** to keep working in the same browser.
+
+For a portable copy, choose **Editable project · JSON → Download**. Return to Layers and select **Open project (.json or .psd)** to restore it. To keep the visible picture in the studio, choose **Save PNG to Library**.

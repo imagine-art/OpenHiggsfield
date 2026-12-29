@@ -16,3 +16,10 @@ Turn a brief into an editable shot list in the browser. Pick a studio, replace t
 | [Faceless Studio](https://imagine-art.github.io/OpenHiggsfield/#/studios/faceless) | Choose **Mystery** or **Explainer**. Make the narration separately in [Audio](audio.md). |
 
 For a full script, use [Original Series](series.md). For several crops of one campaign, use [Marketing Studio](marketing.md).
+
+## Make a short
+
+Use [the local studio](../local-model.md#install-a-python-tool) for these two Shorts Studio workflows. Install the selected tool when prompted.
+
+- **Make a narrated short** lets you combine a script with footage. Choose **My recording · local**, add a voice recording and its words, then arrange your own clips or pictures. Select a frame, shot length and fit. Choose **Make video**. Optional online services can send the topic to OpenAI, the script to Microsoft or search words to Pexels. Review these requests before approving them.
+- **Find clips in a long video** opens **Find highlights**. Choose a recording with speech, the spoken language and the number of clips. Enter an OpenAI or Gemini key and approve sending the transcript for ranking. The service may charge you. Review the extracted clips and download the ones you want.

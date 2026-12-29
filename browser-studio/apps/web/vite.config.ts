@@ -82,5 +82,13 @@ export default defineConfig({
     rollupOptions: { input: ['index.html', 'editing-room.html'].map(file => fileURLToPath(new URL(file, import.meta.url))) },
   },
   worker: { format: 'es', plugins: () => [studio(), offline(), timing()] },
-  server: { port: 5187 },
+  server: {
+    port: 5187,
+    proxy: {
+      '/api/imagineart/': {
+        target: 'http://127.0.0.1:' + (process.env.PORT ?? '4747'),
+        changeOrigin: true,
+      },
+    },
+  },
 });

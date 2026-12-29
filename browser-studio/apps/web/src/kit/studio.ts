@@ -1,9 +1,10 @@
 /** What pages use to make things. Pages never talk to a service directly. */
 import { PlainError, type ChatMessage, type ChatTool, type Creation, type GenerateRequest, type MediaKind, type ModelSpec, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { browserSpeech, pixelArt, launcherImage, preferredImage, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS } from '@openhiggsfield/providers';
+import { browserSpeech, pixelArt, launcherImage, preferredImage, inspectDevice, deviceModels, editSelection, turbo, type Device, LOCAL_MODELS, missing, providerById, PROVIDERS, connectImagine } from '@openhiggsfield/providers';
 import { creations, trash, elements, flows, boards, edits, generate, isRunning, live, projects, projectTrash, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
+import { imagineQuote } from './imagine-quote.ts';
 import { approve, approveMedia, modelKey } from './usage.ts';
 import snapshot from '../data/models.json';
 
@@ -13,6 +14,7 @@ export const LISTED_ON = snapshot.taken;
 export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
 const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
 export const contextOf = (id: string): ProviderContext => {
+  if (id === 'imagineart') return { key: '', url: '' };
   if (id === launcherImage.id) return {
     key: launcher?.token ?? '',url:launcher?.origin ?? '',
     approveImage:(service,model,prompt)=>approve(service,model,1,prompt,modelKey('launcher-image',service.toLowerCase())),
@@ -45,7 +47,14 @@ async function refresh(id: string): Promise<void> {
   const provider = providerById(id); if (!provider) return; const before = modelLists.get()[id]; setList(id, { models: before?.models ?? [], state: 'loading' });
   try {
     let text: string[] | undefined;
-    const models = await provider.models(contextOf(id), (ids) => { text = ids; });
+    const context = contextOf(id);
+    if (id === 'imagineart') {
+      // The public catalogue alone cannot verify the local runner's key.
+      context.signal = AbortSignal.timeout(30_000);
+      await connectImagine(context);
+    }
+    const models = await provider.models(context, (ids) => { text = ids; });
+    if (id === 'imagineart' && !models.length) throw new PlainError('ImagineArt returned no image or video models. Try connecting again.');
     setList(id, { models, text, state: 'ready' });
   } catch (error) { setList(id, { models: before?.models ?? [], state: 'failed', error: error instanceof Error ? error.message : 'It did not answer.' }); throw error; }
 }
@@ -137,8 +146,10 @@ function submit(request: GenerateRequest, from: string, count:number, options?: 
     // The launcher verifies its active service immediately before one mandatory approval.
     if (count !== 1) return [];
   } else if (!provider.local) {
+    // The duration cache for per-second prices uses the original media blobs.
+    const quote = imagineQuote(request, count);
     request=structuredClone(request);
-    if (!approveMedia(provider.name,request,count) || source !== sources.get()[provider.id] || !isOn(provider.id) || expired()) {
+    if (!approveMedia(provider.name,request,count,quote) || source !== sources.get()[provider.id] || !isOn(provider.id) || expired()) {
       toast('Cancelled. Nothing sent.');
       return [];
     }

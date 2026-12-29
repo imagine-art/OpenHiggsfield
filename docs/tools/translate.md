@@ -2,13 +2,19 @@
 
 [Open Translate](https://imagine-art.github.io/OpenHiggsfield/#/audio/translate) · [All tools](README.md)
 
-Replace a video’s soundtrack with your own recording or have ElevenLabs translate the speech. Both options save a new video to Library and **Your dubbed videos**.
+Replace a video’s soundtrack, dub it line by line with **Timed dub**, or translate the dialogue with a local tool or a paid service.
 
 ## Use a recording you already have
 
 Choose **My recording**, add **Original clip** and **New recording**, then select **Replace audio locally**. Supply the translated recording yourself. Both files stay in your browser. The new audio starts at zero and ends with the clip.
 
 Use [Mix with video](mix-audio.md) if you need to delay the voiceover or keep some of the original sound.
+
+## Dub in the original voices
+
+Open **Auto dub** in the [local studio](../local-model.md#install-a-python-tool) and install Masis Dub. Start with a short clip. Select a target language and confirm permission to dub the clip and clone each speaker's voice.
+
+For translation on your computer, load a chat model in Ollama or LM Studio, select that service and choose **Dub on this computer**. The OpenAI option sends the transcript for paid translation with your approval. The finished video includes the original soundtrack as a second track. Check both tracks before sharing.
 
 ## Request a paid dub
 

@@ -11,13 +11,15 @@
 
 ![Moments with the sample video, effect controls and timeline](screens/preview/editing-room-tool-moments-1440.jpg)
 
-To use your own footage, start a new edit and open **Media**. See [Editing Room](tools/editing-room.md) for cuts, titles and audio.
+To use your own footage, choose **Edits → New edit** and open **Media → Add clips**. To layer footage on separate tracks, open [Editing Room](tools/editing-room.md) and choose **New multitrack edit**.
 
 ## Keep an editable copy
 
-Give the edit a name and wait for **Saving…** to clear. You can reopen it from **Edits** in the same browser profile at the same address. The public site, a local launcher and a self-hosted copy each have separate storage.
+Give the Moments edit a name and wait for **Saving…** to clear. You can reopen it under **Editing Room → Your edits** as a **Linked timeline** in the same browser profile at the same address. The public site, a local launcher and a self-hosted copy each have separate storage.
 
-To move to another computer, choose **Edits → Share or import timeline → Save editable timeline**. On the other computer, choose **Community → Projects → Open project file** and select the `.ohfedit` file. It contains the full originals, including trimmed footage and muted audio. Share the exported movie if others should only see the final cut.
+To move this timeline to another computer, choose **Edits → Share or import timeline → Save editable timeline**. On the other computer, choose **Community → Projects → Open project file**, select the `.ohfedit` file and choose **Remix in Editing Room**. The file contains the full originals, including trimmed footage and muted audio. Share the exported movie if others should only see the final cut.
+
+Multitrack projects use a [separate ZIP archive](tools/projects.md#multitrack-projects). Choose **Download project** while editing, then **Open project archive** in Editing Room on the other computer.
 
 ## Try a browser model
 

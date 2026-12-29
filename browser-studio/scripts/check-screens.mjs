@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { FEATURES, featureById } from '../apps/web/src/features.ts';
+import { pluginLinks } from '../apps/web/src/kit/plugin-links.ts';
 import { parse } from '../apps/web/src/kit/router.ts';
 import { studioDestinations } from '../apps/web/src/kit/studio-destinations.ts';
 import { STUDIOS } from '../packages/catalog/src/studios.ts';
@@ -15,10 +16,10 @@ const output = process.env.STUDIO_SCREEN_DIR || join(root, 'screenshots');
 const origin = 'http://127.0.0.1:' + (process.env.PORT || 4747);
 const screens = [
   '', ...FEATURES.map(f => f.id), ...STUDIOS.map(s => 'studios/' + s.id),
-  ...studioDestinations.map(([slug]) => slug),
-  'ai/image', 'ai/video', 'video/edit', 'video/recreate', 'video/lip-sync',
-  'audio/dialogue', 'audio/translate', 'audio/voice', 'audio/qwen', 'audio/sound',
-  'studios/comic', 'studios/series', 'editor/new', 'editor?tool=moments',
+  ...studioDestinations.map(([slug]) => slug), ...pluginLinks.map(p => p.route),
+  'ai/image', 'ai/video', 'video/edit', 'video/recreate', 'video/lip-sync', 'video/extend',
+  'audio/dialogue', 'audio/translate', 'audio/voice', 'audio/qwen', 'audio/sound', 'audio/change', 'audio/music',
+  'studios/comic', 'studios/series', 'influencer/studio', 'canvas/room', 'editor/new', 'editor?tool=moments',
 ];
 const documents = new Map();
 const fail = message => {
@@ -62,8 +63,7 @@ async function navigation(page, queue, mobile) {
     for (const trigger of await page.locator('.top nav a[aria-expanded]').all()) {
       await trigger.press('ArrowDown');
       await page.locator('.mega').waitFor();
-      const more = page.locator('.mega button[aria-expanded=false]');
-      while (await more.count()) await more.first().click();
+      for (const more of await page.locator('.mega button[aria-expanded]').all()) await more.click();
       await links(page, queue, 'desktop menu', '.mega a[href]');
       await page.keyboard.press('Escape');
       await page.locator('.mega').waitFor({state: 'detached'});
@@ -79,8 +79,11 @@ async function inspect(page) {
     const text = main.innerText.trim();
     return text && !/^(Loading|Opening|Finding)[^\n]*…$/i.test(text);
   });
-  if (await page.locator('.room-window iframe').count())
-    await page.locator('main input[aria-label="Project name"]').waitFor({timeout: 30000});
+  if (await page.locator('.room-window iframe').count()) {
+    await page.locator('.room-controls input, .room-controls [role=alert]').first().waitFor({timeout: 30000});
+    const error = page.locator('.room-controls [role=alert]');
+    if (await error.count()) throw Error(await error.innerText());
+  }
   await page.evaluate(() => document.fonts.ready);
   const main = page.locator('main#main');
   const text = (await main.innerText()).trim();
@@ -100,6 +103,7 @@ async function checkWidth(browser, width, height, mobile) {
       return route.abort();
     });
     for (const [route, from] of queue) {
+      if (helper.exitCode !== null || helper.signalCode) throw Error('Studio exited during screen checks');
       const label = `${width}px #/${route} (from ${from})`;
       const name = String(++number).padStart(3, '0') + '-' + (route || 'start').replace(/[^a-z0-9-]/gi, '-').slice(0, 90);
       const path = join(output, String(width), name + '.jpg');

@@ -8,7 +8,7 @@ const here = file => new URL(file, import.meta.url)
 const localModule = here('./imagineart-rates.mjs')
 const { fetchCatalog, withRates, usd } = await import(existsSync(localModule) ? localModule : here('../runtime/imagineart-rates.mjs'))
 const output = here('../../apps/web/src/data/rates.json')
-const readme = here('../../README.md')
+const readmes = [here('../../README.md'), here('../../../README.md')]
 const start = '<!-- rates:start -->'
 const end = '<!-- rates:end -->'
 const compare = data => JSON.stringify(data, (key, value) => key === 'date' ? undefined : value)
@@ -55,14 +55,17 @@ async function update() {
   fresh.sources = [...competitorSources, 'https://api.imagine.art/v1/models', 'https://api.imagine.art/v1/cost', 'https://api.imagine.art/v1/cost/rate']
   const prior = existsSync(output) && JSON.parse(await readFile(output, 'utf8'))
   if (prior && compare(prior) === compare(fresh)) return console.log('No model or rate changes.')
-  const doc = existsSync(readme) && await readFile(readme, 'utf8')
-  let next
-  if (doc && doc.includes(start)) {
-    if (!doc.includes(end)) throw Error('Missing closing README marker.')
-    next = doc.slice(0, doc.indexOf(start)) + table(fresh) + doc.slice(doc.indexOf(end) + end.length)
+  const updates = []
+  for (const readme of readmes) {
+    if (!existsSync(readme)) continue
+    const doc = await readFile(readme, 'utf8')
+    if (!doc.includes(start)) continue
+    const close = doc.indexOf(end, doc.indexOf(start) + start.length)
+    if (close < 0) throw Error('Missing closing README marker in ' + readme.pathname)
+    updates.push([readme, doc.slice(0, doc.indexOf(start)) + table(fresh) + doc.slice(close + end.length)])
   }
   await replace(output, JSON.stringify(fresh, null, 2) + '\n')
-  if (next) await replace(readme, next)
+  for (const [file, contents] of updates) await replace(file, contents)
   console.log('Updated ' + fresh.models.length + ' models and ' + comparisons.length + ' provider quotes for ' + fresh.date)
 }
 

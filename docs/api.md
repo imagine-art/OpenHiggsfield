@@ -25,6 +25,8 @@ In another terminal, check the helper with `curl http://127.0.0.1:4747/api/healt
 | `GET /api/voices` | A `voices` array of system voice IDs and languages. Linux uses espeak-ng. |
 | `POST /api/speak` | WAV audio. Send JSON with `text` up to 5,000 characters and an optional `voice` ID. |
 | `POST /mcp` | JSON-RPC for a connected assistant. Requires the MCP bearer token and JSON up to 64 KiB. |
+| `POST /api/v1/tools` | Send `{}` with the same bearer token to see supported tools, input schemas and permissions. |
+| `POST /api/v1/tools/<name>` | Send the named tool's JSON arguments. The helper checks the current app permissions. |
 
 To save a line using the system's default voice, run the following while the helper is open.
 
@@ -37,11 +39,21 @@ curl --fail --silent --show-error http://127.0.0.1:4747/api/speak \
 
 The helper also forwards a [limited set of ComfyUI and Replicate calls](../browser-studio/apps/runner/src/server.ts) for the web app. Keep it on loopback.
 
+The local studio uses `/api/imagineart/` for [ImagineArt image and video requests](provider.md#use-imagineart-for-images-and-video) and `/api/modules/` for [optional Python tools](local-model.md#install-a-python-tool). Open the page served by the helper to use these routes. The helper checks the page origin and rejects an Authorization header on the ImagineArt routes. Supply the key at startup with `npm start -- --imagineart`.
+
 ### Connect an assistant over MCP
 
 On the local page, open **Set up MCP** or append `#/mcp` to the studio address. Choose your client and copy its settings into your private configuration. Keep **Ask before each picture or clip** on to review generation requests. The client can also read your library and edit projects. Only connect trusted clients.
 
 Keep the page open. Requests go to the last connected tab. After restarting the helper, copy the settings again. Start with `tools/list` to see the [tool schemas](../browser-studio/apps/runner/src/mcp.ts). For example, `list_projects` returns IDs to pass to `read_project`. Generation tools return a job ID for `check_job`. Replicate is unavailable through this bridge.
+
+### Call tools from a script
+
+In the local **MCP** screen, open **Command line** or **API** and expand **Advanced setup**. Copy the session setup into Bash or Zsh and enter the token at the hidden prompt. The page gives commands for your helper port and local script path. Use **App permissions** to limit access. The settings apply to every client using this session.
+
+For a first API request, send `{}` to `/api/v1/tools`. Send `{"kind":"image","prompt":"A blue teapot"}` to `/api/v1/tools/estimate_cost` to request an estimate without submitting a generation. Keep the local tab open. After submitting a job, pass its `jobId` to `check_job`. For a finished file, allow downloads and use `get_result`, passing each returned `nextOffset` as `offset` until it is omitted.
+
+**Disconnect all apps** revokes access for new requests. Reconnect and copy fresh settings after disconnecting or restarting the helper. A provider may continue processing requests it has already accepted.
 
 ## Paired runner
 

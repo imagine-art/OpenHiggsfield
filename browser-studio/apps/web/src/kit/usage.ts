@@ -45,7 +45,7 @@ export function preview(key:string,count:number) {
     'No price supplied. Check the provider’s rate first or add your estimate in GPU.';
 }
 /** Count attempts even when the provider fails after accepting the job. Never store the prompt or key. */
-export function approve(service:string, model:string, count:number, details:string, key=modelKey(service,model)) {
+export function approve(service:string, model:string, count:number, details:string, key=modelKey(service,model), quote?:string) {
   const state = usage.get();
   if (!valid(count) || !count || count > 64) return false;
   if (state.limit !== null && state.sent + count > state.limit) {
@@ -54,7 +54,9 @@ export function approve(service:string, model:string, count:number, details:stri
   }
   const review = [
     'Send '+count+' request'+(count > 1 ? 's' : '')+' to '+service+' for '+model+'?',
-    'The provider may charge your account. '+preview(key,count),
+    'The provider may charge your account.',
+    ...(quote ? [quote] : []),
+    ...(!quote || state.rates[key] ? [preview(key,count)] : []),
     'Approved in this tab after this order: '+(state.sent+count)+(state.limit === null ? '' : ' of '+state.limit)+'.',
     'Stopping later may only stop the wait. A charge already incurred can remain.',
     '',details,
@@ -63,7 +65,7 @@ export function approve(service:string, model:string, count:number, details:stri
   save({...state,sent:state.sent+count});
   return true;
 }
-export function approveMedia(service:string,request:GenerateRequest,count:number) {
+export function approveMedia(service:string,request:GenerateRequest,count:number,quote?:string) {
   const {model,prompt,aspect,resolution,duration,voice,sound,seed,extras} = request;
   const uploads = [request.start,request.end,request.audio,request.video,request.mask,...(request.references??[])].filter(Boolean);
   const options = [
@@ -73,5 +75,5 @@ export function approveMedia(service:string,request:GenerateRequest,count:number
   ].filter(Boolean).join(' · ');
   const sizes = uploads.map(input => (input!.blob.type || 'file')+' ('+input!.blob.size+' bytes)').join(', ');
   return approve(service, model.name+' ('+model.id+')', count,
-    [options, 'Uploads: '+(sizes || 'none'),prompt].join('\n'),modelKey(model.provider,model.id));
+    [options, 'Uploads: '+(sizes || 'none'),prompt].join('\n'),modelKey(model.provider,model.id),quote);
 }

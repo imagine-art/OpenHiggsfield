@@ -1,4 +1,6 @@
-# Changing one runner backend
+# Changing a desktop runner adapter
+
+This guide covers the paired desktop runner in `runtime/`. For the optional Python tools installed by the web helper, see [first setup](local-model.md#install-a-python-tool) and the [source catalog](../browser-studio/apps/runner/src/module-catalog.ts).
 
 The [registry](../runtime/modules.mjs) selects nine adapters at startup. Each adapter exports a plain object with a stable `id`, an interface name and major version in `contract`, a numeric `version` such as `1.0.0` for the implementation, and the methods below. A new implementation can keep the same contract. An incompatible contract, wrong ID, malformed version or missing method stops startup before the runner listens.
 
@@ -14,7 +16,7 @@ The [registry](../runtime/modules.mjs) selects nine adapters at startup. Each ad
 | [agent](../runtime/adapters/agent.mjs) | `local-chat/1` | `run(input)` lists installed Ollama models or sends a prompt to the loopback service. |
 | [score](../runtime/adapters/score.mjs) | `local-score/1` | `run(input, env)` submits an original track description to a local ACE-Step instance or polls for an MP3. |
 
-All four runners share `/status`, `/generate`, `/install`, `/media`, `/agent` and `/score`. OpenFal includes the additional catalog, pricing and deployment routes and handles hardware detection in the model helper. Run only one listener on port 8789. Each checkout keeps its own lockfile and may upgrade independently.
+See the [paired runner API](api.md#paired-runner) for routes and examples. Run only one listener on port 8789.
 
 The image adapters use milliseconds for `pause`. Hosted adapters get an authenticated `api(path, body?)` function that accepts paths on one provider origin. Omitting the body performs a GET. The runner fetches the resulting image without API credentials and checks its host, MIME type and size. The installer verifies bytes and SHA-256 before publishing a file. The browser keeps the same paired routes and provider IDs.
 

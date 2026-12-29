@@ -4,9 +4,9 @@
 
 ## My projects are missing
 
-Return to the same browser profile, protocol, hostname and port. Even `localhost` and `127.0.0.1` have separate libraries. Check **Profile** for recent work or **Edits** in Editing Room. For a deleted Cinema project, check **Cinema Trash**.
+Return to the same browser profile, protocol, hostname and port. Even `localhost` and `127.0.0.1` have separate libraries. Check **Profile** for recent work or **Editing Room → Your edits**. Use **Find local projects** to recover multitrack entries in this browser. For a deleted Cinema project, check **Cinema Trash**.
 
-If you saved a portable project, choose **Community → Projects → Open project file**. Use `.ohfedit` for an editable timeline or a Cinema project `.json` file. A downloaded movie contains the rendered result. Keep an [editable copy](getting-started.md#keep-an-editable-copy) for later changes.
+Use **Editing Room → Open project archive** for a multitrack `.studio.zip` file. For a linked `.ohfedit` timeline or a Cinema `.openhiggsfield.json` file, choose **Community → Projects → Open project file**. A downloaded movie contains the rendered result. Keep an [editable copy](tools/projects.md) for later changes.
 
 ## The launcher is missing or will not open
 
@@ -29,9 +29,16 @@ For an interrupted download, check free space and connectivity, wait for any oth
 
 If a render fails for lack of memory, close other GPU apps and try a draft image or a three-second clip. Check ComfyUI's queue before resubmitting. If your ComfyUI version cannot stop one running clip, stop it in that queue.
 
+## A Python tool cannot install or run
+
+Use the tab opened by `npm start` in `browser-studio/`. Check the [requirements for your tool](local-model.md#install-a-python-tool) and restart the helper after installing Git, Python, uv or FFmpeg. If setup stops while fetching source, check that Git can reach GitHub and that the installation folder has free space. Retry **Install on this computer**.
+
+The helper handles one installation or job at a time. Let it finish or choose **Cancel** in its tab. Select **Check again** if a tool still says it is busy. A completed file is only available from the helper for a short time, so download it before leaving if saving to Library fails.
+
 ## A key or paid request failed
 
 - **Start with provider** works in the tab opened by that launcher. Keep the terminal open. A key entered in **Sources → Advanced** belongs to a separate [browser connection](provider.md#choose-from-a-providers-models).
+- For [ImagineArt images and video](provider.md#use-imagineart-for-images-and-video), restart the local helper with `npm start -- --imagineart` and reconnect in its tab. Check the variable name if you set it in your shell. The helper reads `IMAGINE_API_KEY`. The standalone desktop runner uses `IMAGINEART_API_KEY` for its image shortcut.
 - For the advanced Replicate connection or MCP, use the [web helper](api.md#web-helper) started by `npm start`. The standalone model runner on port 8789 serves a different API.
 - If a request times out, fails after submission or is cancelled, check the provider's job history and billing before trying again. A remote job can still finish and incur a charge.
 

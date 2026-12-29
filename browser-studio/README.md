@@ -6,32 +6,11 @@ Plan a storyboard, edit a picture, make a voiceover or cut a movie in your brows
 
 This guide describes the source in this checkout. The public preview and packaged releases may be on an earlier build. The static site does not include GPU time or provider credits. The [setup and privacy guide](docs/access/README.md) covers account limits, cloud handoff, browser profiles and room permissions. **Contact** saves a support draft in the browser. It does not submit a ticket.
 
-## What has run locally
-
-These files came from the studio's own screens on a Mac with an M4 Pro. The timings describe individual runs with the model files available. Download time, hardware and browser support affect your results.
-
-| Task | Saved output | What the check established |
-| --- | --- | --- |
-| Full-size image | [Kettle PNG](docs/local-runs/image.png) · [Run](docs/local-runs/image.json) | Z-Image Turbo produced a native 768 × 768 image in 57.707 seconds. The [Library download](docs/local-runs/image-library.jpg) matched the original bytes. |
-| Reference-guided variations | [Seed 138](docs/controls/image-real/138.png) · [Seed 139](docs/controls/image-real/139.png) · [Run](docs/controls/image-real/evidence.json) | The paired Image editor ran two 512 × 384 variations of the kettle in 72.905 seconds total. It waited for the first result before starting the second. After reload, each download matched its original bytes. |
-| Selected-area AI edit | [Revision](docs/controls/region-real/revision.png) · [Pixel checks](docs/controls/region-real/evidence.json) | The model ran at [512 × 512](docs/controls/region-real/native.png) in 44.211 seconds. The browser restored the 768 × 768 picture with all 351,032 excluded pixels unchanged. |
-| Background removal | [Transparent PNG](apps/web/public/example-cutout.png) · [Run](docs/local-runs/cutout.json) | Quick cutout used U²-NetP in the browser and reopened the result. Fine edges can need manual cleanup. |
-| Pixel art | [16 × 16 PNG](docs/local-runs/sprite.png) · [Run](docs/local-runs/sprite.json) | Mini Pixel Art generated a small sprite. The larger viewer display is a preview. |
-| English speech | [WAV](docs/local-runs/speech.wav) · [Run](docs/local-runs/speech.json) | Kokoro produced 3.925 seconds of mono speech at 24 kHz. |
-| Two-voice dialogue | [WAV](docs/local-runs/dialogue.wav) · [Captions](docs/local-runs/dialogue.srt) · [Run](docs/local-runs/dialogue.json) | Editing the pause reused the existing recordings. |
-| Connected workflow | [Voiceover](docs/local-runs/canvas.wav) · [Run](docs/local-runs/canvas.json) | Canvas ran three steps, including Kokoro speech, level adjustment and short fades. |
-
-The [video export checks](docs/exports/exports.json) use existing footage. The [Wan setup and save tests](docs/clip-setup/review.md) use simulated responses. Native text-to-video generation is still unverified in this checkout. The [control checks](docs/controls/review.md) cover the editors at desktop and phone widths. They cannot establish whether a particular model follows every camera direction, preserves identity or synchronizes lips accurately.
-
-![Homepage with video previews, GPU setup and model choices](../docs/screens/preview/home-1440.jpg)
-
-The [starting point review](docs/starting-points/comparison.md) covers 85 routes. **Plan** and **Review** carry settings into an editor so you can check them before submission. A model name on an introduction page does not install or connect the model.
-
-**Search the screens.** Open [the offline guide](../docs/screens/guide.html) from your checkout to compare desktop and phone views. On the packaged site, open `screen-guide/` to jump straight into a screen.
+[Tool guides](../docs/tools/README.md) · [Provider setup](../docs/provider.md) · [Troubleshooting](../docs/troubleshooting.md)
 
 ## Models and rates
 
-[Compare all models and estimate a batch](https://imagine-art.github.io/OpenHiggsfield/#/rates) or open **Rates** in the studio. ImagineArt makes this software. The page checks [ImagineArt’s public rates](https://platform.imagine.art/docs) and shows the [dated copy](apps/web/src/data/rates.json) if the service is unavailable. You can compare prices without a key. For generation, enter your ImagineArt key only in the desktop launcher.
+[Compare all models and estimate a batch](https://imagine-art.github.io/OpenHiggsfield/#/rates) or open **Rates** in the studio. ImagineArt makes this software. The page opens with a [dated copy](apps/web/src/data/rates.json). Choose **Refresh rates** to check [ImagineArt’s public rates](https://platform.imagine.art/docs). You can compare prices without a key. To use your own key, run `npm start -- --imagineart` and enter it at the private terminal prompt. Open **Sources → Advanced** and connect ImagineArt. The desktop launcher also has a provider shortcut.
 
 <!-- rates:start -->
 Ten lowest ImagineArt rates for one 1K image on 2026-12-29, in US dollars. A dash means no matching public quote was found.
@@ -204,30 +183,6 @@ For [hosted sharing](docs/project-links/README.md), use **Community → Account*
 
 ![Community film selector and controls for exploring and remixing a storyboard](../docs/screens/preview/community-1440.jpg)
 
-## Verification and limits
+## Checks
 
-From `browser-studio/`, run `npm run check` for the build, types, test suites, notices and package boundaries. Run `npm run test:rooms` to check the local collaboration relay. The following commands verify saved evidence and exercise the production UI without starting a model. The browser checks require Chrome. Build first with `npm run build` if needed.
-
-```sh
-node scripts/check-access-start.mjs
-node scripts/check-licensed-assets.mjs
-node scripts/check-access-proof.mjs
-node scripts/check-access-guides.mjs
-node scripts/check-access-articles.mjs
-node scripts/check-starting-points.mjs
-node scripts/check-local-output.mjs image
-node scripts/check-local-output.mjs speech
-node scripts/check-local-output.mjs canvas
-node scripts/check-local-output.mjs sprite
-node scripts/check-controls-native-region.mjs
-node scripts/check-controls-native-variations.mjs
-node scripts/check-controls.mjs
-node scripts/check-controls-region.mjs
-node scripts/check-video-save.mjs
-```
-
-See [clean installation results](docs/access/clean-install.md) for the tested package versions, launcher, project subpath, offline dependencies and warnings. The last command simulates a video runner using existing footage. Paid integrations, live Colab execution, large local image enhancement models, identity training, portrait animation and voice matching need separate validation. Some tools require compatible ComfyUI workflows and additional model files. A listing in the model picker does not establish availability or permission to use it.
-
-See the [studio tools guide](docs/studio-tools.md), [desktop and mobile screenshots](../docs/local-screen-check.md), [workflow checks](../docs/browser-review.md) and [third-party notices](THIRD-PARTY-NOTICES.md). This browser build keeps projects local by default. Public feeds require a separate sharing server. GPU rental and proprietary model access are not bundled.
-
-The studio draws 58 original stills and six silent preview loops with its [procedural 3D renderer](packages/scenes/src/shader.ts). They illustrate the controls. A separate [cutout](docs/subject/review.md) was made from the studio’s product still using U²-NetP. The licence check verifies this derivative and its source separately. See [scene settings and file hashes](docs/preview-media.json). Run `node scripts/render-previews.mjs --check` to verify the shipped files or `node scripts/render-previews.mjs preview-build` to rebuild the examples in a separate directory with Chrome. Encoded bytes can vary across browser versions.
+[Studio checks](../.github/workflows/check.yml) installs the workspace, type checks it, runs the unit tests and builds the app. The browser pass starts the local helper against that build and saves desktop and phone screenshots as a GitHub Actions artifact. See the [contributing guide](../CONTRIBUTING.md) for development commands.

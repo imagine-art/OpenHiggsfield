@@ -2,6 +2,8 @@
 
 OpenHiggsfield can run [pixel art and speech](getting-started.md#try-a-browser-model) in the browser. For larger images and short video, the desktop launcher connects the studio to ComfyUI on the same computer. The launcher includes the web app and its local runner. Install ComfyUI separately and choose which weights to download.
 
+For speech, dubbing and narrated shorts, [install a Python tool](#install-a-python-tool) from the local studio. These tools use their own environments and can run without ComfyUI.
+
 ## Make a first image
 
 If your download lacks the model installer, [build the web app](self-hosting.md#publish-to-a-static-host) and [launch from source](../runtime/README.md#how-the-launcher-works).
@@ -44,6 +46,25 @@ node runtime/server.mjs
 The standalone runner expects ComfyUI at `http://127.0.0.1:8188`. For a custom setup, set `COMFYUI_URL` to its local HTTP address and `COMFYUI_DIR` to the folder containing `models/checkpoints` before starting the runner. The desktop launcher also looks on port 8000.
 
 Open **Sources → Advanced → Find a model for my computer**. Paste the private token from the terminal into **Pairing token**, then select **Check computer**. Pair again after a reload. Anyone with access to the runner and token can start downloads and use configured services. Press Ctrl+C in the terminal to revoke the token.
+
+## Install a Python tool
+
+1. Start the [web helper](api.md#web-helper) with `npm start` in `browser-studio/`. Keep the terminal and the local studio tab open. The desktop runner on port 8789 and the static Docker image do not install Python tools.
+2. Install Git and either **uv** or the Python version listed below with `venv` support. Video tools also need **ffmpeg** and **ffprobe** on your system path. Restart the helper after adding programs.
+3. Open the tool in the local tab. Check free space, memory and any model terms shown there, then select **Install on this computer**. Setup needs an internet connection. You can cancel during setup and try again later.
+4. Once setup finishes, review any upload and charge notices before starting a job. Keep the page open until the result appears. Save a download if the browser has trouble writing to Library.
+
+| Tool | What to open | Python | Extra requirements |
+| --- | --- | --- | --- |
+| MoneyPrinterTurbo | [Narrated short](tools/studios.md#make-a-short) | 3.11 | Bring your own recording and footage for local processing. |
+| AI YouTube Shorts Generator | [Find highlights](tools/studios.md#make-a-short) | 3.11 | OpenAI or Gemini key to rank the transcript. |
+| Chatterbox | [Clone a voice](tools/audio.md#record-with-chatterbox) | 3.11 | Permission to copy the speaker's voice or the built-in narrator. |
+| Masis Dub | [Auto dub](tools/translate.md#dub-in-the-original-voices) | 3.11 | A local chat model in Ollama or LM Studio, or paid translation through OpenAI. |
+| MuseTalk | [Lip sync](tools/lip-sync.md#use-musetalk) | 3.10 | 64-bit Intel or AMD Linux and an NVIDIA GPU with a CUDA 12.4 compatible driver. |
+
+On first setup, the helper creates a separate Python environment and uses Git to fetch only the files each tool needs at the exact GitHub commit in the [module catalog](../browser-studio/apps/runner/src/module-catalog.ts). Dependencies and model files can require additional downloads. The helper reuses the installation on subsequent runs. A change to the pinned version or adapter can require setup again.
+
+The default installation folder is `~/.openhiggsfield/modules`. To use another drive, set `STUDIO_MODULES_DIR` to an absolute path in the helper's shell before startup. Keep the same path on future launches.
 
 ## Use a Colab session
 

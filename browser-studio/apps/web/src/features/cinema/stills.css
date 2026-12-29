@@ -1,0 +1,32 @@
+.film-stills { width:min(100% - 8.3333vw,1320px); margin:auto; padding-bottom:64px }
+.film-stills > nav, .film-stills > nav a { display:flex; align-items:center; gap:8px }
+.film-stills > nav { height:52px; gap:24px; font-size:13px }
+.film-stills > nav a:first-child { margin-inline-end:auto; font-weight:600 }
+.film-stills > nav a:hover { color:var(--lime) }
+.still-intro { display:grid; place-items:center; min-height:clamp(560px,calc(100dvh - 112px),848px); border-radius:24px; text-align:center; background:linear-gradient(#03060e36,#03060e96 48%,#03060ebd) center/cover; padding:28px }
+.still-intro h1 { font-size:64px; line-height:1.06; margin:12px 0 }
+.still-intro small { letter-spacing:.2em; font-weight:700 }
+.still-intro p { max-width:430px; margin:0 auto 24px; line-height:1.5 }
+.still-studies, .still-results { margin-top:36px }
+.still-studies h2, .still-results h2 { font-size:21px; margin-bottom:16px }
+.still-studies > div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.still-studies img { width:100%; aspect-ratio:2/1; object-fit:cover; display:block; margin-bottom:9px; border-radius:14px }
+.still-studies button:hover { color:var(--lime) }
+.still-editor { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,380px); gap:28px; align-items:center; padding:24px; background:var(--raised); border-radius:16px }
+.still-view, .still-preview { display:grid; justify-items:center; align-items:center; gap:12px; min-width:0; width:100% }
+.still-view img { max-height:68dvh; width:100%; object-fit:contain; border-radius:8px }
+.still-editor fieldset { border:0; margin:0; padding:0; min-width:0 }
+.still-editor select { width:120px }
+.still-editor .chip { max-width:100% }
+.still-editor small { color:var(--dim); line-height:1.5 }
+@media(max-width:800px) {
+  .film-stills { width:100% }
+  .film-stills > nav { padding-inline:12px; font-size:12px; gap:10px }
+  .still-intro { min-height:532px; border-radius:0 }
+  .still-intro h1 { font-size:28px; line-height:1.08 }
+  .still-studies,.still-results { margin:24px 14px }
+  .still-studies > div { display:flex; overflow:auto; gap:12px; padding:2px }
+  .still-studies button { flex:0 0 68% }
+  .still-editor { grid-template-columns:minmax(0,1fr); padding:14px; border-radius:0 }
+  .still-view img { max-height:38dvh }
+}

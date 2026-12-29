@@ -32,3 +32,26 @@ it('keeps complete takes through retry, edits and episode reorders, and invalida
   const scene = restored.episodes[1]!.scenes[1]!;
   expect(await selected(restored,scene)!.file.text()).toBe('two');
 });
+
+it('reopens the selected scene, draft text and undo history with the original media', async()=>{
+  const {openProjects,saveProject,listProjects}=await import('./workspace.tsx');
+  const base=begin(false);
+  const episode=base.episodes[1]!;
+  const scene=episode.scenes[0]!;
+  const media={id:'blue-boat',blob:new Blob(['blue picture']),name:'boat'};
+  const selectedScene=replaceScene(base,episode,scene,{backdrop:media,recording:media});
+  const present={...selectedScene,title:'Harbour',draft:'An unfinished script',view:{episode:1,scene:0,tab:'scene' as const}};
+  await saveProject('test','one',{present,past:[base],future:[]});
+  await saveProject('test','two',{present:{...base,title:'River'},past:[],future:[]});
+  expect((await listProjects('test')).map(show=>show.title)).toEqual(['Harbour','River']);
+  expect((await openProjects('test')).active).toBe('two');
+  const {history}=await openProjects<typeof base>('test','one');
+  expect(history!.present.view).toEqual(present.view);
+  expect(history!.present.draft).toBe(present.draft);
+  expect(history!.past[0]!.title).toBe(base.title);
+  expect(await history!.present.episodes[1]!.scenes[0]!.backdrop!.blob.text()).toBe('blue picture');
+  expect(signature(base,scene)).not.toBe(signature(base,{...scene,backdrop:media}));
+  expect(signature(base,scene)).toBe(signature(base,{...scene,recording:media}));
+  expect(signature(base,{...scene,prop:{...media,x:10,y:20,size:30}}))
+    .not.toBe(signature(base,{...scene,prop:{...media,x:11,y:20,size:30}}));
+});

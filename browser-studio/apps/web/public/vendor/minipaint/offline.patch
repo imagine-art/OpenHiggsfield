@@ -1,0 +1,78 @@
+# Apply to the upstream release when updating. The studio serves the result directly.
+from pathlib import Path
+import re
+import sys
+
+source = Path(sys.argv[1])
+code = (source / "dist/bundle.js").read_text()
+
+def replace(pattern, replacement):
+    global code
+    code, count = re.subn(pattern, lambda match: replacement, code)
+    if not count:
+        raise ValueError("Upstream changed at " + pattern)
+
+# Remove the GPL-licensed notification library and its full CSS module.
+replace(r'6055\(e,t\){.*?(?=,5930\(e,t,n\))', '6055(e){e.exports=window.studioNotices}')
+replace(r'(?<=,)780\(e,t,n\){.*?(?=,1306\(e,t,n\))', '780(e,t,n){n.d(t,["A",0,[]])}')
+notices = (source / 'dist/bundle.js.LICENSE.txt').read_text()
+Path('assets/bundle.js.LICENSE.txt').write_text(re.sub(r'/\*! alertifyjs .*?\*/\n\n', '', notices))
+
+# Exclude external services from the menu, tool search, settings and toolbar.
+replace(r'r.pixabay_key=.*?,r.layers=', 'r.safe_search_can_be_disabled=!1,r.layers=')
+replace(r'{name:"Open URL",[^}]+},', '')
+replace(r'{name:"Search Images",[^}]+},', '')
+replace(r'{name:"media",title:"Search Images".*?}},', '')
+replace(r'{name:"Subject",target:"image/remove_background.select_subject"},', '')
+replace(r'{name:"Remove Background",[^}]+},{divider:!0},', '')
+replace(r'{name:"AI Upscale",[^}]+},', '')
+replace(r',method:{value:"AI",values:\["AI","Classic"\]}', '')
+replace(r'{name:"External",children:\[.*?\]},', '')
+replace(r',{name:"Open Sample Image".*?target:"help/about.about"}', '')
+replace(r'html:.<a href="https://www.google.com/maps.*?\+"</a>"', 'html:A')
+replace(r' - miniPaint"', ' - OpenHiggsfield"')
+replace(r'Image data with multi-layers. Can be opened using miniPaint - https://github.com/viliusle/miniPaint', 'OpenHiggsfield layered image')
+# Remove the compiled network modules too. Keep the existing local fill path.
+for key, number, following in [
+    ('help/about',6042,1788), ('image/remove_background',1560,6853),
+    ('image/upscale',7424,3643), ('media',5297,6048),
+]:
+    replace(re.escape('"./' + key + '.js":' + str(number) + ','), '')
+    replace(r'(?<=,)%d\(e,t,n\){.*?,(?=%d\(e,t,n\))' % (number, following), '')
+replace(r'var s="AI"==this.getParams\(\).method.value.*?(?=}async with_progress\()', 'return this.with_progress(e=>(0,o.zW)(r,t,e))')
+replace(r'l=n\(4458\),h=n\(5927\),', '')
+replace(r'(?<=,)4458\(e,t,n\){.*?,(?=6665\(e,t,n\))', '')
+replace(r',this.maybe_file_open_url_handler\(\)', '')
+replace(r'maybe_file_open_url_handler\(\){.*?(?=get_url_file_name\(e\){)',
+        'file_open_url_handler(){c().error("Drop an image file instead of a link.")}')
+# Use the local font and system fallbacks even for imported text.
+replace(r'r.FONTS=\[.*?\]', 'r.FONTS=["Inter","Arial","Courier","Impact","Helvetica","Monospace","Tahoma","Times New Roman","Verdana"]')
+replace(r'"\[Add Font...\]",', '')
+replace(r'function W\({family:e,variants:t},n\){.*?}function q\(', 'function W({family:e},n){N.set(e,!0),n&&requestAnimationFrame(n)}function q(')
+replace(r'class J{constructor\(\){this.POP=new c.A,this.GUI_tools=new l.A,this.popup=null,this.fontsPerPage=8.*?(?=class \$ extends a.A)', '')
+replace(r'case"font":t.includes\("\.\.\."\).*?\(new J\).show\(\)\):', 'case"font":')
+replace(r'var j=n\(5371\),D=n.n\(j\),O=', 'var O=')
+replace(r'(?<=,)5371\(e,t,n\){.*?,(?=2912\(e,t,n\))', '')
+# Allow the stock popup controls to work without inline script permissions.
+replace(r'onclick="POP.onChangeEvent\(\);"', 'data-pop-click')
+replace(r'onchange="POP.onChangeEvent\(\);"', 'data-pop-change')
+replace(r'oninput="document.getElementById\(.*?POP.preview_handler\(\);"', """data-pop-range="pv'+n+'" """)
+Path('assets/bundle.js').write_text(code)
+
+# Retain the menu, mobile controls, panels and canvases of the embedded workspace.
+body = (source / 'index.html').read_text().split('<div class="wrapper">', 1)[1]
+body = re.sub(r'<a class="logo".*?</a>', '', body)
+head = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenHiggsfield · Edit layers</title>
+  <script src="./popup.js"></script>
+  <script src="./assets/bundle.js"></script>
+  <link rel="stylesheet" href="./studio.css">
+</head>
+<body class="theme-dark">
+  <div class="wrapper">"""
+Path("index.html").write_text(head + body)

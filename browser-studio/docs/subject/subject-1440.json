@@ -33,5 +33,8 @@
   "opaque": 57247,
   "sha256": "37f7c8b57a1e62f65d4aeda48c1aa4fe44b07148e78c512b05c26820db2c0605",
   "exactExample": true,
-  "checksModel": false
+  "checksModel": false,
+  "previewBackgrounds": 3,
+  "related": 4,
+  "faq": true
 }

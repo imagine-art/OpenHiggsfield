@@ -1,0 +1,47 @@
+// Use a real two-scene upload, then compare both sides of the cut after export.
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { checkBrowser, root } from './check-browser.mjs';
+import { delta, exportMovie, frame, preview } from './editor-output.mjs';
+
+await checkBrowser(async context => {
+  const { page, goto, button, capture } = context;
+  await goto('#/editing-room');
+  const clips = page.locator('.track-picture .clip-video');
+  const name = 'Evening route';
+  await page.getByLabel('Name', {exact:true}).fill(name);
+  await button('Add clips').click();
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root, 'docs/animatic/last-bend.mp4'));
+  await clips.first().click();
+  const first = await preview(page, p => p.chroma > 10);
+  await button('Find cuts').click();
+  await button('Split at 1 cut').waitFor({timeout: 45000});
+  await button('4.000 s').click();
+  await button('Split at 1 cut').click();
+  assert.equal(await clips.count(), 2);
+  await button('Undo').click();
+  assert.equal(await clips.count(), 1);
+  await button('Redo').click();
+  assert.equal(await clips.count(), 2);
+  await clips.last().click();
+  const timelineZoom = page.locator('.edit-bar').getByRole('slider', {name:'Zoom',exact:true});
+  const cropZoom = page.locator('.framing-controls').getByRole('slider', {name:'Zoom',exact:true});
+  await timelineZoom.fill('82');
+  const unedited = await preview(page, p => p.chroma > 10 && delta(first, p) > 10);
+  await page.getByRole('tab', {name:'Fill',exact:true}).click();
+  await cropZoom.fill('210');
+  const second = await preview(page, p => delta(unedited,p) > 3);
+  await button('Save edit').click();
+  await page.locator('.moment-pending').waitFor({state:'hidden'});
+  await page.reload();
+  await clips.last().waitFor();
+  assert.equal(await clips.last().getAttribute('data-on'), 'true');
+  assert.equal(await timelineZoom.inputValue(), '82');
+  assert.equal(await cropZoom.inputValue(), '210');
+  assert.equal(await page.getByRole('slider', {name:'Playhead'}).getAttribute('aria-valuenow'), '4');
+  await preview(page, p => delta(second,p) < 1);
+  await capture('editing-room-resume');
+  const {video} = await exportMovie(context,name,6,true,0);
+  assert.ok(delta(first,await video.evaluate(frame,.5)) < 5);
+  assert.ok(delta(second,await video.evaluate(frame,4.5)) < 5);
+});

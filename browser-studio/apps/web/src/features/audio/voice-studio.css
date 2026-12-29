@@ -1,0 +1,14 @@
+.voice-desk .talk-grid fieldset{grid-template-columns:minmax(0,1fr);margin:0;padding:0}
+.voice-desk :is(audio,video,canvas,.slot,textarea){width:100%;min-width:0}
+.voice-desk textarea{resize:vertical;background:#232427;border:1px solid #ffffff15;border-radius:10px;padding:10px;font:inherit;color:inherit}
+.voice-desk .slot-media .row{max-width:100%;padding-inline:10px}
+.voice-desk :is(p,summary,small){line-height:1.55;overflow-wrap:anywhere}
+.voice-desk summary{cursor:pointer}
+.voice-desk .voice-permission{display:flex;align-items:flex-start;gap:10px;line-height:1.45}
+.voice-desk .voice-permission input{width:auto;margin-top:.35em;accent-color:var(--lime)}
+.voice-time{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.voice-setup{overflow-wrap:anywhere;font-size:13px}
+.voice-setup p{margin-block:10px}
+.voice-setup a{color:var(--lime);text-decoration:underline}
+.voice-desk .btn.voice-line{white-space:normal;height:auto;text-align:left;justify-content:flex-start;padding:12px}
+.voice-desk .talk-time :is(video,canvas){border-radius:14px}

@@ -35,3 +35,12 @@
   .image-results { flex:1 }
   .dock-place { position:sticky; margin-top:16px; bottom:8px; padding-bottom:8px }
 }
+
+.image-variations ol { display:grid; gap:4px; padding:0; list-style:none }
+.image-variations ol .cut { flex:1; min-width:0 }
+.image-variations [aria-label="Planned seeds"] { overflow-wrap:anywhere }
+.image-variations .icon-btn:disabled { opacity:.32 }
+.variation-choice { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px }
+.variation-choice img { width:48px; height:48px; object-fit:contain; border-radius:6px; flex-shrink:0 }
+.variation-choice .menu-item { min-width:0; width:100% }
+@media(max-width:520px) { .variation-choice { grid-template-columns:minmax(0,1fr) } }

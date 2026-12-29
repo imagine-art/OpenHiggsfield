@@ -9,7 +9,7 @@ export const imageTools = [
 ] as const;
 export const videoTools = [
   ['Plan the first and last frames','Start with two pictures. Use a model that accepts both frames, then describe the action between them.','start-end','night-crossing','apps/start-end'],
-  ['Change the look of a clip','Bring in a shot you already own. Describe a new setting, light or texture and choose an editor that accepts video.','video-scene','video-restyle','ai/video/edit'],
+  ['Change the look of a clip','Bring in a shot you already own. Describe a new setting, light or texture and choose an editor that accepts video.','video-scene','video-restyle','video/edit'],
   ['Work from a performance','Pair an authorised portrait with a recording. Recreate uses the movement in the clip to guide the new take.','video-face','headshot','ai/video/recreate']
 ] as const;
 export const lessons = [

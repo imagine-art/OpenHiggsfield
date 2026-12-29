@@ -17,3 +17,5 @@
  .reframe-page aside { gap:12px; padding:14px }
  .reframe-page h1 { font-size:24px }
 }
+.reframe-page fieldset { min-width:0; padding:0; border:0 }
+.reframe-stage .reframe-result { width:100%; height:100%; min-height:0; object-fit:contain }

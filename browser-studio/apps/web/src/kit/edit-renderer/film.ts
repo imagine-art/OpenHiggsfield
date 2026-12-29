@@ -1,17 +1,19 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
 import { EffectPass } from './effects.ts';
 import { paintFramed } from '../framing.tsx';
-import { asset, clipAt, clipVolume, type Clip, type Edit, type TransitionKind } from '@openhiggsfield/studio-core';
+import { asset, clipAt, clipVolume, momentAt, momentClip, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
+const playerKey = (clip: Clip) => clip.id + '/' + clip.assetId;
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
   exporting = false;
   layer?: HTMLCanvasElement; frame = 0;
   effects?: EffectPass;
   warn?: (message: string) => void;
-  private videos = new Map<string, Promise<HTMLVideoElement | undefined>>(); private sounds = new Map<string, Promise<HTMLAudioElement | undefined>>(); private images = new Map<string, Promise<ImageBitmap | undefined>>(); private urls: string[] = [];
-  private async link(id: string) { const blob = await asset(id); if (!blob) return undefined; const url = URL.createObjectURL(blob); this.urls.push(url); return url; }
+  private videos = new Map<string, Promise<HTMLVideoElement | undefined>>(); private sounds = new Map<string, Promise<HTMLAudioElement | undefined>>(); private images = new Map<string, Promise<ImageBitmap | undefined>>();
+  private async link(id: string) { const blob = await asset(id); return blob && URL.createObjectURL(blob); }
   video(c: Clip) {
-    let video = this.videos.get(c.id);
+    const key = playerKey(c);
+    let video = this.videos.get(key);
     if (!video) {
       video = this.link(c.assetId).then(url => {
         if (!url) return undefined;
@@ -22,6 +24,7 @@ export class Pictures {
           const done = (ok: boolean) => {
             clearTimeout(timer);
             el.onloadeddata = el.onerror = null;
+            if (!ok) { URL.revokeObjectURL(url); el.removeAttribute('src'); el.load(); }
             resolve(ok ? el : undefined);
           };
           const timer = setTimeout(() => done(false), 15000);
@@ -30,34 +33,94 @@ export class Pictures {
           el.src = url;
         });
       });
-      this.videos.set(c.id, video);
+      this.videos.set(key, video);
     }
     return video;
   }
-  image(c: Clip) { let i = this.images.get(c.assetId); if (!i) { i = asset(c.assetId).then((b) => (b ? createImageBitmap(b).catch(() => undefined) : undefined)); this.images.set(c.assetId, i); } return i; }
-  private sound(c: Clip) { let s = this.sounds.get(c.id); if (!s) { s = this.link(c.assetId).then((url) => { if (!url) return undefined; const el = new Audio(url); el.preload = 'auto'; return el; }); this.sounds.set(c.id, s); } return s; }
-  /** Keeps players in step while the film runs. */
-  play(e: Edit, t: number, mixedSounds = false) {
-    const follow = (p: Promise<HTMLMediaElement | undefined>, c: Clip, volume = c.volume) => void p.then((el) => { if (!el) return; const inside = t >= c.start && t < c.start + c.length; if (!inside) { if (!el.paused) el.pause(); return; } el.volume = volume; const want = c.from + t - c.start; if (Math.abs(el.currentTime - want) > (el.paused ? 0.02 : 0.3)) el.currentTime = want; if (el.paused) void el.play().catch(() => {}); });
-    for (const [i, c] of e.clips.entries()) if (c.kind === 'video' && t > c.start - 1.5 && t < c.start + c.length + 0.5) follow(this.video(c), c, clipVolume(e, i, t)); if (!mixedSounds) for (const c of e.sounds) follow(this.sound(c), c);
+  image(c: Clip) {
+    let picture = this.images.get(c.assetId);
+    if (!picture) {
+      picture = asset(c.assetId).then(async file => {
+        if (!file) return;
+        try { return await createImageBitmap(file); }
+        catch { throw Error('Replace the unreadable picture ' + c.name + ' with a PNG or JPEG.'); }
+      });
+      this.images.set(c.assetId, picture);
+    }
+    return picture;
   }
-  async pauseAll() { for (const p of [...this.videos.values(), ...this.sounds.values()]) (await p)?.pause(); }
+  private sound(c: Clip) { const key = playerKey(c); let s = this.sounds.get(key); if (!s) { s = this.link(c.assetId).then((url) => { if (!url) return undefined; const el = new Audio(url); el.preload = 'auto'; return el; }); this.sounds.set(key, s); } return s; }
+  /** Release decoders behind the playhead, including those still loading during a jump. */
+  retain(edit?: Edit, t = 0) {
+    const keep = new Set<string>();
+    const nearby = (clip: Clip) => {
+      if (t >= clip.start - 1.6 && t <= clip.start + clip.length + .6)
+        keep.add(clip.kind === 'image' ? clip.assetId : playerKey(clip));
+    };
+    edit?.clips.forEach(nearby);
+    edit?.sounds.forEach(nearby);
+    edit?.moments?.forEach(m => { const clip = momentClip(m); if (clip) nearby(clip); });
+    for (const players of [this.videos, this.sounds]) for (const [key, pending] of players) {
+      if (keep.has(key)) continue;
+      players.delete(key);
+      void pending.then(player => {
+        if (!player) return;
+        player.pause();
+        URL.revokeObjectURL(player.src);
+        player.removeAttribute('src');
+        player.load();
+      });
+    }
+    for (const [key, pending] of this.images) if (!keep.has(key)) {
+      this.images.delete(key);
+      void pending.then(bitmap => bitmap?.close(), () => {});
+    }
+  }
+  private generation = 0;
+  /** Ignore late media callbacks from a previous seek, edit or stopped preview. */
+  play(e: Edit, t: number, mixedSounds = false, fail?: (reason: string) => void) {
+    const generation = this.generation;
+    const follow = (p: Promise<HTMLMediaElement | undefined>, c: Clip, volume = c.volume) => {
+      void p.then(el => {
+        if (generation !== this.generation) return;
+        const inside = t >= c.start && t < c.start + c.length;
+        if (!inside) { if (el && !el.paused) el.pause(); return; }
+        if (!el) throw Error('Missing media');
+        el.volume = volume;
+        const want = c.from + t - c.start;
+        if (Math.abs(el.currentTime - want) > (el.paused ? .02 : .3)) el.currentTime = want;
+        if (el.paused) return el.play();
+      }).catch(error => {
+        if (generation !== this.generation || error?.name === 'AbortError') return;
+        const message = error?.name === 'NotAllowedError'
+          ? 'Playback was blocked. Allow sound in this browser and press Play again.'
+          : 'Could not play ' + c.name + '. Replace the file and try again.';
+        (fail ?? this.warn)?.(message);
+      });
+    };
+    const near = (c: Clip) => t > c.start - 1.5 && t < c.start + c.length + .5;
+    for (const [i, c] of e.clips.entries()) if (c.kind === 'video' && near(c)) follow(this.video(c), c, clipVolume(e, i, t));
+    for (const m of e.moments ?? []) {
+      const c = momentClip(m);
+      if (c && near(c)) follow(this.video(c).then(v => { if (v) v.muted = true; return v; }), c);
+    }
+    if (!mixedSounds) for (const c of e.sounds) if (near(c)) follow(this.sound(c), c);
+  }
+  async pauseAll() {
+    this.generation++;
+    await Promise.allSettled([...this.videos.values(), ...this.sounds.values()].map(async player => (await player)?.pause()));
+  }
   dispose() {
     this.frame++;
     this.effects?.dispose();
     this.effects = undefined;
     void this.pauseAll();
-    for (const u of this.urls) URL.revokeObjectURL(u);
-    for (const image of this.images.values()) void image.then(bitmap => bitmap?.close());
-    this.urls = [];
-    this.videos.clear();
-    this.sounds.clear();
-    this.images.clear();
+    this.retain();
   }
 }
 const seekTo = (v: HTMLVideoElement, t: number) => new Promise<boolean>(resolve => {
-  const time = Math.min(t, Math.max(0, v.duration - 0.03));
-  if (!v.seeking && Math.abs(v.currentTime - time) < 0.012 && v.readyState >= 2) return resolve(true);
+  const time = Math.min(t, Math.max(0, v.duration - 0.001));
+  if (!v.seeking && Math.abs(v.currentTime - time) < 0.0001 && v.readyState >= 2) return resolve(true);
   function done(ok: boolean) {
     clearTimeout(timer);
     v.removeEventListener('seeked', seeked);
@@ -87,12 +150,50 @@ async function picture(c: Clip | undefined, t: number, pictures: Pictures, exact
   } else if (c) {
     const image = await pictures.image(c); if (image) { source = image; w = image.width; h = image.height; }
   }
-  if (c && pictures.exporting && (!source || !w || !h)) throw Error('Replace the missing or unreadable clip ' + c.name + ' before exporting.');
+  if (c && (!source || !w || !h)) throw Error('Replace the missing or unreadable clip ' + c.name + ' and retry.');
   return (g) => {
     const { width: W, height: H } = g.canvas; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     if (!source || !w) return;
     paintFramed(g, source, w, h, c?.framing, c ? c.from + t - c.start : 0);
   };
+}
+/** Baked edits are independent silent layers between live effects. */
+async function paintMoments(g: Context, moments: Moment[], t: number, pictures: Pictures, frame: number, exact: boolean) {
+  const { width, height } = g.canvas;
+  let group: Moment[] = [];
+  const flush = async () => {
+    if (!group.length) return;
+    const effects = pictures.effects ??= new EffectPass();
+    try {
+      await effects.prepare();
+      if (frame === pictures.frame) effects.paint(g, group, t);
+    } catch { throw new Error('Moment effects need WebGL. Enable graphics acceleration or remove the effects to export.'); }
+    group = [];
+  };
+  for (const m of moments) {
+    const step = momentAt(m, t);
+    if (!step?.power) continue;
+    const layer = momentClip(m);
+    if (!layer) { group.push(m); continue; }
+    await flush();
+    if (frame !== pictures.frame) return;
+    const player = await pictures.video(layer);
+    if (frame !== pictures.frame) return;
+    if (!player || (exact && !await seekTo(player, layer.from + t - layer.start)))
+      throw new Error('This rendered section could not be read. Reopen the edit or remove the section.');
+    if (frame !== pictures.frame) return;
+    g.save();
+    const box = m.render?.box;
+    if (box) {
+      g.beginPath();
+      g.rect(box.left * width, box.top * height, box.width * width, box.height * height);
+      g.clip();
+    }
+    g.globalAlpha = step.power;
+    g.drawImage(player, 0, 0, width, height);
+    g.restore();
+  }
+  await flush();
 }
 function blend(g: Context, pictures: Pictures, a: Paint, b: Paint, kind: TransitionKind, p: number) {
   const { width: w, height: h } = g.canvas;
@@ -154,6 +255,7 @@ function drawCaptions(g: Context, e: Edit, t: number) {
 /** Draws one moment. Both players seek to their own source time before a frame is exported. */
 export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, pictures: Pictures, exact: boolean, original = false): Promise<void> {
   const frame = ++pictures.frame; const g = canvas.getContext('2d')!; const { width: W, height: H } = canvas;
+  pictures.retain(e, t);
   const last = e.clips.at(-1); const c = clipAt(e, t) ?? (last && Math.abs(t - last.start - last.length) < 0.001 ? last : undefined);
   const next = c?.transition && e.clips[e.clips.indexOf(c) + 1];
   const incoming = next && t >= next.start ? next : undefined;
@@ -162,29 +264,42 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
   if (c?.transition && incoming) blend(g, pictures, a, b, c.transition.kind, Math.min(1, (t - incoming.start) / c.transition.length));
   else a(g);
   if (c && !original && e.moments?.some(m => t >= m.start && t < m.start + m.length)) {
-    const effects = pictures.effects ??= new EffectPass();
     try {
-      await effects.prepare();
+      await paintMoments(g, e.moments, t, pictures, frame, exact);
       if (frame !== pictures.frame) return;
-      effects.paint(g, e.moments, t);
       pictures.warn?.('');
-    } catch {
-      const message = 'Moment effects need WebGL. Enable graphics acceleration or remove the effects to export.';
-      if (!pictures.warn) throw new Error(message);
-      pictures.warn(message);
+    } catch (error) {
+      if (frame !== pictures.frame) return;
+      if (!pictures.warn) throw error;
+      pictures.warn((error as Error).message);
     }
   }
   const captions = drawCaptions(g, e, t);
   for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => { const out: string[] = []; let now = ''; for (const word of line.split(' ')) { const next = now ? `${now} ${word}` : word; if (now && g.measureText(next).width > W * 0.86) { out.push(now); now = word; } else now = next; } return [...out, now]; }); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }
 /** Puts the sound of clips and the sound track into one recording. */
-export async function mixSound(e: Edit, seconds: number, speech = false): Promise<AudioBuffer | null> {
+export async function mixSound(e: Edit, seconds: number, speech = false, signal?: AbortSignal): Promise<AudioBuffer | null> {
   const heard = [...e.clips.filter((c) => c.kind === 'video'), ...e.sounds].filter((c) => c.volume > 0 && c.length > 0 && c.start < seconds);
   if (!heard.length) return null;
   const rate = speech ? 16000 : 48000; const mix = new OfflineAudioContext(speech ? 1 : 2, Math.ceil(seconds * rate), rate);
   let any = false; const files = new Map<string, AudioBuffer | null>();
   for (const c of heard) {
-    if (!files.has(c.assetId)) { const blob = await asset(c.assetId); files.set(c.assetId, blob ? await mix.decodeAudioData(await blob.arrayBuffer()).catch(() => null) : null); }
+    signal?.throwIfAborted();
+    if (!files.has(c.assetId)) {
+      const blob = await asset(c.assetId);
+      if (!blob) throw Error('An original file is missing. Add ' + c.name + ' again.');
+      const input = c.kind === 'video' ? await (await import('@openhiggsfield/on-device')).audioForMix(blob, signal)
+        : { bytes: await blob.arrayBuffer(), required: true };
+      signal?.throwIfAborted();
+      let track: AudioBuffer | null = null;
+      if (input) {
+        // decodeAudioData can detach the input. Read the track table first.
+        const required = input.required || (await import('@openhiggsfield/on-device')).readCadence(input.bytes)?.audio !== false;
+        try { track = await mix.decodeAudioData(input.bytes); }
+        catch { if (required) throw Error('Could not read the sound in ' + c.name + '. Replace it or mute it.'); }
+      }
+      files.set(c.assetId, track);
+    }
     const buffer = files.get(c.assetId);
     if (!buffer && c.kind === 'audio') throw new Error('A sound file could not be read. Replace it or mute it.');
     if (!buffer || c.from >= buffer.duration) continue;

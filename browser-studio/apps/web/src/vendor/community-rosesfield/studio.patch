@@ -1,0 +1,188 @@
+--- a/explore-sections.tsx
++++ b/explore-sections.tsx
+@@ -1,2 +1,7 @@
+ import { type ReactElement, type ReactNode, useRef, useState } from "react"
++import { useInView } from "./use-in-view.ts"
++import { MediaFeed } from "./media-feed.tsx"
++
++type VisualEntry = { group: string; card: ReactElement }
++
+ export function Reveal({ children }: { children: ReactNode }): ReactElement {
+@@ -16,3 +21,2 @@
+       data-arrival={isShown ? "shown" : "waiting"}
+-      className={cn("w-full", motion.enter)}
+     >
+@@ -29,3 +33,3 @@
+       .slice(Math.max(0, at - sourceGap + 1), at + sourceGap - 1)
+-      .map((entry) => exampleGroupOf(entry.run.id))
++      .map((entry) => entry.group)
+   )
+@@ -34,3 +38,3 @@
+ function placeApart(placed: VisualEntry[], entry: VisualEntry): boolean {
+-  const group = exampleGroupOf(entry.run.id)
++  const group = entry.group
+   for (let at = placed.length; at >= 0; at -= 1) {
+@@ -49,3 +53,3 @@
+     const near = groupsAround(placed, placed.length)
+-    if (near.has(exampleGroupOf(entry.run.id))) {
++    if (near.has(entry.group)) {
+       deferred.push(entry)
+@@ -63,7 +67,5 @@
+ 
+-export function feedExamples(entries: readonly VisualEntry[]): VisualEntry[] {
+-  return spreadSources(entries.filter((entry) => isFeedExample(entry.run.id)))
+-}
+-
+-type SizedFeedProps = ResultActions & {
++type SizedFeedProps = {
++  label: string
++  header: ReactNode
+   entries: readonly VisualEntry[]
+@@ -75,6 +77,6 @@
+   cellWidth,
+-  ...actions
++  label,
++  header,
+ }: SizedFeedProps): ReactNode {
+-  const isRegular = useIsRegularWindow()
+-  const examples = feedExamples(entries)
++  const examples = spreadSources(entries)
+   if (examples.length === 0) {
+@@ -85,16 +87,7 @@
+       <MediaFeed
+-        label={t("explore.showcase.title")}
+-        isClipped={isRegular}
++        label={label}
+         {...(cellWidth === undefined ? {} : { cellWidth })}
+-        header={<SectionHeader title={t("explore.showcase.title")} />}
++        header={header}
+       >
+-        {examples.map((entry) => (
+-          <ResultCard
+-            key={entry.key}
+-            entry={entry}
+-            aspect={entry.aspect}
+-            onOpen={actions.onOpen}
+-            onMore={actions.onMore}
+-          />
+-        ))}
++        {examples.map((entry) => entry.card)}
+       </MediaFeed>
+--- a/explore-view.ts
++++ b/explore-view.ts
+@@ -1,2 +1,2 @@
+-import { tileGap, tileStepOf } from "@/pieces/view/tile-scale"
++import { tileGap, tileStepOf } from "./tile-scale.ts"
+ 
+--- a/media-feed.tsx
++++ b/media-feed.tsx
+@@ -5,10 +5,7 @@
+   SizedStacks,
+-} from "@rosesfield/ui/components/media-feed-stacks"
+-import { ArrivalIndex } from "@rosesfield/ui/components/media-tile"
+-import type { MediaFeedLayout } from "@rosesfield/ui/contracts/media-feed.generated"
+-import { edgeMaskOf, useScrollEnds } from "@rosesfield/ui/hooks/use-scroll-ends"
+-import { cn } from "@rosesfield/ui/lib/cn"
+-import { prefersReducedMotion } from "@rosesfield/ui/motion"
++} from "./media-feed-stacks.tsx"
++import type { MediaFeedLayout } from "./media-feed.generated.ts"
++import { edgeMaskOf, useScrollEnds } from "./use-scroll-ends.ts"
++import { IconButton } from "@openhiggsfield/ui"
+ import {
+-  ArrowUpRightIcon,
+   ChevronLeftIcon,
+@@ -18,3 +15,2 @@
+   Children,
+-  type ComponentProps,
+   type ReactElement,
+@@ -33,4 +29,2 @@
+ 
+-const rowThirds = "*:w-[calc((100%-var(--spacing-s2)*3)/3.4)]"
+-
+ function FeedRow({
+@@ -53,3 +47,3 @@
+       left: direction * step,
+-      behavior: prefersReducedMotion() ? "auto" : "smooth",
++      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+     })
+@@ -64,7 +58,2 @@
+         style={edgeMaskOf(ends, rowFade)}
+-        className={cn(
+-          "flex snap-x gap-s2 overflow-x-auto [scrollbar-width:none] *:shrink-0 *:snap-start",
+-          cellWidth === undefined ? rowThirds : "",
+-          interaction.ringRoomBlock
+-        )}
+       >
+@@ -78,3 +67,3 @@
+           >
+-            <ArrivalIndex value={place}>{item}</ArrivalIndex>
++            {item}
+           </div>
+@@ -116,9 +105,5 @@
+       data-slot={end === "start" ? "media-feed-previous" : "media-feed-next"}
+-      className={cn(
+-        "absolute top-1/2 z-20 hidden -translate-y-1/2 @regular:flex",
+-        end === "start" ? "start-s2" : "end-s2",
+-        isShown ? "" : "pointer-events-none invisible"
+-      )}
++      hidden={!isShown}
+     >
+-      <IconButton label={label} tone="glass" onClick={onPress}>
++      <IconButton label={label} onClick={onPress}>
+         {end === "start" ? (
+@@ -192,3 +177,3 @@
+       data-content={content}
+-      className={cn("@container flex w-full flex-col", className)}
++      className={className}
+     >
+@@ -201,9 +186,3 @@
+         data-slot="media-feed-window"
+-        className={cn(
+-          "relative",
+-          interaction.ringRoom,
+-          isWindowed
+-            ? "max-h-[calc(var(--spacing-feed-window)+var(--spacing-focus-ring)*4)] overflow-hidden"
+-            : ""
+-        )}
++        data-windowed={isWindowed ? "" : undefined}
+       >
+@@ -235,3 +214,3 @@
+ 
+-export type { MediaFeedContent, MediaFeedProps, RowLabels, ViewAllProps }
+-export { FeedStacks, feedColumnsOf, MediaFeed, packStacks, ViewAll }
++export type { MediaFeedContent, MediaFeedProps, RowLabels }
++export { FeedStacks, feedColumnsOf, MediaFeed, packStacks }
+--- a/media-feed-stacks.tsx
++++ b/media-feed-stacks.tsx
+@@ -1,7 +1,3 @@
++type MediaAspect = { width: number; height: number }
+ import {
+-  ArrivalIndex,
+-  type MediaAspect,
+-} from "@rosesfield/ui/components/media-tile"
+-import { cn } from "@rosesfield/ui/lib/cn"
+-import {
+   Children,
+@@ -199,3 +195,3 @@
+         >
+-          <ArrivalIndex value={place}>{items[place]}</ArrivalIndex>
++          {items[place]}
+         </div>
+@@ -236,6 +232,2 @@
+           data-slot="media-feed-stack"
+-          className={cn(
+-            "flex min-w-0 flex-col gap-s2",
+-            columns.fills ? "flex-1" : "shrink-0"
+-          )}
+           style={columns.fills ? undefined : { width: cellWidth }}
+@@ -264,3 +256,3 @@
+       data-stacks={form}
+-      className={cn("gap-s2 @regular:grid @regular:items-start", grid)}
++      className={grid}
+     >
+--- a/tile-scale.ts
++++ b/tile-scale.ts
+@@ -1,2 +1,2 @@
+-import { feedColumnsOf } from "@rosesfield/ui/components/media-feed"
++import { feedColumnsOf } from "./media-feed.tsx"
+ 

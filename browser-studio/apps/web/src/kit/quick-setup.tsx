@@ -4,13 +4,12 @@ import { browserSpeech, inspectDevice, installModel, isTurbo, isWan, pixelArt, p
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
-import { go } from './router.ts';
+import { NotebookCard } from './notebook-card.tsx';
 import { applyDeviceStatus, connect } from './studio.ts';
 import { bestMatch, discover, goals, names, runner, type Goal, type Inventory, type Match } from './setup-models.ts';
 import './quick-setup.css';
 
 const release = 'https://github.com/imagine-art/OpenHiggsfield/releases/latest';
-const notebook = 'https://colab.research.google.com/github/imagine-art/OpenHiggsfield/blob/main/runtime/Studio-Colab.ipynb';
 const browserTools = [
   ['Remove a background', 'Cut out the main subject on this device', '#/apps/image-background-remover', 'product-shot'],
   ['Edit a photo', 'Brush, remove or adjust a region', '#/image-editing', 'relight'],
@@ -172,9 +171,11 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   return <section className="starter-result" aria-live="polite">
     {goal && <span className="starter-task">{goal.title}</span>}
     {!found && !error && <div className="row"><Spinner />Checking this computer for installed models…</div>}
+    {found?.issues?.map(issue => <p key={issue}>{issue}</p>)}
     {found && goal && selected && <div className="starter-ready">
       <CheckCircle2 size={24} /><h2>{names(selected)}</h2>
       <p>{selected.device ? 'This model is installed and fits the memory reported by your computer.' : 'We found the required tools and files on this computer. No model download is needed.'}</p>
+      {selected.device && selected.model.output === 'video' && <p>{selected.model.about}</p>}
       <Button tone="lime" busy={busy} onClick={() => void open(selected)}>Open {goal.id === 'edit' ? 'Image editor' : goal.tool} <ArrowRight size={15} /></Button>
     </div>}
     {found && (noMatch || (!goal && (canInstall || status?.installing))) && <div className="starter-help">
@@ -201,6 +202,9 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
     {canFilm && film && <div className="starter-help">
       <h2>{film.name}</h2>
       <p>Make a silent clip of 3 to 5 seconds. The {film.gb} GB download stays on this computer. <a href={film.variant === 'compact' ? 'https://huggingface.co/samuelchristlie/Wan2.1-VACE-1.3B-GGUF' : 'https://huggingface.co/Comfy-Org/Wan-2.1'} target="_blank" rel="noreferrer"><u>Apache-2.0 license</u></a></p>
+      {film.variant === 'compact' && <p>{film.supportsReference === true && film.referenceMode === 'first-frame'
+        ? 'You can also add a picture as the first frame.'
+        : 'Text only with this setup. To start from a picture, update ComfyUI and check again.'}</p>}
       <Button tone="lime" busy={busy} onClick={() => void install(true)}><Download size={16} />{status?.error ? 'Retry video download' : 'Download video model'}</Button>
     </div>}
     {goal?.id === 'z-image' && (error || (found && noMatch && !status?.installing)) &&
@@ -236,7 +240,11 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       {page !== 'start' && <Button tone="plain" size="small" onClick={() => enter(page === 'best' ? 'goal' : page==='provider' ? 'choose' : 'start')}><ArrowLeft size={14} />Back</Button>}
       <h1>{title}</h1>
       {page === 'start' && <>
-        <p>Use a model on your computer or start with a browser tool. Nothing downloads until you approve it.</p>
+        <p>Make pictures, videos and sound in your browser or with a model on your computer.</p>
+        <a className="starter-film" href="#/home?start=film" onClick={close}>
+          <img alt="" src="./reel/after-hours.jpg"/><span><strong>Try your first film</strong>
+            <small>Two pictures, a title and a fade. No key or model needed.</small></span><ArrowRight size={18}/>
+        </a>
         <div className="starter-decision">
           <button type="button" aria-label="Pick the best available model" onClick={() => enter('goal')}><Sparkles /><strong>Pick the best available model</strong><span>Tell us what you want to make. We’ll check what’s ready on this computer.</span><ArrowRight /></button>
           <button type="button" aria-label="Choose a model" onClick={() => enter('choose')}><ListFilter /><strong>Choose a model</strong><span>See which models you can use and open one directly.</span><ArrowRight /></button>
@@ -256,11 +264,7 @@ export function QuickSetup({ children, close }: { children: ReactNode; close?: (
       {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
         <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.jpg'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}
-      {page === 'cloud' && <section className="starter-result">
-        <Cloud /><h2>Google Colab</h2><p>Make a picture, enlarge a still or animate a first frame. Google controls GPU availability and may charge for use. Check the price, model licence and download size in the notebook before running it.</p>
-        <a className="btn btn-lime" href={notebook} target="_blank" rel="noreferrer">Open notebook <ArrowRight size={15} /></a>
-        <Button tone="plain" size="small" onClick={() => { close?.(); go('assets', { import: 'colab' }); }}>Import a finished file</Button>
-      </section>}
+      {page === 'cloud' && <NotebookCard close={close} />}
       <div className="starter-alternatives">
         {page !== 'browser' && <Button tone="soft" onClick={() => enter('browser')}><WandSparkles size={16} />Use browser tools</Button>}
         {page !== 'cloud' && <Button tone="soft" onClick={() => enter('cloud')}><Cloud size={16} />Use the cloud</Button>}

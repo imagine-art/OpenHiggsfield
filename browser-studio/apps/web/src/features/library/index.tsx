@@ -108,6 +108,7 @@ export default function Library({ query }: PageProps) {
       <input ref={file} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/avif,image/gif,video/mp4,video/webm,video/quicktime,audio/*" aria-label="Library files"
         onChange={(e) => { void upload([...(e.target.files ?? [])]); e.target.value = ''; }} />
       <div className="row wrap">
+        <a className="btn btn-line" href="#/community/projects?links=1">Project links</a>
         <Button onClick={() => showRemoved(true)}><Trash2 size={16} />Trash ({removed.length})</Button>
         <Button tone="lime" onClick={() => file.current?.click()} busy={busy}><Upload size={16} />Import files</Button>
       </div>

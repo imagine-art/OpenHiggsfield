@@ -1,3 +1,4 @@
+import { NotebookCard } from './notebook-card.tsx';
 import { QuickSetup } from './quick-setup.tsx';
 import { launcher } from './launcher.ts';
 import { DeviceCard } from './device-card.tsx';
@@ -34,43 +35,24 @@ export function SourceCard({ provider: p, start = false, onDone }: { provider: P
       <div className="row"><Button tone="lime" type="submit" busy={busy} disabled={needsKey && !key.trim()}>Test and connect</Button>{p.keyPage && <a className="btn btn-plain" href={p.keyPage} target="_blank" rel="noreferrer">Get a key <ExternalLink size={13} /></a>}</div>
     </form>}</section>;
 }
-export function NotebookCard({ close }: { close?: () => void }) {
-  return <section className="source stack">
-    <div className="row"><span className="source-icon"><Cpu size={18} /></span>
-      <div className="grow"><h3 className="row wrap">Google Colab <Badge tone="soft">Interactive notebook</Badge></h3>
-        <p className="dim small">Make an image, upscale a still or animate a start frame with a Google GPU. Availability and fees vary.</p>
-      </div>
-    </div>
-    <ol className="small dim" style={{ paddingInlineStart: 18 }}>
-      <li>Download the notebook. In Colab, choose File → Upload notebook.</li>
-      <li>Select a GPU. Run step 1 and review the model licences and download size before proceeding.</li>
-      <li>Download your result in step 3, stop the runtime and import the file into Library.</li>
-    </ol>
-    <div className="row wrap">
-      <a className="btn btn-soft btn-small" href="./notebook/Studio-Colab.ipynb" download="Studio-Colab.ipynb">Download notebook</a>
-      <a className="btn btn-soft btn-small" href="https://colab.research.google.com/" rel="noreferrer" target="_blank">Open Colab <ExternalLink size={13} /></a>
-      <a className="btn btn-lime btn-small" href="#/assets?import=colab" onClick={close}>Import result</a>
-    </div>
-    <div className="row wrap small dim">
-      <a href="./notebook/NOTICE-colab.txt" target="_blank" rel="noreferrer"><u>Credits</u></a>
-      <a href="./notebook/LICENSE-colab.txt" target="_blank" rel="noreferrer"><u>Apache 2.0</u></a>
-      <a href="./notebook/licenses/Fuobe-MIT.txt" target="_blank" rel="noreferrer"><u>MIT</u></a>
-    </div>
-  </section>;
-}
+export { NotebookCard };
 export function SourceDialog() {
-  const { open, reason } = useLive(sourceDialog);
+  const { open, reason, provider } = useLive(sourceDialog);
+  const target = PROVIDERS.find(p => p.id === provider);
   const [seen, remember] = useKept('started', false);
   const [welcome] = useState(() => !location.hash && !Object.values(sources.get()).some(s => s.on));
   const close = () => { remember(true); sourceDialog.set({ open: false, reason: '' }); };
   return <Dialog open={open || (welcome && !seen)} onClose={close} title="Get started" width={760}>
-    <QuickSetup close={close}>
+    {reason && <p className="note" role="status">{reason}</p>}
+    {target ? <div className="stack">
+      <SourceCard key={target.id} start provider={target} onDone={close}/>
+      <Button onClick={() => sourceDialog.set({open:true,reason:''})}>Other ways to create</Button>
+    </div> : <QuickSetup close={close}>
       <div className="stack">
-        {reason && <p className="note">{reason}</p>}
         <p className="dim">Connect a service with your own key or run a model on your computer. Check the service’s charges before generating.</p>
         <NotebookCard close={close} />
         {PROVIDERS.map((p) => <SourceCard key={p.id} provider={p} onDone={close} />)}
       </div>
-    </QuickSetup>
+    </QuickSetup>}
   </Dialog>;
 }

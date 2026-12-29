@@ -1,6 +1,6 @@
 /** Runs generations and keeps their results. A job that was accepted is written down first, so closing the page does not lose it. */
 import { PlainError, type Creation, type GenerateRequest, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
-import { addCreation, creations, keep, sourceIds } from './library.ts';
+import { creations, saveResults, sourceIds, trouble } from './library.ts';
 import { newId } from './store.ts';
 
 const running = new Map<string, AbortController>();
@@ -10,20 +10,42 @@ export const stop = (id: string) => running.get(id)?.abort(new DOMException('Sto
 const words = (error: unknown) => (error instanceof PlainError ? error.message : error instanceof Error && error.name === 'AbortError' ? 'Stopped. If the service had already started, it may still charge for it.' : error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
 
 async function follow(creation: Creation, provider: Provider, context: ProviderContext, work: (c: ProviderContext) => ReturnType<Provider['generate']>): Promise<Creation> {
-  const control = new AbortController(); running.set(creation.id, control); let now = creation;
-  const update = (patch: Partial<Creation>) => { now = { ...now, ...patch }; return creations.save(now).catch(() => {}); };
+  const control = new AbortController();
+  running.set(creation.id, control);
+  let now = creation;
+  let collecting = true;
+  const update = (patch: Partial<Creation>) => {
+    if (!collecting) return;
+    now = { ...now, ...patch };
+    // Status callbacks cannot pause the provider. Keep collecting the result
+    // if this update fails, and warn that closing the tab could lose the job.
+    void creations.save(now).catch(() => {
+      trouble.set('Could not save job progress. Keep this tab open and check browser storage.');
+    });
+  };
   try {
     const signal = context.signal ? AbortSignal.any([context.signal, control.signal]) : control.signal;
+    // Never launch a new request if its waiting record cannot be stored.
+    await creations.save(creation);
     signal.throwIfAborted();
     const results = await work({ ...context, signal, onStatus: (note) => {
       context.onStatus?.(note);
-      void update({ status: 'running', note });
-    }, onAccepted: (handle) => void update({ handle, status: 'running' }) });
+      update({ status: 'running', note });
+    }, onAccepted: (handle) => {
+      update({ handle, status: 'running' });
+      context.onAccepted?.(handle);
+    } });
+    collecting = false;
     if (!results.length) throw new PlainError(`${provider.name} finished without a result.`);
-    const [first, ...others] = results; const { handle: _done, note: _note, ...rest } = now; now = rest; await update({ status: 'done', kind: first!.kind, assetId: await keep(first!.blob) });
-    for (const other of others) await addCreation(other.blob, { ...rest, id: newId('made'), kind: other.kind, status: 'done', createdAt: Date.now() });
+    if (provider.id === 'imagineart' && now.handle?.id) now = { ...now, generationId: now.handle.id };
+    return await saveResults(now, results);
   } catch (error) {
-    const again = Boolean(now.handle && error instanceof PlainError && error.name !== 'FinalError'); await update({ status: 'failed', error: words(error), note: again ? 'resume' : '' });
+    collecting = false;
+    const again = now.handle && provider.resume && !(error instanceof Error && error.name === 'FinalError');
+    now = { ...now, status:'failed', error:words(error), note:again ? 'resume' : '' };
+    await creations.save(now).catch(() => {
+      trouble.set('Could not save the failed job. Check the source and browser storage before trying again.');
+    });
   } finally { running.delete(creation.id); }
   return now;
 }
@@ -36,7 +58,7 @@ export async function generate(request: GenerateRequest, provider: Provider, con
     return media;
   };
   const submission = { ...request };
-  for (const slot of ['start', 'end', 'video', 'audio'] as const) {
+  for (const slot of ['start', 'end', 'video', 'audio', 'mask'] as const) {
     if (request[slot]) submission[slot] = clean(request[slot]);
   }
   if (request.references) submission.references = request.references.map(clean);
@@ -51,10 +73,16 @@ export async function generate(request: GenerateRequest, provider: Provider, con
     ...(request.duration ? { duration: request.duration } : {}),
     ...(request.voice ? { voice: request.voice } : {}),
   };
-  await creations.save(creation).catch(() => {}); return follow(creation, provider, context, (c) => provider.generate(submission, c));
+  return follow(creation, provider, context, (c) => provider.generate(submission, c));
 }
 /** Collects a job from an earlier visit. */
 export async function resume(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {
-  if (running.has(creation.id)) return creation; if (!creation.handle || !provider.resume) { const failed: Creation = { ...creation, status: 'failed', error: 'The page was closed before the service accepted this job.' }; await creations.save(failed).catch(() => {}); return failed; }
+  if (running.has(creation.id) || creation.status === 'done') return creation;
+  if (!creation.handle || !provider.resume) {
+    const failed: Creation = { ...creation, status:'failed', note:'',
+      error:'This browser cannot collect the previous request. Check the source before starting another job.' };
+    await creations.save(failed).catch(() => trouble.set('Could not update the job. Check browser storage.'));
+    return failed;
+  }
   const { error: _error, ...clean } = creation; return follow({ ...clean, status: 'running', note: 'Checking' }, provider, context, (c) => provider.resume!(creation.handle!, c));
 }

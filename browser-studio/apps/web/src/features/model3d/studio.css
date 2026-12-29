@@ -1,0 +1,60 @@
+.mesh-desk { min-height: calc(100dvh - 52px); background: var(--page); }
+.mesh-tools, .mesh-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.mesh-title { flex: 1 1 360px; }
+.mesh-title h1 { font: 600 22px/1.3 var(--display); }
+.mesh-title p { margin-top: 2px; font-size: 13px; }
+.mesh-name { max-width: 200px; }
+.mesh-work { display: grid; grid-template-columns: minmax(0,1fr) 340px; }
+.mesh-main { position: sticky; top: 52px; display: flex; flex-direction: column; min-width: 0; height: calc(100dvh - 132px); min-height: 430px; }
+.mesh-file, .mesh-stage { position: relative; overflow: hidden; background: radial-gradient(ellipse at 47% 40%, #35393c, #181b1e 64%, #101214); }
+.mesh-stage { flex: 1; min-height: 0; }
+.mesh-file { height: min(50dvh, 420px); border-radius: 14px; }
+.mesh-stage canvas, .mesh-file canvas { width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.mesh-stage canvas:active, .mesh-file canvas:active { cursor: grabbing; }
+.mesh-hud, .mesh-hint { position: absolute; pointer-events: none; left: 18px; color: var(--dim); text-shadow: 0 1px 3px black; }
+.mesh-hud { top: 15px; display: grid; max-width: calc(100% - 36px); }
+.mesh-hud strong, .mesh-cut { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.mesh-hud strong { color: white; font-size: 13px; }
+.mesh-hint { bottom: 14px; }
+.mesh-controls { min-height: 56px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; }
+.mesh-play { display: flex; flex: 1 1 190px; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.mesh-play input { flex: 1; min-width: 40px; }
+.mesh-side { border-left: 1px solid var(--line); min-width: 0; padding: 18px; display: grid; align-content: start; gap: 22px; }
+.mesh-side h2 { font: 600 17px/1.2 var(--display); margin-top: 6px; }
+.mesh-side .seg button { min-width: 0; padding-inline: 4px; }
+.mesh-axis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mesh-axis label { font-size: 12px; color: var(--dim); }
+.mesh-axis .input { display: block; margin-top: 4px; padding-inline: 7px; font-variant-numeric: tabular-nums; }
+.mesh-key { display: flex; gap: 4px; align-items: center; }
+.mesh-key .btn:first-child { flex: 1; }
+.mesh-scene .mesh-hint { max-width: calc(100% - 120px); }
+.mesh-scene .mesh-view-error { padding: 12px; background: var(--raised); border-radius: 10px; }
+.mesh-fields, .mesh-source { border: none; padding: 0; margin: 0; min-width: 0; }
+.mesh-fields { gap: 15px; }
+.mesh-desk input { accent-color: var(--lime); }
+.mesh-desk input[type=color] { width: 64px; height: 30px; padding: 0; border: none; background: transparent; cursor: pointer; }
+.mesh-side .slot { min-height: 128px; }
+.mesh-views { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.mesh-side .mesh-views .slot { min-height: 78px; }
+.mesh-setup { background: var(--soft); padding: 10px 12px; border-radius: 10px; overflow-wrap: anywhere; }
+.mesh-setup summary { cursor: pointer; }
+.mesh-setup p { margin-top: 12px; color: var(--dim); }
+.mesh-setup, .mesh-link, .mesh-error { font-size: 12px; line-height: 18px; }
+.mesh-link { color: var(--lime); text-decoration: underline; text-underline-offset: 2px; }
+.mesh-error { padding: 10px; color: var(--bad); }
+.mesh-view-error { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%); text-align: center; width: min(340px,88%); }
+@media (max-width: 850px) {
+  .mesh-tools { padding: 12px; gap: 10px; }
+  .mesh-title { flex: 1 0 100%; }
+  .mesh-name { max-width: none; width: 100%; }
+  .mesh-tools .row { width: 100%; justify-content: space-between; }
+  .mesh-tools .row .btn { padding-inline: 8px; }
+  .mesh-work { display: flex; flex-direction: column; }
+  .mesh-main { position: static; min-height: 0; height: auto; }
+  .mesh-stage { flex: none; height: clamp(285px,43dvh,540px); }
+  .mesh-side { padding: 15px; border-left: none; }
+  .mesh-controls { gap: 10px; padding: 8px 12px; }
+  .mesh-play { flex-basis: 100%; }
+  .mesh-hud { left: 12px; top: 9px; }
+  .mesh-hint { left: 12px; bottom: 9px; }
+}

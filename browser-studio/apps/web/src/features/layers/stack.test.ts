@@ -29,3 +29,16 @@ it('writes stored ZIP entries with a CRC, offsets and a central directory', asyn
   const end = blob.size - 22; expect(u32(end)).toBe(0x06054b50); expect(view.getUint16(end + 10, true)).toBe(2);
   const directory = u32(end + 16); expect(u32(directory)).toBe(0x02014b50); expect(u32(directory + 47 + 42)).toBe(40);
 });
+
+it('uses Konva colour controls on the image channels while preserving alpha',async()=>{
+  const {colourPixels}=await import('./colour.ts');
+  const data=new Uint8ClampedArray([60,90,120,104, 70,90,15,0]);
+  const pixels={data} as ImageData;
+  colourPixels(pixels,{light:50,saturation:0,hue:0});
+  expect(data[0]).toBeGreaterThan(100);
+  expect([data[3],data[7]]).toEqual([104,0]);
+  const old=data.slice();
+  colourPixels(pixels,{light:0,saturation:80,hue:-100});
+  expect(data).not.toEqual(old);
+  expect([data[3],data[7]]).toEqual([104,0]);
+});

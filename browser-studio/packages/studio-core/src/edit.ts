@@ -30,6 +30,7 @@ export function clipVolume(e: Edit, i: number, seconds: number) {
   return c.volume * Math.max(0, Math.min(1, enter ? t / enter : 1, leave ? (c.length - t) / leave : 1));
 }
 export function lengthOf(e: Edit) {
+  if (e.room) return e.room.duration;
   let length = 0;
   for (const track of [e.clips, e.sounds, e.titles, e.captions ?? []]) for (const c of track) length = Math.max(length, c.start + c.length);
   return length;

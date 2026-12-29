@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { checkBrowser,root } from './check-browser.mjs';
-import { delta,downloadButton,frame,verifyMovie } from './editor-output.mjs';
+import { bounded,delta,downloadButton,frame,verifyMovie } from './editor-output.mjs';
 
 const story = `Title: Saturn Return
 
@@ -32,7 +32,7 @@ The carrier wave grows stronger.
 RAE (V.O.)
 I hear a voice.`;
 const sha = bytes=>createHash('sha256').update(bytes).digest('hex');
-await checkBrowser(async context=>{
+async function review(context, stage) {
   const {page,button,goto,capture,write,width,mobile,link}=context;
   const tab=name=>page.getByRole('tab',{name,exact:true});
   const box=name=>page.getByRole('textbox',{name,exact:true});
@@ -76,10 +76,12 @@ await checkBrowser(async context=>{
   await scene(2).click();
   await select('Location').selectOption('silk');
   await box('Dialogue 1').fill('');
+  stage('cancel initial renders');
   await button('Render pending').click();
   await stop.click();
   await idle();
   assert.match(await scene(1).innerText(),/Waiting/);
+  stage('render and recover a missing line');
   await button('Render pending').click();
   await button('Retry scene').waitFor({timeout:100000});
   assert.match(await scene(1).innerText(),/Ready/);
@@ -88,6 +90,7 @@ await checkBrowser(async context=>{
   assert(await button('Export episode').isDisabled());
   await capture('retry');
   await scene(1).click();
+  stage('download and reload the first take');
   const first = await take();
   await page.reload();
   await button('Download take').waitFor();
@@ -97,6 +100,7 @@ await checkBrowser(async context=>{
   assert.equal(await box('Continuity notes').first().inputValue(),'Station operator');
   await scene(2).click();
   await box('Dialogue 1').fill('Almost. Listen closely.');
+  stage('retry the second scene');
   await button('Retry scene').click();
   await idle();
   assert.match(await scene(2).innerText(),/Ready/);
@@ -106,25 +110,33 @@ await checkBrowser(async context=>{
   assert(first.equals(await take()));
   assert.equal(await button('Take 2').count(),0);
   assert(await button('Export episode').isEnabled());
+  stage('play, rewind and inspect the first take');
   await button('Play take').click();
   await page.waitForFunction(()=>document.querySelector('.series-player video')?.currentTime>.2);
   await button('Pause take').click();
   await page.waitForFunction(()=>+document.querySelector('[aria-label="Take position"]').value>.1);
   await page.getByRole('slider',{name:'Take position'}).press('Home');
-  await page.waitForFunction(()=>document.querySelector('.series-player video')?.currentTime===0);
+  await page.waitForFunction(()=>{
+    const video = document.querySelector('.series-player video');
+    return video?.currentTime === 0 && !video.seeking && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA;
+  });
   assert.equal(await page.locator('.series-player video').evaluate(el=>el.currentTime),0);
   await page.locator('.series-player video').evaluate(frame,.7);
   if (mobile) await page.locator('.series-player').evaluate(el=>el.scrollIntoView({block:'center'}));
   await capture('ready');
+  stage('export the episode');
   const bytes=await downloadButton(page,button('Export episode'),120000);
+  stage('verify the Library copy and inspect the cut');
   const {info,video}=await verifyMovie(context,bytes,'Saturn Return · Contact',6,false,2);
   const start=await video.evaluate(frame,.1),middle=await video.evaluate(frame,2.8),end=await video.evaluate(frame,4.6);
   assert(delta(start,middle)>.12);
   assert(delta(middle,end)>3);
   await capture('episode');
+  stage('reopen the timeline');
   await link('Reopen edit').click();
   await page.locator('.track-picture .clip').first().waitFor();
   assert.equal(await page.locator('.track-picture .clip').count(),2);
+  stage('select two portrait takes');
   await goto('#/short-drama');
   await link('Import script or edit episodes').click();
   await page.waitForURL('**/#/studios/series/drama');
@@ -152,4 +164,16 @@ await checkBrowser(async context=>{
   await write('episode',result);
   if(width===1440&&process.env.STUDIO_SCREEN_DIR)await writeFile(join(process.env.STUDIO_SCREEN_DIR,'contact.mp4'),bytes);
   console.log(width,result);
-});
+}
+let current = 'start local browser';
+try {
+  await checkBrowser(async context => {
+    const stage = task => { current = context.width + 'px, ' + task; };
+    stage('import screenplay and configure cast');
+    await bounded(review(context, stage), 300000, 'Series replay at ' + context.width + 'px');
+  });
+} catch (error) {
+  console.error(error);
+  console.error('Series check failed during ' + current + ' — ' + String(error.message).split('\n')[0]);
+  process.exitCode = 1;
+}

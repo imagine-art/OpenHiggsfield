@@ -591,7 +591,7 @@
       "slots": [
         "Your picture (image)"
       ],
-      "fields": 2,
+      "fields": 3,
       "controls": [
         {
           "name": "Where",
@@ -603,6 +603,11 @@
             "the side of a tall building"
           ],
           "initial": "a city corner at night"
+        },
+        {
+          "name": "Headline",
+          "kind": "text",
+          "initial": "Find a different view"
         }
       ],
       "output": "image",

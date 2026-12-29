@@ -58,7 +58,8 @@ await checkBrowser(async({page,goto,width,button,link,capture,write,route})=>{
   const effects=page.getByLabel('Search effects');
   await effects.fill('outfit');
   await button('Trending').click();
-  const effect=page.locator('.effect').filter({hasText:'Outfit Switch'});
+  const effect=page.locator('.effect').filter({hasText:'Outfit Spin'});
+  await effect.getByText('Outfit Spin',{exact:true}).waitFor();
   await capture('effects-filtered');
   await effect.click();
   const dialog=page.locator('dialog.effect-dialog, dialog:has(.effect-form)');

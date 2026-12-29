@@ -1,5 +1,5 @@
-import { addClip, addCreation, creations, edits, keep, newEdit, sourceIds, type Framing } from '@openhiggsfield/studio-core';
-import { Button, Pick, toast } from '@openhiggsfield/ui';
+import { addClip, addCreation, sources, creations, edits, keep, newEdit, sourceIds, type Framing } from '@openhiggsfield/studio-core';
+import { Button, Pick, Segments, toast } from '@openhiggsfield/ui';
 import { ArrowRight, Crop, Download, Film, ImageIcon, Pause, Play } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
@@ -11,6 +11,10 @@ import { MediaButton } from '../../kit/media-pick.tsx';
 import { fileName, fromCreation, picture, save, type Media } from '../../kit/media.ts';
 import { png } from '../../kit/paint.ts';
 import { go } from '../../kit/router.ts';
+import { beginSteps, PictureDraft, usePictureSteps } from '../../kit/picture-draft.tsx';
+import { useLive } from '../../kit/live.ts';
+import { askForSource, modelLists, pairedImageEdit } from '../../kit/studio.ts';
+import { expand, type Expansion } from './edges.ts';
 import './reframe.css';
 
 function Preview({ media, aspect, frame, ready }: {
@@ -56,13 +60,29 @@ function Preview({ media, aspect, frame, ready }: {
 
 export default function Reframe({ query }: PageProps) {
   const [source, pick] = useState<Media>();
-  const [aspect, shape] = useState('9:16');
-  const [framing, adjust] = useState<Framing>(centered);
+  const history = usePictureSteps<Expansion & { result?:Blob }>({aspect:'9:16',framing:centered,fill:'texture',prompt:''});
+  const {aspect, framing, fill, prompt, result} = history.steps.current;
+  const change = (patch:Partial<Expansion>) => history.change({...patch,result:undefined});
+  const adjust = (frame:Framing) => change({framing:frame});
+  const [status,report] = useState('');
+  const job = useRef<AbortController|null>(null);
+  const [preview,show] = useState('');
+  const connected = useLive(sources);
+  useLive(modelLists);
+  const video = source?.kind === 'video';
+  const setup = fill === 'cloud' ? !connected.fal?.on : fill === 'computer' && !(connected.comfyui?.on || (!video && pairedImageEdit()));
+  useEffect(() => () => job.current?.abort(), []);
+  useEffect(() => {
+    if (!result) { show(''); return; }
+    const url = URL.createObjectURL(result);
+    show(url);
+    return () => URL.revokeObjectURL(url);
+  },[result]);
   const [busy, wait] = useState(false);
   const [ready, enable] = useState(false);
   function select(next: Media) {
     enable(false);
-    adjust(current => current.track ? centered : current);
+    history.replace(beginSteps({...history.steps.current, framing:framing.track?centered:framing,result:undefined}));
     pick(next);
   }
   useEffect(() => {
@@ -78,6 +98,38 @@ export default function Reframe({ query }: PageProps) {
     return () => { active = false; };
   }, [query]);
   useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
+  async function extend() {
+    if (!source || !ready || busy || job.current) return;
+    if (setup) {
+      askForSource(fill==='cloud'?'Connect your fal key. Your file is sent only after review.':video?'Connect ComfyUI with Wan VACE 1.3B.':'Set up Z-Image Turbo or connect ComfyUI with Qwen Image Edit.',
+        fill==='cloud'?'fal':video?'comfyui':undefined);
+      return;
+    }
+    const control = new AbortController();
+    job.current = control;
+    wait(true); report('Reading the source');
+    try {
+      const blob = await expand(source,history.steps.current,control.signal,report);
+      control.signal.throwIfAborted();
+      history.change({result:blob});
+      report('Saving to Library');
+      try {
+        const copy = await addCreation(blob,{kind:source.kind,aspect,from:'reframe',prompt:'Extended · '+source.name.slice(0,54),
+          modelName:fill==='texture'?'Texture fill':fill==='cloud'?video?'LTX Reframe':'Qwen Image Edit Plus':video?'Wan VACE':pairedImageEdit()?'Z-Image Turbo':'Qwen Image Edit',
+          sourceIds:sourceIds(source.assetId)});
+        toast('Saved to Library.',{href:'#/assets?open='+copy.id,link:'Open'});
+      } catch { toast('Browser storage is full. Download your result to keep it.',{bad:true}); }
+    } catch(e) { if (!control.signal.aborted) toast((e as Error).message,{bad:true}); }
+    finally { job.current=null; wait(false); report(''); }
+  }
+  async function example() {
+    try {
+      const response = await fetch('./reel/after-hours.jpg');
+      if (!response.ok) throw Error();
+      const blob = await response.blob();
+      select({name:'Street at dusk',kind:'image',blob,url:URL.createObjectURL(blob)});
+    } catch { toast('The example could not load. Choose a picture.',{bad:true}); }
+  }
   async function saveStill() {
     if (!source || source.kind !== 'image' || !ready || busy) return;
     wait(true);
@@ -108,11 +160,11 @@ export default function Reframe({ query }: PageProps) {
     if (!source || !ready || busy) return;
     wait(true);
     try {
-      const full = source.kind === 'image' ? 60 : await lengthOfMedia(source.blob, source.kind);
-      const assetId = source.assetId ?? await keep(source.blob, source.name);
+      const full = source.kind === 'image' ? 60 : await lengthOfMedia(result ?? source.blob, source.kind);
+      const assetId = result ? await keep(result, source.name) : source.assetId ?? await keep(source.blob, source.name);
       const name = source.name.slice(0, 54);
       const edit = addClip({ ...newEdit(`Reframe · ${name}`), aspect }, {
-        kind: source.kind, name, assetId, full, length: source.kind === 'image' ? 3 : full, framing,
+        kind: source.kind, name, assetId, full, length: source.kind === 'image' ? 3 : full, framing:result ? centered : framing,
       });
       await edits.save(edit);
       go('editor/' + edit.id, { clip: edit.clips[0]!.id });
@@ -121,22 +173,47 @@ export default function Reframe({ query }: PageProps) {
   return <div className="reframe-page">
     <aside className="stack">
       <h1 className="display">Reframe</h1>
-      <p className="dim">Adapt a clip or photo for a different screen. Your file stays in this browser.</p>
+      <p className="dim">Change the shape of a photo or clip by cropping it or extending the scene.</p>
+      <fieldset className="stack" disabled={busy}>
       <div className="row">
         <MediaButton label="Choose video" className="btn btn-soft grow" accept="video" onPick={([m]) => m && select(m)}><Film size={16} />Video</MediaButton>
         <MediaButton label="Choose image" className="btn btn-soft grow" accept="image" onPick={([m]) => m && select(m)}><ImageIcon size={16} />Image</MediaButton>
       </div>
-      <div className="row between"><span className="label">Output shape</span><Pick label="Shape" value={aspect} values={shapes} onChange={shape} /></div>
+      {!source && <Button onClick={() => void example()}>Try an example</Button>}
+      <div className="row wrap">
+        {source && history.controls}
+        <PictureDraft name="reframe" file={source} state={history.steps} restore={(next,steps) => {enable(!!steps.current.result); pick(next); history.replace(steps);}}/>
+      </div>
+      <div className="row between"><span className="label">Output shape</span><Pick label="Shape" value={aspect} values={shapes} onChange={value => change({aspect:value})} /></div>
       <FramingControls label="Crop and zoom" value={framing} change={(next) => adjust(next ?? centered)} />
       {source?.kind === 'video' && ready && <TrackButton key={source.url} source={source} framing={framing} change={adjust} />}
-      {source?.kind === 'image' && <Button disabled={!ready || busy} onClick={() => void saveStill()}>
+      {source && !result && (framing.mode !== 'fit' ?
+        <Button onClick={() => adjust({...framing,mode:'fit',zoom:100})}>Extend the edges</Button> :
+        <section className="stack">
+          <h2 className="section-title">Extend the edges</h2>
+          <Segments label="Edge fill" options={[[ 'texture','Texture'],['computer','My model'],['cloud','My key']]} value={fill} onChange={value=>change({fill:value})}/>
+          {fill === 'texture' ? <p className="dim small">Build the missing edges from nearby detail on this device. {video && 'Each shot gets a fixed background, best for a still camera. Use an MP4 up to 60 seconds.'}</p> :
+            fill === 'computer' ? <p className="dim small">{video ? 'Wan VACE generates moving borders on your connected computer. Choose a quarter-second to five-second MP4.' : 'Use Z-Image Turbo on this computer or Qwen Image Edit on your connected server.'}</p> :
+            <p className="dim small">{video?'LTX Reframe on fal uses a centered Fit at 100% zoom. Use a square, 4:5, 16:9 or 9:16 MP4 up to 60 seconds.':'Qwen Image Edit Plus on fal receives your picture and a border mask.'} Review the upload first. Your account may be charged.</p>}
+          {(fill==='computer' || fill==='cloud' && !video) && <textarea className="input" aria-label="What to add" value={prompt}
+            placeholder="Continue the trees under a pink sky" maxLength={1500} onChange={e=>change({prompt:e.target.value})}/>}
+          <Button tone="lime" disabled={!ready} onClick={() => void extend()}>{setup?'Set up edge fill':'Generate edges'}</Button>
+        </section>)}
+      {result ? <><Button tone="lime" onClick={() => save(result,fileName('extended',result.type))}>Download extended {video?'MP4':'PNG'}</Button>
+        <Button onClick={() => history.change({result:undefined})}>Back to original</Button></> :
+        source?.kind === 'image' && <Button disabled={!ready || busy} onClick={() => void saveStill()}>
         <Download size={16} />Save PNG
       </Button>}
-      <Button tone="lime" disabled={!ready} busy={busy} onClick={() => void create()}>Open in Editing Room <ArrowRight size={16} /></Button>
+      <Button tone={framing.mode === "fit" ? "soft" : "lime"} disabled={!ready} busy={busy && !status} onClick={() => void create()}>Open in Editing Room <ArrowRight size={16} /></Button>
       <p className="small dim">{source?.kind === 'image' && 'PNG uses a 1920 px long edge. '}Editing Room creates a new timeline. Trim, add captions and export there.</p>
+      </fieldset>
+      {status && <><p role="status">{status}</p>
+        {status !== 'Saving to Library' && <Button onClick={() => job.current?.abort()}>Stop</Button>}</>}
     </aside>
     <section className="reframe-stage" aria-label="Preview">
-      {source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
+      {result && preview ? video ? <video className="reframe-result" controls playsInline src={preview} aria-label="Extended clip"/> :
+        <img className="reframe-result" src={preview} alt="Extended picture"/> :
+        source ? <Preview key={source.url} media={source} frame={framing} aspect={aspect} ready={enable} /> :
         <div className="reframe-example">
           <img src="./reel/after-hours.jpg" alt="" />
           <div style={{ aspectRatio: String(ratioOf(aspect)), width: `min(88cqw, ${88 * ratioOf(aspect)}cqh)` }}><Crop size={24} />{aspect}</div>

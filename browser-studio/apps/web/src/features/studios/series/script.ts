@@ -1,20 +1,26 @@
 import { Fountain } from 'fountain-js';
 import { createStore, get, set } from 'idb-keyval';
 import type { WorldId } from '@openhiggsfield/scenes';
+import type { SceneBrief } from './create-scene.tsx';
 
 export interface Member {
   id: string; name: string; scriptName?: string; notes: string; reference?: { id: string; blob: Blob; name: string };
 }
 export interface Line { role: string; text: string }
 export interface Take { id: string; key: string; file: Blob; assetId?: string }
+export interface Artwork { id:string; name:string; blob:Blob }
+export interface Prop extends Artwork { x:number; y:number; size:number }
 export interface Part {
   id: string; title: string; action: string; lines: Line[]; world: WorldId | ''; move: string; seconds: number;
   takes: Take[]; chosen?: string; error?: string;
+  backdrop?: Artwork; prop?: Prop; recording?: Artwork; brief?: SceneBrief;
 }
 export interface Episode { id: string; title: string; scenes: Part[] }
+export type Tab = 'scene' | 'cast' | 'script' | 'style';
 export interface Series {
   sampleCast?: boolean; title: string; script: string; aspect: string; mood: string; pace: number; quality: number;
   output: 'video' | 'image'; cast: Member[]; episodes: Episode[];
+  draft?: string; view?: { episode:number; scene:number; tab:Tab };
 }
 const id = () => crypto.randomUUID();
 export const member = (name: string): Member => ({ id:id(),name,notes:'' });
@@ -96,6 +102,9 @@ export function parseScript(script: string, existing: Member[] = []) {
 export function begin(vertical: boolean): Series {
   return { ...parseScript(sample), sampleCast:true, aspect:vertical ? '9:16':'16:9', output:'video', quality:480, mood:vertical ? 'neon':'dusk', pace:1 };
 }
+export function blankSeries(vertical:boolean):Series {
+  return {...begin(vertical),sampleCast:false,title:'Untitled series',script:'',cast:[],episodes:[episode()]};
+}
 export function replaceScene(show: Series, ep: Episode, s: Part, patch: Partial<Part>): Series {
   return { ...show, episodes:show.episodes.map(e => e.id !== ep.id ? e : {
     ...e, scenes:e.scenes.map(row => row.id === s.id ? {...row,...patch} : row),
@@ -113,6 +122,8 @@ export const signature = (p: Series, s: Part) => JSON.stringify([
     const m = p.cast.find(c => c.id === role);
     return [role,text,m?.name,m?.reference?.id];
   }),
+  // Keep signatures from earlier browser versions usable. Recordings are mixed at episode export.
+  ...(s.backdrop || s.prop ? [s.backdrop?.id,s.prop?.id,s.prop?.x,s.prop?.y,s.prop?.size] : []),
 ]);
 export function selected(show: Series, scene: Part) {
   const key = signature(show,scene);

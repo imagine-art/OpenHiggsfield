@@ -2,12 +2,14 @@ import { STUDIOS, fillPrompt } from '@openhiggsfield/catalog';
 import { forget, inUse, keep, newProject, newShot, projects } from '@openhiggsfield/studio-core';
 import { Button, Empty, Field, SearchBox, Segments, toast } from '@openhiggsfield/ui';
 import { Heart } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useKept, useLive } from '../../kit/live.ts';
 import { MediaSlot } from '../../kit/media-pick.tsx';
-import type { Media } from '../../kit/media.ts';
 import { go } from '../../kit/router.ts';
 import { Art } from '../../kit/scene.tsx';
+import { useCampaignMedia } from './campaign-media.ts';
+import type { AdRatio } from './ads/fuobe/layout.ts';
+import { openCampaignAd } from './ads/handoff.ts';
 
 const types = ['marketing','ads','shorts','content-factory'];
 const catalog=types.flatMap(id=>{
@@ -16,17 +18,29 @@ const catalog=types.flatMap(id=>{
 });
 const cards=['billboard','cover','studio-arc','amber-dunes','headshot','character-sheet','hair','game-intro','ember-tide'];
 const first={product:'A weekend pottery class',message:'Make something with your hands',mood:'warm',buyer:'First-time makers',who:'A pottery teacher in a linen apron'};
+const PhotoStudio=lazy(()=>import('./photo-studio.tsx'));
 export function Campaign(){
-  const [brief,write]=useKept('campaign.brief',first);
+  const [brief,write]=useKept<typeof first & {savedLink?:string}>('campaign.brief',first);
   const [selection,pick]=useKept('campaign.format',catalog[0]!.id);
   const [group,groupBy]=useKept('campaign.group','all');
   const [tab,show]=useKept('campaign.tab','templates');
   const [text,find]=useKept('campaign.search','');
   const [favs,favourite]=useKept<string[]>('campaign.stars',[]);
-  const [ratios,resize]=useKept('campaign.shapes',['4:5']);
-  const [file,attach]=useState<Media>();
+  const [ratios,resize]=useKept<AdRatio[]>('campaign.shapes',['4:5']);
+  const [file,photo]=useCampaignMedia('product');
   const [busy,lock]=useState(false);
-  useEffect(()=>()=>{if(file)URL.revokeObjectURL(file.url);},[file]);
+  const results=useRef<HTMLDivElement>(null);
+  const reveal=useRef(false);
+  useEffect(()=>{
+    if(tab!=='history'||!reveal.current||!results.current)return;
+    reveal.current=false;
+    // On a narrow screen the long form collapses into a short history.
+    // Without moving focus the browser can leave both saved links above the viewport.
+    const latest=results.current.querySelector('a');
+    latest?.scrollIntoView({block:'center'});
+    latest?.focus({preventScroll:true});
+  },[tab]);
+  const hasBrief=!!file || brief.product!==first.product || brief.message!==first.message;
   const chosen=catalog.find(t=>t.id===selection)??catalog[0]!;
   const answers={...brief,topic:brief.product,promise:brief.message,tone:brief.mood};
   const matches=(value:string)=>value.toLowerCase().includes(text.trim().toLowerCase());
@@ -46,28 +60,38 @@ export function Campaign(){
         await projects.save(project); made.push(project);
       }
       if(made.length===1)go('cinema/'+made[0]!.id);
-      else{show('history');find('');toast(made.length+' campaign projects saved.');}
+      else{reveal.current=true;show('history');find('');toast(made.length+' campaign projects saved.');}
     }catch(e){if(created&&!inUse(created))await forget(created);toast((e as Error).message,{bad:true});}
     finally{lock(false);}
   };
   return <div className="campaign">
     <section className="campaign-head">
       <h1 className="display page-title">Marketing Studio</h1>
-      <p>Build a campaign around one product. Compare formats before creating your shot lists.</p>
+      <p>Make an ad from a product photo or plan a campaign shot by shot.</p>
+      <div className="row wrap" style={{justifyContent:'center',marginBottom:22}}>
+        {hasBrief && <Button tone="lime" onClick={()=>openCampaignAd(brief.product,brief.message,ratios,
+          file && {name:file.name,blob:file.blob},brief.savedLink)}>Use this brief in an ad</Button>}
+        <a className={hasBrief?'btn btn-soft':'btn btn-lime'} href="#/studios/marketing/variants">Make a finished ad</a>
+        <a className="btn btn-soft" href="#/url-to-video">Start from a link</a>
+        <a className="btn btn-soft" href="#/marketing-automation">Brand kits</a>
+      </div>
       <div className="campaign-brief">
-        <MediaSlot accept="image" label="Product photo" value={file} onChange={attach}/>
+        <MediaSlot accept="image" label="Product photo" value={file} onChange={photo}/>
         <div className="stack">
-          <Field label="Product or topic"><input className="input" maxLength={120} value={brief.product} onChange={e=>write({...brief,product:e.target.value})}/></Field>
+          <Field label="Product or topic"><input className="input" maxLength={120} value={brief.product} onChange={e=>write({...brief,product:e.target.value,savedLink:undefined})}/></Field>
           <Field label="Opening message"><input className="input" maxLength={250} value={brief.message} onChange={e=>write({...brief,message:e.target.value})}/></Field>
         </div>
       </div>
     </section>
     <div className="page stack">
       <div className="row between wrap">
-        <Segments label="Campaigns" value={tab} options={[[ 'templates','Templates'],['stars','Favourites'],['history','History']]} onChange={v=>{show(v);find('');groupBy('all');}}/>
-        <SearchBox label={tab==='history'?'Search campaigns':'Search templates'} value={text} onChange={find}/>
+        <Segments label="Campaigns" value={tab} options={[[ 'templates','Templates'],['stars','Favourites'],['photos','Product photos'],['videos','Video ads'],['history','History']]} onChange={v=>{show(v);find('');groupBy('all');}}/>
+        {tab!=='photos' && tab!=='videos' && <SearchBox label={tab==='history'?'Search campaigns':'Search templates'} value={text} onChange={find}/>}
       </div>
-      {tab==='history'?<div className="stack">{history.map(p=><a className="panel" style={{padding:16}} key={p.id} href={'#/cinema/'+p.id}>{p.title} · {p.shots.length} shots ↗</a>)}
+      {tab==='photos' || tab==='videos' ? <Suspense fallback={<span role="status">Opening the studio…</span>}>
+        <PhotoStudio key={tab} video={tab==='videos'} file={file} photo={photo} message={brief.message}
+          onProduct={(product,savedLink)=>write({...brief,product,savedLink})}/>
+      </Suspense> : tab==='history'?<div ref={results} className="stack">{history.map(p=><a className="panel" style={{padding:16}} key={p.id} href={'#/cinema/'+p.id}>{p.title} · {p.shots.length} shots ↗</a>)}
         {!history.length && <Empty title="No matching campaigns" action={<Button onClick={()=>{show('templates');find('');}}>Browse templates</Button>}/>}</div> :
       <>
         <div className="row wrap">{['all',...types].map(id=><button key={id} className="chip" aria-pressed={group===id} onClick={()=>groupBy(id)}>{id==='all'?'All':STUDIOS.find(s=>s.id===id)!.name}</button>)}</div>
@@ -90,7 +114,7 @@ export function Campaign(){
             <Field label="Presenter"><input className="input" value={brief.who} maxLength={150} onChange={e=>write({...brief,who:e.target.value})}/></Field>
             {chosen.studio.id==='ads' && <Field label="Audience"><input className="input" value={brief.buyer} maxLength={150} onChange={e=>write({...brief,buyer:e.target.value})}/></Field>}
             <div className="row wrap">{['warm','bold','playful','quiet'].map(m=><button key={m} className="chip" aria-pressed={brief.mood===m} onClick={()=>write({...brief,mood:m})}>{m}</button>)}</div>
-            <div className="row wrap">{['4:5','9:16','1:1','16:9'].map(a=><button key={a} className="chip" aria-pressed={ratios.includes(a)} onClick={()=>resize(ratios.includes(a)?ratios.filter(x=>x!==a):[...ratios,a])}>{a}</button>)}</div>
+            <div className="row wrap">{(['4:5','9:16','1:1','16:9'] as const).map(a=><button key={a} className="chip" aria-pressed={ratios.includes(a)} onClick={()=>resize(ratios.includes(a)?ratios.filter(x=>x!==a):[...ratios,a])}>{a}</button>)}</div>
             <Button tone="lime" disabled={!ratios.length||!brief.product.trim()} onClick={()=>void build()}>Build {ratios.length} {ratios.length===1?'shot list':'shot lists'}</Button>
             <small className="dim">One Cinema project per format. A supplied photo becomes the guide for each shot. Review claims and permissions before generating. No model runs here.</small>
           </fieldset>

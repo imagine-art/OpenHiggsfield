@@ -26,11 +26,12 @@ async function removeBackground({ model, rgba, w, h }) {
     const chw = birefnet
       ? rgbaToCHW(rgba, w, null, [0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
       : rgbaToCHW(rgba, w, null, [0.5, 0.5, 0.5], [0.5, 0.5, 0.5]);
-    const name = birefnet ? 'input_image' : 'input';
+    const name = s.inputNames[0];
     const out = await s.run({ [name]: new ort.Tensor('float32', chw, [1, 3, h, w]) });
-    const t = out[birefnet ? 'output_image' : 'output'];
+    const t = out[s.outputNames[0]];
+    if (!t || t.data.length !== w*h) throw Error('The subject outline had the wrong size. Try another cutout method.');
     const matte = toMatte(t.data, birefnet);
-    t.dispose?.();
+    for (const value of Object.values(out)) value.dispose?.();
     return { result: { matte, w, h, backend }, transfer: [matte.buffer] };
   });
 }
@@ -42,9 +43,17 @@ async function upscale({ rgba, w, h, factor }) {
     const up = await upscaleTiled(
       rgba, w, h, 4,
       async (chw, sw, sh) => {
-        const out = await s.run({ input: new ort.Tensor('float32', chw, [1, 3, sh, sw]) });
-        const data = out.output.data;
-        return data;
+        const input = new ort.Tensor('float32', chw, [1, 3, sh, sw]);
+        let out;
+        try {
+          out = await s.run({ [s.inputNames[0]]: input });
+          const tile = out[s.outputNames[0]];
+          if (!tile || tile.data.length !== sw*sh*3*16) throw Error('The model returned an incomplete tile.');
+          return tile.data.slice();
+        } finally {
+          input.dispose?.();
+          if (out) for (const value of Object.values(out)) value.dispose?.();
+        }
       },
       { core, pad: ESRGAN_REACH, onTile: (i, n) => progress(i / n, `Upscaling: part ${i} of ${n}`) },
     );
@@ -98,6 +107,7 @@ async function depth({ rgba, w, h }) {
     if (!Number.isFinite(lo) || hi <= lo) throw new Error('The depth model gave no usable answer.');
     const data = Uint8Array.from(t.data, (v) => ((v - lo) / (hi - lo)) * 255);
     const [oh, ow] = t.dims.slice(-2);
+    for (const value of Object.values(out)) value.dispose?.();
     return { result: { data, w: ow, h: oh, backend }, transfer: [data.buffer] };
   });
 }

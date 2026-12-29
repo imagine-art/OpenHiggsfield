@@ -20,11 +20,17 @@ run a model, or send a request to a provider the user connects.
 4. The adapter runs the job. For example, the [pixel art adapter](browser-studio/packages/providers/src/adapters/browser-image.ts) calls a function supplied by the page to load [on-device tools](browser-studio/packages/on-device/src). A [ComfyUI adapter](browser-studio/packages/providers/src/adapters/comfyui.ts) instead submits a workflow to the configured server.
 5. The job stores each result as a media blob in the [library](browser-studio/packages/studio-core/src/library.ts). If the provider supplies a job handle and supports `resume`, the studio can collect the result after a reload. Stopping the wait in the browser may leave an accepted job running at the provider.
 
+## Editing Room
+
+[Editing Room](browser-studio/apps/web/src/features/editor/index.tsx) opens a multitrack timeline in its own [editor document](browser-studio/apps/web/editing-room.html). The [Freecut adapter](browser-studio/vendor/freecut/adapter.tsx) exchanges media, project summaries and rendered files with the studio through the [room interface](browser-studio/apps/web/src/features/editor/room.ts). The editor can export a project archive with the original media.
+
+Existing linked timelines and Moments use the [linked editor](browser-studio/apps/web/src/features/editor/linked-edit.tsx). Its portable timelines and the multitrack archives have separate import paths.
+
 ## What persists
 
 The [IndexedDB schema](browser-studio/packages/studio-core/src/database.ts) separates media, creation records, projects, edits, flows and trash. A browser profile keeps a separate database for each origin. Changing the hostname or port can make the library look empty. To move work, use the [project](browser-studio/packages/studio-core/src/bundle.ts) or [timeline](browser-studio/packages/studio-core/src/edit-bundle.ts) export, including its media.
 
-[Source settings](browser-studio/packages/studio-core/src/keys.ts) use session storage for keys entered in the page unless the user chooses to remember them in local storage. A key entered at the [launcher prompt](runtime/provider-prompt.mjs) stays with the local process. The page receives a session token.
+[Source settings](browser-studio/packages/studio-core/src/keys.ts) use session storage for keys entered in the page unless the user chooses to remember them in local storage. A key entered at the [launcher prompt](runtime/provider-prompt.mjs) stays with the local process. The page receives a session token. The standalone runtime reads `IMAGINEART_API_KEY`. The [Node helper](browser-studio/apps/runner/src/imagineart.ts) started by `npm start` reads `IMAGINE_API_KEY` for its own ImagineArt requests.
 
 Cinema and Canvas use Yjs for shared rooms. The optional [WebSocket relay](browser-studio/scripts/rooms.mjs) forwards updates between connected participants. It keeps no project archive.
 
@@ -36,6 +42,8 @@ Cinema and Canvas use Yjs for shared rooms. The optional [WebSocket relay](brows
 | Camera presets or scene rendering | [Catalog](browser-studio/packages/catalog/src) and [scenes](browser-studio/packages/scenes/src) |
 | Model inputs or provider behavior | [Contracts](browser-studio/packages/contracts/src) and [provider adapters](browser-studio/packages/providers/src/adapters) |
 | Local model files or launcher workflows | [Model selection](runtime/models.mjs) and [runtime workflows](runtime/workflows) |
+| Optional Python tools | [Module catalog](browser-studio/apps/runner/src/module-catalog.ts), [job management](browser-studio/apps/runner/src/module-jobs.ts) and [adapters](browser-studio/apps/runner/src/modules) |
+| Published prices and batch estimates | [Rate refresh](browser-studio/scripts/rates), [saved prices](browser-studio/apps/web/src/data/rates.json) and [Rates](browser-studio/apps/web/src/features/rates) |
 
 Features share code through the web kit or package entry points. Keep each
 feature independent of the others. The [boundary checker](browser-studio/scripts/check-boundaries.mjs)

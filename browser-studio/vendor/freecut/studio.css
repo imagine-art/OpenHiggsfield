@@ -1,0 +1,10 @@
+:root, .dark {
+  --primary: #c4fa54;
+  --primary-foreground: #131518;
+  --background: #111214;
+  --card: #181a1d;
+  --accent: #2b2e33;
+  --ring: #c4fa54;
+  --font-sans: 'Inter Variable', sans-serif;
+}
+html, body, #root { height: 100%; width: 100%; overflow: hidden; margin: 0; font-family: var(--font-sans); }

@@ -112,30 +112,37 @@ export async function purgeTrashed<T>(id:string, table:'trash'|'projectTrash', s
   });
 }
 
-/** Compare and change inside a single write transaction, including when several tabs are open. */
-export async function changeRow<T>(table: Table, id: string, change: (old: T) => T | undefined) {
+/** Compare, change and optionally append related rows in the same transaction. */
+export async function changeRow<T>(table: Table, id: string, change: (old: T, append: (row: T) => void) => T | undefined) {
   let saved: T | undefined;
   await run(table, 'readwrite', (store) => {
     const request = store.get(id);
     request.onsuccess = () => {
       if (!request.result) return;
-      saved = change(request.result); if (saved) store.put(saved);
+      saved = change(request.result, row => { store.add(row); }); if (saved) store.put(saved);
     };
     return request;
   });
   return saved;
 }
 
-/** One transaction prevents failed imports from leaving a partial project or orphaned files. */
-export async function writeBundle(table: 'edits' | 'projects', item: { id: string }, media: { id: string; blob: Blob }[]) {
+/** Commit media together with its project or all outputs of one generation. */
+export async function writeBundle(table: 'edits' | 'projects' | 'creations', item: { id: string } | { id: string }[], media: { id: string; blob: Blob }[]) {
   const db = await open();
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction(['assets', table], 'readwrite');
     tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(new Error('Could not save this project and its media. Check available browser storage.'));
+    tx.onabort = () => reject(new Error(table === 'creations'
+      ? 'Could not save the result to Library. Check browser storage and free some space.'
+      : 'Could not save this project and its media. Check available browser storage.'));
     try {
       for (const file of media) tx.objectStore('assets').add(file);
-      tx.objectStore(table).add(item);
+      const store = tx.objectStore(table);
+      for (const record of Array.isArray(item) ? item : [item]) {
+        // Only a generation replaces an existing record (its waiting job).
+        if (table === 'creations') store.put(record);
+        else store.add(record);
+      }
     } catch { tx.abort(); }
   });
 }

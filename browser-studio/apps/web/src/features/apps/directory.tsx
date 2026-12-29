@@ -2,6 +2,7 @@ import { APPS, APP_GROUPS, type AppData } from '@openhiggsfield/catalog';
 import { Empty, SearchBox } from '@openhiggsfield/ui';
 import { ChevronRight, LayoutGrid, Play } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { MoreTools } from './more-tools.tsx';
 import { to } from '../../kit/router.ts';
 
 const featured = ['storyboard-sheet','expand','new-angle','nine-angles','relight'];
@@ -107,6 +108,7 @@ export function Directory({ group, initial='' }:{group:string;initial?:string}) 
       })}
       {!sections.length&&<Empty title="Nothing found" action={<button type="button" className="btn btn-soft" onClick={()=>filter('')}>Clear search</button>}/>}
     </div>
+    {all&&!query&&<MoreTools/>}
   </div>
   <footer className="directory-footer">
     <span>OpenHiggsfield · Independent browser studio</span>
@@ -114,7 +116,7 @@ export function Directory({ group, initial='' }:{group:string;initial?:string}) 
       <a href="#/languages">Language</a>
       <a href="#/learn">Help</a>
       <a href="#/sources">Sources</a>
-      <a href="#/pricing">Pricing</a>
+      <a href="#/library">Library</a>
       <a href="./third-party-notices.txt">Licences</a>
       <a href="https://github.com/imagine-art/OpenHiggsfield/issues">Report an issue</a>
     </nav>

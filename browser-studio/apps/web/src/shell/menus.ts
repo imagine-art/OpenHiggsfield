@@ -1,5 +1,6 @@
 /** What the header menus and the footer show. */
 import type { Scene } from '@openhiggsfield/scenes';
+import { studioTools } from '../kit/studio-destinations.ts';
 import { STUDIO_ART } from '../kit/fan.tsx';
 import type { ModelSpec } from '@openhiggsfield/contracts';
 import { STUDIOS } from '@openhiggsfield/catalog';
@@ -7,8 +8,8 @@ import { modelRoute } from '../kit/model-route.ts';
 import { modelsOf } from '../kit/studio.ts';
 export interface Link { name: string; href: string; about?: string; isNew?: boolean; scene?: string; art?: Partial<Scene> }
 export const covers: Record<string, string> = {
-  '#/ai/image': 'headshot', '#/ai/video': 'video-scene', '#/ai-influencer': 'older',
-  '#/ai/video/edit': 'video-restyle', '#/generate': 'start-end',
+  '#/ai/image': 'headshot', '#/ai/video': 'video-scene', '#/influencer': 'older',
+  '#/video/edit': 'video-restyle', '#/generate': 'start-end',
   '#/image': 'headshot', '#/image-editing': 'relight', '#/character': 'character-sheet', '#/layers': 'packshots', '#/upscale': 'repair',
   '#/video': 'video-scene', '#/motion': 'after-hours', '#/effects': 'amber-dunes', '#/video/recreate': 'video-face',
   '#/cinema': 'start-end', '#/studios/anime': 'violet-gate', '#/studios/ads': 'product-shot',
@@ -16,7 +17,7 @@ export const covers: Record<string, string> = {
   '#/studios/shorts': 'ugc', '#/editor': 'storyboard-sheet',
   '#/studios/property': 'interior', '#/studios/content-factory': 'poster', '#/studios/faceless': 'voxel',
   '#/community/creators': 'character-sheet', '#/community/generations': 'night-crossing', '#/community/projects': 'poster',
-  '#/pricing': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
+  '#/editing-room': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }
 export function makers(kind:'image'|'video', count:number, catalogueOnly=false): Link[] {
@@ -44,7 +45,7 @@ export const menus: Record<string, () => Menu> = {
       { name: 'Create Image', href: '#/ai/image' },
       { name: 'Edit Image', href: '#/image-editing' },
       { name: 'Elements', href: '#/character' },
-      { name: 'AI Influencer', href: '#/ai-influencer' }
+      { name: 'AI Influencer', href: '#/influencer' }
     ],
     columns: [
       { title: 'Features', links: [
@@ -62,7 +63,7 @@ export const menus: Record<string, () => Menu> = {
   video: () => ({
     cards: [
       { name: 'Create Video', href: '#/ai/video' },
-      { name: 'Edit Video', href: '#/ai/video/edit' },
+      { name: 'Edit Video', href: '#/video/edit' },
       { name: 'Cinema Studio', href: '#/generate' },
       { name: 'Effects', href: '#/effects' }
     ],
@@ -73,7 +74,7 @@ export const menus: Record<string, () => Menu> = {
         { name: 'Anime Studio', href: '#/anime-studio' },
         { name: 'Editing Room', href: '#/editing-room' },
         { name: 'Match cuts', href: '#/katana' },
-        { name: 'Reframe', href: '#/ai/video/reframe' },
+        { name: 'Reframe', href: '#/reframe' },
         { name: 'Edit a moment', href: '#/editing-room?tool=moments' },
         { name: 'Motion Design', href: '#/motion-design' },
         { name: 'Storyboard Generator', href: '#/storyboard' },
@@ -95,7 +96,7 @@ export const menus: Record<string, () => Menu> = {
     columns: [
       { title:'Explore', links:[
         {name:'Community',href:'#/community'}, {name:'Contests',href:'#/community/contests'},
-        {name:'Originals',href:'#/community/originals'}, {name:'Saved',href:'#/community/saved'}
+        {name:'Example films',href:'#/community/examples'}, {name:'Cloud library',href:'#/community/cloud'}, {name:'Grants',href:'#/grants'}, {name:'Saved',href:'#/community/saved'}
       ] },
       { title:'Connect',links:[
         {name:'Guides',href:'#/learn'}, {name:'Discord',href:'https://discord.gg/ETFn9MzWvG'},
@@ -106,18 +107,23 @@ export const menus: Record<string, () => Menu> = {
   studios: () => ({cards:studioLinks,columns:[]}),
   more: () => ({
     cards: [
-      {name:'Pricing',href:'#/pricing'}, {name:'MCP & API',href:'#/mcp'},
+      {name:'Editing Room',href:'#/editing-room'}, {name:'MCP & API',href:'#/mcp'},
       {name:'Live Canvas',href:'#/canvas/room'}, {name:'Arena',href:'#/arena'}
     ],
     columns:[
       {title:'Tools',links:[
+        {name:'3D Studio',href:'#/image-to-3d'}, {name:'Playables',href:'#/playable'},
+        {name:'Product link to ad',href:'#/url-to-video'}, {name:'Brand kits',href:'#/marketing-automation'},
         {name:'Effects',href:'#/effects'}, {name:'Canvas',href:'#/canvas'},
         {name:'All studios',href:'#/studios'}, {name:'Motion Design',href:'#/motion-design'},
         {name:'Storyboard Generator',href:'#/storyboard'}, {name:'Marketing Studio',href:'#/studios/marketing'},
         {name:'Upscale',href:'#/upscale'}, {name:'Elements',href:'#/character'},
-        {name:'Moodboards',href:'#/moodboard'}, {name:'Community',href:'#/community'}
+        {name:'Moodboards',href:'#/moodboard'}, {name:'Community',href:'#/community'},
+        ...studioTools
       ]},
       {title:'Workspace',links:[
+        {name:'Team workspace',href:'#/team'}, {name:'Host plugins',href:'#/plugins'},
+        {name:'Agent skills',href:'#/skills'}, {name:'Account',href:'#/account'},
         {name:'Apps',href:'#/apps'}, {name:'GPU',href:'#/gpu'},
         {name:'Sources',href:'#/sources'}, {name:'Library',href:'#/library'},
         {name:'Profile',href:'#/profile'}, {name:'Projects',href:'#/community/projects'},

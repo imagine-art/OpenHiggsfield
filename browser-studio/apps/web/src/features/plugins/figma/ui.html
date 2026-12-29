@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>OpenHiggsfield Transfer</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 16px; background: var(--figma-color-bg); color: var(--figma-color-text); font: 12px/1.45 Inter, system-ui, sans-serif }
+  section { display: grid; gap: 9px }
+  section + section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--figma-color-border) }
+  h2, p { margin: 0; overflow-wrap: anywhere }
+  h2 { font-size: 14px }
+  #selection { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  label { display: grid; grid-template-columns: 68px 1fr; align-items: center }
+  input, button, select, a { color: inherit; font: inherit; background: var(--figma-color-bg); min-width: 0; border: 1px solid var(--figma-color-border); padding: 7px 9px; border-radius: 6px }
+  input[type=file] { width: 100% }
+  button, a { cursor: pointer; font-weight: 600; text-align: center; text-decoration: none }
+  #add, a { background: var(--figma-color-bg-brand); color: var(--figma-color-text-onbrand); border: 0 }
+  button:disabled, select:disabled, input:disabled { opacity: .5; cursor: default }
+  img { width: 100%; height: 92px; object-fit: contain; background: var(--figma-color-bg-secondary); border-radius: 6px }
+  [role=status] { margin-top: 10px }
+</style>
+<section>
+  <h2>Take a picture to the studio</h2>
+  <p id="selection">Select one visible layer or frame.</p>
+  <button id="prepare" disabled>Prepare selection as PNG</button>
+  <a id="save" hidden>Save selection PNG</a>
+</section>
+<section>
+  <h2>Bring a picture into Figma</h2>
+  <input id="file" aria-label="Choose an edited PNG" type="file" accept=".png,image/png">
+  <img id="preview" alt="Preview of the picture to add" hidden>
+  <label>Name <input id="name" maxlength="120" value="Studio picture"></label>
+  <label>Place <select id="position">
+    <option value="beside">Beside selection at its width</option>
+    <option value="over">Fit over selection</option>
+    <option value="center">Center of view at actual size</option>
+  </select></label>
+  <button id="add" disabled>Add layer</button>
+</section>
+<p role="status" id="status">Choose a PNG to preview it. Adding it to this design shares it with everyone who has access.</p>
+<script>
+  // Message transport adapted from figma/plugin-samples/post-message (MIT).
+  const element = id => document.getElementById(id);
+  const file = element('file'), preview = element('preview'), position = element('position');
+  const save = element('save'), prepare = element('prepare'), add = element('add');
+  const status = element('status'), layerName = element('name');
+  const send = pluginMessage => parent.postMessage({ pluginMessage }, '*');
+  let selection, bytes, busy = false;
+  function refresh() {
+    const selected = Boolean(selection && selection.id);
+    prepare.disabled = busy || !selected;
+    file.disabled = layerName.disabled = busy || !selection;
+    position.disabled = busy || !selected;
+    add.disabled = busy || !bytes || !selection;
+  }
+  function clearDownload() {
+    if (save.href) URL.revokeObjectURL(save.href);
+    save.removeAttribute('href');
+    prepare.hidden = false;
+    save.hidden = true;
+  }
+  function clearPreview() {
+    bytes = null;
+    if (preview.src) URL.revokeObjectURL(preview.src);
+    preview.removeAttribute('src');
+    preview.hidden = true;
+  }
+  window.onmessage = event => {
+    if (event.source !== parent || !event.data || !event.data.pluginMessage) return;
+    const message = event.data.pluginMessage;
+    if (message.type === 'selection') {
+      if (!selection || selection.page !== message.page || selection.id !== message.id) {
+        if (!save.hidden) status.textContent = 'Selection changed. Prepare a new PNG to save this selection.';
+        clearDownload();
+        if (!message.id) position.value = 'center';
+        else if (!selection || !selection.id) position.value = 'beside';
+      }
+      selection = message;
+      element('selection').textContent = message.id ? 'Selected · ' + message.name : 'Select one visible layer or frame.';
+    } else {
+      busy = false;
+      if (message.type === 'png') {
+        clearDownload();
+        save.href = URL.createObjectURL(new Blob([message.bytes], { type: 'image/png' }));
+        save.download = message.name.replace(/[\\/:*?"<>|]/g, '-').slice(0, 90) + '.png';
+        save.hidden = false;
+        prepare.hidden = true;
+        status.textContent = (message.scaled ? 'Reduced to 4096 px on the long edge. ' : '') + 'Save the PNG, then open it in the studio.';
+      } else if (message.type === 'added') {
+        status.textContent = 'Added “' + message.name + '”. Use Edit → Undo to remove it.';
+        file.value = '';
+        clearPreview();
+      } else if (message.type === 'error') {
+        status.textContent = message.message;
+      }
+    }
+    refresh();
+  };
+  save.onclick = () => {
+    save.hidden = true;
+    prepare.hidden = false;
+  };
+  prepare.onclick = () => {
+    busy = true;
+    refresh();
+    status.textContent = 'Rendering the selected layer…';
+    send({ type: 'export', page: selection.page, id: selection.id });
+  };
+  file.onchange = async () => {
+    clearPreview();
+    const png = file.files[0];
+    if (!png) return refresh();
+    busy = true;
+    refresh();
+    status.textContent = 'Reading your PNG…';
+    try {
+      const header = new DataView(await png.slice(0, 24).arrayBuffer());
+      if (header.byteLength < 24 || header.getUint32(0) !== 0x89504e47 || header.getUint32(4) !== 0x0d0a1a0a) {
+        throw new Error('Choose a PNG picture, such as artwork.png from the unzipped result.');
+      }
+      const width = header.getUint32(16), height = header.getUint32(20);
+      if (Math.max(width, height) > 4096) throw new Error('Resize this PNG to 4096 pixels or less per side and try again.');
+      preview.src = URL.createObjectURL(png);
+      await preview.decode();
+      bytes = new Uint8Array(await png.arrayBuffer());
+      preview.hidden = false;
+      layerName.value = png.name === 'artwork.png' ? 'Studio picture' : png.name.replace(/\.png$/i, '').slice(0, 120);
+      status.textContent = width + ' × ' + height + ' px · Adding this layer makes it visible to everyone with access to the design.';
+    } catch (error) {
+      clearPreview();
+      file.value = '';
+      status.textContent = error.name === 'Error' ? error.message : 'Could not read this picture. Choose another PNG.';
+    } finally {
+      busy = false;
+      refresh();
+    }
+  };
+  add.onclick = () => {
+    busy = true;
+    refresh();
+    status.textContent = 'Creating the image fill…';
+    send({ type: 'insert', bytes, page: selection.page, id: selection.id, position: position.value, name: layerName.value });
+  };
+  refresh();
+  if (window.parent === window) {
+    status.textContent = 'Open a design in Figma desktop and import manifest.json from Plugins → Development to use this panel.';
+  } else {
+    send({ type: 'ready' });
+  }
+</script>
+</html>

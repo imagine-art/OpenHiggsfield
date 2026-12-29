@@ -19,6 +19,10 @@ Open `#/todo` for direct links. The registry tracks screen placeholders. An empt
 | Contests | Collect entries and distribute one ballot code per judge before submissions close. Use one trusted browser and one tab. Names and totals appear after voting. Local state and the system clock are trusted. This is suitable for private judging only. |
 | Languages | Spanish and Arabic cover navigation and common labels. Arabic enables RTL. Further visible text can use the optional [on-device browser Translator](https://developer.chrome.com/docs/ai/translator-api). Browser support and language packs vary. Input values remain unchanged. |
 
+## Collaboration scope
+
+Ordinary rooms allow peers with the code and connection to edit. The optional relay below supports those rooms. [Private rooms](access/README.md#private-collaboration) instead require host approval and use a SharedWorker between tabs in the same browser profile. A private room can give a tab read-only access and stop its future participation. It does not isolate browser storage or recall prior copies.
+
 ## Relay and verification
 
 Run `npm run rooms` for the optional [ws](https://github.com/websockets/ws) 8.23.4 relay on 127.0.0.1 port 1234. Connect other computers through a trusted SSH tunnel forwarding that port. Serve the app over HTTP on localhost. Select **Use local relay** in Cinema or **Local relay** in Canvas on both devices. The room code grants edit access. Keep the relay private. It stores no project history.
@@ -149,7 +153,7 @@ Open **Pick the best available model → Make an image → Open Image** with Z-I
 | Widescreen | 512 × 288 | 1024 × 576 |
 | Vertical | 288 × 512 | 576 × 1024 |
 
-[Desktop controls](setup/image-full-1440.jpg) and [phone controls](setup/image-full-390.jpg) show the simulated setup test. A real full-size model run is still pending. The opt-in `node scripts/prove-generation.mjs --image` test explicitly chooses Full, a square shape and seed 137. It compares the raw PNG with the download and a second download from Library after reloading. Once recorded, `node scripts/check-local-output.mjs image` verifies the file, color range, dimensions, checksums and settings offline. The setup simulation produces no model evidence.
+[Desktop controls](setup/image-full-1440.jpg) and [phone controls](setup/image-full-390.jpg) show the simulated setup test. A separate [real run](local-runs/image.json) produced a [768 × 768 PNG](local-runs/image.png) with Z-Image Turbo in 57.707 seconds on the M4 Pro. The [Library download](local-runs/image-library.jpg) matched the original bytes after reload. The opt-in `node scripts/prove-generation.mjs --image` test explicitly chooses Full, a square shape and seed 137. It compares the raw PNG with the download and a second download from Library after reloading. Run `node scripts/check-local-output.mjs image` to verify the file, color range, dimensions, checksums and settings offline. The setup simulation produces no model evidence.
 
 ## GPU setup and model checks
 
@@ -197,9 +201,9 @@ Editable files preserve ordered moment effects and their ranges, trims, crop and
 
 ## Interactive GPU notebook
 
-1. In **Sources → Advanced → Google GPU** choose **Download notebook**. The same option appears in the connection dialog. The static build packages [the notebook](../../runtime/Studio-Colab.ipynb) with its licence files.
+1. Open **GPU → Use the cloud → Check models and sizes**. Choose a task and review the listed files, size and licence. Select **Download notebook**. The same options are available from **Sources**. The static build packages [the notebook](../../runtime/Studio-Colab.ipynb) with its licence files.
 2. Choose **Open Colab**, then **File → Upload notebook**. Select a GPU runtime. Step 1 lists the proposed model, GPU estimate, download size and licence. Review them before running the setup cell. Availability and charges depend on the Google account.
-3. Run a render interactively. Download the output in step 3, stop the runtime and return to **Sources → Use the cloud → Import a finished file** to choose the local file. This opens `#/assets?import=colab`.
+3. Run setup in step 2. Create and download the output in step 3, then run cleanup in step 4. Disconnect and delete the runtime. Return to **GPU → Use the cloud → Import result** to choose the saved file. This opens `#/assets?import=colab`.
 
 The notebook and the browser exchange files manually. This path opens no public tunnel. The browser does not sign into Google, upload prompts, start a runtime or accept model licences.
 

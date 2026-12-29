@@ -1,3 +1,4 @@
+import { studioTools } from '../kit/studio-destinations.ts';
 import { Logo } from './logo.tsx';
 import { makers, studioLinks } from './menus.ts';
 
@@ -17,7 +18,7 @@ export function Footer() {
           <div>
             <Group title="Create" links={[
               ['Image', '#/image'], ['Create image', '#/ai/image'], ['Edit image', '#/image-editing'], ['Remove background', '#/layers'],
-              ['Upscale', '#/upscale'], ['Video', '#/video'], ['Create video', '#/ai/video'], ['Edit video', '#/ai/video/edit'],
+              ['Upscale', '#/upscale'], ['Video', '#/video'], ['Create video', '#/ai/video'], ['Edit video', '#/video/edit'],
               ['Recreate', '#/ai/video/recreate'], ['Reframe', '#/reframe'], ['Camera Moves', '#/motion'], ['Effects', '#/effects'],
               ['Storyboard Generator', '#/storyboard'], ['Audio', '#/audio'], ['Motion Design', '#/motion-design'], ['Apps', '#/apps']
             ]}/>
@@ -32,11 +33,11 @@ export function Footer() {
               ['Canvas', '#/canvas'], ['Agent', '#/agent'], ['Moodboards', '#/moodboard'], ['Live portrait', '#/video/lip-sync'],
               ['Storyboard sheet', '#/apps/storyboard-sheet'], ['Product spin', '#/apps/product-spin']
             ]}/>
-            <Group title="Characters" links={[[ 'AI Influencer', '#/ai-influencer'], ['Elements', '#/character'], ['Character sheet', '#/apps/character-sheet']]}/>
+            <Group title="Characters" links={[[ 'AI Influencer', '#/influencer'], ['Elements', '#/character'], ['Character sheet', '#/apps/character-sheet']]}/>
           </div>
           <div>
             <Group title="Platform" links={[
-              ['Library', '#/library'], ['GPU', '#/gpu'], ['Sources', '#/sources'], ['Pricing', '#/pricing'],
+              ['Library', '#/library'], ['GPU', '#/gpu'], ['Sources', '#/sources'], ['Models and rates', '#/rates'],
               ['MCP', '#/mcp'], ['Profile', '#/profile'], ['Languages', '#/languages']
             ]}/>
             <Group title="Resources" links={[
@@ -46,9 +47,10 @@ export function Footer() {
           <div>
             <Group title="OpenHiggsfield" links={[
               ['GitHub', REPO], ['Discord', 'https://discord.gg/ETFn9MzWvG'], ['Report an issue', REPO+'/issues'],
-              ['Contributors', REPO+'/graphs/contributors'], ['Where the code comes from', REPO+'/blob/main/docs/sources.md'],
+              ['Contributors', REPO+'/graphs/contributors'],
               ['Releases', REPO+'/releases'], ['Licence', REPO+'/blob/main/LICENSE'], ['Third-party notices', './third-party-notices.txt']
             ]}/>
+            <Group title="More tools" links={studioTools.map(({name, href}) => [name, href])}/>
             <Group title="Community" links={[[ 'Community', '#/community'], ['Arena', '#/arena'], ['Contests', '#/contests']]}/>
           </div>
         </div>

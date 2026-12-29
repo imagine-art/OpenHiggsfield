@@ -14,3 +14,14 @@
 .campaign-grid img {width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;margin-bottom:12px}
 .campaign-grid .icon-btn {position:absolute;right:14px;top:14px;background:#151419ca}
 @media(max-width:800px){.campaign-layout{grid-template-columns:1fr}.campaign-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-height:390px;overflow-y:auto}.campaign-brief{grid-template-columns:78px minmax(0,1fr);gap:8px}.campaign-head h1{font-size:36px}}
+.guided-links {display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.guided-links small {flex-basis:100%;color:var(--dim);line-height:1.6}
+.studio-title:has(.guided-links) > p:not(.stub-tag) {max-width:420px;color:#fffd;font-size:16px;line-height:1.5}
+.studio-form, .studio-title, .beats article {min-width:0;overflow-wrap:anywhere}
+.campaign [aria-label="Campaigns"] {max-width:100%;flex-wrap:wrap}
+.campaign-brief .stack, .campaign-brief .input {min-width:0}
+@media(max-width:480px){
+  .campaign [aria-label="Campaigns"] {width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .campaign [aria-label="Campaigns"] button {height:36px;padding-inline:6px}
+  .campaign .page > .row > .search {width:100%}
+}

@@ -7,6 +7,7 @@ import { exportTimeline, playTimeline } from '../../kit/edit-renderer/transport.
 import { ratioOf } from '../../kit/local.ts';
 import { MediaButton } from '../../kit/media-pick.tsx';
 import { clock, type Media } from '../../kit/media.ts';
+import { go } from '../../kit/router.ts';
 
 export interface DraftSound { file: Media; full: number; volume: number; delay: number }
 
@@ -34,22 +35,50 @@ export function SoundPicker({ label, value, duration, pick, change }: {
   </div>;
 }
 
-export function Review({ edit, close, create }: { edit: Edit; close: () => void; create: () => void }) {
-  const [time, seek] = useState(0);
+export function Review({ edit, close, boardId }: { edit: Edit; close: () => void; boardId: string }) {
+  const total = lengthOf(edit);
+  const bookmark = 'openhiggsfield.storyboard.position';
+  const [time, seek] = useState(() => {
+    try {
+      const previous = JSON.parse(localStorage.getItem(bookmark) ?? 'null');
+      if (previous?.boardId === boardId && Number.isFinite(previous.time)) return Math.min(total, Math.max(0, previous.time));
+    } catch { /* A storyboard can still play without local preferences. */ }
+    return 0;
+  });
   const [playing, play] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [progress, show] = useState<number>();
   const [error, warn] = useState('');
   const cancel = useRef<AbortController | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [pictures] = useState(() => new Pictures());
-  const total = lengthOf(edit);
   const ratio = ratioOf(edit.aspect);
   const current = clipAt(edit, time) ?? edit.clips.at(-1)!;
+  const position = useRef(time);
+  position.current = time;
+  const remember = () => {
+    try { localStorage.setItem(bookmark, JSON.stringify({boardId,time:position.current})); }
+    catch { /* The draft and media are in IndexedDB. */ }
+  };
   function jump(t: number) { play(false); seek(t); }
 
-  useEffect(() => () => { cancel.current?.abort(); pictures.dispose(); }, [pictures]);
   useEffect(() => {
-    if (!playing && canvas.current) void drawFrame(canvas.current, edit, time, pictures, true);
+    const hide = () => { if (document.hidden) { play(false); remember(); } };
+    document.addEventListener('visibilitychange', hide);
+    window.addEventListener('pagehide', remember);
+    return () => {
+      document.removeEventListener('visibilitychange', hide);
+      window.removeEventListener('pagehide', remember);
+      remember();
+      cancel.current?.abort();
+      pictures.dispose();
+    };
+  }, [pictures,boardId]);
+  useEffect(() => {
+    if (playing) return;
+    remember();
+    if (canvas.current) void drawFrame(canvas.current, edit, Math.min(time, total - .001), pictures, true)
+      .catch(error => warn((error as Error).message));
   }, [edit, time, playing, pictures]);
   useEffect(() => {
     if (!playing || !canvas.current) return;
@@ -57,6 +86,22 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
     return playTimeline({ edit, canvas: canvas.current, pictures, from: time, tick: seek,
       end: message => { play(false); if (message) warn(message); } });
   }, [playing, edit, pictures]);
+  async function create() {
+    if (saving || progress !== undefined) return;
+    play(false);
+    warn('');
+    const control = cancel.current = new AbortController();
+    setSaving(true);
+    try {
+      const saved = await saveAnimatic(edit);
+      if (!control.signal.aborted) {
+        close();
+        go('editor/' + saved.id);
+      }
+    } catch {
+      if (!control.signal.aborted) warn('Could not save this timeline. Free browser storage and try again.');
+    } finally { setSaving(false); }
+  }
   async function render() {
     play(false);
     warn('');
@@ -73,7 +118,7 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
     <div className="story-review">
       <canvas ref={canvas} width={Math.round(1280 * Math.min(1, ratio))} height={Math.round(1280 / Math.max(1, ratio))} aria-label="Animatic preview" />
       <div className="story-scrub">
-        <IconButton label={playing ? 'Pause animatic' : 'Play animatic'} disabled={progress !== undefined} onClick={() => play(!playing)}>
+        <IconButton label={playing ? 'Pause animatic' : 'Play animatic'} disabled={saving || progress !== undefined} onClick={() => play(!playing)}>
           {playing ? <Pause size={16} /> : <Play size={16} />}
         </IconButton>
         <input aria-label="Animatic position" type="range" min={0} max={total} step={0.01} value={time} onChange={e => jump(+e.target.value)} />
@@ -89,8 +134,8 @@ export function Review({ edit, close, create }: { edit: Edit; close: () => void;
       <div className="row between wrap">
         <span className="small dim">{current.name} · {edit.sounds.length} audio {edit.sounds.length === 1 ? 'clip' : 'clips'}</span>
         <div className="row wrap">
-          <Button size="small" disabled={progress !== undefined} onClick={create}>Open in Editing Room</Button>
-          {progress === undefined ? <Button tone="lime" size="small" onClick={() => void render()}><Download size={14} />Export animatic</Button>
+          <Button size="small" disabled={saving || progress !== undefined} onClick={() => void create()}>{saving ? 'Saving timeline…' : 'Open in Editing Room'}</Button>
+          {progress === undefined ? <Button tone="lime" size="small" disabled={saving} onClick={() => void render()}><Download size={14} />Export animatic</Button>
             : <Button size="small" onClick={() => cancel.current?.abort()}>Stop · {Math.round(progress * 100)}%</Button>}
         </div>
       </div>

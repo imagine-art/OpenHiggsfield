@@ -1,0 +1,35 @@
+// Adapted from AdobeDocs/uxp-photoshop-plugin-samples, layer-creation-js-sample
+// d937f1a36f3a2149a92c3f5af56181a3caaae036 (MIT). Import a PNG as a new layer.
+const { app, action } = require("photoshop");
+const { storage, script } = require("uxp");
+
+async function placeArtwork() {
+    if (!app.documents.length) {
+        return app.showAlert("Open or create a document, then run Place artwork again.");
+    }
+    const fs = storage.localFileSystem;
+    const file = await fs.getFileForOpening({ types: ["png"] });
+    if (!file) return;
+    const token = fs.createSessionToken(file);
+    const doc = app.activeDocument;
+    const history = script.executionContext.hostControl;
+    const state = await history.suspendHistory({ documentID: doc.id, name: "Place Studio artwork" });
+    let success = false;
+    try {
+        const [placed] = await action.batchPlay([{
+            _obj: "placeEvent",
+            "null": { _path: token, _kind: "local" },
+            linked: false,
+            _options: { dialogOptions: "dontDisplay" }
+        }], {});
+        if (!placed || placed._obj === "error") {
+            throw new Error((placed && placed.message) || "Check that the PNG opens in Photoshop.");
+        }
+        doc.activeLayers[0].name = "Studio " + file.name;
+        success = true;
+    } finally {
+        await history.resumeHistory(state, success);
+    }
+}
+
+await placeArtwork().catch(error => app.showAlert("Could not place the PNG. " + error.message));

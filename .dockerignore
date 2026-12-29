@@ -2,7 +2,9 @@
 *
 !browser-studio
 browser-studio/docs
-browser-studio/scripts
+browser-studio/scripts/*
+# The Rates screen imports this module when it refreshes the saved catalog.
+!browser-studio/scripts/rates
 !runtime
 runtime/*
 !runtime/Studio-Colab.ipynb

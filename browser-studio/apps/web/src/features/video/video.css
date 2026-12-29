@@ -40,3 +40,16 @@
 .portrait-grid>.stack:first-child img{max-height:360px;object-fit:contain}
 .portrait-grid audio,.side audio{width:100%;max-width:100%}
 @media(max-width:720px){.portrait-grid{grid-template-columns:minmax(0,1fr)}.portrait-grid>.stack:first-child .slot,.portrait-grid>.stack:first-child .slot>button:first-child{min-height:136px}}
+
+.video-extend .last-picture { display:block; width:100%; object-fit:contain; max-height:175px; border-radius:12px; background:#07090b }
+.video-extend .continuation { max-width:620px; margin:0 auto 24px; width:100%; padding:20px }
+.video-extend .continuation p { line-height:1.45; color:var(--dim) }
+.video-extend .continuation .slot { min-height:154px }
+.video-extend .continuation video { max-height:248px; object-fit:contain }
+.video-extend .main { gap:16px }
+.video-extend .side-body { overflow-wrap:anywhere }
+.video-extend .side-body select { min-width:0; width:100% }
+.video-extend .side-body button { white-space:normal }
+.video-final, .video-final .field, .video-final .input { min-width:0; width:100% }
+.video-final video { width:100%; max-height:220px; background:#07090b; border-radius:10px }
+@media (max-width:820px) { .video-extend .main { padding:12px } }

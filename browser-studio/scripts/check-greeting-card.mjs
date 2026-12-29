@@ -1,0 +1,42 @@
+// End-of-cycle export round trip, using the studio's original recorded Kokoro line.
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+import {checkBrowser,root} from './check-browser.mjs';
+await checkBrowser(async({page,goto,button,link,capture})=>{
+  await goto('#/musical-cards');
+  const field=name=>page.getByLabel(name,{exact:true});
+  await field('For').fill('Amina');
+  await field('From').fill('Leo');
+  await field('Personal message').fill('Thank you for bringing us all together!');
+  await field('Sound').selectOption('recording');
+  await button('Choose a recording').click();
+  await page.locator('input[type=file]').last().setInputFiles(join(root,'docs/local-runs/speech.wav'));
+  await button('Change Choose a recording').waitFor();
+  const permission=page.getByRole('checkbox',{name:/permission to use/});
+  await permission.check();
+  await button('Save draft').click();
+  await page.getByText('Draft saved on this device.').waitFor();
+  await page.reload();
+  await page.getByText('Opened the saved draft.').waitFor();
+  assert.equal(await field('For').inputValue(),'Amina');
+  assert.equal(await permission.isChecked(),false);
+  assert(await button('Make video card').isDisabled());
+  await permission.check();
+  await capture('card-art');
+  await button('Make video card').click();
+  const video=page.locator('video[aria-label="Video greeting"]');
+  await video.waitFor({timeout:90000});
+  assert(await link('Download video card').isVisible());
+  const stats=await video.evaluate(async player=>{
+    await player.play();player.pause();
+    const sound=new OfflineAudioContext(1,1,48000);
+    const decode=async url=>sound.decodeAudioData(await (await fetch(url)).arrayBuffer());
+    const original=await decode(document.querySelector('audio[aria-label="Greeting sound"]').src);
+    const track=await decode(player.src);
+    const audible=track.getChannelData(0).some(v=>Math.abs(v)>.01);
+    return {width:player.videoWidth,height:player.videoHeight,duration:player.duration,source:original.duration,output:track.duration,audible};
+  });
+  assert.equal(stats.width,960);assert.equal(stats.height,1200);
+  assert(stats.audible&&Math.abs(stats.duration-stats.source)<.2&&Math.abs(stats.output-stats.source)<.2,JSON.stringify(stats));
+  await capture('card-result');
+});

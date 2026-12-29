@@ -1,5 +1,6 @@
 // Check the deployed files, including lazy chunks, against the declared sources.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -20,8 +21,37 @@ const wasm = files.filter(f=>f.endsWith('.wasm'));
 assert.equal(wasm.length,1);
 assert.deepEqual(await readFile(join(built,wasm[0])),await readFile(join(root,'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm')));
 const manifest = JSON.parse(await readFile(join(root,'docs/preview-media.json'),'utf8'));
+// The comparison tool also ships one transparent derivative of our own product render.
+// Check both copies, the original input, the model manifest and the recorded output digest.
+const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const report = JSON.parse(await readFile(join(root,'docs/local-runs/cutout.json'),'utf8'));
+const cutout = 'example-cutout.png';
+const input = 'reel/product-shot.jpg';
+const revision = '8e72726f035efc3d1918c96b020d536f2b69ba0c';
+assert.equal(report.input,'apps/web/public/'+input);
+assert.equal(report.file,'apps/web/public/'+cutout);
+assert.equal(report.model,'U²-NetP');
+assert.equal(report.licence,'Apache-2.0');
+assert.equal(report.weights,'309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8');
+assert.equal(report.sha256,'37f7c8b57a1e62f65d4aeda48c1aa4fe44b07148e78c512b05c26820db2c0605');
+assert.equal(report.networkRequests,0);
+assert.equal(report.reopened,true);
+assert.equal(report.backend,'wasm');
+const subject = await readFile(join(root,'packages/on-device/src/subject-worker.js'),'utf8');
+assert.ok(subject.includes('https://huggingface.co/nfa04/u2netp-onnx/resolve/'+revision+'/u2netp.onnx'));
+assert.ok(subject.includes(report.weights));
+assert.match(credits,/U²-NetP, by [^\n]+\nApache-2\.0\nhttps:\/\/huggingface\.co\/nfa04\/u2netp-onnx\/tree\//);
+assert.ok(credits.includes('https://huggingface.co/nfa04/u2netp-onnx/tree/'+revision));
+assert.ok(credits.includes('https://github.com/danielgatis/rembg'));
+assert.equal(manifest.find(item=>item.path===input)?.sha256,'caa6ecd38352de9f4abcf53aef05ce7248dba8ee74e9c49aa68773c541633300');
+for (const item of [...manifest,{path:cutout,bytes:report.bytes,sha256:report.sha256}]) {
+  const content = await readFile(join(built,item.path));
+  assert.equal(content.length,item.bytes,item.path);
+  assert.equal(sha(content),item.sha256,item.path);
+  assert.ok(content.equals(await readFile(join(root,'apps/web/public',item.path))),item.path);
+}
 assert.deepEqual(files.filter(f=>/\.(?:mp4|webm|avif|gif|webp|png|jpe?g|wav|mp3|flac|ogg|onnx|bin)$/i.test(f)).sort(),
-  manifest.map(x=>x.path).sort());
+  [...manifest.map(x=>x.path),cutout].sort());
 assert.deepEqual(Object.keys(MODELS).sort(),['birefnet','depth','esrgan','modnet']);
 for (const item of [...Object.values(MODELS),RUNTIME]) {
   assert.match(item.license,/^(?:MIT|Apache-2\.0|BSD-3-Clause)$/);
@@ -65,4 +95,4 @@ for (const method of ['texture','detail']) {
   }
   assert.equal(network,0);
 }
-console.log('Verified preview inventory, packaged credits, exact runtime, permitted image models and two offline repair modes.');
+console.log('Verified preview inventory, original cutout input and result, packaged credits, exact runtime, permitted image models and two offline repair modes.');

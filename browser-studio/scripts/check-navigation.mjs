@@ -85,6 +85,13 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       }else{
         await dock.locator('a[aria-current=page][aria-label="'+id+'"]').waitFor();
         assert.equal(await dock.locator('a[aria-current=page]').getAttribute('aria-label'),id);
+        // The dock updates before the new page finishes loading.
+        const ready={Community:'.show-description h2',Profile:'.profile-intro h1',Library:'.library-empty'};
+        await page.locator('main '+ready[id]).waitFor();
+        if(id==='Community'){
+          await page.locator('.showcase img').evaluateAll(items=>Promise.all(items.map(i=>i.decode())));
+          await page.waitForFunction(()=>document.querySelector('.show-feature video')?.readyState>=2);
+        }
       }
       await capture('tap-'+id.toLowerCase());
       await home();

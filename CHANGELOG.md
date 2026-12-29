@@ -4,6 +4,12 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 ## Unreleased
 
+### Coming in the next version
+
+- The multitrack editor saves a project archive with its media. Existing linked timelines still open in the original editor.
+- Rates compares provider quotes by billing unit and estimates the cost of a batch.
+- The repository now includes a [tool manual](docs/README.md), [editable example projects](examples/README.md) and a [Docker Compose setup](docs/self-hosting.md).
+
 [Changes on main since studio-2026.12.29](https://github.com/imagine-art/OpenHiggsfield/compare/studio-2026.12.29...main)
 
 ### Create and edit

@@ -48,3 +48,8 @@
   .starter-models button>span+span {font-size:12px}
   .starter-alternatives .btn {padding:0 12px;font-size:13px}
 }
+.starter-film {display:flex; align-items:center; gap:14px; width:100%; padding:10px; text-align:start; border-radius:16px; background:#191b1b}
+.starter-film img {width:clamp(60px,18%,124px); aspect-ratio:4/3; object-fit:cover; border-radius:10px}
+.starter-film span {display:grid; flex:1}
+.starter-film svg {color:var(--lime); margin-inline-end:8px}
+.starter-film:hover strong {color:var(--lime)}

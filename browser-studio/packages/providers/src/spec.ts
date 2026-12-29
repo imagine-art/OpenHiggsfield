@@ -83,6 +83,7 @@ export async function inputFor(request: GenerateRequest, send: (media: MediaInpu
 /** What still has to be filled in before this can be sent, in plain words. Empty when it is ready. */
 export function missing(request: GenerateRequest): string {
   const { model } = request;
+  if (model.draftKey && !request.extras?.[model.draftKey]?.trim()) return 'Choose a completed draft to render.';
   if (model.promptRequired && !request.prompt.trim()) return 'Write a prompt first.';
   if (model.promptMax && request.prompt.length > model.promptMax) return `${model.name} takes up to ${model.promptMax} characters. This prompt has ${request.prompt.length}.`;
   const s = model.slots;

@@ -1,22 +1,36 @@
-.retouch-hero{position:relative;isolation:isolate;background:#061817;min-height:calc(100svh - 52px);display:grid;align-items:center;padding:40px 6.7vw 12vw;overflow:hidden}
-.retouch-hero img{position:absolute;inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;object-position:50% 25%;z-index:-2}
+.retouch-hero{position:relative;isolation:isolate;background:#061817;min-height:100svh;padding:min(166px,20svh) max(6.6667vw,(100% - 1248px)/2) 96px;overflow:hidden}
+.retouch-hero > img{position:absolute;inset:0 0 0 auto;width:77%;height:100%;object-fit:cover;object-position:50% 25%;z-index:-2}
 .retouch-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#02100f 23%,#051817bc 45%,#02181714 72%);z-index:-1}
-.retouch-hero div{max-width:455px}
-.retouch-hero span{font-size:12px;text-transform:uppercase;font-weight:600;background:#ffffff18;border-radius:5px;padding:4px 8px}
-.retouch-hero h1{font-size:clamp(42px,4.22vw,78px);line-height:1;color:var(--lime);margin:24px 0 20px}
-.retouch-hero p{font-size:18px;line-height:1.43;margin-bottom:32px}
-.retouch-hero .btn{width:100%;height:50px}
-.retouch-guide h2{text-align:center;font-size:clamp(30px,4vw,52px);margin:30px 0}
-.retouch-guide img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:18px}
-.retouch-guide h3{margin:12px 0}.retouch-guide p{color:var(--dim)}
+.retouch-hero > div{max-width:672px;display:flex;flex-direction:column;align-items:flex-start}
+.retouch-hero > div > span{font-size:12px;line-height:16px;text-transform:uppercase;font-weight:600;background:#ffffff18;border-radius:5px;padding:4px 8px}
+.retouch-hero > div > h1{width:100%;font-size:clamp(42px,5vw,60px);line-height:1;color:var(--lime);margin:16px 0 20px}
+.retouch-hero > div > p{max-width:512px;font-size:18px;line-height:26px;margin-bottom:32px}
+.btn.retouch-start{width:min(100%,448px);height:52px;font-size:16px}
+.retouch-hero .layer-projects{margin-top:12px;justify-content:flex-start}
+
+.retouch-guide{padding:80px max(6.6667vw,(100% - 1248px)/2);text-align:center}
+.retouch-guide h2{max-width:851px;margin:auto;font-size:clamp(30px,4vw,48px);line-height:56px;text-wrap:balance}
+.retouch-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin:40px 0 52px;text-align:start}
+.retouch-guide img{display:block;width:100%;height:min(27vw,388px);object-fit:cover;border-radius:18px}
+.retouch-guide h3{margin:24px 0 12px;font-size:24px;line-height:30px}
+.retouch-guide p{font-size:16px;line-height:24px;color:var(--dim)}
 .retouch{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,350px);gap:26px;align-items:start}
 .retouch fieldset{min-width:0}
-.retouch-mat{display:grid;place-items:center;background:#050505;border-radius:16px;overflow:hidden}
+.retouch-mat{display:block;background:#050505;border-radius:16px;overflow:hidden}
 .retouch .compare{width:100%;height:100%}.retouch .compare img{object-fit:contain;display:block}
 @media(max-width:800px){
  .retouch{grid-template-columns:minmax(0,1fr);gap:18px}
- .retouch-hero{min-height:0;display:block;padding:87vw 16px 40px;text-align:center;background:#141414}
- .retouch-hero div{margin:auto}.retouch-hero img{width:100%;height:102vw;object-position:center 22%}
- .retouch-hero::after{background:linear-gradient(transparent 55vw,#141414 102vw)}
- .retouch-hero h1{font-size:clamp(29px,8vw,42px);line-height:1.1}.retouch-hero p{font-size:14px}
+ .retouch-hero{--portrait:clamp(288px,calc(100vw - 10px),480px);min-height:0;padding:calc(var(--portrait) - 40px) 16px 40px;text-align:center;background:#141414}
+ .retouch-hero > div{margin:auto;align-items:center}
+ .retouch-hero > img{width:100%;height:var(--portrait);object-position:center 22%}
+ .retouch-hero::after{background:linear-gradient(transparent calc(var(--portrait)*.55),#141414 var(--portrait))}
+ .retouch-hero > div > h1{font-size:clamp(32px,11.3vw,44px);line-height:54px}
+ .retouch-hero > div > p{font-size:14px;line-height:16px}
+ .btn.retouch-start{height:48px;font-size:14px}
+ .retouch-hero .layer-projects{justify-content:center}
+ .retouch-guide{padding:40px 16px}
+ .retouch-guide h2{font-size:28px;line-height:36px}
+ .retouch-cards{grid-template-columns:minmax(0,1fr);gap:40px;max-width:512px;margin:40px auto 32px}
+ .retouch-guide img{height:clamp(288px,calc(100vw - 10px),480px)}
+ .retouch-guide h3{margin-top:20px;font-size:22px;line-height:28px}
 }

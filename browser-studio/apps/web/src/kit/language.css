@@ -1,0 +1,20 @@
+/* The Arabic system fallback on macOS can choose a display face with tall
+   ascenders and deep descenders. Use a UI face and roomier touch labels. */
+html[lang="ar"] :is(body, button, input, textarea, select, .display, .mobile-dock a, h1, h2, h3, h4) {
+  font-family: "Geeza Pro", "Noto Sans Arabic", "Tahoma", "Arial", sans-serif;
+  letter-spacing: normal;
+}
+html[lang="ar"] :is(.profile-link, .profile-form, .profile-empty, .profile-stats, .btn, .mobile-dock a) {
+  line-height: 1.48;
+  letter-spacing: normal;
+}
+html[lang="ar"] .profile-page [dir="auto"] { unicode-bidi: plaintext }
+html[lang="ar"] .profile-form input { text-align: start }
+html[lang="ar"] .starter-decision button { text-align: start }
+html[lang="ar"] .starter-decision svg:last-child { right:auto; left:24px; transform:scaleX(-1) }
+html[lang="ar"] .profile-link > svg:last-child { transform:scaleX(-1) }
+@media(max-width:760px){
+  html[lang="ar"] .mobile-dock a {font-size:12px;line-height:18px;white-space:nowrap;gap:3px}
+  html[lang="ar"] .mobile-dock a svg {flex-shrink:0}
+  html[lang="es"] .mobile-dock a {font-size:10px}
+}

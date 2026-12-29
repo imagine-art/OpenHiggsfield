@@ -7,10 +7,10 @@ import { input, toMedia, type Media } from '../../kit/media.ts';
 import { run } from '../../kit/studio.ts';
 
 /** A fast blocking sketch reuses the local scene renderer. It has no identity conditioning. */
-export async function sketch(shot: Shot, look: string, aspect: string) {
+export async function sketch(shot: Shot, look: string, aspect: string, variation = true) {
   const scene = sceneFor(shot.action, look);
   const ratio = ratioOf(aspect);
-  const seed = Math.random();
+  const seed = variation ? Math.random() : scene.seed;
   const pose = poseAt(moveId(shot.move), .5, shot.speed);
   const zoom = { wide: 1.1, medium: 1, 'close-up': .68, insert: .5 }[shot.framing];
   return scenePicture({ ...scene, seed }, Math.round(1280 * Math.min(1, ratio)), Math.round(1280 / Math.max(1, ratio)),

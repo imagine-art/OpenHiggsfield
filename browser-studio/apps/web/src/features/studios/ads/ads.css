@@ -1,0 +1,44 @@
+.ad-studio {width:min(100%,1220px);margin-inline:auto;gap:24px;overflow-wrap:anywhere}
+.ad-studio .ad-lead h1 {font-size:clamp(30px,4vw,50px);letter-spacing:-.046em;line-height:1.1;margin-bottom:10px}
+.ad-studio fieldset {border:0;min-width:0;padding:0;margin:0}
+.ad-studio .ad-layout {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.ad-studio .ad-form,.ad-studio .ad-side,.ad-result {padding:clamp(14px,2vw,24px);min-width:0}
+.ad-studio .ad-form {gap:24px}
+.ad-studio .ad-form > * + *,.ad-copy+.ad-copy {border-top:1px solid #ffffff1a;padding-top:20px}
+.ad-studio h2 {font-size:19px;font-weight:600;letter-spacing:-.025em}
+.ad-studio .ad-more summary {cursor:pointer;font-weight:600}
+.ad-studio .ad-more[open] summary {margin-bottom:16px}
+.ad-studio .ad-more summary::marker {color:#ff6bb7}
+.ad-studio .ad-product,.ad-studio .ad-pair {display:grid;grid-template-columns:minmax(100px,32%) minmax(0,1fr);gap:14px;align-items:center}
+.ad-studio .ad-pair {grid-template-columns:repeat(2,minmax(0,1fr))}
+.ad-studio .ad-product .slot {height:142px;width:100%}
+.ad-studio .ad-people {display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.ad-studio .ad-people .slot {width:100%;height:120px;margin-bottom:8px}
+.ad-studio .ad-swatch {display:inline-block;height:16px;width:16px;border-radius:50%}
+.ad-studio .ad-side {position:sticky;top:70px}
+.ad-studio .ad-pending {padding:14px 18px}
+.ad-studio .ad-version {margin-top:12px;text-align:center}
+.ad-studio .ad-side .slot {width:100%;height:68px}
+.ad-studio .ad-cards {display:flex;align-items:center;justify-content:center;gap:12px}
+.ad-studio .ad-cards canvas {min-width:0;max-width:100%;height:auto;max-height:min(38vh,380px);object-fit:contain;border-radius:12px}
+.ad-studio .ad-blank {position:relative;width:min(100%,280px);margin-inline:auto}
+.ad-studio .ad-blank img {width:100%;object-fit:cover;max-height:32vh;border-radius:14px}
+.ad-studio .ad-blank span {position:absolute;bottom:14px;left:12px;padding:5px 12px;border-radius:18px;background:#111c;color:white;font-size:12px}
+.ad-studio .ad-history {scroll-margin-top:74px;padding-block:18px 72px}
+.ad-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:16px}
+.ad-result :is(img,video) {width:100%;height:320px;background:#101012;object-fit:contain;border-radius:12px}
+.ad-studio :is(input,select,textarea,.stack,.field,.btn) {min-width:0;max-width:100%}
+.ad-studio .btn {white-space:normal;height:auto;min-height:34px;overflow-wrap:anywhere}
+.ad-studio [role=alert] {color:#ffacb7;font-size:14px}
+.ad-studio progress {flex:1;min-width:0;accent-color:#c9ff53}
+@media (max-height:860px){.ad-studio .ad-side{position:static}}
+@media (max-width:820px) {
+  .ad-studio .ad-layout {grid-template-columns:minmax(0,1fr);gap:16px}
+  .ad-studio .ad-side {position:static}
+  .ad-studio .ad-top>.row {gap:6px}
+  .ad-studio .ad-top [role=status] {width:100%}
+  .ad-studio .ad-product {grid-template-columns:94px minmax(0,1fr);gap:10px}
+  .ad-studio .ad-product .slot {height:115px}
+  .ad-studio .ad-pair {grid-template-columns:1fr}
+  .ad-studio .ad-form {gap:16px}
+}

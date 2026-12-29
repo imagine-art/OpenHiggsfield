@@ -43,3 +43,28 @@ it('keeps the recording and clears permission when the portrait changes', () => 
   expect(audio.isConnected).toBe(true);
   expect(button.disabled).toBe(true);
 });
+
+it('updates the available sample window when the start changes and makes the change reversible', () => {
+  const { button, audio } = setup();
+  Object.defineProperty(audio, 'duration', { value: 5.4 });
+  fireEvent.loadedMetadata(audio);
+  fireEvent.click(screen.getByRole('checkbox'));
+  const start = screen.getByLabelText('Start in recording (seconds)');
+  fireEvent.change(start, { target: { value: '.5' } });
+  expect(button.disabled).toBe(true);
+  expect(screen.getByRole('alert').textContent).toContain('too short');
+  fireEvent.click(screen.getByText('Undo'));
+  expect(button.disabled).toBe(false);
+  fireEvent.click(screen.getByText('Redo'));
+  expect(button.disabled).toBe(true);
+  fireEvent.change(start, { target: { value: '-1' } });
+  expect(button.disabled).toBe(true);
+  expect(screen.getByRole('alert').textContent).toContain('zero');
+});
+it('clears local authorization on switching to paid upload', () => {
+  setup();
+  fireEvent.click(screen.getByRole('checkbox'));
+  fireEvent.change(screen.getByLabelText('Render with'), { target: { value: 'paid' } });
+  expect((screen.getByRole('checkbox') as HTMLInputElement).checked).toBe(false);
+  expect(screen.getByText('Connect ImagineArt')).toBeDefined();
+});

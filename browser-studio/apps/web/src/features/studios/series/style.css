@@ -26,3 +26,20 @@
 .series-progress progress {flex:1;min-width:56px;accent-color:var(--accent)}
 @media(max-width:1080px){.series-grid{grid-template-columns:minmax(0,1fr) 346px}.series-tree{grid-column:1/-1}.series-scenes{display:flex;overflow-x:auto}.series-scenes button{flex:1;min-width:150px}}
 @media(max-width:740px){.series-grid{grid-template-columns:minmax(0,1fr)}.series-player{padding:10px 0}.series-scenes button{max-width:200px}}
+
+.series-projects {margin:16px 0}
+.series-projects select.input {width:auto;max-width:min(100%,280px)}
+.series-frame {position:relative}
+.series-frame.series-backdrop img,.series-frame.series-backdrop video {object-fit:cover}
+.series-media {border-block:1px solid var(--line);padding-block:14px}
+.series-media audio {width:100%}
+.series-media small {color:var(--dim)}
+.series-grid.series-import .series-details {grid-column:1/3;grid-row:1}
+.series-grid.series-import .series-tree {grid-column:3;grid-row:1}
+.series-grid.series-import .series-player {grid-column:3;grid-row:2}
+@media(max-width:1080px){.series-grid.series-import .series-details{grid-column:1/-1}.series-grid.series-import .series-tree,.series-grid.series-import .series-player{grid-column:auto;grid-row:auto}}
+.series-model .field {flex:1 1 100px;min-width:0}
+.series-model .btn {white-space:normal;overflow-wrap:anywhere;height:auto;min-height:36px}
+.series-model small {color:var(--dim);line-height:1.5}
+.series-model details summary,.series-generator summary {cursor:pointer}
+.series-generator summary {padding:12px 0;color:var(--accent)}

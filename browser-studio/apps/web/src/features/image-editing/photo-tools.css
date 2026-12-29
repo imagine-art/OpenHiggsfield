@@ -1,0 +1,6 @@
+.retouch .retouch-light {
+  width:100px; height:100px; justify-self:center; align-self:center;
+  border:1px solid var(--line-2); border-radius:50%; touch-action:none; cursor:crosshair;
+}
+.retouch [aria-label="Edit mode"] { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; border-radius:14px }
+.retouch .compare .over { background:repeating-conic-gradient(#202328 0 25%,#363940 0 50%) 0/22px 22px }

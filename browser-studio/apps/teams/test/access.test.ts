@@ -1,0 +1,80 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { WorkspaceStore } from '../src/store.ts';
+import { authorizeDirectory, directory } from '../src/directory.ts';
+
+const make = () => new WorkspaceStore(':memory:', 'lead@example.org', 'example');
+const scim = (url: string) => new URL('https://example.org/team-api/scim/v2/' + url);
+const patch = (path: string, value: unknown) => ({
+  schemas: ['urn:ietf:params:scim:api:messages:2.0:PatchOp'], Operations: [{op: 'Replace', path, value}]
+});
+
+test('workspace reads, grants, limits and audit are enforced in the store', () => {
+  const db = make();
+  const lead = db.login('a', 'lead@example.org', true);
+  const first = db.saveSpace(lead, 'Design', 30);
+  const second = db.saveSpace(lead, 'Film', 20);
+  db.provision('User', {userName: 'team@example.org', active: true});
+  const member = db.login('b', 'team@example.org', true);
+  assert.throws(() => db.login('c', 'team@example.org', true));
+  assert.throws(() => db.login('b', 'team@example.org', false));
+  assert.throws(() => db.grant(member, second, member.id, 'editor'));
+  assert.throws(() => db.grant(lead, first, member.id, 'owner'));
+  assert.throws(() => db.saveSpace(member, 'New', 1));
+  db.grant(lead, first, member.id, 'viewer');
+  assert.equal(db.overview(member).spaces.length, 1);
+  assert.equal(db.overview(member).records, undefined);
+  const file = Buffer.from('Example');
+  const id = db.put(lead, second, 'Bundle', 'film', file, 30);
+  assert.throws(() => db.file(member, second, id));
+  assert.throws(() => db.file(member, first, id));
+  assert.throws(() => db.put(member, first, 'Bundle', 'film', file, 30));
+  db.grant(lead, first, member.id, 'editor');
+  assert.throws(() => db.put(member, first, 'Too large', 'film', Buffer.alloc(31), 100));
+  assert.throws(() => db.put(member, first, 'Over plan', 'film', file, 10));
+  const copy = db.put(member, first, 'Bundle', 'film', file, 30);
+  assert.deepEqual(Buffer.from(db.file(member, first, copy)), file);
+  assert.equal(db.usage(first), file.length);
+  db.file(member, first, copy, true);
+  assert.equal(db.usage(first), 0);
+  db.grant(lead, first, member.id, 'remove');
+  assert.equal(db.overview(member).spaces.length, 0);
+  assert.equal(db.overview(lead).records?.[0]?.action, 'Removed grant');
+  db.db.close();
+});
+
+test('SCIMMY provisions directory users, updates group grants and revokes current sessions', async () => {
+  const db = make();
+  assert.throws(() => authorizeDirectory(undefined, undefined));
+  assert.throws(() => authorizeDirectory('Bearer invalid', 'x'.repeat(32)));
+  authorizeDirectory('Bearer ' + 'x'.repeat(32), 'x'.repeat(32));
+  const lead = db.login('a', 'lead@example.org', true);
+  const space = db.saveSpace(lead, 'Studio', 200);
+  const user = {userName: 'member@example.org', active: true, password: 'discarded'};
+  const created = await directory(db, scim('Users'), 'POST', user);
+  assert.equal(created.status, 201);
+  const member = db.login('b', user.userName, true);
+  assert.ok(!db.identity(member.id)?.data.includes('discarded'));
+  const filter = await directory(db, scim('Users?filter=userName%20eq%20%22member@example.org%22'), 'GET');
+  assert.equal((filter.body as {totalResults: number}).totalResults, 1);
+  const group = await directory(db, scim('Groups'), 'POST', {displayName:'Post', members:[{value: member.id}]});
+  const team = (group.body as {id: string}).id;
+  db.grant(lead, space, team, 'editor');
+  assert.equal(db.overview(member).spaces[0]?.role, 'editor');
+  await directory(db, scim('Groups/' + team), 'PATCH', patch('members', []));
+  assert.equal(db.overview(member).spaces.length, 0);
+  db.grant(lead, space, member.id, 'viewer');
+  await directory(db, scim('Users/' + member.id), 'PATCH', patch('active', false));
+  assert.throws(() => db.overview(member));
+  assert.throws(() => db.login('b', user.userName, true));
+  await directory(db, scim('Users/' + member.id), 'PATCH', patch('active', true));
+  assert.throws(() => db.overview(member));
+  const restored = db.login('b', user.userName, true);
+  assert.equal(db.overview(restored).spaces[0]?.role, 'viewer');
+  await directory(db, scim('Users/' + member.id), 'DELETE');
+  assert.throws(() => db.overview(restored));
+  assert.equal(db.overview(lead).spaces[0]?.grants?.length, 1);
+  await directory(db, scim('Groups/' + team), 'DELETE');
+  assert.equal(db.overview(lead).spaces[0]?.grants?.length, 0);
+  db.db.close();
+});

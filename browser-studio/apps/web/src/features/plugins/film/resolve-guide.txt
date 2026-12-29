@@ -1,0 +1,42 @@
+Studio media for DaVinci Resolve Studio 19 or later
+
+Install once
+On macOS, use the desktop release from Blackmagic Design for script access.
+Unzip the download. Copy Studio Import.lua and Studio Export.lua into
+your account's Utility folder. Create the folder if it is missing.
+Restart Resolve to add both commands under Workspace → Scripts.
+
+macOS — In Finder, use Go → Go to Folder and paste this path.
+~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility
+
+Windows — Paste this path in File Explorer.
+%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility
+
+Linux — Open this folder inside your home directory.
+~/.local/share/DaVinciResolve/Fusion/Scripts/Utility
+
+Send a frame
+Open a timeline and pause on the frame you want. Choose Workspace →
+Scripts → Studio Export. Save the frame as a new PNG, then open the
+picture in the browser studio. Existing pictures stay untouched.
+
+Bring the edit back
+Unzip the result to a permanent folder with your project media.
+Choose Workspace → Scripts → Studio Import and select artwork.png or
+artwork.mp4. The clip appears in the current Media Pool bin and opens in
+a separate timeline named Studio with the date and time. Use that timeline
+to trim, grade or copy the clip into another edit. Save your project and
+keep the media folder in place. If a command fails, check Workspace →
+Console for the reason and how to continue. If the file was imported but
+the timeline could not open, double-click the new timeline in the Media
+Pool or select the clip and choose Create New Timeline Using Selected Clips.
+
+Remove or disable
+Switch back to your original timeline. Remove the new Studio timeline
+from the Media Pool and, if unused, the imported clip. To remove both
+commands, delete the two installed scripts and restart Resolve.
+These scripts only read or save the files you choose. They do not
+connect to any online service.
+
+The import code adapts the MIT-licensed DaVinci Resolve MCP project.
+https://github.com/samuelgursky/davinci-resolve-mcp/tree/4014767b00cbcf9d2133353722a17bd6afa9aa5b/src/granular

@@ -28,4 +28,10 @@ Reviewed the [public tool](https://higgsfield.ai/apps/image-background-remover) 
 
 [Desktop entry](subject-1440.jpg) · [Phone entry](subject-390.jpg) · [Desktop choices](options-1440.jpg) · [Phone choices](options-390.jpg)
 
-The public comparison was reviewed with remote pictures and fonts blocked. Local material, typography, charge-free action, Library and editable mask workflow are original. The longer public marketing sections and related links below the three-step guide are still open for review.
+The public comparison was reviewed with remote pictures and fonts blocked. Local material, typography, charge-free action, Library and editable mask workflow are original. Below the guide, the local version demonstrates the actual transparent file over three backgrounds. The color changes only in the preview. The campaign section offers four related layouts, followed by three expandable answers and navigation to the directory, Library, help and licenses. These controls replace the longer promotional material. The phone stacks its links vertically and keeps a 16 px gutter. The production replay switches the background, verifies the related destinations and rendered illustrations, opens the PNG advice, checks the footer and downloads the exact PNG before opening the editor.
+
+| Additional checks | Desktop | Phone |
+| --- | --- | --- |
+| Background preview | [Gallery](surfaces-1440.jpg) | [Gallery](surfaces-390.jpg) |
+| Related layouts | [Four cards](related-1440.jpg) | [Stacked cards](related-390.jpg) |
+| Advice and resources | [Open answer](advice-1440.jpg) | [Open answer](advice-390.jpg) |

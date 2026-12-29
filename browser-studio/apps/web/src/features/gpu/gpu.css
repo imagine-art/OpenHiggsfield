@@ -25,3 +25,26 @@
 .gpu-file [data-status=missing]{color:#ffac82}
 .gpu-file a{text-decoration:underline}
 @media(max-width:760px){.gpu-setup,.gpu-layout{grid-template-columns:minmax(0,1fr)}.gpu-list{flex-direction:row;overflow-x:auto}.gpu-list button{flex:none;display:block}.gpu-note{display:none}.gpu-page .seg{max-width:100%;overflow:auto}}
+
+/* A local board illustration only on the initial decision screen. */
+.gpu-page .starter:has(.starter-decision){position:relative;isolation:isolate;--board:clamp(260px,52.56vh,473px)}
+.gpu-page .starter-body:has(.starter-decision){margin-top:var(--board)}
+.gpu-page .starter:has(.starter-decision)::before,.gpu-page .starter:has(.starter-decision)::after{
+  content:"";position:absolute;left:50%;pointer-events:none;z-index:-1
+}
+.gpu-page .starter:has(.starter-decision)::before{
+  top:0;transform:translateX(-50%);width:min(100%,980px);height:var(--board);
+  background:repeating-linear-gradient(0deg,transparent 0 23px,#aaffbf24 23px 24px),
+    repeating-linear-gradient(90deg,transparent 0 23px,#aaffbf24 23px 24px),radial-gradient(ellipse,#9dc52670,#28422955 45%,transparent 75%);
+  mask-image:radial-gradient(ellipse,#000 28%,transparent 72%)
+}
+.gpu-page .starter:has(.starter-decision)::after{
+  top:calc(var(--board)*.48);width:calc(var(--board)*.43);aspect-ratio:1;transform:translate(-50%,-50%) rotate(45deg);border-radius:15%;
+  background:repeating-linear-gradient(45deg,#ffffff12 0 2px,transparent 2px 7px),radial-gradient(circle at 10% 0%,#e5fc9e,#589865 28%,#242f23 74%,#121910);
+  border:6px solid #232e1c;box-shadow:0 0 0 2px #bff480,0 0 0 14px #172112,0 0 0 15px #7a9f69,0 0 80px #befe5566,inset -8px -6px 20px #091b10
+}
+.gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,750px);min-height:96px;font-size:40px;line-height:48px;display:grid;align-items:center}
+@media(max-width:760px){
+  .gpu-page .starter:has(.starter-decision){--board:min(252px,30vh)}
+  .gpu-page .starter-body:has(.starter-decision)>h1{width:min(100%,344px);min-height:50px;font-size:20px;line-height:25px}
+}

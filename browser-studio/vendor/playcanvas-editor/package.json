@@ -1,0 +1,16 @@
+{
+  "name": "@studio/playcanvas-editor",
+  "private": true,
+  "version": "2.37.0-beta.0",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "peerDependencies": {
+    "playcanvas": "2.24.4"
+  }
+}

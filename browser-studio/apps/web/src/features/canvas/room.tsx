@@ -8,6 +8,8 @@ import { useKept, useLive } from '../../kit/live.ts';
 import { go, to } from '../../kit/router.ts';
 import { Desk, type Collaborator, type Point } from './desk.tsx';
 import { CanvasGraph } from './graph.ts';
+import {privateCode} from '../../kit/room-access.ts';
+import {RoomHistory, RoomMembers, useHostedRoom, Waiting} from '../../kit/room-host.tsx';
 
 const palette = ['#9bc4ff', '#ffc58d', '#d7aeff', '#f2a7c3', '#89e0c4', '#ffd96a'];
 const relayAllowed = location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname);
@@ -105,6 +107,53 @@ function Room({ session, close }: { session: Session; close: () => void }) {
   </div>;
 }
 
+function HostedCanvas({session,close}:{session:Session;close:()=>void}) {
+  const [graph]=useState(()=>new CanvasGraph(session.source));
+  const flow=useLive(graph.current);
+  const room=useHostedRoom('canvas',session.code,graph.doc,session.name,!!session.source);
+  const [saving,wait]=useState(false);
+  const [saved,tell]=useState('');
+  const [versions,record]=useState<{value:Flow;name:string;time:number}[]>([]);
+  const leave=()=>{
+    if(room.role!=='host'||confirm('End the room for everyone? Save a version first to keep your changes.'))close();
+  };
+  async function snapshot() {
+    wait(true);
+    const version=graph.copy();
+    try {
+      await flows.save({...version,name:(version.name||'Canvas')+' · '+new Date().toLocaleTimeString()});
+      tell(version.id);
+      record(all=>[...all,{value:version,name:version.name,time:Date.now()}]);
+    } catch(e) { toast((e as Error).message,{bad:true}); }
+    finally { wait(false); }
+  }
+  if(room.error||!room.role||room.role==='waiting')
+    return <div className="canvas-lobby"><div className="canvas-wait"><Waiting session={room} close={close}/></div></div>;
+  const peers=room.others.filter(p=>p.role!=='waiting').map(p=>({
+    id:p.id,name:p.name,color:palette[p.id%palette.length]!,point:room.points[p.id],
+  }));
+  const access=<RoomMembers session={room} close={leave}/>;
+  if(room.role==='viewer')return <div className="canvas-lobby"><div className="canvas-options stack">
+    <div className="row wrap">{access}<Button onClick={leave}>Leave room</Button></div>
+    <h1 style={{overflowWrap:'anywhere'}}>{flow.name||'Shared canvas'}</h1>
+    <p>View only · {flow.nodes.length} boxes · {flow.edges.length} connections</p>
+    {flow.nodes.map((node,i)=><section key={node.id} className="panel stack">
+      <h2>{i+1}. {node.type}</h2>
+      {Object.entries(node.data).map(([key,value])=><p key={key} style={{overflowWrap:'anywhere'}}>{key} · {value}</p>)}
+      {flow.edges.filter(e=>e.to===node.id).map(e=><p key={e.id}>{e.input} from box {flow.nodes.findIndex(n=>n.id===e.from)+1}</p>)}
+    </section>)}
+  </div></div>;
+  return <div className="shared-desk">
+    <div className="canvas-presence" style={{flexWrap:'wrap'}}>
+      <span className="small" role="status">{peers.length+1} present</span>{access}
+      <Button size="small" busy={saving} onClick={()=>void snapshot()}>Save version</Button>
+      {room.role==='host'&&<RoomHistory versions={versions} restore={value=>graph.change(current=>({...value,id:current.id}))}/>}
+      {saved&&<a className="small" target="_blank" rel="noreferrer" href={to('canvas/'+saved)}><u>Open version</u></a>}
+    </div>
+    <Desk first={flow} sharing={{graph,peers,point:room.point,leave}}/>
+  </div>;
+}
+
 export default function CanvasRoom({ query }: { query: URLSearchParams }) {
   const items = useLive(flows.items);
   const [source, select] = useState(query.get('source') ?? '');
@@ -116,6 +165,7 @@ export default function CanvasRoom({ query }: { query: URLSearchParams }) {
   const selected = items.find(f => f.id === source);
   const useRelay = query.get('via') === 'relay';
   const join = (code: string, source?: Flow) => enter({ code, source, relay, name: name.trim() || 'Guest ' + codeName() });
+  if (session && privateCode(session.code)) return <HostedCanvas session={session} close={()=>enter(undefined)}/>;
   if (session) return <Room session={session} close={() => enter(undefined)} />;
   return <div className="canvas-lobby"><div className="canvas-options">
     <LinkButton href="#/canvas" tone="plain" size="small"><ArrowLeft size={15} />All canvases</LinkButton>
@@ -135,13 +185,15 @@ export default function CanvasRoom({ query }: { query: URLSearchParams }) {
           <option value="">Blank canvas</option>{items.map(f => <option key={f.id} value={f.id}>{f.name || 'Untitled canvas'}</option>)}
         </select></Field>
         <Button tone="white" disabled={!!source && !selected} onClick={() => join(crypto.randomUUID(), selected ?? { id: '', name: 'Shared canvas', nodes: [], edges: [], updatedAt: Date.now() })}><Plus size={16} />Start room</Button>
+        {!relay&&typeof SharedWorker!=='undefined'&&<Button tone="lime" disabled={!!source&&!selected} onClick={()=>join('host-'+crypto.randomUUID(),selected??{id:'',name:'Shared canvas',nodes:[],edges:[],updatedAt:Date.now()})}>Host private room</Button>}
+        {!relay&&<p className="small dim">In a private room, open Access to share the code and approve each tab. Keep the host open and save versions as you go.</p>}
       </article>
       <article className="stack"><Users size={24} /><h2>Join a room</h2>
         <Field label="Room code"><input className="input" autoComplete="off" value={code} placeholder="Paste a code" onChange={e => input(e.target.value.trim())} /></Field>
-        <Button tone="lime" disabled={!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(code) || (useRelay && !relay)} onClick={() => join(code)}><Link2 size={16} />Join room</Button>
+        <Button tone="lime" disabled={privateCode(code) ? relay || typeof SharedWorker==='undefined' : !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(code) || (useRelay && !relay)} onClick={() => join(code)}><Link2 size={16} />Join room</Button>
       </article>
     </div>
-    <div className="canvas-privacy small"><LockKeyhole size={16} /><p>Editors see your display name and pointer. Everyone with the code on this connection can edit the title, text, settings and wiring. Files and results stay local. Each person runs their own boxes.</p></div>
+    <div className="canvas-privacy small"><LockKeyhole size={16} /><p>Editors see your display name and pointer. In ordinary rooms everyone with the code on this connection can edit the title, text, settings and wiring. Private rooms need host approval. Files and results stay local. Each person runs their own boxes.</p></div>
   </div></div>;
 }
 const codeName = () => crypto.randomUUID().slice(0, 4);

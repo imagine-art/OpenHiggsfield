@@ -1,0 +1,184 @@
+diff --git a/conversation-menu.tsx b/conversation-menu.tsx
+index 5a822c1..d3d4f6a 100644
+--- a/conversation-menu.tsx
++++ b/conversation-menu.tsx
+@@ -1,34 +1,5 @@
+-import {
+-  AlertDialog,
+-  AlertDialogAction,
+-  AlertDialogCancel,
+-  AlertDialogContent,
+-  AlertDialogDescription,
+-  AlertDialogFooter,
+-  AlertDialogHeader,
+-  AlertDialogTitle,
+-} from "@rosesfield/ui/components/alert-dialog"
+-import { Button, IconButton } from "@rosesfield/ui/components/button"
+-import {
+-  DropdownMenu,
+-  DropdownMenuContent,
+-  DropdownMenuItem,
+-  DropdownMenuTrigger,
+-} from "@rosesfield/ui/components/dropdown-menu"
+-import {
+-  Field,
+-  FieldCaption,
+-  FieldMessage,
+-} from "@rosesfield/ui/components/field"
+-import { Input } from "@rosesfield/ui/components/input"
++import { Button, Dialog, MenuItem, Pop } from "@openhiggsfield/ui"
+ import { EllipsisIcon } from "lucide-react"
+ import { type FormEvent, type ReactElement, useState } from "react"
+-import type { Conversation } from "@/api/conversation-wire"
+-import { wordsForError } from "@/copy/error-words"
+-import { t } from "@/copy/t"
+-import { DialogOrSheet } from "@/pieces/responsive-layer"
+-import {
+-  useDeleteConversation,
+-  useUpdateConversation,
+-} from "@/screens/agent/conversation-queries"
++import { type Conversation, useChange, useStudio } from "./host.ts"
+ 
+@@ -49,3 +20,3 @@ function RenameDialog({
+   const [isEmpty, setEmpty] = useState(false)
+-  const update = useUpdateConversation(conversation.id)
++  const update = useChange(conversation.id)
+   const save = (event: FormEvent<HTMLFormElement>): void => {
+@@ -61,17 +32,15 @@ function RenameDialog({
+   }
+-  const message = isEmpty
+-    ? t("agent.rename.required")
+-    : update.error === null
+-      ? null
+-      : wordsForError(update.error, { thing: "conversation" }).title
++  const message = isEmpty ? "Enter a name for this chat." : update.error
+   return (
+-    <DialogOrSheet
++    <Dialog
+       open={open}
+-      onOpenChange={onOpenChange}
+-      title={t("agent.rename.title")}
++      onClose={() => onOpenChange(false)}
++      title="Rename chat"
+     >
+-      <form onSubmit={save} className="flex flex-col gap-s4">
+-        <Field invalid={message !== null} className="max-w-none">
+-          <FieldCaption>{t("agent.rename.label")}</FieldCaption>
+-          <Input
++      <form onSubmit={save} className="stack">
++        <label className="stack small">
++          Chat name
++          <input
++            data-focus
++            aria-invalid={!!message}
+             value={title}
+@@ -82,12 +51,12 @@ function RenameDialog({
+             }}
+-            className="max-w-none"
++            className="input"
+           />
+-          {message === null ? null : <FieldMessage>{message}</FieldMessage>}
+-        </Field>
+-        <div className="flex justify-end gap-s2">
++          {message === null ? null : <span role="alert">{message}</span>}
++        </label>
++        <div className="row">
+           <Button type="button" onClick={() => onOpenChange(false)}>
+-            {t("agent.rename.cancel")}
++            Cancel
+           </Button>
+-          <Button type="submit" tone="primary" busy={update.isPending}>
+-            {t("agent.rename.save")}
++          <Button type="submit" tone="lime" busy={update.isPending}>
++            Save name
+           </Button>
+@@ -95,3 +64,3 @@ function RenameDialog({
+       </form>
+-    </DialogOrSheet>
++    </Dialog>
+   )
+@@ -108,18 +77,13 @@ function DeleteDialog({
+ }): ReactElement {
+-  const remove = useDeleteConversation(conversationId)
++  const remove = useChange(conversationId)
++  const { archived } = useStudio()
+   return (
+-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+-      <AlertDialogContent>
+-        <AlertDialogHeader>
+-          <AlertDialogTitle>{t("agent.delete.title")}</AlertDialogTitle>
+-          <AlertDialogDescription>
+-            {remove.error === null
+-              ? t("agent.delete.body")
+-              : wordsForError(remove.error, { thing: "conversation" }).title}
+-          </AlertDialogDescription>
+-        </AlertDialogHeader>
+-        <AlertDialogFooter>
+-          <AlertDialogCancel>{t("agent.delete.cancel")}</AlertDialogCancel>
+-          <AlertDialogAction
+-            tone="danger"
++    <Dialog open={open} onClose={() => onOpenChange(false)} title={archived ? "Restore chat?" : "Archive chat?"}>
++      <div className="stack">
++        <p>{archived ? "Move this chat back to your inbox." : "Find this chat again in Archive. Your files stay in Library."}</p>
++        {remove.error && <p role="alert">{remove.error}</p>}
++        <div className="row">
++          <Button data-focus onClick={() => onOpenChange(false)}>Cancel</Button>
++          <Button
++            tone="lime"
+             busy={remove.isPending}
+@@ -129,7 +93,7 @@ function DeleteDialog({
+           >
+-            {t("agent.delete.confirm")}
+-          </AlertDialogAction>
+-        </AlertDialogFooter>
+-      </AlertDialogContent>
+-    </AlertDialog>
++            {archived ? "Restore" : "Archive"}
++          </Button>
++        </div>
++      </div>
++    </Dialog>
+   )
+@@ -171,34 +135,11 @@ export function ConversationMenu({
+ }): ReactElement {
++  const { busy, archived } = useStudio()
+   return (
+-    <DropdownMenu>
+-      <DropdownMenuTrigger
+-        render={
+-          place === "row" ? (
+-            <IconButton
+-              label={t("agent.more")}
+-              size="small"
+-              tone="quiet"
+-              className="bg-transparent hover:bg-(--well)"
+-            >
+-              <EllipsisIcon aria-hidden="true" />
+-            </IconButton>
+-          ) : (
+-            <IconButton label={t("agent.more")} tone="quiet">
+-              <EllipsisIcon aria-hidden="true" />
+-            </IconButton>
+-          )
+-        }
+-      />
+-      <DropdownMenuContent align="end">
+-        <DropdownMenuItem onClick={() => onDialogChange("rename")}>
+-          {t("agent.rename")}
+-        </DropdownMenuItem>
+-        <DropdownMenuItem
+-          tone="danger"
+-          onClick={() => onDialogChange("delete")}
+-        >
+-          {t("agent.delete")}
+-        </DropdownMenuItem>
+-      </DropdownMenuContent>
+-    </DropdownMenu>
++    <Pop className="icon-btn" disabled={busy} label="Chat options" width={160}
++      face={<EllipsisIcon aria-hidden="true" size={place === "row" ? 16 : 20} />}>
++      {close => <>
++        <MenuItem onClick={() => { close(); onDialogChange("rename") }}>Rename</MenuItem>
++        <MenuItem onClick={() => { close(); onDialogChange("delete") }}>{archived ? "Restore" : "Archive"}</MenuItem>
++      </>}
++    </Pop>
+   )

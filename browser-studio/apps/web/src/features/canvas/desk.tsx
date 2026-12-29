@@ -1,17 +1,24 @@
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
-import { asset, assetLink, BOXES, boxOf, canConnect, connect, flows, keep, live, newId, runFlow, type BoxKind } from '@openhiggsfield/studio-core';
+import { asset, assetLink, BOXES, boxOf, canConnect, connect, flows, keep, live, newId, runFlow, sources, type BoxKind } from '@openhiggsfield/studio-core';
 import { MOVES } from '@openhiggsfield/catalog';
 import { Button, Dialog, Field, IconButton, MenuItem, Pop, Spinner, toast } from '@openhiggsfield/ui';
 import { ArrowLeft, CircleCheck, ListTree, Maximize2, Minus, Play, Plus, Unplug, Trash2, TriangleAlert, Users } from 'lucide-react';
-import { useEffect, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useDocumentHistory } from '../../kit/use-document-history.ts';
+import { DocumentButtons, RoomButtons } from './document-controls.tsx';
+import { CanvasSurface, type Surface } from './flow-adapter.tsx';
+import type { CanvasDocument, View } from './pack-canvas.ts';
+import { fileName, save, picture, type Media } from '../../kit/media.ts';
 import { to } from '../../kit/router.ts';
 import type { CanvasGraph } from './graph.ts';
 import { browserSpeech } from '@openhiggsfield/providers';
 import { useAsset, useLive } from '../../kit/live.ts';
-import { modelKey as KEY, work } from './steps.ts';
+import { choiceKeys, modelKey, preferences, stepModels, work } from './steps.ts';
 import { lastRun, Progress, type State } from './progress.tsx';
+import { invalidateDependents, invalidateResults } from './results.ts';
 import { MediaSlot } from '../../kit/media-pick.tsx';
-import { isOn, modelLists, modelsOf } from '../../kit/studio.ts';
+import { settle } from '../../kit/draft.ts';
+import { askForSource, canChat, describe, isOn, modelLists } from '../../kit/studio.ts';
 
 function Shown({ id, kind }: { id: string | undefined; kind: string }) {
   const url = useAsset(id);
@@ -20,12 +27,95 @@ function Shown({ id, kind }: { id: string | undefined; kind: string }) {
     <audio src={url} controls preload="metadata" />
     <a className="btn btn-soft btn-small" download="voiceover.wav" href={url}>Download WAV</a>
   </>;
-  return kind === 'video' ? <video src={url} controls loop muted playsInline /> : <img src={url} alt="Result" />;
+  const download = async () => {
+    const output = await asset(id);
+    if (!output) { toast('This file is missing. Run the step again.', { bad: true }); return; }
+    save(output, fileName('canvas-' + kind, output.type));
+  };
+  return <>{kind === 'video' ? <video src={url} controls playsInline /> : <img src={url} alt="Result" />}
+    <Button size="small" onClick={() => void download()}>Download {kind === 'video' ? 'clip' : 'picture'}</Button></>;
 }
-function Box({ node, kind, state, onChange, onRemove, onRun, onGrab, onStartLine, onEndLine }: { node: FlowNode; kind: BoxKind; state: State | undefined; onChange: (d: Record<string, string>) => void; onRemove: () => void; onRun: () => void; onGrab: (e: PointerEvent) => void; onStartLine: (e: PointerEvent) => void; onEndLine: (input: string) => void }) {
-  useLive(modelLists); const set = (patch: Record<string, string>) => onChange({ ...node.data, ...patch }); const url = useAsset(node.type === 'upload' ? node.data.assetId : undefined); const models = node.type === 'image' || node.type === 'video' ? modelsOf(node.type).filter((m) => !m.slots.video?.required && !m.slots.audio?.required) : [];
-  return <article className={`box box-${state?.state ?? 'idle'}`} style={{ left: node.x, top: node.y }} data-box={node.id}><header onPointerDown={onGrab}><strong>{kind.name}</strong>{state?.state === 'running' ? <Spinner size={14} /> : state?.state === 'done' ? <CircleCheck size={14} color="var(--good)" /> : state?.state === 'failed' ? <TriangleAlert size={14} color="var(--bad)" /> : null}<span className="grow" />{kind.output && node.type !== 'prompt' && node.type !== 'upload' && <IconButton label="Run up to here" onClick={onRun}><Play size={13} /></IconButton>}<IconButton label={`Delete ${kind.name}`} onClick={onRemove}><Trash2 size={13} /></IconButton></header>
-    <div className="box-body">
+type Patch = (values: Record<string, string>) => void;
+
+function PictureSlot({ id, set, loading }: { id?: string; set: Patch; loading: (value: boolean) => void }) {
+  const [current, show] = useState<Media>();
+  const [missing, report] = useState(false);
+  useEffect(() => {
+    let mounted = true;
+    show(undefined);
+    report(false);
+    if (id) void asset(id).then(async blob => {
+      const url = blob && await assetLink(id);
+      if (!mounted) return;
+      if (url && blob) show({ url, blob, assetId: id, name: 'Picture', kind: 'image' });
+      else report(true);
+    });
+    return () => { mounted = false; };
+  }, [id]);
+  const change = async (media?: Media) => {
+    if (!media) { set({ assetId: '' }); return; }
+    loading(true);
+    try {
+      (await picture(media.blob)).close();
+      set({ assetId: media.assetId ?? await keep(media.blob, media.name) });
+    } catch {
+      toast('Could not open the photo. Check its format and available space.', { bad: true });
+    } finally {
+      loading(false);
+      URL.revokeObjectURL(media.url);
+    }
+  };
+  return <>
+    {missing && <small className="bad-text">This picture is missing. Add it again.</small>}
+    <MediaSlot accept="image" label="Add a picture" value={current?.assetId === id ? current : undefined}
+      onChange={media => void change(media)} />
+  </>;
+}
+
+const labels = { aspect: 'Shape', duration: 'Length', resolution: 'Quality' };
+function ModelControls({ node, hasPicture, set }: { node: FlowNode; hasPicture: boolean; set: Patch }) {
+  useLive(modelLists);
+  useLive(sources);
+  const { models, chosen } = stepModels(node, hasPicture);
+  const connected = chosen && isOn(chosen.provider);
+  useEffect(() => {
+    if (connected && chosen?.partial) void describe(chosen).catch(e => toast((e as Error).message, { bad: true }));
+  }, [chosen, connected]);
+  return <>
+    <select className="input" aria-label="Model" value={node.data.model ?? ''} onChange={e => set({ model: e.target.value })}>
+      <option value="">{chosen && !node.data.model ? 'Local · ' + chosen.name : 'Use a connected local model'}</option>
+      {node.data.model && !chosen && <option disabled value={node.data.model}>Saved model unavailable for these inputs</option>}
+      {models.map(m => <option key={modelKey(m)} value={modelKey(m)}>{m.name}{isOn(m.provider) ? '' : ' (not connected)'}</option>)}
+    </select>
+    {!connected && <Button size="small" onClick={() => askForSource('Connect a model that supports these inputs.', chosen?.provider)}>Set up a model</Button>}
+    {chosen && choiceKeys.map(key => {
+      const field = chosen[key];
+      if (!field?.values.length) return null;
+      return <select key={key} className="input" aria-label={labels[key]} value={settle(node.data[key] ?? preferences[key], field)}
+        onChange={e => set({ [key]: e.target.value })}>
+        {field.values.map(value => <option key={value} value={value}>{labels[key]} · {field.labels?.[value] ?? value}</option>)}
+      </select>;
+    })}
+  </>;
+}
+
+function Box({ node, kind, state, onChange: set, onRemove, onRun, busy, loading, hasPicture }: {
+  node: FlowNode; kind: BoxKind; state?: State; onChange: Patch; onRemove: () => void; onRun: () => void;
+  busy: boolean; loading: (value: boolean) => void; hasPicture: boolean;
+}) {
+  useLive(sources);
+  return <article className={`box box-${state?.state ?? 'idle'}`} inert={busy} data-box={node.id}>
+    <header>
+      <strong>{kind.name}</strong>
+      {state?.state === 'running' ? <Spinner size={14} /> : state?.state === 'done' ? <CircleCheck size={14} color="var(--good)" /> :
+        state?.state === 'failed' ? <TriangleAlert size={14} color="var(--bad)" /> : null}
+      <span className="grow" />
+      {kind.output && node.type !== 'prompt' && node.type !== 'upload' &&
+        <IconButton className="nodrag" label="Run up to here" onClick={onRun}><Play size={13} /></IconButton>}
+      <IconButton className="nodrag" label={`Delete ${kind.name}`} onClick={onRemove}><Trash2 size={13} /></IconButton>
+    </header>
+    <div className="box-body nodrag nopan">
+      {node.type === 'write' && !canChat() && <Button size="small" onClick={() => askForSource('Connect a text model to rewrite your prompt.')}>Set up a model</Button>}
       {node.type === 'speech' && <>
         <select className="input" aria-label="Voice" value={node.data.voice ?? 'af_heart'} onChange={e => set({ voice: e.target.value })}>
           {browserSpeech.voice!.values.map(id => <option key={id} value={id}>{browserSpeech.voice!.labels?.[id]}</option>)}
@@ -41,17 +131,37 @@ function Box({ node, kind, state, onChange, onRemove, onRun, onGrab, onStartLine
         </select>
         <small className="dim">10 ms fade at each edge</small>
       </>}
-      {(node.type === 'prompt' || node.type === 'note') && <textarea className="input" rows={node.type === 'note' ? 3 : 5} aria-label={kind.name} value={node.data.text ?? ''} placeholder={node.type === 'note' ? 'Remember to…' : 'Describe it'} onChange={(e) => set({ text: e.target.value })} />}{node.type === 'cutout' && <select className="input" aria-label="What is in the picture?" value={node.data.what ?? 'any'} onChange={(e) => set({ what: e.target.value })}><option value="quick">Quick subject · U²-NetP (5 MB)</option><option value="any">Anything (100–192 MB, once)</option><option value="person">One person (7 MB, once)</option></select>}{node.type === 'upload' && <MediaSlot accept="image" label="Add a picture" value={url ? { url, name: 'Picture', kind: 'image', blob: new Blob() } : undefined} onChange={(m) => { if (!m) set({ assetId: '' }); else void (m.assetId ? Promise.resolve(m.assetId) : keep(m.blob, m.name)).then((assetId) => set({ assetId })); }} />}{models.length > 0 && <><select className="input" aria-label="Model" value={node.data.model ?? ''} onChange={(e) => set({ model: e.target.value })}>
-        <option value="">Use a connected local model</option>
-        {node.data.model && !models.some(m => KEY(m) === node.data.model) && <option disabled value={node.data.model}>Saved model unavailable</option>}
-        {models.map((m) => <option key={KEY(m)} value={KEY(m)}>{m.name}{isOn(m.provider) ? '' : ' (not connected)'}</option>)}</select><select className="input" aria-label="Shape" value={node.data.aspect ?? '16:9'} onChange={(e) => set({ aspect: e.target.value })}>{['16:9', '9:16', '1:1', '4:3', '3:4'].map((a) => <option key={a}>{a}</option>)}</select></>}{(node.type === 'image' || node.type === 'video' || node.type === 'write') && <input className="input" aria-label="Extra words" value={node.data.text ?? ''} placeholder={node.type === 'write' ? 'How? Shorter, darker…' : 'Extra words (optional)'} onChange={(e) => set({ text: e.target.value })} />}{node.type === 'camera' && <select className="input" aria-label="Camera move" value={node.data.move ?? 'dolly-in'} onChange={(e) => set({ move: e.target.value })}>{MOVES.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select>}{node.data.result && kind.output && kind.output !== 'text' && node.type !== 'upload' && <Shown id={node.data.result} kind={kind.output} />}{node.type === 'write' && node.data.answer && <p className="small dim">{node.data.answer}</p>}{state?.note && state.state !== 'done' && <p className={`small ${state.state === 'failed' ? 'bad-text' : 'faint'}`}>{state.note}</p>}</div>
-    {kind.inputs.map((i, n) => <button key={i.id} type="button" className={`port port-in port-${i.port}`} style={{ top: 58 + n * 30 }} data-port={i.id} title={i.name} aria-label={`${kind.name}, input ${i.name}`} onPointerUp={() => onEndLine(i.id)}><span>{i.name}</span></button>)}{kind.output && <button type="button" className={`port port-out port-${kind.output}`} style={{ top: 58 }} title="Drag to another box" aria-label={`${kind.name}, output`} onPointerDown={onStartLine} />}</article>;
+      {(node.type === 'prompt' || node.type === 'note') &&
+        <textarea className="input" rows={node.type === 'note' ? 3 : 5} aria-label={kind.name}
+          value={node.data.text ?? ''} placeholder={node.type === 'note' ? 'Remember to…' : 'Describe it'}
+          onChange={e => set({ text: e.target.value })} />}
+      {node.type === 'cutout' && <select className="input" aria-label="What is in the picture?"
+        value={node.data.what ?? 'any'} onChange={e => set({ what: e.target.value })}>
+        <option value="quick">Quick subject · U²-NetP (5 MB)</option>
+        <option value="any">Anything (100–192 MB, once)</option>
+        <option value="person">One person (7 MB, once)</option>
+      </select>}
+      {node.type === 'upload' && <PictureSlot id={node.data.assetId} set={set} loading={loading} />}
+      {(node.type === 'image' || node.type === 'video') && <ModelControls node={node} hasPicture={hasPicture} set={set}/>}
+      {(node.type === 'image' || node.type === 'video' || node.type === 'write') &&
+        <input className="input" aria-label="Extra words" value={node.data.text ?? ''}
+          placeholder={node.type === 'write' ? 'How? Shorter, darker…' : 'Extra words (optional)'} onChange={e => set({ text: e.target.value })} />}
+      {node.type === 'enlarge' && <small className="dim">Uses Real-ESRGAN. Downloads the model and browser tools on first use.</small>}
+      {node.type === 'camera' && <>
+        <select className="input" aria-label="Photo depth" value={node.data.depth ?? 'measure'} onChange={e => set({ depth: e.target.value })}>
+          <option value="quick">Quick estimate · offline</option>
+          <option value="measure">Try depth model · 27–50 MB</option>
+        </select>
+        <select className="input" aria-label="Camera move" value={node.data.move ?? 'dolly-in'} onChange={(e) => set({ move: e.target.value })}>{MOVES.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></>}
+      {(node.data.result || node.data.answer) && node.data.runState !== 'done' && <small className="dim">Previous result</small>}
+      {node.data.result && kind.output && kind.output !== 'text' && node.type !== 'upload' && <Shown id={node.data.result} kind={kind.output} />}{node.type === 'write' && node.data.answer && <p className="small dim">{node.data.answer}</p>}{state?.note && state.state !== 'done' && <p className={`small ${state.state === 'failed' ? 'bad-text' : 'faint'}`}>{state.note}</p>}</div>
+  </article>;
 }
-function Connections({ flow, edit }: { flow: Flow; edit: (change: (f: Flow) => Flow) => void }) {
+function Connections({ flow, edit, busy }: { flow: Flow; busy: boolean; edit: (change: (f: Flow) => Flow) => void }) {
   const [open, toggle] = useState(false);
   const inputs = flow.nodes.flatMap((node, index) => boxOf(node.type)!.inputs.map(input => ({ node, index, input })));
   return <>
-    <IconButton label="Edit connections" disabled={!inputs.length} onClick={() => toggle(true)}><Unplug size={16} /></IconButton>
+    <IconButton label="Edit connections" disabled={busy || !inputs.length} onClick={() => toggle(true)}><Unplug size={16} /></IconButton>
     <Dialog title="Edit connections" open={open} onClose={() => toggle(false)}>
       <div className="stack">
         <p className="dim">Pick a source for each input. Only compatible boxes appear in the list.</p>
@@ -78,61 +188,55 @@ function Connections({ flow, edit }: { flow: Flow; edit: (change: (f: Flow) => F
 export type Point = { x: number; y: number };
 export type Collaborator = { id: number; name: string; color: string; point?: Point };
 type Sharing = { graph: CanvasGraph; peers: Collaborator[]; point: (p: Point | null) => void; leave: () => void };
-export function Desk({ first, sharing }: { first: Flow; sharing?: Sharing }) {
-  const [mine] = useState(() => live(first));
+export function Desk({ first, sharing }: { first: CanvasDocument; sharing?: Sharing }) {
+  const [mine] = useState(() => live<Flow>(first));
   const graph = sharing?.graph;
   const flow = useLive(graph?.current ?? mine);
-  const [view, setView] = useState({ x: 60, y: 40, k: 1 }); const [states, setStates] = useState<Record<string, State>>(() => lastRun(first)); const [line, setLine] = useState<{ from: string; x: number; y: number }>(); const [busy, setBusy] = useState(false); const desk = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (graph || flow === first) return;
-    const timer = setTimeout(() => void flows.save(flow).catch(() => {}), 250);
-    return () => clearTimeout(timer);
-  }, [flow, graph]);
-  useEffect(() => () => {
-    if (!graph) void flows.save(mine.get()).catch(() => {});
-  }, [graph, mine]);
-  const edit = (f: (x: Flow) => Flow) => {
-    if (graph) graph.change(f);
-    else mine.set(x => ({ ...f(x), updatedAt: Date.now() }));
+  const desk = useRef<Surface>(null);
+  const initial = useRef(first.view ?? graph?.view);
+  const [view] = useState(() => live<View>(initial.current ?? { x: 60, y: 40, k: 1 }));
+  const [zoom, setZoom] = useState(view.get().k);
+  const remember = (value: View) => {
+    view.set(value);
+    if (graph) graph.view = value;
+    setZoom(value.k);
   };
-  const spot = (x: number, y: number) => { const b = desk.current!.getBoundingClientRect(); return { x: (x - b.left - view.x) / view.k, y: (y - b.top - view.y) / view.k }; }; const follow = (e: PointerEvent, move: (dx: number, dy: number, ev: globalThis.PointerEvent) => void, end?: (ev: globalThis.PointerEvent) => void) => { const x = e.clientX; const y = e.clientY; const m = (v: globalThis.PointerEvent) => move(v.clientX - x, v.clientY - y, v); const u = (v: globalThis.PointerEvent) => { window.removeEventListener('pointermove', m); window.removeEventListener('pointerup', u); end?.(v); }; window.addEventListener('pointermove', m); window.addEventListener('pointerup', u); };
-  const focusBox = (node: FlowNode) => {
-    const b = desk.current!;
-    const k = Math.min(1.1, (b.clientWidth - 48) / 260);
-    setView({ x: b.clientWidth / 2 - (node.x + 130) * k, y: Math.max(20, b.clientHeight / 2 - 130) - node.y * k, k });
+  const [progress, setStates] = useState<Record<string, State>>({});
+  const [running, setBusy] = useState(false);
+  const [uploading, loading] = useState(false);
+  const busy = running || uploading;
+  const states = running ? progress : lastRun(flow);
+  const history = useDocumentHistory<Flow>(first, next => {
+    mine.set({ ...next, updatedAt: Date.now() });
+  }, !graph && !busy);
+  const update = (f: (x: Flow) => Flow, record: boolean, group?: unknown) => {
+    if (graph) {
+      if (group === undefined) graph.history.stopCapturing();
+      graph.change(f);
+    } else {
+      const next = { ...f(mine.get()), updatedAt: Date.now() };
+      if (record) history.record(next, group);
+      mine.set(next);
+    }
   };
-  const zoom = (factor: number) => {
-    const x = desk.current!.clientWidth / 2, y = desk.current!.clientHeight / 2;
-    const k = Math.max(0.1, Math.min(2, view.k * factor));
-    setView({ x: x - (x - view.x) * k / view.k, y: y - (y - view.y) * k / view.k, k });
+  const edit = (f: (x: Flow) => Flow, group?: unknown) => {
+    if (controller.current) { toast('Stop the run before changing the canvas.'); return; }
+    const active = document.activeElement;
+    update(previous => invalidateResults(previous, f(previous)), true, group ?? (active instanceof HTMLTextAreaElement || active instanceof HTMLInputElement ? active : undefined));
   };
-  const add = (type: string) => {
-    const rect = desk.current!.getBoundingClientRect();
-    const small = rect.width < 620;
-    const at = spot(rect.left + rect.width / 2 - 130, rect.top + 120);
-    const shift = (flow.nodes.length % 6) * 26;
-    const x = small ? Math.max(-340, ...flow.nodes.map(n => n.x)) + 340 : Math.round(at.x + shift);
-    const node = { id: newId('box'), type, x, y: small ? 80 : Math.round(at.y + shift), data: {} };
-    edit(f => ({ ...f, nodes: [...f.nodes, node] }));
-    if (small) focusBox(node);
-  };
-  const finish = (to: string, input: string) => { if (!line) return; const why = canConnect(flow, line.from, to, input); if (why) toast(why, { bad: true }); else edit((f) => connect(f, { id: newId('line'), from: line.from, to, input })); setLine(undefined); };
-  const wheel = (e: WheelEvent) => { const b = desk.current!.getBoundingClientRect(); if (e.ctrlKey || e.metaKey) { const k = Math.min(2, Math.max(0.25, view.k * Math.exp(-e.deltaY * 0.01))); const x = e.clientX - b.left; const y = e.clientY - b.top; setView({ k, x: x - ((x - view.x) * k) / view.k, y: y - ((y - view.y) * k) / view.k }); } else setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY })); }; const fit = () => { if (!flow.nodes.length) return; const b = desk.current!; const x0 = Math.min(...flow.nodes.map((n) => n.x)); const y0 = Math.min(...flow.nodes.map((n) => n.y)); const w = Math.max(...flow.nodes.map((n) => n.x)) + 270 - x0; const h = Math.max(...flow.nodes.map((n) => n.y)) + 340 - y0; const k = Math.min(1.1, (b.clientWidth - 80) / w, (b.clientHeight - 100) / h); setView({ k, x: (b.clientWidth - w * k) / 2 - x0 * k, y: (b.clientHeight - h * k) / 2 - y0 * k }); }; useEffect(() => {
-    if (desk.current!.clientWidth < 620 && flow.nodes[0]) focusBox(flow.nodes[0]);
-    else fit();
-  }, []); useEffect(() => { const el = desk.current; if (!el) return; const stop = (e: Event) => e.preventDefault(); el.addEventListener('wheel', stop, { passive: false }); return () => el.removeEventListener('wheel', stop); }, []);
+  const focusBox = (node: FlowNode) => desk.current?.focus(node);
   const controller = useRef<AbortController | null>(null);
   useEffect(() => () => {
     controller.current?.abort();
     controller.current = null;
   }, []);
   const start = async (only?: string, retry?: string) => {
-    if (!flow.nodes.length || controller.current) return;
+    if (!flow.nodes.length || busy || controller.current) return;
     if (sharing && !confirm('Run this shared graph on your device? Check the boxes and connections first. Model calls may send your files to a connected provider and incur charges.')) return;
     const current = new AbortController();
     controller.current = current;
     setBusy(true);
-    if (!retry && !only) setStates({});
+    setStates(retry || only ? lastRun(flow) : {});
     try {
       await runFlow(flow, (node, inputs) => work(node, inputs, note => {
         if (!current.signal.aborted) setStates(s => ({ ...s, [node.id]: { state: 'running', note } }));
@@ -145,14 +249,24 @@ export function Desk({ first, sharing }: { first: Flow; sharing?: Sharing }) {
           if (detail.port === 'text') patch.answer = detail.text;
           else { patch.result = detail.assetId; void assetLink(detail.assetId); }
         }
-        edit(f => ({ ...f, nodes: f.nodes.map(n => {
-          if (n.id !== id) return n;
-          if (n.type === 'prompt') delete patch.answer;
-          if (n.type === 'upload') delete patch.result;
-          return { ...n, data: { ...n.data, ...patch } };
-        }) }));
+        update(f => {
+          const node = f.nodes.find(n => n.id === id);
+          if (!node) return f;
+          if (node.type === 'prompt') delete patch.answer;
+          if (node.type === 'upload') delete patch.result;
+          // A partial rerun can replace an input to a previously completed branch.
+          const changed = (patch.result !== undefined && node.data.result !== patch.result) ||
+            (patch.answer !== undefined && node.data.answer !== patch.answer);
+          const next = changed ? invalidateDependents(f, id) : f;
+          return { ...next, nodes: next.nodes.map(n => n.id === id ? { ...n, data: { ...n.data, ...patch } } : n) };
+        }, false);
       }, only, { signal: current.signal, retry, hasFile: async id => !!await asset(id) });
-      if (!graph && controller.current === current) await flows.save(mine.get());
+      if (graph && controller.current === current) graph.recordResults(flow);
+      if (!graph && controller.current === current) {
+        history.record(mine.get());
+        const snapshot: CanvasDocument = { ...mine.get(), view: view.get() };
+        await flows.save(snapshot);
+      }
     } catch (error) {
       toast((error as Error).message, { bad: true });
     } finally {
@@ -160,18 +274,29 @@ export function Desk({ first, sharing }: { first: Flow; sharing?: Sharing }) {
       setBusy(false);
     }
   };
-  const at = (id: string, input?: string) => { const n = flow.nodes.find((x) => x.id === id); if (!n) return undefined; const i = input ? (boxOf(n.type)?.inputs.findIndex((x) => x.id === input) ?? 0) : 0; return input ? { x: n.x, y: n.y + 66 + i * 30 } : { x: n.x + 260, y: n.y + 66 }; }; const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => { const d = Math.max(50, Math.abs(b.x - a.x) / 2); return `M${a.x} ${a.y} C${a.x + d} ${a.y} ${b.x - d} ${b.y} ${b.x} ${b.y}`; };
-  return <div className="desk-page"><header className="desk-top">{sharing ? <IconButton label="Leave room" onClick={sharing.leave}><ArrowLeft size={17} /></IconButton> : <a className="icon-btn" href="#/canvas" aria-label="All canvases"><ArrowLeft size={17} /></a>}<input className="desk-name" aria-label="Name" value={flow.name} onChange={(e) => edit((f) => ({ ...f, name: e.target.value }))} /><span className="grow" />{!sharing && <a className="icon-btn" href={to('canvas/room', { source: flow.id })} aria-label="Work together" title="Work together"><Users size={17} /></a>}<Pop label="Add a box"  className="btn btn-soft" width={280} face={<><Plus size={15} />Add</>}>{(close) => BOXES.map((b) => <MenuItem key={b.type} end={b.about} onClick={() => { add(b.type); close(); }}>{b.name}</MenuItem>)}</Pop>{busy ? <Button tone="white" onClick={() => controller.current?.abort()}>Stop</Button> :
-      <Button tone="lime" disabled={!flow.nodes.length} onClick={() => void start()}><Play size={14} />Run all</Button>}</header>
-    <div ref={desk} className="desk" onPointerMove={sharing && (e => sharing.point(spot(e.clientX, e.clientY)))} onPointerLeave={sharing && (() => sharing.point(null))} onWheel={wheel} onPointerDown={(e) => { if ((e.target as HTMLElement).closest('.box')) return; const from = view; follow(e, (dx, dy) => setView({ ...from, x: from.x + dx, y: from.y + dy })); }} style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}><div className="desk-in" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}><svg className="lines">{flow.edges.map((e) => { const a = at(e.from); const b = at(e.to, e.input); return a && b ? <g key={e.id} onPointerDown={(ev) => { ev.stopPropagation(); edit((f) => ({ ...f, edges: f.edges.filter((x) => x.id !== e.id) })); }}><title>Click to remove this line</title><path className="hit" d={curve(a, b)} /><path className={`wire wire-${boxOf(flow.nodes.find((n) => n.id === e.from)!.type)?.output}`} d={curve(a, b)} /></g> : null; })}{line && at(line.from) && <path className="wire wire-new" d={curve(at(line.from)!, line)} />}</svg>
-      {flow.nodes.map((n) => { const kind = boxOf(n.type); return kind && <Box key={n.id} node={n} kind={kind} state={states[n.id]} onRun={() => void start(n.id)} onChange={(data) => edit((f) => ({ ...f, nodes: f.nodes.map((x) => (x.id === n.id ? { ...x, data } : x)) }))} onRemove={() => edit((f) => ({ ...f, nodes: f.nodes.filter((x) => x.id !== n.id), edges: f.edges.filter((x) => x.from !== n.id && x.to !== n.id) }))} onGrab={(e) => { if ((e.target as HTMLElement).closest('button')) return; e.stopPropagation(); follow(e, (dx, dy) => edit((f) => ({ ...f, nodes: f.nodes.map((x) => (x.id === n.id ? { ...x, x: Math.round(n.x + dx / view.k), y: Math.round(n.y + dy / view.k) } : x)) }))); }} onStartLine={(e) => { e.stopPropagation(); (e.target as HTMLElement).releasePointerCapture?.(e.pointerId); setLine({ from: n.id, ...spot(e.clientX, e.clientY) }); follow(e, (_dx, _dy, v) => setLine({ from: n.id, ...spot(v.clientX, v.clientY) }), () => setTimeout(() => setLine(undefined), 30)); }} onEndLine={(input) => finish(n.id, input)} />; })}
-      {sharing?.peers.map(({ id, point, color, name }) => point && <div key={id} className="desk-peer" style={{ left: point.x, top: point.y, color }}><svg viewBox="0 0 20 22" width="18" height="20" aria-hidden><path d="M1 1 L2 19 L8 14 L18 14 Z" fill="currentColor" stroke="white" /></svg><span style={{ backgroundColor: color }}>{name}</span></div>)}
-      </div>
+  return <div className="desk-page"><header className="desk-top">{sharing ? <IconButton label="Leave room" onClick={sharing.leave}><ArrowLeft size={17} /></IconButton> : <a className="icon-btn" href="#/canvas" aria-label="All canvases"><ArrowLeft size={17} /></a>}<input className="desk-name" aria-label="Name" value={flow.name} readOnly={busy} onChange={(e) => edit((f) => ({ ...f, name: e.target.value }))} /><span className="grow" />
+    {graph ? <RoomButtons graph={graph} busy={busy} flow={flow} view={view}/> :
+      <DocumentButtons history={history} busy={busy} flow={flow} view={view}/>}
+    {!sharing && <a className="icon-btn" href={to('canvas/room', { source: flow.id })} aria-label="Work together" title="Work together"><Users size={17} /></a>}<Pop label="Add a box" disabled={busy} className="btn btn-soft" width={280} face={<><Plus size={15} />Add</>}>{(close) => BOXES.map((b) => <MenuItem key={b.type} end={b.about} onClick={() => { desk.current?.add(b.type); close(); }}>{b.name}</MenuItem>)}</Pop>{uploading ? <Button busy>Opening…</Button> : running ? <Button tone="white" onClick={() => controller.current?.abort()}>Stop</Button> :
+      <Button tone="lime" disabled={!flow.nodes.some(node => node.type !== 'note')} onClick={() => void start()}><Play size={14} />Run all</Button>}</header>
+    <div className="desk">
+      <CanvasSurface ref={desk} flow={flow} initial={initial.current} onView={remember} edit={edit} busy={busy}
+        pointer={sharing?.point} render={n => {
+          const kind = boxOf(n.type);
+          return kind && <Box node={n} kind={kind} state={states[n.id]} busy={busy} loading={loading}
+            hasPicture={flow.edges.some(e => e.to === n.id && e.input === 'image')} onRun={() => void start(n.id)}
+            onChange={data => edit(f => ({ ...f, nodes: f.nodes.map(x => x.id === n.id ? { ...x, data: { ...x.data, ...data } } : x) }))}
+            onRemove={() => edit(f => ({
+              ...f, nodes: f.nodes.filter(x => x.id !== n.id), edges: f.edges.filter(x => x.from !== n.id && x.to !== n.id),
+            }))}/>;
+        }}>
+        {sharing?.peers.map(({ id, point, color, name }) => point && <div key={id} className="desk-peer" style={{ left: point.x, top: point.y, color }}><svg viewBox="0 0 20 22" width="18" height="20" aria-hidden><path d="M1 1 L2 19 L8 14 L18 14 Z" fill="currentColor" stroke="white" /></svg><span style={{ backgroundColor: color }}>{name}</span></div>)}
+      </CanvasSurface>
       <Progress flow={flow} states={states} busy={busy} retry={id => void start(undefined, id)} focus={focusBox} />
-      {!flow.nodes.length && <div className="desk-empty"><h2>Add your first box</h2><p className="dim">Start with a prompt or a picture. Drag from the dot on its right side to join it to the next box.</p></div>}<div className="desk-zoom" onPointerDown={e => e.stopPropagation()}><IconButton label="Smaller" onClick={() => zoom(1/1.2)}><Minus size={15} /></IconButton><span className="small">{Math.round(view.k * 100)}%</span><IconButton label="Bigger" onClick={() => zoom(1.2)}><Plus size={15} /></IconButton><IconButton label="Show everything" onClick={fit}><Maximize2 size={14} /></IconButton>
+      {!flow.nodes.length && <div className="desk-empty"><h2>Add your first box</h2><p className="dim">Start with a prompt or a picture. Drag from the dot on its right side to join it to the next box.</p></div>}<div className="desk-zoom"><IconButton label="Smaller" onClick={() => desk.current?.zoomOut()} disabled={zoom <= Math.min(0.1, initial.current?.k ?? 1)}><Minus size={15} /></IconButton><span className="small">{Math.round(zoom * 100)}%</span><IconButton label="Bigger" onClick={() => desk.current?.zoomIn()} disabled={zoom >= 2}><Plus size={15} /></IconButton><IconButton label="Show everything" onClick={() => desk.current?.fit()} disabled={!flow.nodes.length}><Maximize2 size={14} /></IconButton>
         <Pop label="Go to a box" className="icon-btn" width={240} disabled={!flow.nodes.length} face={<ListTree size={16} />}>
           {close => flow.nodes.map((node, i) => <MenuItem key={node.id} onClick={() => { focusBox(node); close(); }}>
             {i + 1}. {boxOf(node.type)?.name}
           </MenuItem>)}
-        </Pop><Connections flow={flow} edit={edit} /></div></div></div>;
+        </Pop><Connections flow={flow} edit={edit} busy={busy} /></div></div></div>;
 }

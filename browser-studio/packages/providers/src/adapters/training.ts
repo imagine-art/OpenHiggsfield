@@ -1,5 +1,5 @@
 import type { ProviderContext } from '@openhiggsfield/contracts';
-import { callJson, FinalError, poll } from '../http.ts';
+import { call, callJson, FinalError, poll } from '../http.ts';
 
 type Node = { class_type: string; inputs: Record<string, unknown> };
 const node = (class_type: string, inputs: Node['inputs']) => ({ class_type, inputs });
@@ -57,15 +57,61 @@ export async function train(c: ProviderContext, checkpoint: string, name: string
     body.append('image', f, crypto.randomUUID() + '.' + f.type.split('/')[1]);
     const uploaded = await callJson('ComfyUI', base(c) + '/upload/image', c, { body });
     if (!uploaded.name) throw Error('ComfyUI did not accept the image.');
-    prompt['load' + i]!.inputs.image = uploaded.name;
+    prompt['load' + i]!.inputs.image = uploaded.subfolder ? uploaded.subfolder + '/' + uploaded.name : uploaded.name;
   }
-  const job = await callJson('ComfyUI', base(c) + '/prompt', c, { json: { prompt, client_id: 'openhiggsfield' } });
+  // Once posted we need the receipt even if Cancel is pressed in flight.
+  c.signal?.throwIfAborted();
+  const job = await callJson('ComfyUI', base(c) + '/prompt', { ...c, signal: AbortSignal.timeout(30000) }, { json: { prompt, client_id: 'openhiggsfield' } });
   if (!job.prompt_id) throw Error('ComfyUI did not accept this training workflow.');
-  c.onStatus?.('Training in ComfyUI · ' + job.prompt_id);
-  await poll('ComfyUI', c, 4, async () => {
-    const row = (await callJson('ComfyUI', base(c) + '/history/' + encodeURIComponent(job.prompt_id), c))[job.prompt_id];
-    if (row?.status?.status_str === 'error') throw new FinalError('Training failed. Check the ComfyUI console.');
-    return row?.status?.completed ? true : undefined;
-  }, 360);
-  return 'output/' + prefix(name) + '_' + steps + '_steps_…safetensors';
+  c.onAccepted?.({ id: job.prompt_id });
+  return collectTraining(c, job.prompt_id, name, steps);
+}
+
+// Only remove the submitted prompt. Never interrupt unrelated queued jobs.
+export async function cancelPrompt(c: ProviderContext, id: string) {
+  if (!id) throw Error('Check your queue before trying again.');
+  const cancel = { ...c, signal: AbortSignal.timeout(10000) };
+  await call('ComfyUI', base(c) + '/queue', cancel, { json: { delete: [id] } });
+  const queue = await callJson('ComfyUI', base(c) + '/queue', cancel);
+  if (queue.queue_running.some((row: unknown[]) => row[1] === id))
+    await call('ComfyUI', base(c) + '/interrupt', cancel, { json: { prompt_id: id } });
+}
+
+export async function collectTraining(c: ProviderContext, id: string, name: string, steps: number) {
+  c.onStatus?.('Waiting for the training server');
+  try {
+    return await poll('ComfyUI', c, 4, async () => {
+      c.signal?.throwIfAborted();
+      const row = (await callJson('ComfyUI', base(c) + '/history/' + encodeURIComponent(id), c))[id];
+      if (row?.status?.status_str === 'error') throw new FinalError('Training failed. Check the model and the available memory on your server.');
+      if (!row?.status?.completed) {
+        const queue = await callJson('ComfyUI', base(c) + '/queue', c);
+        if (queue.queue_running?.some((item: unknown[]) => item[1] === id)) c.onStatus?.('Training your identity');
+        else if (Array.isArray(queue.queue_pending) && Array.isArray(queue.queue_running) &&
+          !queue.queue_pending.some((item: unknown[]) => item[1] === id)) {
+          // A completion can race the queue read. Confirm once from history.
+          const history = await callJson('ComfyUI', base(c) + '/history/' + encodeURIComponent(id), c);
+          if (!history[id]) throw new FinalError('The training job is no longer in the queue. Check the output folder on your server.');
+        }
+        return;
+      }
+      const saved = row.outputs?.save?.files?.[0];
+      const stem = name + '_' + steps + '_steps';
+      // Older SaveLoRA releases only expose the prefix. It is never selectable as a file.
+      if (!saved) return 'output/loras/' + stem;
+      if (saved.type !== 'output' || saved.subfolder !== 'loras' ||
+          typeof saved.filename !== 'string' || !saved.filename.startsWith(stem + '_') ||
+          !/^[a-zA-Z0-9_-]+\.safetensors$/.test(saved.filename)) {
+        throw new FinalError('The server returned an unexpected identity file. Check its output folder.');
+      }
+      return 'output/loras/' + saved.filename;
+    }, 360);
+  } catch (error) {
+    if (c.signal?.aborted) {
+      try { await cancelPrompt(c, id); }
+      catch { throw Error('Stopped waiting. Check the training queue on your server.'); }
+      throw new FinalError('Stop requested for this training job.');
+    }
+    throw error;
+  }
 }

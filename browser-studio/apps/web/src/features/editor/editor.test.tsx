@@ -110,3 +110,28 @@ test('turns the edit mix into editable caption lines and preserves titles', asyn
   expect(edits.find(e.id)?.captions?.[0]).toMatchObject({ start: 0.7, length: 1.2, text: 'Hello' });
   expect(edits.find(e.id)?.titles).toEqual(e.titles);
 });
+
+test('a blocked playback request reports an actionable error and replaced sources use a fresh player', async () => {
+  const pictures = new Pictures();
+  const clip = { ...picture, kind: 'video' as const, assetId: 'first' };
+  const edit = addClip(newEdit(), clip);
+  const first = edit.clips[0]!;
+  expect(pictures.video(first)).not.toBe(pictures.video({...first, assetId:'replacement'}));
+  const blocked = { currentTime:0, paused:true, play:vi.fn().mockRejectedValue(new DOMException('blocked','NotAllowedError')) };
+  vi.spyOn(pictures, 'video').mockResolvedValue(blocked as unknown as HTMLVideoElement);
+  const fail = vi.fn();
+  pictures.play(edit, 0, false, fail);
+  await vi.waitFor(() => expect(fail).toHaveBeenCalledWith(expect.stringContaining('Allow sound')));
+  pictures.dispose();
+});
+
+test('an unreadable recording is never exported as silent without an explicit mute', async () => {
+  const assetId = await keep(new Blob(['bad recording']));
+  const edit = addClip(newEdit(), {...picture, name:'Narration', assetId, kind:'audio'});
+  vi.stubGlobal('OfflineAudioContext', class {
+    decodeAudioData = async () => { throw Error('unreadable'); };
+  });
+  await expect(mixSound(edit, 4)).rejects.toThrow('Narration');
+  edit.sounds[0]!.volume = 0;
+  expect(await mixSound(edit, 4)).toBeNull();
+});

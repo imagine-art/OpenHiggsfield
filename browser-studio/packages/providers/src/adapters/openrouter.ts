@@ -111,6 +111,12 @@ export const openrouter: Provider = {
   },
   resume: collect,
   async chat(messages, tools, model, c): Promise<ChatMessage> {
+    c.signal?.throwIfAborted();
+    if (c.approveTransfer && !c.approveTransfer(model, [
+      'Chat history: '+messages.length+' messages, '+tools.length+' available tools.',
+      messages.findLast(m=>m.role==='user')?.content || '',
+    ].join('\n'))) throw new PlainError('Cancelled. No messages sent.');
+    c.signal?.throwIfAborted();
     const answer = await callJson(NAME, `${API}/chat/completions`, c, { headers: auth(c), json: { model, messages, ...(tools.length ? { tools: tools.map((t) => ({ type: 'function', function: t })) } : {}) }, paid: true });
     const message = answer.choices?.[0]?.message;
     if (!message) throw new PlainError(`${NAME} sent an empty answer.`);

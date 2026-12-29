@@ -1,0 +1,30 @@
+.campaign-aspect-trigger.chip {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.campaign-aspect-trigger.chip[aria-expanded="true"] {border-color: var(--accent)}
+.campaign-aspect-trigger svg, .campaign-aspect-panel svg {width: 16px; height: 16px; flex: none}
+.campaign-aspect-panel {max-width: min(288px, calc(100vw - 32px)); padding: 6px; text-align: left}
+.campaign-aspect-panel p {font: 600 12px/18px var(--font); padding: 2px 8px 6px}
+.campaign-aspect-panel > p {color: var(--text); padding-bottom: 10px}
+.campaign-aspect-panel > .flex {display: flex; align-items: stretch; gap: 8px}
+.campaign-aspect-panel .flex-col {flex: 1 1 116px; min-width: 0}
+.campaign-aspect-panel .w-px {flex: none; width: 1px}
+.campaign-aspect-panel .h-px {height: 1px; margin-block: 6px}
+.campaign-aspect-panel .h-px:first-child, .campaign-aspect-panel .flex-col:empty,
+.campaign-aspect-panel .flex:has(> .flex-col:empty) > .w-px {display: none}
+.campaign-aspect-panel button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border-radius: 9px;
+  font: 500 13px/1.25 var(--font);
+}
+.campaign-aspect-panel button span {flex: 1; min-width: 0; overflow-wrap: anywhere}
+.campaign-aspect-panel button svg:last-child {height: 13px; width: 13px}

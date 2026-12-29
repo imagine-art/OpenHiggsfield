@@ -1,12 +1,38 @@
-import { Badge, Button, LinkButton } from '@openhiggsfield/ui';
-import { Check } from 'lucide-react';
+import { LinkButton } from '@openhiggsfield/ui';
 import type { PageProps } from '../../features.ts';
-import { REPO } from '../../kit/stub.tsx';
-import { askForSource } from '../../kit/studio.ts';
+import { RequestLimit } from '../../kit/request-limit.tsx';
+import { Team } from './team.tsx';
 import './pricing.css';
-const PLANS = [
-  { name: 'In this browser', price: '$0', note: 'Nothing to set up', points: ['Camera moves on your photos', 'Cut out, erase and enlarge', 'Storyboards, shot lists and prompts', 'Editing and export with sound', 'Your files never leave your computer'], act: 'motion' }, { name: 'Your computer', price: '$0', note: 'You need a good graphics card', points: ['Open picture and video models', 'Ready workflows for ComfyUI', 'A local text model for the agent', 'No limits and no watermark'], act: 'sources', best: true },
-  { name: 'Your own key', price: 'Their price', note: 'Paid to the service, not to us', points: ['The newest closed models', 'ImagineArt, OpenRouter, fal and more', 'Nothing added on top', 'Set your spending limit there'], act: 'key' },
-];
-const QUESTIONS = [['Is there a paid version?', 'No. There is no account, no credit and no plan.'], ['Then who pays for the models?', 'If you use a service with a key, that service charges you at its own price. Local models and browser tools cost nothing.'], ['Where is my work?', 'In this browser, on this computer. Clearing the browser data deletes it, so download what matters.'], ['May I use it for my business?', 'The app is under the Apache 2.0 licence, which allows that. Models have their own rules, so check the model you use.']];
-export default function Pricing(_: PageProps) { return <div className="page page-narrow"><div className="center"><h1 className="display page-title">Free. <span className="title-lime">All of it.</span></h1><p>The app is open source. You only ever pay a service you choose yourself.</p></div><div className="plans">{PLANS.map((p) => <article key={p.name} className={`panel plan ${p.best ? 'plan-best' : ''}`}><h2 className="row">{p.name}{p.best && <Badge>Private</Badge>}</h2><p className="plan-price">{p.price}</p><p className="dim">{p.note}</p>{p.act === 'key' ? <Button wide size="big" onClick={() => askForSource()}>Connect a key</Button> : <LinkButton size="big" tone={p.best ? 'lime' : 'soft'} href={`#/${p.act}`}>{p.act === 'motion' ? 'Try it now' : 'Set it up'}</LinkButton>}<ul>{p.points.map((x) => <li key={x}><Check size={15} />{x}</li>)}</ul></article>)}</div><section className="section"><div className="section-head"><h2>Questions</h2><LinkButton size="small" href={REPO}>Read the code</LinkButton></div><div className="stack">{QUESTIONS.map(([q, a]) => <details key={q} className="panel"><summary>{q}</summary><p className="dim">{a}</p></details>)}</div></section></div>; }
+
+// Keep existing bookmarks useful. Only the connected team service knows which
+// plans and offers are available to the signed-in organization.
+export default function Usage({ path }: PageProps) {
+  if (path[0] === 'team') return <Team />;
+  return <div className="page page-narrow stack usage-settings">
+    <header className="stack">
+      <h1>Usage and billing</h1>
+      <p className="dim">Manage team storage and control how many requests this tab sends to model providers.</p>
+    </header>
+    <section className="panel stack">
+      <h2>Team storage</h2>
+      <p>Sign in on your organization’s studio to check storage limits. If billing is enabled, the owner can review plans and offers, find invoices and request a refund.</p>
+      <div className="row wrap">
+        <LinkButton href="#/team/account" tone="lime">Account and billing</LinkButton>
+        <LinkButton href="#/team-plan">Work together</LinkButton>
+      </div>
+    </section>
+    <section className="panel stack">
+      <h2>Provider requests</h2>
+      <p>Your model provider handles charges, spending limits and refunds for requests made with your key.</p>
+      <RequestLimit />
+      <div className="row wrap">
+        <LinkButton href="#/gpu">Provider usage and limits</LinkButton>
+        <LinkButton href="#/sources">Manage sources</LinkButton>
+      </div>
+    </section>
+    <nav className="row wrap" aria-label="Personal settings">
+      <LinkButton href="#/profile">My profile</LinkButton>
+      <LinkButton href="#/trust">Privacy and access</LinkButton>
+    </nav>
+  </div>;
+}

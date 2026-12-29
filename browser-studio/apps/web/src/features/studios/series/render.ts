@@ -3,6 +3,9 @@ import { drawScene, sceneFor, stagePicture } from '@openhiggsfield/scenes';
 import { writeMovie } from '@openhiggsfield/on-device';
 import { addCreation, asset, newEdit, newId, previewAsset, saveAnimatic, syncAnimatic } from '@openhiggsfield/studio-core';
 import { picture } from '../../../kit/media.ts';
+import { lengthOfMedia } from '../../../kit/duration.ts';
+import { drawFrame, Pictures } from '../../../kit/edit-renderer/film.ts';
+import { centered } from '../../../kit/framing.tsx';
 import { selected, signature, type Episode, type Part, type Series, type Take } from './script.ts';
 
 function dialogue(g: CanvasRenderingContext2D, name: string, text: string, photo?: ImageBitmap) {
@@ -56,7 +59,19 @@ export async function renderScene(show:Series, part:Part, signal:AbortSignal, pr
   if (lines.length > part.seconds) throw Error('Give every line at least one second, then retry.');
   if (show.output==='image' && lines.length > 1) throw Error('Choose video or keep one line for a single still.');
   const portraits = new Map<string,ImageBitmap>();
+  const pictures = new Pictures();
+  const background = part.backdrop && previewAsset(part.backdrop.blob);
+  const edit = newEdit();
+  pictures.exporting = true;
+  let prop:ImageBitmap|undefined;
   try {
+    if (background && part.backdrop) {
+      const video = part.backdrop.blob.type.startsWith('video/');
+      const full = video ? await lengthOfMedia(part.backdrop.blob,'video') : part.seconds;
+      edit.clips.push({id:newId('clip'),assetId:background.id,kind:video?'video':'image',name:part.backdrop.name,
+        start:0,from:0,length:part.seconds,full,volume:0,framing:centered});
+    }
+    if (part.prop) prop = await picture(part.prop.blob);
     for (const {role} of lines) {
       const actor = show.cast.find(c => c.id===role);
       if (!actor && role) throw Error('Choose a character for each line.');
@@ -75,12 +90,20 @@ export async function renderScene(show:Series, part:Part, signal:AbortSignal, pr
     if (part.world) scene.world = part.world;
     const draw = async (t:number,seconds:number) => {
       const pose = poseAt(part.move,t,show.pace);
-      for (let n=0; n<200; n++) {
+      if (background) {
+        await drawFrame(canvas,edit,Math.min(seconds,part.seconds-.001),pictures,true);
+      } else for (let n=0; n<200; n++) {
         signal.throwIfAborted();
         const state = drawScene(canvas,scene,{pose,time:seconds*show.pace});
         if (state==='drawn') break;
         if (state==='never' || n===199) throw Error('This scene needs WebGL 2. Enable graphics acceleration and retry.');
         await new Promise(resolve => setTimeout(resolve,25));
+      }
+      if (part.prop && prop) {
+        const {x,y,size} = part.prop;
+        const scale = Math.min(canvas.width/prop.width,canvas.height/prop.height)*size/100;
+        const w=prop.width*scale,h=prop.height*scale;
+        g.drawImage(prop,(canvas.width-w)*x/100,(canvas.height-h)*y/100,w,h);
       }
       const line = lines[Math.min(lines.length-1,Math.floor(lines.length*seconds/part.seconds))]!;
       dialogue(g,show.cast.find(c=>c.id===line.role)?.name ?? '',line.text,portraits.get(line.role));
@@ -93,7 +116,12 @@ export async function renderScene(show:Series, part:Part, signal:AbortSignal, pr
       from:'studios', modelName:'Original Series', aspect:show.aspect,
       ...(show.output==='video' ? { duration:String(part.seconds) } : {}) });
     return { file,id:crypto.randomUUID(),key:signature(show,part),assetId:saved.assetId };
-  } finally { for (const image of portraits.values()) image.close(); }
+  } finally {
+    for (const image of portraits.values()) image.close();
+    pictures.dispose();
+    background?.release();
+    prop?.close();
+  }
 }
 
 export async function timeline(show:Series, episode:Episode) {
@@ -111,8 +139,16 @@ export async function timeline(show:Series, episode:Episode) {
         assetId = media.id;
       }
       const start = at; at += scene.seconds;
-      edit.clips.push({ id:newId('clip'),assetId,kind:show.output, start,from:0,
+      const shotId = newId('clip');
+      edit.clips.push({ id:shotId,assetId,kind:show.output, start,from:0,
         name:scene.title,length:scene.seconds,full:scene.seconds,volume:0 });
+      if (scene.recording) {
+        const full = await lengthOfMedia(scene.recording.blob,'audio');
+        const media = previewAsset(scene.recording.blob);
+        files.push(media);
+        edit.sounds.push({id:newId('clip'),assetId:media.id,kind:'audio',name:scene.recording.name,start,from:0,
+          length:Math.min(full,scene.seconds),full,volume:1,follow:{shotId,delay:0}});
+      }
     }
     return await saveAnimatic(syncAnimatic(edit));
   } finally { files.forEach(file=>file.release()); }

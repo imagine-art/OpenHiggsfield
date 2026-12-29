@@ -20,6 +20,24 @@ adapted work. Two on-device components also carry notices beside their code.
 | massless | [MIT licence](browser-studio/packages/on-device/src/vendor/massless/LICENSE) |
 | mini-pixel-art | [MIT licence](browser-studio/packages/on-device/src/vendor/pixel/LICENSE.txt), [model and training data notice](browser-studio/packages/on-device/src/vendor/pixel/NOTICE.txt), [massless licence](browser-studio/packages/on-device/src/vendor/pixel/LICENSE-massless.txt) |
 
+## Editor and tool sources
+
+The source notes below identify the revisions and files used by the studio.
+For tools installed on first use, the [module catalog](browser-studio/apps/runner/src/module-catalog.ts)
+records the pinned commits and paths.
+The [web feature sources](browser-studio/apps/web/src/vendor/) also include
+licence and provenance files for individual components.
+
+| Project | Source notes | Licence |
+| --- | --- | --- |
+| Freecut | [Multitrack editor](browser-studio/vendor/freecut/UPSTREAM.md) | [MIT](browser-studio/vendor/freecut/LICENSE) |
+| PlayCanvas Editor | [3D viewport](browser-studio/vendor/playcanvas-editor/UPSTREAM.md) | [MIT](browser-studio/vendor/playcanvas-editor/LICENSE) |
+| Chatterbox | [Speech synthesis](browser-studio/vendor/chatterbox/UPSTREAM.md) | [MIT](browser-studio/vendor/chatterbox/LICENSE) and [Apache 2.0](browser-studio/vendor/chatterbox/LICENSE-Apache-2.0) |
+| Masis Dub | [Dubbing](browser-studio/vendor/masis-dub/UPSTREAM.md) | [Apache 2.0](browser-studio/vendor/masis-dub/LICENSE) and [notice](browser-studio/vendor/masis-dub/NOTICE) |
+| MuseTalk | [Lip sync](browser-studio/vendor/musetalk/UPSTREAM.md) | [MIT](browser-studio/vendor/musetalk/LICENSE) and [notice](browser-studio/vendor/musetalk/NOTICE) |
+| AI YouTube Shorts Generator | [Clip selection](browser-studio/vendor/shorts/UPSTREAM.md) | [MIT](browser-studio/vendor/shorts/LICENSE) |
+| MoneyPrinterTurbo | [Narrated videos](browser-studio/vendor/turbo/UPSTREAM.md) | [MIT](browser-studio/vendor/turbo/LICENSE) |
+
 ## Local runtime and notebook
 
 | Component | Where to find the notices |

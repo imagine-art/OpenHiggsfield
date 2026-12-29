@@ -40,7 +40,11 @@ Open [localhost:5187](http://localhost:5187) for live updates. The command also 
 
 **A studio page** goes in `browser-studio/apps/web/src/features/<tool>/index.tsx`. Export a default React component and add a lazy entry in [`features.ts`](browser-studio/apps/web/src/features.ts). Put shared controls in `kit/` and reusable logic in the appropriate package. Keep feature folders independent of each other.
 
+**An existing editor or tool** can use a pinned package or a source snapshot in [`browser-studio/vendor/`](browser-studio/vendor/). For a snapshot, include its licence and an `UPSTREAM.md` recording the repository, commit and files retained. Keep integration code in an adapter, as in [Freecut](browser-studio/vendor/freecut/UPSTREAM.md). Reopen an existing project and check the media, undo history and exported result when changing an editor.
+
 **A runner adapter** goes in [`runtime/adapters/`](runtime/adapters/). Declare its ID, contract, version, and methods in line with the [module guide](docs/runner-modules.md). Register it with a static import in [`runtime/modules.mjs`](runtime/modules.mjs) and connect the calling route. Only trusted local code should select a module.
+
+**A Python tool for the Node helper** needs a [catalog entry](browser-studio/apps/runner/src/module-catalog.ts) with a pinned commit, Python version and list of source files. Keep provider credentials out of project files. Connect the [adapter](browser-studio/apps/runner/src/modules) through [module jobs](browser-studio/apps/runner/src/module-jobs.ts) so the studio can show installation progress, stop a job and collect its results.
 
 ## Check and submit
 
@@ -57,4 +61,4 @@ npm test --prefix runtime
 
 For documentation, check the links and steps you edited. For an editor change, try saving, reopening, and exporting a small project. If you add a dependency, include its lockfile and license notices.
 
-Open a focused pull request against `main` from a branch on your fork. Explain the result, how to reproduce it, and which checks you ran or skipped. Use sample media for screenshots. Remove credentials, private prompts, and local file paths.
+Open a focused pull request from a branch on your fork. Explain the result, how to reproduce it, and which checks you ran or skipped. Use sample media for screenshots. Remove credentials, private prompts, and local file paths.

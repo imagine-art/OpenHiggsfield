@@ -1,0 +1,590 @@
+--- a/packages/ui/src/components/prompt-bar.tsx
++++ b/packages/ui/src/components/prompt-bar.tsx
+@@ -1,11 +1,3 @@
+-import { IconButton } from "@rosesfield/ui/components/button"
+-import {
+-  Composer,
+-  ComposerChips,
+-  ComposerToolbar,
+-} from "@rosesfield/ui/components/composer"
+-import { GenerateButton } from "@rosesfield/ui/components/generate-button"
+-import { cn } from "@rosesfield/ui/lib/cn"
+-import { motion } from "@rosesfield/ui/motion"
++import { Button, IconButton } from "@openhiggsfield/ui"
+ import { PlusIcon, SquareIcon, XIcon } from "lucide-react"
+ import {
+@@ -65,16 +57,26 @@
+ }
+ 
+-const fieldClass = cn(
+-  "mb-s1_5 block max-h-[calc(6*var(--text-body--line-height)+var(--spacing-s2))] w-full resize-none overflow-y-auto bg-transparent px-s2 pt-s2 text-body text-ink outline-none placeholder:text-ink-muted",
+-  motion.yield
+-)
+-
+-const bodyClass =
+-  "grid grid-cols-[minmax(0,1fr)_auto] gap-x-s3 gap-y-s2 [grid-template-areas:'content_content'_'tools_send'] @regular:[grid-template-areas:'content_send'_'tools_send']"
+-
+-const placements = {
+-  inline: "max-w-220",
+-  dock: "fixed inset-x-s5 bottom-s5 z-40 mx-auto max-w-220",
+-} satisfies Record<NonNullable<PromptBarProps["placement"]>, string>
++const fieldClass = "input"
++const bodyClass = "stack"
++const placements = { inline: "stack", dock: "stack dock" }
++const cn = (...parts:(string | undefined)[]) => parts.filter(Boolean).join(" ")
++
++function Composer({children, className}: {children: ReactNode; className: string; floating:boolean}) {
++  return <div className={className}>{children}</div>
++}
++
++function ComposerToolbar({children}: {children: ReactNode; className?: string}) {
++  return <div className="row wrap">{children}</div>
++}
++const ComposerChips = ComposerToolbar
++
++function GenerateButton(props: {
++  label: string; icon?: ReactNode; busy?: boolean; onClick: () => void; price?: ReactNode;
++  form: string; className: string; priceKind?: string; "aria-label"?: string
++}) {
++  return <Button tone="lime" aria-label={props["aria-label"]} onClick={props.onClick} disabled={props.busy}>
++    {props.icon}{props.label}{props.price}
++  </Button>
++}
+ 
+ function AttachmentThumb({
+@@ -102,6 +104,4 @@
+         <IconButton
+           label={removeLabel}
+-          size="badge"
+-          tone="glass"
+           className="absolute top-s1 right-s1"
+           onClick={() => onRemove(attachment.id)}
+@@ -156,5 +156,4 @@
+       <IconButton
+         label={label}
+-        tone="muted"
+         className="size-thumb rounded-dense bg-(--tint) hover:text-ink in-data-[density=composer]:size-thumb"
+         onClick={onAdd}
+--- a/packages/catalog/src/ads/comfy/ads-prompts.ts
++++ b/packages/catalog/src/ads/comfy/ads-prompts.ts
+@@ -1,32 +1,27 @@
+-import type { KindValue, StyleValue } from "#ads/ads-values"
+-import type { WorkflowValueBinding } from "#workflow-binding"
+-import type { apiGraph } from "#workflow-entry.contract"
+-import { WorkflowInvalidError } from "#workflow-invalid.error"
+-
+-export type ApiGraph = ReturnType<typeof apiGraph.parse>
++import type { KindValue, StyleValue } from "./ads-values.ts"
+
+ export const stylePhrases: Readonly<Record<StyleValue, string>> = {
+-  studio: "A studio shot on a seamless light gray backdrop, soft even light.",
+-  lifestyle: "The product in use in a lived-in home, in natural window light.",
+-  outdoor: "The product outdoors on a sunny day, with green plants behind it.",
++  studio: "Use soft, broad light with a small highlight along the edge.",
++  lifestyle: "Catch an everyday moment in a room lit by a nearby window.",
++  outdoor: "Make it feel like open air in bright daylight with a long shadow.",
+   "flat-lay":
+-    "A flat lay seen from straight above, with a few related objects.",
+-  minimal: "A minimal scene: one plain color background and one soft shadow.",
+-  bold: "Bold saturated color blocks behind the product and hard, crisp shadows.",
++    "Look straight down at a neatly arranged surface.",
++  minimal: "Limit the palette to two colours and leave room around the subject.",
++  bold: "Use vivid colours and a strong separation between light and dark.",
+ }
+
+ export const kindLeads: Readonly<Record<KindValue, string>> = {
+-  "product-shot": "A product photo of the product shown in the pictures. ",
+-  ad: "An ad image of the product shown in the pictures. ",
++  "product-shot": "Create a retail photograph from the supplied product image. ",
++  ad: "Design an advertising still featuring the supplied product. ",
+ }
+
+ export const wordsLeads: Readonly<Record<KindValue, string>> = {
+   "product-shot": " ",
+-  ad: ' Print exactly these words on the image, and no other words: "',
++  ad: ' Use just this headline: "',
+ }
+
+ export const lineLeads: Readonly<Record<KindValue, string>> = {
+   "product-shot": "",
+-  ad: '", and on a second line in smaller letters: "',
++  ad: '", followed by this smaller line: "',
+ }
+
+@@ -39,96 +34,10 @@
+
+ export const keepRule =
+-  "Keep the product's shape, color and label exactly as in the product pictures."
++  "Match the original silhouette, label and colours."
+
+ export const personRule =
+-  " The last picture shows a person. That person presents the product."
++  " The person in the final reference holds the item."
+
+ export const linkPattern = "https?://\\S+"
+
+ export const lineBreakPattern = "\\s*\\n\\s*"
+-
+-const textFlags = {
+-  case_insensitive: true,
+-  multiline: false,
+-  dotall: false,
+-  count: 0,
+-}
+-
+-export function nodeInputs(
+-  graph: ApiGraph,
+-  workflow: string,
+-  id: string
+-): Record<string, unknown> {
+-  const node = graph[id]
+-  if (node === undefined) {
+-    throw new WorkflowInvalidError({
+-      folder: workflow,
+-      reason: `the Ads patch needs node ${id}`,
+-    })
+-  }
+-  return node.inputs
+-}
+-
+-export function promptPatch(
+-  graph: ApiGraph,
+-  workflow: string,
+-  hasPerson: boolean
+-): ApiGraph {
+-  const inputsOf = (id: string) => nodeInputs(graph, workflow, id)
+-  Object.assign(inputsOf("506"), { string_a: ["505", 0], string_b: ["502", 0] })
+-  Object.assign(inputsOf("507"), { string_a: "", string_b: "" })
+-  graph["524"] = {
+-    class_type: "RegexReplace",
+-    inputs: {
+-      string: ["507", 0],
+-      regex_pattern: linkPattern,
+-      replace: "",
+-      ...textFlags,
+-    },
+-  }
+-  graph["523"] = {
+-    class_type: "StringTrim",
+-    inputs: { string: ["524", 0], mode: "Both" },
+-  }
+-  Object.assign(inputsOf("503"), {
+-    string: ["523", 0],
+-    regex_pattern: "^(?=.)",
+-    replace: "",
+-    dotall: true,
+-  })
+-  graph["520"] = {
+-    class_type: "StringConcatenate",
+-    inputs: { string_a: ["506", 0], string_b: ["503", 0], delimiter: "" },
+-  }
+-  graph["521"] = {
+-    class_type: "StringConcatenate",
+-    inputs: { string_a: ["520", 0], string_b: wordsEnd, delimiter: "" },
+-  }
+-  Object.assign(inputsOf("508"), {
+-    string_a: ["521", 0],
+-    string_b: hasPerson ? `${keepRule}${personRule}` : keepRule,
+-  })
+-  Object.assign(inputsOf("509"), { replace: "" })
+-  graph["522"] = {
+-    class_type: "RegexReplace",
+-    inputs: {
+-      string: ["509", 0],
+-      regex_pattern: lineBreakPattern,
+-      replace: " ",
+-      ...textFlags,
+-    },
+-  }
+-  inputsOf("510").string = ["522", 0]
+-  return graph
+-}
+-
+-export const promptBindings: readonly WorkflowValueBinding[] = [
+-  { from: "input", name: "scene", to: "prompt" },
+-  { from: "input", name: "headline", to: "prompt" },
+-  { from: "input", name: "line", to: "wordsEnd" },
+-  { from: "input", name: "kind", map: kindLeads, to: "kindLead" },
+-  { from: "input", name: "style", map: stylePhrases, to: "style" },
+-  { from: "input", name: "kind", map: wordsLeads, to: "wordsLead" },
+-  { from: "input", name: "kind", map: lineLeads, to: "lineBreak" },
+-  { from: "input", name: "kind", map: quoteCleanups, to: "doubledStop" },
+-]
+--- a/packages/catalog/src/ads/ads-prompt.ts
++++ b/packages/catalog/src/ads/ads-prompt.ts
+@@ -1,15 +1,8 @@
+-import type { Run } from "@rosesfield/contract"
+ import {
+-  fieldOfRole,
+-  isHostedModelId,
+-  type ModelField,
+-} from "@rosesfield/generation/bindings"
+-import {
+-  adsAppId,
+   defaultKind,
+   defaultStyle,
+   kindValues,
+   styleValues,
+-} from "#ads/ads-values"
++} from "./ads-values.ts"
+ import {
+   keepRule,
+@@ -23,9 +16,7 @@
+   wordsEnd,
+   wordsLeads,
+-} from "#ads/comfy/ads-prompts"
++} from "./ads-prompts.ts"
+ 
+ type AdsInputs = Readonly<Record<string, unknown>>
+-
+-export type AdsRun = Pick<Run, "appId" | "inputs">
+ 
+ function oneOf<Value extends string>(
+@@ -70,26 +61,2 @@
+     .trim()
+ }
+-
+-const modelInput = "model"
+-
+-function sentPromptOf(
+-  run: AdsRun,
+-  fields: readonly ModelField[] | null
+-): string | null {
+-  const field = fieldOfRole(fields ?? [], "prompt", "image")
+-  const sent = field === null ? undefined : run.inputs[field.name]
+-  return typeof sent === "string" ? sent : null
+-}
+-
+-export function adsRunPromptOf(
+-  run: AdsRun,
+-  fields: readonly ModelField[] | null
+-): string | null {
+-  if (run.appId !== adsAppId) {
+-    return null
+-  }
+-  const model = run.inputs[modelInput]
+-  return typeof model === "string" && isHostedModelId(model)
+-    ? sentPromptOf(run, fields)
+-    : adsPromptOf(run.inputs)
+-}
+--- a/apps/platform/src/studio/ads/ads-rules.ts
++++ b/apps/platform/src/studio/ads/ads-rules.ts
+@@ -1,43 +1,17 @@
+-import { adsPhotoLimitOf } from "@rosesfield/catalog/ads"
+-import { type CatalogModel, isHostedModelId } from "@rosesfield/catalog/comfy"
+-import {
+-  type AppListing,
+-  type InputDefinition,
+-  inputRulesOf,
+-  type Run,
+-} from "@rosesfield/contract"
+-import { isAssetInput } from "@/catalog/app-facts"
+-import {
+-  type FieldProblem,
+-  type FieldValue,
+-  type FormValues,
+-  problemsOf,
+-  valuesFromRun,
+-} from "@/screens/app/app-form"
++import { sceneLimit, lineLimit, headlineLimit, type KindValue } from "./ads-values.ts"
+ 
+-type Inputs = Readonly<Record<string, FieldValue>>
++type Inputs = Readonly<Record<string, unknown>>
++type PromptInput = { name: string; kind: KindValue; maxLength: number }
++type AppListing = { inputs: PromptInput[] }
++export const productForm: AppListing = { inputs: [
++  { name: "scene", kind: "product-shot", maxLength: sceneLimit },
++  { name: "headline", kind: "ad", maxLength: headlineLimit },
++  { name: "line", kind: "ad", maxLength: lineLimit },
++] }
++export type AdsKind = KindValue
+ 
+-type PromptInput = Extract<InputDefinition, { type: "prompt" }>
+-
+-export type AdsKind = "product-shot" | "ad"
+-
+-export type AdsProblem = {
+-  input: string
+-  key: string
+-  values: Readonly<Record<string, number>>
+-  focus: "prompt" | "attach"
+-}
+-
+-export const kindInput = "kind"
+-export const modelInput = "model"
+-export const characterInput = "character"
+-const lineCount = 2
+-
+-function textOf(value: FieldValue): string {
++const kindInput = "kind"
++function textOf(value: unknown): string {
+   return typeof value === "string" ? value : ""
+-}
+-
+-function listOf(value: FieldValue): string[] {
+-  return Array.isArray(value) ? value : []
+ }
+ 
+@@ -46,14 +20,6 @@
+ }
+ 
+-function appliedNames(app: AppListing, inputs: Inputs): ReadonlySet<string> {
+-  return new Set(inputRulesOf(app, inputs).map((rule) => rule.input.name))
+-}
+-
+ export function promptInputsOf(app: AppListing, kind: AdsKind): PromptInput[] {
+-  const applied = appliedNames(app, { [kindInput]: kind })
+-  return app.inputs.filter(
+-    (input): input is PromptInput =>
+-      input.type === "prompt" && applied.has(input.name)
+-  )
++  return app.inputs.filter((input) => input.kind === kind)
+ }
+ 
+@@ -96,246 +62,2 @@
+   )
+ }
+-
+-function optional(input: InputDefinition): InputDefinition {
+-  return "presence" in input ? { ...input, presence: "optional" } : input
+-}
+-
+-export function optionalApp(app: AppListing): AppListing {
+-  return { ...app, inputs: app.inputs.map(optional) }
+-}
+-
+-function photoInputsOf(app: AppListing): InputDefinition[] {
+-  return app.inputs.filter(
+-    (input) => isAssetInput(input) || input.type === characterInput
+-  )
+-}
+-
+-function isFilledPhoto(input: InputDefinition, inputs: Inputs): boolean {
+-  return (
+-    (isAssetInput(input) || input.type === characterInput) &&
+-    listOf(inputs[input.name]).length > 0
+-  )
+-}
+-
+-export function bodyAppFor(app: AppListing, inputs: Inputs): AppListing {
+-  const applied = appliedNames(app, inputs)
+-  return {
+-    ...app,
+-    inputs: app.inputs.filter(
+-      (input) => applied.has(input.name) || isFilledPhoto(input, inputs)
+-    ),
+-  }
+-}
+-
+-export function formProblemsOf(
+-  app: AppListing,
+-  values: FormValues
+-): FieldProblem[] {
+-  return problemsOf(bodyAppFor(app, values.inputs), values)
+-}
+-
+-export function photoRoomOf(app: AppListing, inputs: Inputs): number {
+-  return app.inputs
+-    .filter(isAssetInput)
+-    .reduce(
+-      (room, input) =>
+-        room + Math.max(0, input.max - listOf(inputs[input.name]).length),
+-      0
+-    )
+-}
+-
+-export function photoMaxOf(app: AppListing): number {
+-  return app.inputs
+-    .filter(isAssetInput)
+-    .reduce((total, input) => total + input.max, 0)
+-}
+-
+-export function photoLimitOf(app: AppListing, model: string): number {
+-  const photos = photoInputsOf(app)
+-  let limit = 0
+-  for (let filled = 1; filled <= photos.length; filled += 1) {
+-    const inputs: Record<string, FieldValue> = { [modelInput]: model }
+-    for (const input of photos.slice(0, filled)) {
+-      inputs[input.name] = ["probe"]
+-    }
+-    const rules = inputRulesOf(app, inputs)
+-    const keepsAll = photos
+-      .slice(0, filled)
+-      .every((input) => rules.some((rule) => rule.input.name === input.name))
+-    const modelRule = rules.find((rule) => rule.input.name === modelInput)
+-    if (keepsAll && (modelRule?.allowed ?? []).includes(model)) {
+-      limit = filled
+-    }
+-  }
+-  return limit
+-}
+-
+-function problem(
+-  input: string,
+-  key: string,
+-  focus: AdsProblem["focus"],
+-  values: Record<string, number> = {}
+-): AdsProblem {
+-  return { input, key, values, focus }
+-}
+-
+-function lengthProblem(
+-  app: AppListing,
+-  input: PromptInput,
+-  text: string
+-): AdsProblem | null {
+-  if (input.presence === "required" && text.trim() === "") {
+-    return problem(
+-      input.name,
+-      `${app.id}.input.${input.name}.required`,
+-      "prompt"
+-    )
+-  }
+-  if (text.length > input.maxLength) {
+-    return problem(input.name, `${app.id}.input.${input.name}.long`, "prompt", {
+-      max: input.maxLength,
+-    })
+-  }
+-  return null
+-}
+-
+-function promptProblems(app: AppListing, inputs: Inputs): AdsProblem[] {
+-  const prompts = promptInputsOf(app, kindOf(inputs))
+-  const found = prompts.flatMap((input) => {
+-    const text = textOf(inputs[input.name])
+-    const length = lengthProblem(app, input, text)
+-    return length === null ? [] : [length]
+-  })
+-  const last = prompts.at(-1)
+-  if (prompts.length > 1 && last !== undefined) {
+-    if (textOf(inputs[last.name]).includes("\n")) {
+-      found.push(
+-        problem(
+-          last.name,
+-          `${app.id}.input.${last.name}.tooManyLines`,
+-          "prompt",
+-          {
+-            max: lineCount,
+-          }
+-        )
+-      )
+-    }
+-  }
+-  return found
+-}
+-
+-function hostedPhotoLimitOf(model: CatalogModel): number {
+-  return adsPhotoLimitOf(model.form ?? [])
+-}
+-
+-export function modelPhotoLimitOf(
+-  app: AppListing,
+-  id: string,
+-  model: CatalogModel | undefined
+-): number {
+-  return model?.kind === "hosted"
+-    ? hostedPhotoLimitOf(model)
+-    : photoLimitOf(app, id)
+-}
+-
+-function hostedPhotoProblems(
+-  app: AppListing,
+-  inputs: Inputs,
+-  model: CatalogModel | undefined
+-): AdsProblem[] {
+-  if (model === undefined) {
+-    return []
+-  }
+-  const limit = hostedPhotoLimitOf(model)
+-  const sent = photoInputsOf(app).reduce(
+-    (total, input) => total + listOf(inputs[input.name]).length,
+-    0
+-  )
+-  return sent > limit ? [tooManyPhotos(app, limit)] : []
+-}
+-
+-function tooManyPhotos(app: AppListing, max: number): AdsProblem {
+-  return problem(
+-    modelInput,
+-    `${app.id}.input.${modelInput}.tooManyPhotos`,
+-    "attach",
+-    { max }
+-  )
+-}
+-
+-function photoProblems(
+-  app: AppListing,
+-  inputs: Inputs,
+-  models: readonly CatalogModel[]
+-): AdsProblem[] {
+-  const required = app.inputs.find(
+-    (input) => isAssetInput(input) && input.presence === "required"
+-  )
+-  if (required !== undefined && listOf(inputs[required.name]).length === 0) {
+-    return [
+-      problem(
+-        required.name,
+-        `${app.id}.input.${required.name}.required`,
+-        "attach"
+-      ),
+-    ]
+-  }
+-  const model = textOf(inputs[modelInput]) || defaultModelOf(app)
+-  if (isHostedModelId(model)) {
+-    return hostedPhotoProblems(
+-      app,
+-      inputs,
+-      models.find((one) => one.id === model)
+-    )
+-  }
+-  const rules = inputRulesOf(app, inputs)
+-  const dropped = photoInputsOf(app).some(
+-    (input) =>
+-      listOf(inputs[input.name]).length > 0 &&
+-      !rules.some((rule) => rule.input.name === input.name)
+-  )
+-  const allowed =
+-    rules.find((rule) => rule.input.name === modelInput)?.allowed ?? null
+-  const isRefused = allowed !== null && !allowed.includes(model)
+-  if (!dropped && !isRefused) {
+-    return []
+-  }
+-  return [tooManyPhotos(app, photoLimitOf(app, model))]
+-}
+-
+-function defaultModelOf(app: AppListing): string {
+-  const input = app.inputs.find((one) => one.name === modelInput)
+-  return input?.type === "choice" ? input.default : ""
+-}
+-
+-export function adsProblems(
+-  app: AppListing,
+-  inputs: Inputs,
+-  models: readonly CatalogModel[] = []
+-): AdsProblem[] {
+-  return [...photoProblems(app, inputs, models), ...promptProblems(app, inputs)]
+-}
+-
+-export function adsValuesOf(app: AppListing, run: Run): FormValues {
+-  const { [modelInput]: model, ...kept } = run.inputs
+-  const values = valuesFromRun(app, { ...run, inputs: kept })
+-  return typeof model === "string"
+-    ? { ...values, inputs: { ...values.inputs, [modelInput]: model } }
+-    : values
+-}
+-
+-export function compactedPhotos(
+-  app: AppListing,
+-  inputs: Inputs
+-): Record<string, string[]> | null {
+-  const photos = app.inputs.filter(isAssetInput)
+-  const ids = photos.flatMap((input) => listOf(inputs[input.name]))
+-  const placed = Object.fromEntries(
+-    photos.map((input, index) => [input.name, ids.slice(index, index + 1)])
+-  )
+-  const isSame = photos.every(
+-    (input) =>
+-      listOf(inputs[input.name]).join() === (placed[input.name] ?? []).join()
+-  )
+-  return isSame ? null : placed
+-}

@@ -1,0 +1,1151 @@
+{
+  "taken": "2026-12-29",
+  "source": "https://api.imagine.art/v1/cost",
+  "rateSource": "https://api.imagine.art/v1/cost/rate",
+  "rate": {
+    "usd_per_credit": 0.003,
+    "source": "default"
+  },
+  "costs": {
+    "audio/generate": {},
+    "image/generate": {
+      "gpt-image-2.0": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 16
+            }
+          }
+        }
+      },
+      "gpt-image-2.0-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 16
+            }
+          }
+        }
+      },
+      "gpt-image-2.5-flare": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 4,
+              "2K": 9
+            }
+          }
+        }
+      },
+      "gpt-image-2.5-flare-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 4,
+              "2K": 9
+            }
+          }
+        }
+      },
+      "gpt-image-2.5-sunburst": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 4,
+              "2K": 9
+            }
+          }
+        }
+      },
+      "gpt-image-2.5-sunburst-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 4,
+              "2K": 9
+            }
+          }
+        }
+      },
+      "gpt-image-2.6-flare": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 14,
+              "2K": 27
+            }
+          }
+        }
+      },
+      "gpt-image-2.6-flare-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 14,
+              "2K": 27
+            }
+          }
+        }
+      },
+      "gpt-image-2.6-sunburst": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 14,
+              "2K": 27
+            }
+          }
+        }
+      },
+      "gpt-image-2.6-sunburst-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 14,
+              "2K": 27
+            }
+          }
+        }
+      },
+      "grok-imagine-2.0": {
+        "base": 7
+      },
+      "grok-imagine-2.0-edit": {
+        "base": 7
+      },
+      "imagineart-1.5": {
+        "base": 10
+      },
+      "imagineart-1.5-pro": {
+        "base": 18
+      },
+      "imagineart-2.0": {
+        "base": 15
+      },
+      "imagineart-2.0-edit": {
+        "base": 25
+      },
+      "imagineart-image-enhance": {
+        "base": 10,
+        "formula": "base * scale",
+        "factors": {
+          "scale": {
+            "default": "2",
+            "values": {
+              "16": 8,
+              "2": 1,
+              "4": 2,
+              "8": 4
+            }
+          }
+        }
+      },
+      "nano-banana-2.0": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 16,
+              "2K": 24,
+              "4K": 32
+            }
+          }
+        }
+      },
+      "nano-banana-2.0-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 16,
+              "2K": 24,
+              "4K": 32
+            }
+          }
+        }
+      },
+      "nano-banana-2.1": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 8
+            }
+          }
+        }
+      },
+      "nano-banana-2.1-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 8
+            }
+          }
+        }
+      },
+      "nano-banana-3": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 15,
+              "2K": 15,
+              "4K": 22
+            }
+          }
+        }
+      },
+      "nano-banana-3-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 15,
+              "2K": 15,
+              "4K": 22
+            }
+          }
+        }
+      },
+      "nano-banana-pro": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 30,
+              "2K": 30,
+              "4K": 60
+            }
+          }
+        }
+      },
+      "nano-banana-pro-edit": {
+        "base": 1,
+        "formula": "base * resolution",
+        "factors": {
+          "resolution": {
+            "default": "1K",
+            "values": {
+              "1K": 30,
+              "2K": 30,
+              "4K": 60
+            }
+          }
+        }
+      },
+      "seedream-5.0-flash": {
+        "base": 6
+      },
+      "seedream-5.5": {
+        "base": 6
+      },
+      "seedream-5.5-edit": {
+        "base": 6
+      },
+      "z-image-turbo": {
+        "base": 5
+      }
+    },
+    "video/generate": {
+      "happy-wan": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 42,
+              "480P": 11,
+              "720P": 21
+            }
+          }
+        }
+      },
+      "happy-wan-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 42,
+              "480P": 11,
+              "720P": 21
+            }
+          }
+        }
+      },
+      "happy-wan-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 42,
+              "480P": 11,
+              "720P": 21
+            }
+          }
+        }
+      },
+      "imagineart-frame-1.0": {
+        "base": 6,
+        "formula": "base * resolution * audio_url",
+        "factors": {
+          "audio_url": {},
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "480p": 1,
+              "720p": 2
+            }
+          }
+        }
+      },
+      "imagineart-video-upscale": {
+        "base": 4,
+        "formula": "base * video_url",
+        "factors": {
+          "video_url": {}
+        }
+      },
+      "kling-2.6-pro": {
+        "base": 14,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "5": 5
+            }
+          }
+        }
+      },
+      "kling-2.6-pro-frames": {
+        "base": 14,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "5": 5
+            }
+          }
+        }
+      },
+      "kling-3.0-pro": {
+        "base": 23,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "3": 3,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          }
+        }
+      },
+      "kling-3.0-pro-frames": {
+        "base": 23,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "3": 3,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          }
+        }
+      },
+      "kling-4.0": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "16": 16,
+              "17": 17,
+              "18": 18,
+              "19": 19,
+              "20": 20,
+              "21": 21,
+              "22": 22,
+              "23": 23,
+              "24": 24,
+              "25": 25,
+              "26": 26,
+              "27": 27,
+              "28": 28,
+              "29": 29,
+              "3": 3,
+              "30": 30,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          },
+          "resolution": {
+            "default": "1080p",
+            "values": {
+              "1080p": 47,
+              "720p": 32
+            }
+          }
+        }
+      },
+      "kling-4.0-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "16": 16,
+              "17": 17,
+              "18": 18,
+              "19": 19,
+              "20": 20,
+              "21": 21,
+              "22": 22,
+              "23": 23,
+              "24": 24,
+              "25": 25,
+              "26": 26,
+              "27": 27,
+              "28": 28,
+              "29": 29,
+              "3": 3,
+              "30": 30,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          },
+          "resolution": {
+            "default": "1080p",
+            "values": {
+              "1080p": 47,
+              "720p": 32
+            }
+          }
+        }
+      },
+      "kling-4.5": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "1080p",
+            "values": {
+              "1080p": 53,
+              "480p": 14
+            }
+          }
+        }
+      },
+      "kling-4.5-final": {
+        "base": 39,
+        "formula": "base * draft_length",
+        "factors": {
+          "draft_length": {}
+        }
+      },
+      "kling-4.5-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "1080p",
+            "values": {
+              "1080p": 53,
+              "480p": 14
+            }
+          }
+        }
+      },
+      "magi-2.0": {
+        "base": 21.3333,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "16": 16,
+              "17": 17,
+              "18": 18,
+              "19": 19,
+              "20": 20,
+              "21": 21,
+              "22": 22,
+              "23": 23,
+              "24": 24,
+              "25": 25,
+              "26": 26,
+              "27": 27,
+              "28": 28,
+              "29": 29,
+              "30": 30,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          }
+        }
+      },
+      "magi-2.0-frames": {
+        "base": 21.3333,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "16": 16,
+              "17": 17,
+              "18": 18,
+              "19": 19,
+              "20": 20,
+              "21": 21,
+              "22": 22,
+              "23": 23,
+              "24": 24,
+              "25": 25,
+              "26": 26,
+              "27": 27,
+              "28": 28,
+              "29": 29,
+              "30": 30,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          }
+        }
+      },
+      "magi-2.0-references": {
+        "base": 21.3333,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": "5",
+            "values": {
+              "10": 10,
+              "11": 11,
+              "12": 12,
+              "13": 13,
+              "14": 14,
+              "15": 15,
+              "16": 16,
+              "17": 17,
+              "18": 18,
+              "19": 19,
+              "20": 20,
+              "21": 21,
+              "22": 22,
+              "23": 23,
+              "24": 24,
+              "25": 25,
+              "26": 26,
+              "27": 27,
+              "28": 28,
+              "29": 29,
+              "30": 30,
+              "4": 4,
+              "5": 5,
+              "6": 6,
+              "7": 7,
+              "8": 8,
+              "9": 9
+            }
+          }
+        }
+      },
+      "minimax-h3": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 6
+          },
+          "resolution": {
+            "default": "768P",
+            "values": {
+              "480P": 10,
+              "768P": 12
+            }
+          }
+        }
+      },
+      "minimax-h3-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 6
+          },
+          "resolution": {
+            "default": "768P",
+            "values": {
+              "480P": 10,
+              "768P": 12
+            }
+          }
+        }
+      },
+      "minimax-h3-turbo": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 6
+          },
+          "resolution": {
+            "default": "768P",
+            "values": {
+              "480P": 5,
+              "768P": 5
+            }
+          }
+        }
+      },
+      "minimax-h3-turbo-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 6
+          },
+          "resolution": {
+            "default": "768P",
+            "values": {
+              "480P": 5,
+              "768P": 5
+            }
+          }
+        }
+      },
+      "muse-video-2": {
+        "base": 8,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          }
+        }
+      },
+      "muse-video-2-frames": {
+        "base": 8,
+        "formula": "base * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          }
+        }
+      },
+      "muse-video-2-references": {
+        "base": 8,
+        "formula": "base * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          }
+        }
+      },
+      "seedance-2.0": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 106,
+              "480P": 20,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.0-fast": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 14,
+              "720P": 31
+            }
+          }
+        }
+      },
+      "seedance-2.0-fast-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 14,
+              "720P": 31
+            }
+          }
+        }
+      },
+      "seedance-2.0-fast-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 14,
+              "720P": 31
+            }
+          }
+        }
+      },
+      "seedance-2.0-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 106,
+              "480P": 20,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.0-mini": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 10,
+              "720P": 22
+            }
+          }
+        }
+      },
+      "seedance-2.0-mini-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 10,
+              "720P": 22
+            }
+          }
+        }
+      },
+      "seedance-2.0-mini-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 10,
+              "720P": 22
+            }
+          }
+        }
+      },
+      "seedance-2.0-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 106,
+              "480P": 20,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.5": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 162,
+              "480P": 30,
+              "720P": 66
+            }
+          }
+        }
+      },
+      "seedance-2.5-flash": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 19,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.5-flash-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 19,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.5-flash-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "480P": 19,
+              "720P": 43
+            }
+          }
+        }
+      },
+      "seedance-2.5-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 162,
+              "480P": 30,
+              "720P": 66
+            }
+          }
+        }
+      },
+      "seedance-2.5-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720P",
+            "values": {
+              "1080P": 162,
+              "480P": 30,
+              "720P": 66
+            }
+          }
+        }
+      },
+      "seedance-2.6": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 195,
+              "4k": 312,
+              "720p": 79
+            }
+          }
+        }
+      },
+      "seedance-2.6-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 195,
+              "4k": 312,
+              "720p": 79
+            }
+          }
+        }
+      },
+      "seedance-2.6-references": {
+        "base": 1,
+        "formula": "base * resolution * (duration + reference_video_urls)",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "reference_video_urls": {
+            "default": 0
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 195,
+              "4k": 312,
+              "720p": 79
+            }
+          }
+        }
+      },
+      "wan-3.0": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 42,
+              "480p": 11,
+              "720p": 21
+            }
+          }
+        }
+      },
+      "wan-3.0-frames": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 42,
+              "480p": 11,
+              "720p": 21
+            }
+          }
+        }
+      },
+      "wan-3.0-references": {
+        "base": 1,
+        "formula": "base * resolution * duration",
+        "factors": {
+          "duration": {
+            "default": 5
+          },
+          "resolution": {
+            "default": "720p",
+            "values": {
+              "1080p": 42,
+              "480p": 11,
+              "720p": 21
+            }
+          }
+        }
+      }
+    }
+  }
+}

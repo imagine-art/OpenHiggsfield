@@ -1,0 +1,85 @@
+// Final desktop + touch test. Only the uploaded frame enters the render.
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { createFile, MP4BoxBuffer } from 'mp4box';
+import { checkBrowser, root } from './check-browser.mjs';
+import { downloadButton } from './editor-output.mjs';
+
+await checkBrowser(async ({ page, goto, button, link, capture }) => {
+  await goto('#/cinema');
+  const label = name => page.getByLabel(name, { exact: true });
+  const shot = page.locator('.board-frame img');
+  await page.locator('.cine-home').getByRole('button', { name: 'New project' }).click();
+  await label('Film title').fill('After the rain');
+  await button('Add one shot').click();
+  const url = page.url();
+  const photo = join(root, 'apps/web/public/reel/night-crossing.jpg');
+  await button('Use my own file').click();
+  await page.locator('dialog[open] input[type=file]').setInputFiles(photo);
+  await shot.waitFor();
+  await label('Length').press('Home');
+  await button('Copy shot').click();
+  const action = label('What happens');
+  await action.fill('The street lights turn blue');
+  await button('Undo film change').click();
+  assert.notEqual(await action.inputValue(), 'The street lights turn blue');
+  await button('Redo film change').click();
+  assert.equal(await action.inputValue(), 'The street lights turn blue');
+  await label('Position').press('ArrowRight');
+  const position = await label('Position').inputValue();
+  assert.ok(+position >= 1);
+  await button('Save film').click();
+  await button('Save film').waitFor();
+  await link('Back to Cinema Studio').click();
+  await page.locator('.film').filter({ hasText: 'After the rain' }).click();
+  await page.waitForURL(url);
+  await page.reload();
+  await shot.waitFor();
+  assert.equal(await label('Position').inputValue(), position);
+  assert.equal(await action.inputValue(), 'The street lights turn blue');
+  await capture('cinema-resumed');
+  await button('Export').click();
+  const bundle = await downloadButton(page, button('Project with all files'));
+  const envelope = JSON.parse(bundle);
+  const { shots } = envelope.project;
+  assert.equal(shots.length, 2);
+  assert.equal(shots[1].action, 'The street lights turn blue');
+  assert.equal(shots[1].durationSec, 1);
+  assert.equal(shots[1].imageId, shots[0].imageId);
+  assert.deepEqual(Buffer.from(envelope.assets[shots[0].imageId].data, 'base64'), await readFile(photo));
+  await button('Export').click();
+  const bytes = await downloadButton(page, button('Movie with shot timing'), 45000);
+  const mp4 = createFile(false);
+  mp4.appendBuffer(MP4BoxBuffer.fromArrayBuffer(Uint8Array.from(bytes).buffer, 0), true);
+  mp4.flush();
+  const track = mp4.getInfo().videoTracks[0];
+  assert.equal(track.duration / track.timescale, 2);
+  assert.equal(track.nb_samples, 48);
+
+  // Reopen the actual download as an independent project, including its shared still.
+  await link('Back to Cinema Studio').click();
+  await page.locator('.cine-home').waitFor();
+  if (await button('Show sidebar').isVisible()) await button('Show sidebar').click();
+  const [chooser] = await Promise.all([
+    page.waitForEvent('filechooser'), button('Open a project file').click()
+  ]);
+  await chooser.setFiles({name:'after-the-rain.openhiggsfield.json', mimeType:'application/json', buffer:bundle});
+  await shot.waitFor();
+  assert.notEqual(page.url(), url);
+  if (await button('Hide sidebar').isVisible()) await button('Hide sidebar').click();
+  assert.equal(await label('Film title').inputValue(), 'After the rain');
+  const restored = page.locator('.shots button[aria-pressed]');
+  assert.equal(await restored.count(), 2);
+  await restored.nth(1).click();
+  assert.equal(await action.inputValue(), 'The street lights turn blue');
+  assert.equal(await label('Length').inputValue(), '1');
+  await button('Export').click();
+  const copy = JSON.parse(await downloadButton(page, button('Project with all files')));
+  const imageId = copy.project.shots[1].imageId;
+  assert.notEqual(copy.project.id, envelope.project.id);
+  assert.notEqual(imageId, shots[1].imageId);
+  assert.equal(copy.project.shots[0].imageId, imageId);
+  assert.deepEqual(copy.assets[imageId], envelope.assets[shots[1].imageId]);
+  await capture('cinema-imported');
+});

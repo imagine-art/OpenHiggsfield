@@ -1,0 +1,40 @@
+.ph-page{max-width:1256px}
+.ph-page header{text-align:center;margin:32px auto 28px}
+.ph-page header p{margin:10px auto 0;max-width:580px;font-size:15px;line-height:1.5}
+.ph-page header .btn{margin-top:14px}
+.ph-page h2{font:650 19px/1.2 var(--display)}
+.ph-page fieldset{padding:0;min-width:0;border:0;margin:0}
+.ph-page .ph-nav{justify-content:center;gap:6px}
+.ph-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,376px);gap:24px;align-items:start}
+.ph-layout>*{min-width:0;overflow-wrap:anywhere}
+.ph-layout .ph-tools{padding:20px;gap:17px}
+.ph-stage{background:var(--page);display:grid;place-items:center;border-radius:20px;overflow:hidden;min-height:244px}
+.ph-stage canvas:not([hidden]){display:block;width:100%;max-height:58vh;object-fit:contain}
+.ph-stage canvas[hidden]{display:none}
+.ph-stage canvas[data-tiles]{image-rendering:pixelated}
+.ph-page [role=alert]{color:var(--bad)}
+.ph-page summary{cursor:pointer;font-weight:550}
+.ph-page details[open]>:not(summary){margin-top:12px}
+.ph-page .ph-guide,.ph-next{padding:20px;border:1px solid var(--line-2);border-radius:16px}
+.ph-page .ph-colours{gap:20px}
+.ph-colours label{display:flex;gap:8px;align-items:center}
+.ph-colours input{background:transparent;border:none;width:36px;height:32px;cursor:pointer}
+.ph-notices{margin-block-start:24px;color:var(--dim)}
+.ph-notices pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}
+.ph-slack a{color:var(--lime)}
+.ph-slack blockquote{margin:0;padding-inline-start:12px;border-inline-start:2px solid var(--lime);overflow-wrap:anywhere}
+.ph-slack .btn{white-space:normal;height:auto;min-height:36px;overflow-wrap:anywhere}
+.ph-slack .modal img{max-height:42vh;object-fit:contain}
+@media (max-width:800px) {
+  .ph-page header{margin:22px auto 18px}
+  .ph-page .ph-nav{gap:4px}
+  .ph-nav a.pill{padding:0 10px;font-size:12px;height:32px}
+  .ph-layout{display:flex;flex-direction:column;gap:12px}
+  .ph-layout>section{display:contents}
+  .ph-layout>*:not(section),.ph-layout>section>*{width:100%}
+  .ph-stage{min-height:150px;border-radius:14px}
+  .ph-stage canvas:not([hidden]){max-height:38vh}
+  .ph-page .ph-tools{padding:16px;gap:12px}
+  .ph-layout :is(.ph-guide,.ph-next,.ph-slack){order:2}
+  .ph-tools .seg button{padding:0 6px}
+}

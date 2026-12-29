@@ -2,35 +2,41 @@ import { STUDIOS, fillPrompt } from '@openhiggsfield/catalog';
 import { newProject, newShot, projects } from '@openhiggsfield/studio-core';
 import { Badge, Button, Empty, LinkButton, SearchBox, toast } from '@openhiggsfield/ui';
 import { ArrowUpRight, ChevronLeft, Film, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
 import { openSignal, SIGNAL } from '../../kit/example.ts';
-import { FILMS, filmRoute } from '../../kit/films.ts';
+import { FILMS } from '../../kit/films.ts';
 import { useAsset, useKept } from '../../kit/live.ts';
 import { go } from '../../kit/router.ts';
 import { Art } from '../../kit/scene.tsx';
 import { useWork, type Work } from '../../kit/work.ts';
 import { useMade, Results } from '../../kit/results.tsx';
+import { STUDIO_HANDLE, creditOf } from './credit.ts';
+import { CreatorStrip, ExampleDetail } from './directory.tsx';
+import { ShotGallery } from './explore.tsx';
+import { Cloud } from './cloud.tsx';
+import { Hosted } from './feed.tsx';
 import { Share } from './share.tsx';
 import { Showcase } from './showcase.tsx';
 import './community.css';
 
 const PEOPLE = [['asjad3', 'Storyboard, breakdown, camera words, characters, animatic, takes, prompts, continuity, ImagineArt and project files', 'https://github.com/asjad3'], ['AtomNetw0rk', 'Acting cues and camera coverage', 'https://github.com/AtomNetw0rk'], ['Chuck Crawley (massless)', 'Moving a camera through a photo, picture effects, cut-outs', 'https://github.com/ChuckGPTX/massless'], ['anthonyfuar (freefield)', 'Camera move, effect and style data', 'https://github.com/anthonyfuar/freefield'], ['neuregex (freefield)', 'ComfyUI workflows', 'https://github.com/neuregex/freefield'], ['dougliell (Cheapsfield)', 'ComfyUI workflows for editing and video', 'https://github.com/dougliell/Cheapsfield']] as const;
 const EXAMPLES = STUDIOS.flatMap((s) => s.formats.slice(0, 1).map((f) => ({ s, f })));
-const TABS = [['', 'Community'], ['projects', 'Projects'], ['contests', 'Contests'], ['creators', 'Creators'], ['originals', 'Originals'], ['generations', 'Shots'], ['saved', 'Saved']] as const;
+const TABS = [['', 'Community'], ['projects', 'Projects'], ['contests', 'Contests'], ['creators', 'Creators'], ['examples', 'Example films'], ['generations', 'Shots'], ['saved', 'Saved'], ['cloud', 'My cloud']] as const;
 
 function WorkCard({ item }: { item: Work }) {
   const cover = useAsset(item.cover);
+  const credit = item.kind === 'Film' && creditOf(projects.find(decodeURIComponent(item.href.slice('#/cinema/'.length)))?.extras.communityCredit);
   return <a className="card com-work" href={item.href}>
     <span className="card-art">{cover ? item.video ? <video muted preload="metadata" src={cover}/> : <img src={cover} alt=""/> : <Film size={28}/>}</span>
-    <strong>{item.name}</strong><small>{item.kind} · {item.about}</small>
+    <strong>{item.name}</strong><small>{item.kind} · {item.about}</small>{credit && <small>From {credit}</small>}
   </a>;
 }
 
 function Creators({ find, more }: { find: string; more: boolean }) {
   const people = PEOPLE.filter(([name, work]) => (name + ' ' + work).toLowerCase().includes(find));
   return <section className="section">
-    <div className="section-head"><div><h2>Featured creators</h2><p>Open-source contributors and projects behind the studio</p></div>
+    <div className="section-head"><div><h2>Meet the builders</h2><p>The people and open-source projects that make this studio work</p></div>
       {more && <LinkButton href="#/community/creators" size="small">Explore creators</LinkButton>}
     </div>
     <div className="com-people">{people.map(([name, work, url]) => <a key={name} href={url} target="_blank" rel="noreferrer" title={work}>
@@ -44,6 +50,11 @@ function Creators({ find, more }: { find: string; more: boolean }) {
 
 export default function Community({ path, query }: PageProps) {
   const tab = path[0] || '';
+  const navigation = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const active = navigation.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    active?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [tab]);
   const [search, setSearch] = useState(query.get('q') || '');
   const [saved, change] = useKept<string[]>('films.saved', []);
   const [busy, saving] = useState(false);
@@ -54,7 +65,12 @@ export default function Community({ path, query }: PageProps) {
   const made = useMade(c => c.status === 'done' && c.kind !== 'audio' && match(c.prompt, c.modelName));
   const examples = EXAMPLES.filter(({ s, f }) => match(s.name, f.name));
   const incoming = query.get('remix');
-  const showcase = !tab || tab === 'originals' || tab === 'saved';
+  const sharing = incoming !== null || (tab === 'projects' && ['links', 'invite', 'edit'].some(name => query.has(name)));
+  const showcase = !tab || tab === 'examples' || tab === 'originals' || tab === 'saved';
+  const toggle = (id: string) => change(list => list.includes(id) ? list.filter(f => f !== id) : [...list, id]);
+  const detail = (tab === 'creators' || tab === 'projects' || tab === 'generations') && !!path[1];
+  const studio = tab === 'creators' && path[1] === '@' + STUDIO_HANDLE;
+  const example = FILMS.find(f => f.id === (tab === 'projects' ? path[1] : studio && path[2] === 'projects' ? path[3] : undefined));
   const shots = films.flatMap(f => f.shots.flatMap((action, index) => match(f.title, f.look, action) ? [{ f, action, index }] : []));
   async function start(example?: typeof EXAMPLES[number]) {
     saving(true);
@@ -77,14 +93,20 @@ export default function Community({ path, query }: PageProps) {
     <h1 className="only-read">Community</h1>
     <header className="com-bar">
       <a href="#/" className="com-home" aria-label="Studio home"><ChevronLeft size={15}/><img src="./mark.svg" width={28} height={28} alt=""/></a>
-      <nav aria-label="Community">{TABS.map(([id, name]) =>
-        <a key={id} href={id === 'contests' ? '#/contests' : '#/community' + (id ? '/' + id : '')} aria-current={tab === id ? 'page' : undefined}>{name}</a>)}</nav>
-      <SearchBox label="Search community" value={search} onChange={setSearch}/>
+      <nav ref={navigation} aria-label="Community">{TABS.map(([id, name]) =>
+        <a key={id} href={'#/community' + (id ? '/' + id : '')} aria-current={tab === id ? 'page' : undefined}>{name}</a>)}</nav>
+      {!detail && tab !== 'cloud' && <SearchBox label="Search community" value={search} onChange={setSearch}/>}
       <Button tone="white" size="small" busy={busy} onClick={() => void start()}><Plus size={15}/>New project</Button>
     </header>
     <div className="page">
-      {(incoming !== null || tab === 'projects') && <Share key={incoming} incoming={incoming} editId={query.get('edit')}/>}
-      {showcase && <Showcase films={films} saved={saved} toggle={id => change(list => list.includes(id) ? list.filter(f => f !== id) : [...list, id])}/>}
+      {tab === 'cloud' ? <Cloud/> : detail ? example ? <ExampleDetail key={example.id} film={example} saved={saved.includes(example.id)} toggle={toggle}/>
+        : studio && path.length === 2 ? <CreatorStrip films={FILMS} profile/>
+        : <Hosted path={path} find=""/> : <>
+      {sharing && <Share key={incoming} incoming={incoming} editId={query.get('edit')}/>}
+      {showcase && <Showcase films={films} saved={saved} toggle={toggle}/>}
+      {tab !== 'examples' && tab !== 'originals' && <Hosted path={path} find={find}/>}
+      {!sharing && tab === 'projects' && <Share incoming={null}/>}
+      {(tab === 'creators' || tab === 'projects') && films.length > 0 && <CreatorStrip films={films}/>}
       {(!tab || tab === 'creators') && <Creators find={find} more={!tab}/>}
       {(!tab || tab === 'projects') && <>
         <section className="section">
@@ -106,16 +128,10 @@ export default function Community({ path, query }: PageProps) {
       </>}
       {tab === 'generations' && <>
         {made.length > 0 && <section><div className="section-head"><h2>My shots · private to this browser</h2></div><Results list={made}/></section>}
-        <section className="section"><div className="section-head"><div><h2>Shot ideas</h2><p>Use a shot prompt and its camera settings. Posters illustrate each story.</p></div></div>
-          <div className="grid grid-3">{shots.map(({ f, action, index }) =>
-            <article className="com-idea stack" key={action}>
-              <img src={'./reel/' + f.cover + '.jpg'} alt=""/><h3>{f.title} · {index + 1}</h3><p className="dim">{action}</p>
-              <div className="row wrap"><LinkButton size="small" href={filmRoute(f, index, 'image')}>Create image</LinkButton><LinkButton size="small" href={filmRoute(f, index, 'video')}>Create video</LinkButton></div>
-            </article>)}</div>
-          {!shots.length && <Empty title="No matching shot ideas"/>}
-        </section>
+        {shots.length ? <ShotGallery shots={shots}/> : <Empty title="No matching shot ideas"/>}
       </>}
       {!tab && incoming === null && <div className="section"><Share incoming={null}/></div>}
+      </>}
     </div>
   </div>;
 }

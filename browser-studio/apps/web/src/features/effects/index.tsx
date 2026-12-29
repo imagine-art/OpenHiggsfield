@@ -1,44 +1,74 @@
 import { EFFECTS, type EffectData } from '@openhiggsfield/catalog';
-import { Button, Dialog, Field, SearchBox } from '@openhiggsfield/ui';
+import { LookStudio } from './look-studio.tsx';
+import { EffectForm } from './effect-form.tsx';
+import { Button, Dialog, SearchBox } from '@openhiggsfield/ui';
 import { useState } from 'react';
 import type { PageProps } from '../../features.ts';
-import { GenerateButton, SettingChips } from '../../kit/composer.tsx';
-import { useDraft } from '../../kit/draft.ts';
-import { MediaSlot } from '../../kit/media-pick.tsx';
-import { input } from '../../kit/media.ts';
 import { useFormMemory } from '../../kit/form-memory.ts';
-import { askForSource } from '../../kit/studio.ts';
-import { go,to } from '../../kit/router.ts';
-import { ModelChip } from '../../kit/model-pick.tsx';
+import { go, to } from '../../kit/router.ts';
 import { Results, useMade } from '../../kit/results.tsx';
 import { Art } from '../../kit/scene.tsx';
-import type { ModelSpec } from '@openhiggsfield/contracts';
 import './effects.css';
 
-const GROUPS = ['All', ...new Set(EFFECTS.map((e) => e.category))]; const fits = (m: ModelSpec) => Boolean((m.slots.start || m.slots.references) && !m.slots.video?.required && !m.slots.audio?.required && !m.slots.end?.required && m.promptKey);
-function EffectForm({ effect, onClose }: { effect: EffectData; onClose: () => void }) {
-  const draft = useDraft({ kind: 'video', from: `effects/${effect.id}`, filter: fits });
-  const {media,answers,setFile,setAnswer,dirty,reset}=useFormMemory('effects/'+effect.id);
-  const photo=media.photo;
-  const answer=answers.text??'';
-  const blocked=!photo?'Add your picture first.':effect.asks&&!answer.trim()?'Describe the '+effect.asks.toLowerCase()+'.':'';
-  const prompt=effect.prompt.replaceAll('{text}',answer.trim()||'…');
-  const send = async () => {
-    if (blocked || !photo) return;
-    if (!draft.model) { askForSource('Choose a video model that accepts a picture. Your inputs will stay here.'); return; }
-    const files=draft.model.slots.start ? {start:input(photo)!} : {references:[input(photo)!]};
-    const result=await draft.send(prompt,files);
-    if(result.some(c=>c.status==='done')&&new URLSearchParams(location.hash.split('?')[1]).get('use')===effect.id)onClose();
-  };
-  return <div className="effect-form"><div className="effect-art hover-play"><Art name={effect.name} about={effect.about} /></div><div className="stack"><p className="dim">{effect.about}</p><MediaSlot accept="image" label="Your picture" hint={effect.needs} value={photo} onChange={m=>setFile('photo',m)} />{effect.asks && <Field label={effect.asks}><input className="input" value={answer} onChange={(e) => setAnswer('text',e.target.value)} /></Field>}{dirty&&<div className="row between small"><span className="dim">Kept in this tab</span><button type="button" onClick={reset}>Clear inputs</button></div>}
-    {draft.model&&<><ModelChip draft={draft} look="row" /><div className="row wrap"><SettingChips draft={draft} only={['aspect', 'duration', 'resolution', 'sound']} /></div></>}
-    {blocked&&<small className="dim">{blocked}</small>}
-    <GenerateButton draft={draft} blocked={blocked} onClick={()=>void send()}>{draft.model?'Generate':'Set up a model'}</GenerateButton><details className="small dim"><summary>See the prompt</summary><p>{prompt}</p></details></div></div>;
+const GROUPS = ['All', ...new Set(EFFECTS.map((e) => e.category))];
+function LocalLook({query}:{query:URLSearchParams}) {
+  const {media}=useFormMemory('effects/'+query.get('from'));
+  return <LookStudio editing direct id={query.get('look')??undefined} source={media.photo}/>;
 }
-export default function EffectsPage({ query }: PageProps) {
+export default function EffectsPage(props:PageProps) {
+  if(props.path[0]==='looks')return <LookStudio id={props.path[1]} editing={props.query.get('view')==='edit'}/>;
+  if(props.path[0]==='use'){
+    const id=props.path[1]??props.query.get('preset')??props.query.get('effect')??props.query.get('use')??props.query.get('id');
+    if (!id)return <LocalLook query={props.query}/>;
+    const effect=EFFECTS.find(e=>e.id===id);
+    if (!effect)return <div className="page stack"><h1>Effect unavailable</h1><a className="btn btn-lime" href="#/effects">Choose another effect</a></div>;
+    return <article key={id} className="page effect-workshop">
+      <a className="effect-back" href={to('effects')}>All effects</a>
+      <h1 className="display">{effect.name}</h1>
+      <EffectForm effect={effect} standalone/>
+    </article>;
+  }
+  const single=props.path[0]==='examples'?EFFECTS.find(effect=>effect.id===props.path[1]):undefined;
+  if(single)return <Example key={single.id} effect={single}/>;
+  return <Catalog {...props}/>;
+}
+function Example({effect}:{effect:EffectData}) {
+  const [panel,setPanel]=useState<'form'|'prompt'>();
+  const made=useMade(c=>c.from==='effects/'+effect.id);
+  const category=EFFECTS.filter(item=>item.id!==effect.id && item.category===effect.category);
+  const other=EFFECTS.filter(item=>item.category!==effect.category);
+  const related=[...category,...other].slice(0,15);
+  const close=()=>setPanel(undefined);
+  return <article className="effect-example" data-example={effect.id}>
+    <section className="effect-intro">
+      <a className="effect-back" href={to('effects')}>All effects</a>
+      <h1 className="display">{effect.name}</h1>
+      <p>{effect.about} Start with {effect.needs.split(';')[0]!.replace(/^A /,'a ').replace(/^An /,'an ').replace(/\.$/,'')}.{effect.asks?' You can specify the '+effect.asks.toLowerCase()+'.':''}</p>
+      <div className="effect-actions">
+        <button type="button" onClick={()=>setPanel('form')}>Try this effect</button>
+        <button type="button" onClick={()=>setPanel('prompt')}>View prompt</button>
+      </div>
+    </section>
+    {made.length>0&&<section className="effect-history"><h2>Your clips</h2><Results list={made}/></section>}
+    <section className="effect-suggestions" aria-label="More effects">
+      {related.map((item,index)=><a key={item.id} className="effect hover-play"
+        style={{aspectRatio:['4/3','3/4','1/1','4/5','16/9'][index%5]}}
+        href={to('effects/use',{preset:item.id})}>
+        <Art name={item.name} about={item.about} move={index%2?'dolly-in':'arc-left'}/>
+        <span><strong>{item.name}</strong><small>{item.about}</small></span>
+      </a>)}
+    </section>
+    <Dialog open={panel!==undefined} onClose={close} title={panel==='prompt'?'Effect prompt':effect.name} width={panel==='form'?820:520}>
+      {panel==='form'&&<EffectForm standalone effect={effect}/>}
+      {panel==='prompt'&&<p className="effect-copy">{effect.prompt.replaceAll('{text}', '['+(effect.asks??'your text')+']')}</p>}
+    </Dialog>
+  </article>;
+}
+function Catalog({query}:PageProps) {
   const [group,setGroup]=useState(GROUPS.find(g=>g===query.get('group'))??'All');
   const [find,setFind]=useState(query.get('q')??'');
   const [count,setCount]=useState(40);
+  const [focused,focus]=useState<string>();
   const made=useMade(c=>c.from.startsWith('effects/'));
   const open=EFFECTS.find(e=>e.id===query.get('use'));
   const params=(q:string,category:string)=>({q,group:category==='All'?undefined:category});
@@ -48,8 +78,8 @@ export default function EffectsPage({ query }: PageProps) {
   }
   const close=()=>go('effects',params(find,group));
   const list = EFFECTS.filter((e) => (group === 'All' || e.category === group) && `${e.name} ${e.about}`.toLowerCase().includes(find.toLowerCase()));
-  return <div className="page"><h1 className="display effects-title">Effects</h1><p className="center dim">One picture in. One clip out. {EFFECTS.length} to choose from.</p><div className="cloud">{GROUPS.map((g) => <button key={g} type="button" className="pill" aria-pressed={g === group} onClick={()=>filter(find,g)}>{g}</button>)}</div><div className="effects-find"><SearchBox value={find} onChange={q=>filter(q,group)} label="Search effects" /></div>
+  return <div className="page"><h1 className="display effects-title">Effects</h1><p className="center dim">Mix a look here for free, or choose one of {EFFECTS.length} ideas for a video model.</p><div className="cloud"><a href={to('effects/use')} className="pill local-look-link">Mix a look</a>{GROUPS.map((g) => <button key={g} type="button" className="pill" aria-pressed={g === group} onClick={()=>filter(find,g)}>{g}</button>)}</div><div className="effects-find"><SearchBox value={find} onChange={q=>filter(q,group)} label="Search effects" /></div>
     {made.length > 0 && <section style={{ marginBottom: 32 }}><div className="section-head"><h2>Yours</h2></div><Results list={made.slice(0, 8)} /></section>}
-    <div className="masonry">{list.slice(0, count).map((e, i) => <button key={e.id} type="button" className="effect" style={{ aspectRatio: ['3/4', '1/1', '4/5', '2/3'][(e.name.length + i) % 4] }} onClick={()=>go('effects',{...params(find,group),use:e.id})}><Art name={e.name} about={e.about} move={i % 3 ? 'dolly-in' : 'arc-left'} /><span><strong>{e.name}</strong><small>{e.about}</small></span></button>)}</div>{count < list.length && <div className="center" style={{ marginTop: 24 }}><Button onClick={() => setCount(count + 40)}>Show more ({list.length - count})</Button></div>}{!list.length && <p className="center dim">Nothing found.</p>}
-    <Dialog open={Boolean(open)} onClose={close} title={open?.name ?? ''} width={820}>{open && <EffectForm key={open.id} effect={open} onClose={close} />}</Dialog></div>;
+    <div className="masonry">{list.slice(0, count).map((e, i) => <button key={e.id} type="button" className="effect" onFocus={event=>{if(event.currentTarget.matches(':focus-visible'))focus(e.id);}} onBlur={()=>focus(undefined)} style={{ aspectRatio: ['3/4', '1/1', '4/5', '2/3'][(e.name.length + i) % 4] }} onClick={()=>go('effects',{...params(find,group),use:e.id})}><Art name={e.name} about={e.about} live={focused===e.id} move={i % 3 ? 'dolly-in' : 'arc-left'} /><span><strong>{e.name}</strong><small>{e.about}</small></span></button>)}</div>{count < list.length && <div className="center" style={{ marginTop: 24 }}><Button onClick={() => setCount(count + 40)}>Show more ({list.length - count})</Button></div>}{!list.length && <p className="center dim">No matching effects. <button type="button" className="effect-setup" onClick={()=>filter('','All')}>Clear filters</button></p>}
+    <Dialog open={Boolean(open)} onClose={close} title={open?.name ?? ''} width={820}>{open && <EffectForm key={open.id} effect={open} />}</Dialog></div>;
 }

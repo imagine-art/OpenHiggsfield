@@ -1,4 +1,4 @@
-import { addCreation, lengthOf, sourceIds, type Edit } from '@openhiggsfield/studio-core';
+import { addCreation, asset, lengthOf, sourceIds, type Edit } from '@openhiggsfield/studio-core';
 import { ratioOf } from '../local.ts';
 import { fileName, save } from '../media.ts';
 import { drawFrame, mixSound, Pictures } from './film.ts';
@@ -42,13 +42,19 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
     }
     const began = clock();
     sound?.start(began, offset);
+    const fail = (message: string) => {
+      if (!alive) return;
+      alive = false;
+      end(message);
+    };
     const loop = () => {
       if (!alive) return;
       const at = offset + (clock() - began);
       if (at >= total) { tick(0); end(); return; }
       tick(at);
-      pictures.play(edit, at, linked);
-      void drawFrame(canvas, edit, at, pictures, false, original);
+      pictures.play(edit, at, linked, fail);
+      void drawFrame(canvas, edit, at, pictures, false, original)
+        .catch(() => fail('The preview could not be drawn. Check your source files and retry.'));
       frame = requestAnimationFrame(loop);
     };
     loop();
@@ -64,7 +70,18 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
   };
 }
 
-export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void, retain?: (draft: Edit) => Promise<Edit>) {
+/** Splitting one source into shots does not change its presentation clock. */
+export function uninterruptedSource(edit: Edit) {
+  const first = edit.clips[0];
+  if (!first || first.kind !== 'video') return;
+  if (edit.clips.some(c => c.assetId !== first.assetId || c.transition || Math.abs(c.start - c.from) > .001)) return;
+  const last = edit.clips.at(-1)!;
+  if (Math.abs(last.start + last.length - first.full) > .002) return;
+  return first.assetId;
+}
+
+export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: (fraction: number) => void, retain?: (draft: Edit) => Promise<Edit>, transfer?: (master: Blob) => void) {
+  if (edit.room) throw Error('Open this project in Editing Room to export all tracks.');
   const total = lengthOf(edit);
   const ratio = ratioOf(edit.aspect);
   const canvas = document.createElement('canvas');
@@ -73,21 +90,31 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
   const own = new Pictures();
   own.exporting = true;
   try {
-    const { writeMovie } = await import('@openhiggsfield/on-device');
-    const sound = await mixSound(edit, total);
+    const { writeMovie, movieSource } = await import('@openhiggsfield/on-device');
+    const id = uninterruptedSource(edit);
+    const original = id && (edit.moments?.length || total >= 30) ? await asset(id) : undefined;
+    const clock = original ? await movieSource(original, signal) : undefined;
+    const source = clock && Math.abs(clock.duration - total) < .05 &&
+      clock.times.every((t, i) => t < clock.duration && (!i || t > clock.times[i - 1]!)) ? clock : undefined;
+    const originalAudio = !edit.sounds.length && edit.clips.every(c => c.volume === 1) ? source?.audio : undefined;
+    const sound = originalAudio || (!edit.sounds.length && source?.hasAudio === false) ? null : await mixSound(edit, total, false, signal);
     if (signal.aborted) return;
-    const blob = await writeMovie({ canvas, seconds: total,
-      draw: (_, s) => drawFrame(canvas, edit, Math.min(s, total - 0.001), own, true),
+    const blob = await writeMovie({ canvas, seconds: source?.duration ?? total,
+      ...(source && { fps: source.times.length / source.duration, frameTimes: source.times }), originalAudio,
+      requireFrameEncoding: !!edit.moments?.length || total >= 30,
+      draw: (_, s) => drawFrame(canvas, edit, Math.min(s + (source ? .0001 : 0), total - 0.001), own, true),
       // Opus carries its encoder delay in the MP4. Browsers without support
       // still use the existing AAC or real-time recording fallback.
       sound, preferOpus: true, onProgress: progress, signal });
     if (signal.aborted) return;
+    if (transfer) { transfer(blob); return; }
     const timeline = retain ? await retain(edit) : edit;
     if (signal.aborted) return;
     await addCreation(blob, {
       kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room', editId: timeline.id,
       aspect: edit.aspect, duration: String(Math.round(total * 1000) / 1000),
-      sourceIds: sourceIds(...[...timeline.clips, ...timeline.sounds].map(clip => clip.assetId)),
+      sourceIds: sourceIds(...[...timeline.clips, ...timeline.sounds].map(clip => clip.assetId),
+        ...(timeline.moments ?? []).map(m => m.render?.assetId)),
     });
     save(blob, fileName(edit.name, blob.type));
   } finally { own.dispose(); }

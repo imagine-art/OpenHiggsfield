@@ -6,6 +6,8 @@ import { useState } from 'react';
 export type State = { state: StepState; note?: string };
 const labels = { running: 'Running', done: 'Done', failed: 'Failed', skipped: 'Skipped', stopped: 'Stopped' };
 
+export { invalidateResults } from './results.ts';
+
 export function lastRun(flow: Flow): Record<string, State> {
   const states: Record<string, State> = {};
   for (const { id, data } of flow.nodes) {

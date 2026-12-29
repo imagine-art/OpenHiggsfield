@@ -25,7 +25,7 @@ const base = (m: any): Pick<ModelSpec, 'id' | 'provider' | 'name' | 'maker' | 'o
   id: m.endpoint_id, provider: 'fal', name: m.metadata?.display_name ?? m.endpoint_id, maker: String(m.endpoint_id).replace(/^fal-ai\//, '').split('/')[0]!, output: CATEGORIES[m.metadata?.category] ?? 'image', about: m.metadata?.description ?? '',
 });
 
-async function upload({ blob, name }: MediaInput, c: ProviderContext): Promise<string> {
+export async function upload({ blob, name }: MediaInput, c: ProviderContext): Promise<string> {
   c.onStatus?.('Uploading your file');
   const type = blob.type || 'application/octet-stream';
   const { upload_url, file_url } = await callJson(NAME, 'https://rest.fal.ai/storage/upload/initiate?storage_type=fal-cdn-v3', c, { headers: auth(c), json: { content_type: type, file_name: name ?? `file.${type.split('/')[1] ?? 'bin'}` } });

@@ -1,0 +1,19 @@
+.voice-tool { padding-bottom:110px }
+.voice-tool h2 { font-size:19px; line-height:1.3 }
+.voice-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:start }
+.voice-columns .panel, .voice-columns .field, .voice-columns .stack { min-width:0; overflow-wrap:anywhere }
+.voice-columns fieldset { border:0; padding:0; margin:0 }
+.voice-columns .slot, .voice-columns .slot-ask { min-height:118px }
+.voice-columns :is(audio,select,input.input,textarea) { width:100%; min-width:0 }
+.voice-columns textarea.input { min-height:110px; resize:vertical }
+.voice-columns .slot-full img, .voice-columns .slot-full video { max-height:280px; object-fit:contain }
+.voice-columns .slot-media .row { max-width:100%; padding:8px }
+.voice-columns details summary { color:var(--lime); cursor:pointer; padding:6px 0 }
+.voice-columns details[open] summary { margin-bottom:8px }
+.voice-columns .seg { flex-wrap:wrap; gap:3px }
+.voice-columns .btn { white-space:normal }
+.voice-tool .voice-video { max-height:300px; width:100%; border-radius:12px }
+@media(max-width:760px) {
+  .voice-columns { grid-template-columns:minmax(0,1fr) }
+  .voice-columns .panel { padding:15px }
+}

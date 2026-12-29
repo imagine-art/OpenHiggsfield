@@ -1,0 +1,212 @@
+--- a/apps/giant-product/app.json
++++ b/apps/giant-product/app.json
+@@ -2,5 +2,5 @@
+   "$schema": "../../schema/app.schema.json",
+   "id": "giant-product",
+-  "name": "Giant Product",
++  "name": "Above the city",
+   "section": "image",
+   "summary": "Your product as a giant monument over a city skyline, people tiny at its base.",
+@@ -33,18 +33,18 @@
+       "id": "time",
+       "type": "select",
+-      "label": "Time of day",
+-      "default": "at sunset",
++      "label": "Light",
++      "default": "as the sun dips behind the rooftops",
+       "options": [
+         {
+-          "value": "at sunset",
+-          "label": "Sunset"
++          "value": "as the sun dips behind the rooftops",
++          "label": "Golden sky"
+         },
+         {
+-          "value": "at night with the city lights on",
+-          "label": "Night, city lights"
++          "value": "beneath a night sky lit by windows and streetlamps",
++          "label": "Streetlights"
+         },
+         {
+-          "value": "on a foggy morning",
+-          "label": "Foggy morning"
++          "value": "in the first light through the mist",
++          "label": "Morning mist"
+         }
+       ]
+@@ -53,12 +53,12 @@
+       "id": "details",
+       "type": "textarea",
+-      "label": "Extra direction",
++      "label": "Add a detail (optional)",
+       "default": "",
+-      "help": "Added at the end of the app's prompt.",
++      "help": "Show the reflection in a glass tower.",
+       "bind": [
+         {
+           "node": "4",
+           "field": "text",
+-          "template": "The product from <ref_image_0> as a giant monument standing over a city skyline {time}, people and cars tiny at its base, wide-angle shot, realistic scale and lighting. Keep the product identical: shape, label, text and colors. {details}"
++          "template": "Frame the product like a tower above the city {time}. Use a wide view with tiny cars below to show scale. Preserve the design, shape and lettering. {details}"
+         }
+       ]
+--- a/apps/macro-product/app.json
++++ b/apps/macro-product/app.json
+@@ -2,5 +2,5 @@
+   "$schema": "../../schema/app.schema.json",
+   "id": "macro-product",
+-  "name": "Macro Product",
++  "name": "Fine detail",
+   "section": "image",
+   "summary": "A macro photograph of one detail of your product: texture, edges and label filling the frame.",
+@@ -33,12 +33,12 @@
+       "id": "details",
+       "type": "textarea",
+-      "label": "Extra direction",
++      "label": "Add a detail (optional)",
+       "default": "",
+-      "help": "Added at the end of the app's prompt.",
++      "help": "Catch the raised ink in the light.",
+       "bind": [
+         {
+           "node": "4",
+           "field": "text",
+-          "template": "Extreme macro photograph of a detail of the product from <ref_image_0>: its texture, edges and label fill the frame, 100mm macro lens, soft diffused light. Keep the product identical: shape, label, text and colors. {details}"
++          "template": "Fill the frame with one edge of the label. Use soft side light and a close focus to reveal the surface texture. Keep the print and colour true to the product. {details}"
+         }
+       ]
+--- a/apps/packshot/app.json
++++ b/apps/packshot/app.json
+@@ -2,5 +2,5 @@
+   "$schema": "../../schema/app.schema.json",
+   "id": "packshot",
+-  "name": "Packshot",
++  "name": "Final frame",
+   "section": "image",
+   "summary": "The closing frame of an ad: your product centered on a clean gradient with room for a tagline.",
+@@ -33,22 +33,22 @@
+       "id": "backdrop",
+       "type": "select",
+-      "label": "Backdrop",
+-      "default": "dark charcoal",
++      "label": "Background",
++      "default": "graphite",
+       "options": [
+         {
+-          "value": "dark charcoal",
+-          "label": "Dark charcoal"
++          "value": "graphite",
++          "label": "Graphite"
+         },
+         {
+-          "value": "clean white",
+-          "label": "Clean white"
++          "value": "white",
++          "label": "Bright white"
+         },
+         {
+-          "value": "deep blue",
+-          "label": "Deep blue"
++          "value": "navy",
++          "label": "Midnight"
+         },
+         {
+-          "value": "warm beige",
+-          "label": "Warm beige"
++          "value": "warm sand",
++          "label": "Oat"
+         }
+       ]
+@@ -57,12 +57,12 @@
+       "id": "details",
+       "type": "textarea",
+-      "label": "Extra direction",
++      "label": "Add a detail (optional)",
+       "default": "",
+-      "help": "Added at the end of the app's prompt.",
++      "help": "Place a ribbon beside the box.",
+       "bind": [
+         {
+           "node": "4",
+           "field": "text",
+-          "template": "The closing packshot of a commercial: the product from <ref_image_0> centered on a smooth {backdrop} gradient background, a soft shadow under it, generous empty space above it. Keep the product identical: shape, label, text and colors. {details}"
++          "template": "Centre the product against a {backdrop} gradient. Add a faint shadow underneath and leave the top third clear for a headline. Keep the packaging and lettering intact. {details}"
+         }
+       ]
+--- a/apps/product-shot/app.json
++++ b/apps/product-shot/app.json
+@@ -2,5 +2,5 @@
+   "$schema": "../../schema/app.schema.json",
+   "id": "product-shot",
+-  "name": "Product Shot",
++  "name": "Styled photo",
+   "section": "image",
+   "pack": "image-flux3",
+@@ -34,34 +34,34 @@
+       "id": "scene",
+       "type": "select",
+-      "label": "Scene",
+-      "default": "on a white marble pedestal, soft studio light, clean light grey background, a gentle shadow",
++      "label": "Setting",
++      "default": "on a marble plinth against pale grey, lit softly from above",
+       "options": [
+         {
+-          "value": "on a white marble pedestal, soft studio light, clean light grey background, a gentle shadow",
+-          "label": "Marble pedestal"
++          "value": "on a marble plinth against pale grey, lit softly from above",
++          "label": "White marble"
+         },
+         {
+-          "value": "on wet black stone with water droplets, dramatic rim light, dark background",
+-          "label": "Wet stone, dramatic"
++          "value": "on wet slate, with a thin line of light catching the droplets",
++          "label": "Rain on stone"
+         },
+         {
+-          "value": "on a sunlit wooden table by a window, morning light, plants softly blurred behind",
+-          "label": "Morning table"
++          "value": "on a wooden table in early sun, with leaves out of focus beyond the glass",
++          "label": "Window light"
+         },
+         {
+-          "value": "floating in mid-air with water splashing around it, high-speed photo, blue gradient background",
+-          "label": "Splash"
++          "value": "suspended against blue, framed by a wave caught in midair",
++          "label": "Frozen spray"
+         },
+         {
+-          "value": "on a towel in the sand, bright summer sun, the ocean softly blurred behind",
+-          "label": "Beach"
++          "value": "on a folded towel on the sand, with a soft horizon behind it",
++          "label": "Sea breeze"
+         },
+         {
+-          "value": "in a minimalist pastel set with geometric shapes, soft even light",
+-          "label": "Pastel set"
++          "value": "among pastel blocks and curves under even light",
++          "label": "Pastel shapes"
+         },
+         {
+-          "value": "held in a hand on a city street at golden hour, shallow depth of field",
+-          "label": "In hand, street"
++          "value": "in a hand at dusk, with the street melting into a warm blur",
++          "label": "City walk"
+         }
+       ],
+@@ -70,5 +70,5 @@
+           "node": "4",
+           "field": "text",
+-          "template": "Product photography: the product from <ref_image_0> {scene}. Keep the product identical: shape, label, text and colors. {details}"
++          "template": "Photograph the product {scene}. Match its shape, colours and lettering to the product photo. {details}"
+         }
+       ]
+@@ -77,7 +77,7 @@
+       "id": "details",
+       "type": "textarea",
+-      "label": "Anything else (optional)",
++      "label": "Add a detail (optional)",
+       "default": "",
+-      "help": "e.g. add fresh lemons around it, top-down view"
++      "help": "Let a leaf cast a shadow across one corner."
+     },
+     {

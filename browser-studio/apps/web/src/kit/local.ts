@@ -5,6 +5,32 @@ export interface ClipOptions { move: string; seconds: number; strength?: number;
 export const ratioOf = (aspect: string, fallback = 16 / 9) => { const [w, h] = aspect.split(':').map(Number); return w && h ? w / h : fallback; };
 /** Turns a photo into a video with a moving camera. Nothing is uploaded. */
 export async function cameraClip(photo: Blob, { move, seconds, strength = 1, aspect, finish = 'clean', long = 1280, quickDepth = false }: ClipOptions, tell?: Tell, signal?: AbortSignal): Promise<Blob> {
-  const { PhotoStage, guessDepth, measureDepth, FINISHES, writeMovie, movieSize } = await import('@openhiggsfield/on-device'); const image = await createImageBitmap(photo); const canvas = document.createElement('canvas'); const size = movieSize(aspect ? ratioOf(aspect) : image.width / image.height, long); canvas.width = size.width; canvas.height = size.height;
-  const stage = new PhotoStage(canvas); try { tell?.(0.02, 'Reading the picture'); let depth = guessDepth(image); if (!quickDepth) try { depth = await measureDepth(image, (f, w) => tell?.(f * 0.4, w)); } catch { /* The quick guess still works without the small model. */ } stage.load(image, depth); stage.resize(size.width, size.height); const fx: Finish | undefined = FINISHES.find((f) => f.id === finish)?.fx; return await writeMovie({ canvas, seconds, draw: (t) => stage.drawMove(move, t, { strength, ...(fx ? { finish: fx } : {}), time: t * seconds }), onProgress: (f) => tell?.(0.4 + f * 0.6, 'Writing the video'), ...(signal ? { signal } : {}) }); } finally { stage.dispose(); image.close(); }
+  signal?.throwIfAborted();
+  const { PhotoStage, guessDepth, measureDepth, FINISHES, writeMovie, movieSize } = await import('@openhiggsfield/on-device');
+  signal?.throwIfAborted();
+  const image = await createImageBitmap(photo);
+  let stage: InstanceType<typeof PhotoStage> | undefined;
+  try {
+    signal?.throwIfAborted();
+    const size = movieSize(aspect ? ratioOf(aspect) : image.width / image.height, long);
+    const canvas = Object.assign(document.createElement('canvas'), size);
+    const renderer = stage = new PhotoStage(canvas);
+    const depth = quickDepth ? guessDepth(image) : await measureDepth(image,
+      (fraction, words) => tell?.(fraction * .4, words), signal).catch(() => {
+        signal?.throwIfAborted();
+        throw Error('Depth measurement failed. Check the model download and retry, or use Quick depth in Camera Moves.');
+      });
+    signal?.throwIfAborted();
+    renderer.load(image, depth);
+    renderer.resize(size.width, size.height);
+    const fx: Finish | undefined = FINISHES.find(f => f.id === finish)?.fx;
+    const start = quickDepth ? 0 : .4;
+    return await writeMovie({ canvas, seconds, signal,
+      draw: t => renderer.drawMove(move, t, { strength, ...(fx ? { finish: fx } : {}), time: t * seconds }),
+      onProgress: fraction => tell?.(start + fraction * (1 - start), 'Writing the video'),
+    });
+  } finally {
+    stage?.dispose();
+    image.close();
+  }
 }

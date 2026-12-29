@@ -1,5 +1,5 @@
 import { providerById, turbo, turboSize } from '@openhiggsfield/providers';
-import { elements } from '@openhiggsfield/studio-core';
+import { elements, sources } from '@openhiggsfield/studio-core';
 import { Pick, Pop, toast } from '@openhiggsfield/ui';
 import { AtSign, Clock, Dices, Minus, Plus, Proportions, SlidersHorizontal, Sparkles, Volume2, VolumeX, WandSparkles, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -9,7 +9,7 @@ import { useLive } from './live.ts';
 import { MediaButton } from './media-pick.tsx';
 import { handle } from './mentions.ts';
 import { ModelChip } from './model-pick.tsx';
-import { chat } from './studio.ts';
+import { askForSource, canChat, chat, isOn } from './studio.ts';
 
 const NAMES: Record<string, string> = { adaptive: 'Auto', auto: 'Auto', landscape_16_9: '16:9', portrait_16_9: '9:16', landscape_4_3: '4:3', portrait_4_3: '3:4', square: '1:1', square_hd: '1:1 HD' };
 /** The settings the chosen model has. A model without a setting shows no control for it. */
@@ -35,12 +35,14 @@ const REWRITE = 'You improve prompts for image and video models. Keep the idea, 
 export function PromptBox({ draft, placeholder, rows = 2, onSend, className = '', improve = true }: { draft: Pick<Draft, 'prompt' | 'setPrompt'>; placeholder: string; rows?: number; onSend?: () => void; className?: string; improve?: boolean }) {
   const box = useRef<HTMLTextAreaElement>(null); const [busy, setBusy] = useState(false); const [find, setFind] = useState<string>(); const people = useLive(elements.items); const { prompt, setPrompt } = draft;
   useLayoutEffect(() => { const el = box.current; if (!el) return; el.style.height = 'auto'; el.style.height = `${Math.min(260, Math.max(rows * 20 + 4, el.scrollHeight))}px`; }, [prompt, rows]);
+  useLive(sources);
+  const connected = canChat();
   const near = find === undefined ? [] : people.filter((e) => handle(e.name).toLowerCase().includes(find.toLowerCase())).slice(0, 6);
   const typed = (text: string, at: number) => { setPrompt(text); setFind(/(?:^|\s)@([\p{L}\p{N}-]*)$/u.exec(text.slice(0, at))?.[1]); };
   const put = (name: string) => { const el = box.current; const at = el?.selectionStart ?? prompt.length; const start = prompt.slice(0, at).replace(/@[\p{L}\p{N}-]*$/u, ''); setPrompt(`${start}${start && !/\s$/.test(start) ? ' ' : ''}@${handle(name)} ${prompt.slice(at)}`); setFind(undefined); el?.focus(); };
   const key = (e: KeyboardEvent) => { if (near.length && e.key === 'Enter') { e.preventDefault(); put(near[0]!.name); return; } if (e.key === 'Escape') setFind(undefined); if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && onSend) { e.preventDefault(); onSend(); } };
-  const better = async () => { if (!prompt.trim()) { toast('Write a few words first.'); return; } setBusy(true); try { const answer = await chat([{ role: 'system', content: REWRITE }, { role: 'user', content: prompt }]); if (answer.content.trim()) setPrompt(answer.content.trim()); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(false); } };
-  return <div className={`prompt ${className}`}>{near.length > 0 && <div className="mentions" role="listbox" aria-label="Elements">{near.map((e) => <button key={e.id} type="button" className="menu-item" onMouseDown={(ev) => { ev.preventDefault(); put(e.name); }}><AtSign size={13} />{e.name}<span className="end">{e.kind}</span></button>)}</div>}<textarea ref={box} rows={rows} aria-label="Prompt" placeholder={placeholder} value={prompt} onChange={(e) => typed(e.target.value, e.target.selectionStart)} onKeyDown={key} onBlur={() => setTimeout(() => setFind(undefined), 120)} />{improve && <button type="button" className="icon-btn improve" title="Improve the prompt with your text model" aria-label="Improve the prompt" disabled={busy} onClick={() => void better()}><WandSparkles size={15} className={busy ? 'spin' : ''} /></button>}</div>;
+  const better = async () => { if (!prompt.trim()) { toast('Write a few words first.'); return; } setBusy(true); try { const answer = await chat([{ role: 'system', content: REWRITE }, { role: 'user', content: prompt }]); if (answer.content.trim()) setPrompt(answer.content.trim()); else toast('The text model returned no words. Try a more specific prompt.', {bad:true}); } catch (e) { toast((e as Error).message, { bad: true }); } finally { setBusy(false); } };
+  return <div className={`prompt ${className}`}>{near.length > 0 && <div className="mentions" role="listbox" aria-label="Elements">{near.map((e) => <button key={e.id} type="button" className="menu-item" onMouseDown={(ev) => { ev.preventDefault(); put(e.name); }}><AtSign size={13} />{e.name}<span className="end">{e.kind}</span></button>)}</div>}<textarea ref={box} rows={rows} aria-label="Prompt" placeholder={placeholder} value={prompt} onChange={(e) => typed(e.target.value, e.target.selectionStart)} onKeyDown={key} onBlur={() => setTimeout(() => setFind(undefined), 120)} />{improve && <button type="button" className="icon-btn improve" title={connected ? 'Improve the prompt with your text model' : 'Connect a text model to improve a prompt'} aria-label={connected ? 'Improve the prompt' : 'Set up prompt improvement'} disabled={busy} onClick={() => connected ? void better() : askForSource('Connect a text model to suggest new wording. Your draft will stay here.', 'openrouter')}><WandSparkles size={15} className={busy ? 'spin' : ''} /></button>}</div>;
 }
 function Reference({ draft, i }: { draft: Draft; i: number }) {
   const r = draft.references[i]!; const preview = usePreview(r)!;
@@ -55,9 +57,15 @@ export function AddReferences({ draft, label = 'Add reference pictures' }: { dra
 export function ElementButton({ draft }: { draft: Pick<Draft, 'prompt' | 'setPrompt'> }) { const people = useLive(elements.items); return <Pop label="Use an element" width={230} face={<AtSign size={15} />}>{(close) => <>{people.map((e) => <button key={e.id} type="button" className="menu-item" onClick={() => { draft.setPrompt(`${draft.prompt}${draft.prompt && !/\s$/.test(draft.prompt) ? ' ' : ''}@${handle(e.name)} `); close(); }}>{e.name}<span className="end">{e.kind}</span></button>)}{!people.length && <p className="dim small" style={{ padding: 10 }}>Elements are people, places and things that stay the same.</p>}<a className="menu-item" href="#/character" onClick={close}><Plus size={14} />New element</a></>}</Pop>; }
 export function InputStatus({ draft }: { draft: Draft }) {
   const { conflict, alternative, unknownModel } = draft;
+  useLive(sources);
+  const provider = draft.model && providerById(draft.model.provider);
+  const setup = provider && !isOn(provider.id);
   const hosted = draft.model?.provider === 'launcher-image';
-  if (!conflict && !unknownModel && !hosted) return null;
+  if (!conflict && !unknownModel && !hosted && !setup) return null;
   return <div className="input-status small" role="status">
+    {setup && <button type="button" onClick={()=>askForSource('Connect '+provider.name+' to use '+draft.model!.name+'. Your draft will stay here.',provider.id)}>
+      {provider.needs === 'key' ? 'Add your '+provider.name+' key · charges may apply' : 'Set up '+provider.name+' to generate'}
+    </button>}
     {hosted && <span>One image from text. {draft.model?.maker} receives your prompt and may charge you. Review before sending.</span>}
     {unknownModel && <span>The requested model is unavailable. Review the selected model before generating.</span>}
     {conflict && <span>{conflict}</span>}

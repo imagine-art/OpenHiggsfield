@@ -7,6 +7,7 @@ import { PlainError, type GenerateRequest, type JobHandle, type MediaInput, type
 import { call, callJson, FinalError, poll } from '../http.ts';
 import effects from '../workflows/effects-list.json';
 import weights from '../workflows/weights.json';
+import { fillWan, wanVace, wanEdit } from './wan-vace.ts';
 
 const NAME = 'ComfyUI';
 type Graph = Record<string, { class_type: string; inputs: Record<string, unknown> }>;
@@ -27,7 +28,8 @@ const aspect = { key: 'aspect', values: Object.keys(SIZES), initial: '16:9' };
 export const LOCAL_MODELS: ModelSpec[] = [
   spec('z-image', 'Z-Image Turbo', 'Tongyi', 'image', 'Fast pictures from text. About 12 GB of files.', { promptKey: 'text', promptRequired: true, aspect, seed: 'seed' }),
   spec('edit', 'Qwen Image Edit 2511', 'Qwen', 'image', 'Changes a picture as you describe, with up to three pictures to work from. About 31 GB of files.', { promptKey: 'text', promptRequired: true, seed: 'seed', slots: { references: slot('image', true, 3) } }),
-  spec('video', 'LTX 2.5', 'Lightricks', 'video', 'Video with sound from text, a start frame, or a start and end frame. Needs about 16 GB of graphics memory. LTX community licence.', { promptKey: 'text', promptRequired: true, aspect, duration: { key: 'seconds', values: ['3', '4', '5', '6', '8', '10'], initial: '5' }, seed: 'seed', slots: { start: slot('image', false), end: slot('image', false) } }),
+  wanVace, wanEdit,
+  spec('video', 'LTX 2.5', 'Lightricks', 'video', 'Video with sound from text, a start frame, or a start and end frame. Needs about 16 GB of graphics memory. LTX community licence.', { promptKey: 'text', promptRequired: true, aspect, duration: { key: 'seconds', values: ['3', '4', '5', '6', '8', '10'], initial: '5' }, seed: 'seed', sound: 'audio', slots: { start: slot('image', false), end: slot('image', false) } }),
   spec('lip-sync', 'LTX 2.5 lip sync', 'Lightricks', 'video', 'Animate a portrait with a recording on ComfyUI.', {
     promptKey: 'text', aspect, duration: { key: 'seconds', values: ['3', '5', '8', '10'], initial: '5' }, seed: 'seed',
     slots: { start: slot('image', true), audio: slot('audio', true) }
@@ -49,10 +51,12 @@ export async function fill(request: GenerateRequest, send: Send, load: (id: Grap
   switch (model.id) {
     case 'z-image': { const g = await load('z-image'); const [w, h] = SIZES[ratio] ?? SIZES['16:9']!; set(g, '57:27', 'text', text); set(g, '57:13', 'width', w); set(g, '57:13', 'height', h); set(g, '57:3', 'seed', seed); return g; }
     case 'edit': { const count = Math.min(3, Math.max(1, refs.length)); const g = await load(`edit-${count}` as GraphId); set(g, '100', 'value', text); set(g, '7', 'seed', seed); for (let i = 0; i < count; i++) set(g, String(10 + i), 'image', await send(refs[i])); return g; }
+    case 'wan-vace': case 'wan-vace-edit': return fillWan(await load('effects'), request, seed, send);
     case 'video': {
       const start = request.start ?? request.references?.[0]; const g = await load(start && request.end ? 'video-2' : start ? 'video-1' : 'video-0'); const [w, h] = CLIP[ratio] ?? CLIP['16:9']!;
       const frames = Math.round((Number(request.duration ?? 5) * 24) / 8) * 8 + 1;
       set(g, '100', 'value', text); set(g, '17', 'noise_seed', seed); set(g, '6', 'width', w); set(g, '6', 'height', h); set(g, '6', 'length', frames); set(g, '15', 'frames_number', frames);
+      if (request.sound === false) { delete g['25']!.inputs.audio; delete g['24']; }
       if (start) set(g, '10', 'image', await send(start)); if (start && request.end) set(g, '30', 'image', await send(request.end)); return g;
     }
     case 'lip-sync': {
@@ -155,6 +159,31 @@ export async function inspectComputer(context: ProviderContext) {
 }
 
 async function collect(h: JobHandle, c: ProviderContext): Promise<MediaResult[]> {
+  if (!h.id) throw new FinalError('The saved job is missing its number.');
+  try {
+    c.signal?.throwIfAborted();
+    return await readResult(h, c);
+  } catch (error) {
+    if (h.kind !== 'video' || !c.signal?.aborted) throw error;
+    const cancel = { ...c, signal: AbortSignal.timeout(12000) };
+    const url = base(cancel);
+    try {
+      // Delete this job if queued, then check whether it was already running.
+      // Never send a global interruption or clear the queue.
+      await call(NAME, url + '/queue', cancel, { json: { delete: [h.id] } });
+      const queue = await callJson(NAME, url + '/queue', cancel);
+      if (!Array.isArray(queue.queue_running) || !Array.isArray(queue.queue_pending) ||
+          queue.queue_pending.some((item: unknown[]) => item[1] === h.id)) throw Error();
+      if (queue.queue_running.some((item: unknown[]) => item[1] === h.id))
+        await call(NAME, url + '/interrupt', cancel, { json: { prompt_id: h.id } });
+    } catch {
+      throw new PlainError('Stopped waiting. Check the local queue to see if the clip is still running.');
+    }
+    throw new FinalError('Stop requested for this clip.');
+  }
+}
+
+async function readResult(h: JobHandle, c: ProviderContext): Promise<MediaResult[]> {
   const url = base(c); const id = encodeURIComponent(h.id ?? '');
   const entry = await poll(NAME, c, 2, async () => {
     const found = (await callJson(NAME, `${url}/history/${id}`, c))[h.id ?? ''];
@@ -182,7 +211,10 @@ export const comfyui: Provider = {
     const known = await nodeInfo(classes, c);
     const unknown = classes.filter((name) => !known[name]); if (unknown.length) throw new PlainError(`This ${NAME} does not have ${unknown.join(', ')}. Update it to the newest version.`);
     const missing = matchFiles(graph, known); if (missing.length) throw new PlainError(`${NAME} is missing ${missing.map((f) => { const w = whereToGet(f); return w ? `${f} (${w.gb} GB, put it in models/${w.folder}, from ${w.page})` : f; }).join('; ')}`);
-    const job = await callJson(NAME, `${url}/prompt`, c, { json: { prompt: graph, client_id: 'openhiggsfield' } });
+    c.signal?.throwIfAborted();
+    // Keep the video acceptance response so a stop during submit can target this ID.
+    const submit = request.model.output === 'video' ? { ...c, signal: AbortSignal.timeout(90000) } : c;
+    const job = await callJson(NAME, `${url}/prompt`, submit, { json: { prompt: graph, client_id: 'openhiggsfield' } });
     if (!job.prompt_id) throw new PlainError(`${NAME} did not accept the workflow.`);
     const handle = { id: String(job.prompt_id), kind: request.model.output }; c.onAccepted?.(handle); return collect(handle, c);
   },

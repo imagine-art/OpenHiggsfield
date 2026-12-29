@@ -45,7 +45,11 @@ test('negotiates legacy versions and accepts notifications without a body', asyn
   assert.equal(notification.status, 202); assert.equal(await notification.text(), '');
   assert.deepEqual(await (await mcp(message('ping'))).json(), { id: 0, jsonrpc: '2.0', result: {} });
   const { result } = await (await mcp(message('tools/list'))).json();
-  assert.deepEqual(result.tools.map((t: { name: string }) => t.name), ['list_projects', 'read_project', 'create_project', 'change_shot', 'list_library', 'list_models', 'make_image', 'make_video', 'check_job', 'open']);
+  assert.deepEqual(result.tools.map((t: { name: string }) => t.name), [
+    'list_projects', 'read_project', 'create_project', 'change_shot', 'list_library', 'list_models', 'make_image', 'make_video', 'check_job', 'open',
+    'list_access', 'estimate_cost', 'resume_job', 'stop_job', 'get_result', 'list_memories', 'save_memory', 'delete_memory',
+    'list_timelines', 'read_timeline', 'trim_clip', 'open_layers', 'open_music', 'open_3d',
+  ]);
   for (const t of result.tools) assert.equal(t.inputSchema.additionalProperties, false);
   const offline = await (await mcp(tool('list_library'))).json();
   assert.equal(offline.result.isError, true); assert.equal(offline.result.content[0].text, OFFLINE);

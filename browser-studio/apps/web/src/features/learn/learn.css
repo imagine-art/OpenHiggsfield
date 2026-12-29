@@ -1,1 +1,113 @@
 .lesson { display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; padding: 16px; border-radius: 24px; background: var(--panel); } .lesson-art { min-height: 440px; border-radius: 16px; overflow: hidden; } .lesson h2 { font-size: clamp(24px, 3vw, 38px); margin: 10px 0 18px; } .lesson ol { display: grid; gap: 12px; margin-bottom: 22px; } .lesson li { display: grid; grid-template-columns: 26px 1fr; gap: 12px; color: var(--dim); } .lesson li b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--soft-2); color: var(--lime); font-size: 12px; } .lesson > div:last-child { padding: 12px 12px 12px 0; } @media (max-width: 820px) { .lesson { grid-template-columns: 1fr; } .lesson-art { min-height: 0; height: 200px; } .lesson > div:last-child { padding: 0; } }
+.local-help {max-width: 960px; margin-inline:auto}
+
+.local-help > .row {justify-content: center}
+.local-help summary {font-weight:600; cursor:pointer; list-style:disclosure-closed inside}
+.local-help details[open] summary {list-style-type:disclosure-open; color:var(--lime)}
+.local-help :is(summary,p) {line-height:1.55; overflow-wrap:anywhere}
+.local-help summary:focus-visible {outline:2px solid var(--lime); outline-offset:6px}
+.local-help textarea {min-height:140px;resize:vertical}
+@media(max-width:600px){.local-help .panel{padding:16px}}
+
+.academy-intro {margin:116px 0 28px}
+.academy-intro .page-title {width:min(100%,951px);margin-inline:auto;font-size:48px;line-height:56px}
+.local-help .page-title {width:min(100%,353px);margin:96px auto 0;font-size:40px;line-height:48px;text-align:center;text-wrap:balance}
+.local-help[data-guide="hub"] .page-title {width:min(100%,373px)}
+.local-help[data-guide="support"] .page-title {width:min(100%,380px);margin-top:36px;font-size:64px;line-height:72px}
+.local-help[data-guide="rights"] .page-title {width:min(100%,720px);margin-top:72px;min-height:168px;font-size:48px;line-height:56px;display:grid;align-items:center}
+@media(max-width:760px) {
+  .academy-intro {margin-top:50px}
+  .academy-intro .page-title {width:calc(100% - 4px);font-size:36px;line-height:40px;min-height:80px}
+  .local-help .page-title {width:min(100%,260px);margin-top:48px;font-size:30px;line-height:32px}
+  .local-help[data-guide="hub"] .page-title {width:min(100%,277px)}
+  .local-help[data-guide="support"] .page-title {width:min(100%,214px);margin-top:42px;font-size:36px;line-height:44px}
+  .local-help[data-guide="rights"] .page-title {width:calc(100% - 12px);margin-top:80px;min-height:128px;font-size:30px;line-height:32px}
+}
+
+/* Direct links to studio policies use a wide reading column and a compact index. */
+.local-help[data-presentation] .page-title {overflow-wrap:anywhere}
+.local-help[data-presentation="notice"] {max-width:1168px;padding:60px 0 88px;display:grid;grid-template-columns:236px minmax(0,1fr);column-gap:52px;align-items:start}
+.local-help[data-presentation="notice"] > :not(.guide-nav) {grid-column:2}
+.local-help[data-presentation="notice"] .guide-nav {grid-column:1;grid-row:1 / span 3;gap:24px;padding-inline:6px}
+.local-help[data-presentation="notice"] .page-title {margin:0 0 36px;width:100%;font-size:48px;line-height:56px;text-align:start;display:grid;align-items:center}
+.local-help[data-guide="partners"] .page-title {min-height:112px}
+.local-help[data-guide="terms"] .page-title {max-width:591px}
+.local-help[data-guide="privacy"] .page-title {max-width:354px}
+.local-help[data-guide="storage"] {display:flex;align-items:stretch;max-width:880px}
+.local-help[data-guide="storage"] .page-title {width:min(321px,100%);margin-inline:auto;text-align:center}
+.local-help[data-guide="storage"] .guide-nav {display:flex;gap:16px;padding:0;margin-bottom:32px}
+.local-help[data-presentation="notice"] details {background:transparent;padding:24px 0;border-top:1px solid var(--line-2);border-radius:0}
+.local-help[data-presentation="notice"] summary {font-size:20px}
+.local-help[data-presentation="notice"] details p {max-width:74ch;font-size:16px;line-height:1.65}
+@media(max-width:1200px){
+  .local-help[data-presentation="notice"] {padding-inline:32px;column-gap:32px}
+}
+@media(max-width:880px){
+  .local-help[data-presentation="notice"] {display:flex;align-items:stretch;padding-inline:16px}
+  .local-help[data-presentation="notice"] .page-title {margin:0 auto 24px;width:calc(100% - 32px);text-align:center;font-size:30px;line-height:36px}
+  .local-help[data-guide="partners"] .page-title {line-height:32px;min-height:96px}
+  .local-help[data-guide="terms"] .page-title {min-height:72px}
+  .local-help[data-guide="privacy"] .page-title {max-width:195px}
+  .local-help[data-guide="storage"] .page-title {width:min(321px,100%);font-size:clamp(32px,12.4vw,48px);line-height:56px}
+  .local-help[data-presentation="notice"] .guide-nav {padding:0;gap:16px;margin-bottom:20px}
+  .local-help[data-presentation="notice"] .guide-nav .row {justify-content:center}
+}
+
+/* Topics keep their heading, breadcrumb and article controls on a shared axis. */
+.local-help[data-presentation="topics"] {max-width:1440px;padding:120px 64px 88px;gap:0}
+.local-help[data-presentation="topics"] .guide-trail {font-size:14px;line-height:20px;color:var(--dim)}
+.local-help[data-presentation="topics"] .page-title {position:relative;margin:24px 0 40px;margin-inline-start:68px;text-align:start;max-width:calc(100% - 68px);width:var(--topic-width);font-size:48px;line-height:56px}
+.local-help[data-guide="start"] {--topic-width:396px;--topic-tag:"01"}
+.local-help[data-guide="accounts"] {--topic-width:222px;--topic-tag:"02"}
+.local-help[data-guide="tools"] {--topic-width:525px;--topic-tag:"03"}
+.local-help[data-guide="help"] {--topic-width:208px;--topic-tag:"04"}
+.local-help[data-presentation="topics"] .page-title::before {content:var(--topic-tag);position:absolute;inset-inline-start:-68px;inset-block-start:4px;border-radius:14px;width:48px;line-height:48px;text-align:center;font-size:18px;color:var(--lime);background:var(--raised-2)}
+.local-help[data-presentation="topics"] details {border-top:1px solid var(--line-2);background:transparent;border-radius:0;padding:0 8px}
+.local-help[data-presentation="topics"] summary {display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:80px;line-height:1.35;font-size:20px;list-style:none}
+.local-help[data-presentation="topics"] summary::after {content:"+";font-size:26px;font-weight:400}
+.local-help[data-presentation="topics"] details[open] summary::after {content:"−"}
+.local-help[data-presentation="topics"] details[open] {padding-bottom:24px}
+.local-help[data-presentation="topics"] details p {max-width:74ch;font-size:16px}
+.local-help[data-presentation="topics"] > :is(.row,.stack) {margin-top:24px}
+@media(max-width:760px){
+  .local-help[data-presentation="topics"] {padding:16px 16px 88px}
+  .local-help[data-presentation="topics"] .page-title {margin-inline-start:56px;margin-bottom:48px;max-width:calc(100% - 56px);font-size:30px;line-height:32px}
+  .local-help[data-guide="start"] {--topic-width:246px}
+  .local-help[data-guide="accounts"] {--topic-width:139px}
+  .local-help[data-guide="tools"] {--topic-width:302px}
+  .local-help[data-guide="tools"] .page-title {min-height:64px;margin-bottom:40px;padding-inline-end:40px}
+  .local-help[data-guide="help"] {--topic-width:129px}
+  .local-help[data-presentation="topics"] .page-title::before {inset-inline-start:-56px;inset-block-start:-4px;width:40px;line-height:40px;font-size:16px}
+  .local-help[data-presentation="topics"] details {padding-inline:0}
+  .local-help[data-presentation="topics"] summary {font-size:18px}
+}
+
+/* Keep the team search and guide cards usable at the viewport edge. */
+.local-help[data-presentation="directory"] {
+  max-width:1504px;padding:142px 32px 96px 96px;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px;row-gap:0;
+  grid-template-rows:minmax(62px,auto) minmax(84px,auto) minmax(168px,auto) auto;
+}
+.local-help[data-guide="team"] > :not(details) {grid-column:1/-1}
+.local-help[data-guide="team"] .page-title {width:min(292px,100%);margin:0 auto;align-self:start;line-height:42px;font-size:42px}
+.local-help[data-guide="team"] > .row {grid-row:3;align-items:start}
+.local-help[data-guide="team"] > label {grid-row:2;width:min(600px,100%);margin:0 auto}
+.local-help[data-guide="team"] h2 {width:min(171px,100%);font-size:28px;line-height:32px;margin:0 0 20px}
+.local-help[data-guide="team"] details {margin-block-end:8px;min-width:0}
+.local-help[data-guide="team"] details:nth-of-type(-n+4) {min-height:384px;background:radial-gradient(ellipse 130% 66% at 10% -18%,rgb(184 252 75 / .13),transparent),var(--panel)}
+.local-help[data-guide="team"] details:nth-of-type(-n+4) summary {font-size:18px;line-height:24px;min-height:48px}
+.local-help[data-guide="team"] details:nth-of-type(-n+4):not([open]) summary {min-height:344px;position:relative}
+.local-help[data-guide="team"] details:nth-of-type(-n+4):not([open]) summary::after {content:"";position:absolute;inset:28% 8% 4%;background:repeating-radial-gradient(ellipse at 70% 70%,var(--line-2) 0 1px,transparent 2px 12px);border-radius:35% 50%}
+.local-help[data-guide="team"] details:nth-of-type(2n):not([open]) summary::after {transform:rotate(35deg) scale(.86)}
+.local-help[data-guide="team"] details:nth-of-type(3n):not([open]) summary::after {transform:scaleX(-1)}
+@media(max-width:1120px){
+  .local-help[data-presentation="directory"] {padding-inline:36px;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .local-help[data-presentation="directory"] {grid-template-columns:minmax(0,1fr);padding:44px clamp(16px,calc(50vw - 141px),54px) 88px clamp(16px,calc(50vw - 147px),48px);grid-template-rows:minmax(54px,auto) minmax(84px,auto) minmax(96px,auto) auto}
+  .local-help[data-guide="team"] .page-title {font-size:30px;line-height:32px}
+  .local-help[data-guide="team"] h2 {width:min(146px,100%);font-size:24px;line-height:28px}
+  .local-help[data-guide="team"] details:nth-of-type(-n+4) {min-height:336px}
+  .local-help[data-guide="team"] details:nth-of-type(-n+4) summary {font-size:16px}
+  .local-help[data-guide="team"] details:nth-of-type(-n+4):not([open]) summary {min-height:304px}
+}

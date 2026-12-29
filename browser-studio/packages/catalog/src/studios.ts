@@ -22,7 +22,7 @@ export const STUDIOS: StudioData[] = [
     ],
   },
   {
-    id: 'shorts', name: 'Shorts Studio', title: ['Stop the thumb.', 'Tell it fast.'], about: 'Vertical clips built around the first two seconds.', card: 'Vertical clips', group: 'Social', accent: '#d1fe17', glow: '#1f5b2a', aspect: '9:16', look: 'bright phone video, natural colour, high energy',
+    id: 'shorts', name: 'Shorts Studio', title: ['Make a short', 'vertical video.'], about: 'Choose a format or bring a script, then time the captions to your recording.', card: 'Vertical clips', group: 'Social', accent: '#d1fe17', glow: '#1f5b2a', aspect: '9:16', look: 'bright phone video, natural colour, high energy',
     inputs: [text('topic', 'About what?', 'making coffee without a machine'), text('who', 'Who is on camera?', 'a relaxed barista'), pick('tone', 'Tone', ['curious', 'funny', 'calm', 'urgent'])],
     formats: [
       { id: 'three-tips', name: 'Three tips', about: 'Hook, three quick answers', beats: [b('Hook', 2, 'close-up', 'crash-zoom-in', '{who} to camera, {tone}: “You are doing it wrong: {topic}.”'), b('One', 3, 'insert', 'overhead', 'First tip about {topic}, shown with the hands.'), b('Two', 3, 'medium', 'handheld', 'Second tip, {who} shows it.'), b('Three', 3, 'insert', 'dolly-in', 'Third tip, the surprising one.'), b('Payoff', 3, 'medium', 'static', '{who} shows the result and smiles.')] },
@@ -31,8 +31,8 @@ export const STUDIOS: StudioData[] = [
     ],
   },
   {
-    id: 'ads', name: 'Ads Studio', title: ['One product.', 'Every kind of ad.'], about: 'Turn a product into a shot list that sells it, then generate each shot.', card: 'Product films', group: 'Business', accent: '#ffb020', glow: '#7a3b00', aspect: '16:9', look: 'premium commercial, controlled studio light, rich contrast',
-    inputs: [text('product', 'Product', 'a matte black water bottle'), text('promise', 'What does it do for people?', 'keeps water cold for two days'), text('buyer', 'Who is it for?', 'people who hike alone')],
+    id: 'ads', name: 'Ads Studio', title: ['Make a product', 'commercial.'], about: 'Start with a brief or a product page, then add your pictures and a closing message.', card: 'Product films', group: 'Business', accent: '#ffb020', glow: '#7a3b00', aspect: '16:9', look: 'premium commercial, controlled studio light, rich contrast',
+    inputs: [text('product', 'Product', 'a matte black water bottle'), text('promise', 'What does it do for people?', 'fits in a backpack pocket'), text('buyer', 'Who is it for?', 'people who hike alone')],
     formats: [
       { id: 'hero', name: 'Hero film', about: 'Slow, close and expensive', beats: [b('Tease', 2, 'insert', 'dolly-right', 'Light slides over the edge of {product}.'), b('Material', 3, 'insert', 'focus-change', 'Drops of water on {product}.'), b('Use', 4, 'wide', 'aerial-pullback', '{buyer} with {product} in a huge landscape.'), b('Proof', 3, 'medium', 'dolly-in', 'It {promise}.'), b('Final', 3, 'medium', 'arc-left', '{product} alone, centred, perfect light.')] },
       { id: 'problem', name: 'Problem and answer', about: 'Clear and quick', beats: [b('Problem', 3, 'medium', 'handheld', '{buyer} have a bad moment without {product}.'), b('Answer', 3, 'insert', 'crash-zoom-in', '{product} lands on the table.'), b('Proof', 4, 'medium', 'tracking', 'They use it. It {promise}.'), b('Call', 3, 'medium', 'static', '{product} on a plain background with room for text.')] },
@@ -61,12 +61,12 @@ export const STUDIOS: StudioData[] = [
     formats: [{ id: 'tour', name: 'Tour', about: 'Outside, inside, best room', beats: [b('Outside', 4, 'wide', 'drone-orbit', '{home}, seen from above. {area}.'), b('Door', 3, 'medium', 'dolly-in', 'The front door opens and the camera goes in.'), b('Living', 4, 'wide', 'dolly-right', 'The living room in soft daylight.'), b('Best', 4, 'wide', 'dolly-in', '{best}.'), b('Detail', 3, 'insert', 'focus-change', 'A detail: wood, stone, a plant.'), b('Evening', 4, 'wide', 'aerial-pullback', 'Lights are on inside as the camera leaves.')] }],
   },
   {
-    id: 'content-factory', name: 'Content Factory', title: ['One idea in.', 'A month of posts out.'], about: 'Take one topic and plan many different clips about it.', card: 'Many from one', group: 'Social', accent: '#3dffb0', glow: '#07573d', aspect: '9:16', look: 'clean modern social video, natural light',
+    id: 'content-factory', name: 'Content Factory', title: ['One topic.', 'Eight openings.'], about: 'Pick an opening and make it the first scene of a new episode in your series.', card: 'Many from one', group: 'Social', accent: '#3dffb0', glow: '#07573d', aspect: '9:16', look: 'clean modern social video, natural light',
     inputs: [text('topic', 'Topic', 'repairing old bicycles'), text('who', 'Presenter', 'a mechanic with paint on her hands')],
     formats: [{ id: 'batch', name: 'Eight ideas', about: 'Eight openings about one topic', beats: [b('Myth', 4, 'close-up', 'dolly-in', '{who}: “Everybody believes this about {topic}, and it is wrong.”'), b('Fast lesson', 5, 'insert', 'overhead', 'One step of {topic}, shown from above.'), b('Mistake', 4, 'medium', 'handheld', '{who} shows the most common mistake.'), b('Tools', 4, 'insert', 'dolly-right', 'The three tools for {topic}, one after another.'), b('Story', 5, 'medium', 'static', '{who} tells how it all began.'), b('Test', 4, 'medium', 'tracking', 'A cheap and an expensive version side by side.'), b('Answer', 4, 'close-up', 'static', '{who} answers a viewer\'s question.'), b('Satisfying', 5, 'insert', 'static', 'The most satisfying moment of {topic}, no words.')] }],
   },
   {
-    id: 'faceless', name: 'Faceless Studio', title: ['A channel', 'without a face.'], about: 'Narrated videos made of pictures, voice and mood.', card: 'Narrated videos', group: 'Social', accent: '#b9c4ff', glow: '#1a2358', aspect: '9:16', look: 'atmospheric illustration, deep shadows, slow camera',
+    id: 'faceless', name: 'Faceless Studio', title: ['Tell a story', 'off camera.'], about: 'Start with a topic, article or script and turn pictures and narration into a video.', card: 'Narrated videos', group: 'Social', accent: '#b9c4ff', glow: '#1a2358', aspect: '9:16', look: 'atmospheric illustration, deep shadows, slow camera',
     inputs: [text('topic', 'Tell me about', 'the lighthouse keeper who vanished'), pick('style', 'Style', ['ink drawing', 'oil painting', 'dark photo', 'paper cut-out'])],
     formats: [
       { id: 'mystery', name: 'Mystery', about: 'A question that stays open', beats: [b('Question', 4, 'wide', 'dolly-in', '{style}: the place where it began. {topic}.'), b('Normal', 5, 'medium', 'dolly-right', 'How everything was before.'), b('Clue', 4, 'insert', 'dolly-in', 'One strange object left behind.'), b('Theory', 5, 'wide', 'arc-left', 'What some people think happened.'), b('Open end', 4, 'wide', 'dolly-out', 'The place today, empty.')] },

@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { providerById } from '@openhiggsfield/providers';
 import { sources } from '@openhiggsfield/studio-core';
 import { previewImageEdit } from '../../kit/studio.ts';
-import { adjust, fitSelection, initial, validateArea } from './region.ts';
+import { adjust, fitSelection, initial, validateArea, validateDimensions } from './region.ts';
 afterEach(() => { sources.set({}); vi.restoreAllMocks(); });
 it('centers wide and tall masks in the same 512 square without a center crop', () => {
   expect(fitSelection(1120,630)).toEqual({x:0,y:112,w:512,h:288});
@@ -21,6 +21,19 @@ it('clamps dark and bright values without wrapping', () => {
   const pixel = new Uint8ClampedArray([0, 128, 255, 255]);
   adjust(pixel, { ...initial, contrast: 200 });
   expect([...pixel]).toEqual([0, 128, 255, 255]);
+});
+it('keeps alpha and unselected pixels intact through the full, partial and empty mask', () => {
+  const pixels = new Uint8ClampedArray([0,80,160,65, 40,80,100,128, 50,70,90,255]);
+  const mask = new Uint8ClampedArray([255,255,255,255, 255,255,255,128, 255,255,255,0]);
+  adjust(pixels, { ...initial, brightness: 200 }, mask);
+  expect([...pixels]).toEqual([0,160,255,65, 60,120,150,128, 50,70,90,255]);
+  expect(() => adjust(pixels, initial, mask.slice(4))).toThrow(/selection/);
+});
+it('rejects unsupported canvas sizes before allocating any full-size scratch layers', () => {
+  expect(() => validateDimensions(6000,4000)).not.toThrow();
+  for (const [w,h] of [[6001,4000],[1,20000],[0,0],[NaN,10],[-1,10]] as const) {
+    expect(() => validateDimensions(w,h)).toThrow(/24 megapixels/);
+  }
 });
 it('detects cleared selections and rejects full-frame removal', () => {
   expect(() => validateArea(new Uint8ClampedArray([255, 255, 255, 0]), false)).toThrow(/Select an area/);
@@ -41,4 +54,13 @@ it('sends the image and guide in order to the local two-image edit graph', async
   expect(spy.mock.calls[0]![0].model.id).toBe('edit');
   expect(spy.mock.calls[0]![0].references?.map(m => m.blob)).toEqual([original, guide]);
   expect(spy.mock.calls[0]![0].prompt).toContain('wet stone');
+});
+it('offers a connected edit only for models which take both picture and guide', async ()=>{
+  const { acceptsGuide } = await import('./connected.ts');
+  const { modelsOf } = await import('../../kit/studio.ts');
+  const edit = modelsOf('image').find(acceptsGuide)!;
+  expect(edit).toBeDefined();
+  expect(acceptsGuide({...edit,slots:{references:{...edit.slots.references!,max:1}}})).toBe(false);
+  expect(acceptsGuide({...edit,partial:true})).toBe(false);
+  expect(acceptsGuide({...edit,provider:'comfyui'})).toBe(false);
 });

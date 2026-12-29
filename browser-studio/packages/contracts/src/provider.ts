@@ -13,6 +13,8 @@ export interface ProviderContext {
   onStatus?: (text: string) => void;
   /** Called as soon as the service accepts a job, before waiting, so a paid job is never lost. */
   onAccepted?: (handle: JobHandle) => void;
+  /** Browser review for text or dubbing sent separately from generation. */
+  approveTransfer?: (model: string, summary: string) => boolean;
   /** A launcher image may cost money. Ask once immediately before each submission. */
   approveImage?: (service: string, model: string, prompt: string) => boolean;
   /** Supplied by the page so providers stay independent of the on-device package. */

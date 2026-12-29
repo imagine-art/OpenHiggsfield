@@ -1,0 +1,94 @@
+import {it,expect} from 'vitest';
+import * as Y from 'yjs';
+import {createRoomHub,privateCode,type RoomReply} from './room-access.ts';
+
+function fixture() {
+  let time=0;
+  const hub=createRoomHub(()=>time);
+  const code='host-'+crypto.randomUUID();
+  const connect=()=>{
+    const log:RoomReply[]=[];
+    const receive=hub.connect(msg=>log.push(msg));
+    const state=()=>log.findLast(m=>m.event==='roster');
+    const updates=()=>log.filter(m=>m.event==='patch');
+    return {log,receive,state,updates};
+  };
+  const doc=new Y.Doc();
+  doc.getText('title').insert(0,'First take');
+  const initial=Y.encodeStateAsUpdate(doc);
+  const owner=connect();
+  const invite={code,name:'Browser',kind:'canvas' as const,event:'open' as const};
+  owner.receive({...invite,initial});
+  return {connect,owner,invite,initial,hub,advance:(n:number)=>{time+=n;}};
+}
+
+it('separates room kinds, keeps pending requests blind and reserves access changes for the host port',()=>{
+  const {connect,owner,invite,initial}=fixture();
+  const wrong=connect(),duplicate=connect(),guest=connect();
+  wrong.receive({...invite,kind:'cinema'});
+  duplicate.receive({...invite,initial});
+  expect(wrong.log[0]?.event).toBe('closed');
+  expect(duplicate.log[0]?.event).toBe('closed');
+  guest.receive(invite);
+  const id=guest.state()!.self;
+  expect(guest.state()?.members).toEqual([{name:'Browser',role:'waiting',id}]);
+  expect(owner.state()?.members).toHaveLength(2);
+  guest.receive({event:'access',id,grant:'editor'});
+  guest.receive({event:'access',id:owner.state()!.self,grant:'remove'});
+  expect(owner.state()?.members[0]?.role).toBe('host');
+  expect(guest.updates()).toHaveLength(0);
+  owner.receive({event:'access',id,grant:'remove'});
+  expect(guest.log.at(-1)?.event).toBe('closed');
+  expect(owner.state()?.members).toHaveLength(1);
+});
+it('enforces viewer restrictions in the dispatcher, delivers real Yjs edits and removes a revoked editor',()=>{
+  const {connect,owner,invite}=fixture();
+  const guest=connect();
+  guest.receive(invite);
+  const id=guest.state()!.self;
+  const change=(grant:'viewer'|'editor'|'remove')=>owner.receive({event:'access',id,grant});
+  change('viewer');
+  const doc=new Y.Doc();
+  Y.applyUpdate(doc,guest.updates()[0]!.data);
+  expect(doc.getText('title').toString()).toBe('First take');
+  doc.getText('title').insert(10,' revised');
+  const patch={event:'patch' as const,data:Y.encodeStateAsUpdate(doc)};
+  guest.receive(patch);
+  expect(owner.updates()).toHaveLength(0);
+  change('editor');
+  guest.receive(patch);
+  expect(owner.updates()).toHaveLength(1);
+  const another=connect();
+  another.receive(invite);
+  owner.receive({event:'access',id:another.state()!.self,grant:'viewer'});
+  const shared=new Y.Doc();
+  Y.applyUpdate(shared,another.updates()[0]!.data);
+  expect(shared.getText('title').toString()).toBe('First take revised');
+  change('viewer');
+  guest.receive(patch);
+  expect(owner.updates()).toHaveLength(1);
+  change('remove');
+  const length=guest.log.length;
+  guest.receive(patch);
+  guest.receive(invite);
+  owner.receive(patch);
+  expect(guest.log).toHaveLength(length);
+  expect(owner.updates()).toHaveLength(1);
+  expect(guest.log.at(-1)?.event).toBe('closed');
+  owner.receive({event:'leave'});
+  expect(another.log.at(-1)?.event).toBe('closed');
+});
+it('expires abandoned hosts even when a guest stays online',()=>{
+  const {connect,invite,hub,advance}=fixture();
+  const guest=connect();
+  guest.receive(invite);
+  advance(150001);
+  guest.receive({event:'heartbeat'});
+  hub.expire();
+  expect(guest.log.at(-1)?.event).toBe('closed');
+  expect(privateCode(invite.code)).toBe(true);
+  for(const code of ['host-',invite.code.slice(5),invite.code+'x','host-abc'])expect(privateCode(code)).toBe(false);
+  const late=connect();
+  late.receive(invite);
+  expect(late.log[0]?.event).toBe('closed');
+});

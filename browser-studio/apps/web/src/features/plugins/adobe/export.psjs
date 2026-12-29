@@ -1,0 +1,18 @@
+// File picker adapted from AdobeDocs/uxp-photoshop-plugin-samples (MIT).
+// Use Save as Copy to leave the layered document and its save path intact.
+const { app } = require("photoshop");
+const fs = require("uxp").storage.localFileSystem;
+
+async function exportArtwork() {
+    if (!app.documents.length) {
+        return app.showAlert("Open the document you want to send to Studio, then try again.");
+    }
+    const doc = app.activeDocument;
+    const file = await fs.getFileForSaving("Studio edit.png", { types: ["png"] });
+    if (!file) return;
+    await doc.saveAs.png(file, {}, true);
+}
+
+await exportArtwork().catch(error => app.showAlert(
+    "Could not save a PNG copy. Check your folder permissions and image mode. " + error.message
+));

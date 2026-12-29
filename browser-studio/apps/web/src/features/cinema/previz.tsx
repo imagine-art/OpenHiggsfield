@@ -3,7 +3,7 @@ import { movieSize, writeMovie } from '@openhiggsfield/on-device';
 import { drawPlan, openStage, stagePicture } from '@openhiggsfield/scenes';
 import { CAMERA_LIMITS, cameraCone, forget, keep, moveOnFloor, newBlocking, planHit, stageCamera, stageItem, stagePlan, stagePreset, stageView, STAGE_KINDS, STAGE_MOVES, STANCES } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Field, IconButton, Segments, Switch, toast } from '@openhiggsfield/ui';
-import { Box, BrickWall, Camera, Car, Copy, Download, ImagePlus, Pause, Play, Table, Trash2, TreePine, Undo2, UserRound, Armchair } from 'lucide-react';
+import { Box, BrickWall, Camera, Car, Copy, Download, ImagePlus, Pause, Play, Table, Trash2, TreePine, Redo2, Undo2, UserRound, Armchair } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { fileName, save } from '../../kit/media.ts';
 import './previz.css';
@@ -28,7 +28,7 @@ export function Previz({ project, shot, close, patch }: Props) {
   const [scene, setScene] = useState(() => shot.blocking ?? newBlocking(shot.move, shot.speed, Number(project.setup.focal) || 35));
   const [selected, select] = useState(0); const item = scene.items[selected]; const [end, setEnd] = useState<End>('start');
   const [time, setTime] = useState(0); const [playing, play] = useState(false); const [lines, setLines] = useState(true);
-  const history = useRef<Edit[]>([]); const drag = useRef<{ id: number; index: number; x: number; z: number; radius: number; moved: boolean } | null>(null);
+  const history = useRef<Edit[]>([]); const future = useRef<Edit[]>([]); const drag = useRef<{ id: number; index: number; x: number; z: number; radius: number; moved: boolean } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null); const plot = useRef<HTMLCanvasElement>(null); const renderer = useRef<ReturnType<typeof openStage>>(null);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(''); const job = useRef<AbortController | null>(null);
   const [warning, setWarning] = useState('');
@@ -38,13 +38,21 @@ export function Previz({ project, shot, close, patch }: Props) {
   const seek = (t: number) => { play(false); setTime(t); if (t === 0 || t === 1) setEnd(t ? 'end' : 'start'); };
   const go = (at: End) => seek(at === 'start' ? 0 : 1);
   function edit(next: Blocking, index = selected, group = false) {
+    future.current = [];
     if (!group) { history.current.push({ scene, selected, end }); if (history.current.length > 80) history.current.shift(); }
     play(false); select(index); setScene(next); patch({ blocking: next });
   }
-  function undo() {
-    const last = history.current.pop(); if (!last) return;
-    go(last.end); edit(last.scene, last.selected, true);
+  function step(back: boolean) {
+    const last = (back ? history : future).current.pop();
+    if (!last) return;
+    (back ? future : history).current.push({ scene, selected, end });
+    go(last.end);
+    select(last.selected);
+    setScene(last.scene);
+    patch({ blocking: last.scene });
   }
+  const undo = () => step(true);
+  const redo = () => step(false);
   const add = (object: StageItem) => edit({ ...scene, items: [...scene.items, object] }, scene.items.length);
   const update = (part: Partial<StageItem>, group = false) => edit({ ...scene, items: scene.items.map((o, i) => i === selected ? { ...o, ...part } : o) }, selected, group);
   const changeCamera = (camera: StageCamera, group: boolean) => { go(end); edit({ ...scene, [end]: camera }, selected, group); };
@@ -126,12 +134,16 @@ export function Previz({ project, shot, close, patch }: Props) {
   return <Dialog open plain title="Block in 3D" onClose={close}>
     <div className="previz" onKeyDown={(e) => {
       if (busy || e.target instanceof HTMLInputElement) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+      if ((e.ctrlKey || e.metaKey) && ['z','y'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        if (e.shiftKey || e.key.toLowerCase() === 'y') redo(); else undo();
+      }
       if (e.key === 'Delete' && item && !(e.target instanceof HTMLSelectElement)) { e.preventDefault(); remove(); }
     }}>
       <div className="pv-toolbar row wrap">
         <strong className="grow cut">{shot.title}</strong>
         <Button size="small" disabled={!history.current.length || !!busy} onClick={undo}><Undo2 size={14} />Undo</Button>
+        <Button size="small" disabled={!future.current.length || !!busy} onClick={redo}><Redo2 size={14} />Redo</Button>
         {busy ? <><span role="status" className="small">{busy}</span><Button onClick={() => job.current?.abort()}>Cancel</Button></> : <>
           <Button size="small" disabled={!!error} onClick={() => void output('still')}><Download size={15} />Save PNG</Button>
           <Button size="small" disabled={!!error} onClick={() => void output('movie')}><Download size={15} />Save the move</Button>

@@ -6,7 +6,7 @@ import { toast } from '@openhiggsfield/ui';
 import { useKept, useLive } from './live.ts';
 import { input, type Media } from './media.ts';
 import { describeElements, elementPictures, mentioned } from './mentions.ts';
-import { describe, isOn, modelLists, modelsOf, run, suggestedModel } from './studio.ts';
+import { describe, isOn, modelLists, modelsOf, run, runBatch, suggestedModel } from './studio.ts';
 import { sources } from '@openhiggsfield/studio-core';
 
 type SlotName = 'start' | 'end' | 'video' | 'audio';
@@ -55,7 +55,9 @@ export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', 
     if (sending) return []; if (conflict) { toast(conflict, { bad: true }); return []; } if (!model) { toast('No model fits this yet. Connect a source first.', { bad: true }); return []; } setSending(true);
     try {
       const used = mentioned(text, people); const room = Math.max(0, (model.slots.references?.max ?? (model.slots.start && !start && !more.start ? 1 : 0)) - (more.references?.length ?? refs.length)); const pictures = await elementPictures(used, room); const full = request(describeElements(text, used), more); if (!full) return [];
-      if (pictures.length) full.references = [...(full.references ?? []), ...pictures]; const jobs: Promise<Creation>[] = []; for (let i = 0; i < (model.provider==='launcher-image' ? 1 : settings.count); i++) { const job = run(full.seed !== undefined ? { ...full, seed: full.seed + i } : full, label); if (!job) break; jobs.push(job); }
+      if (pictures.length) full.references = [...(full.references ?? []), ...pictures];
+      const count = model.provider === 'launcher-image' ? 1 : settings.count;
+      const jobs = count === 1 ? [run(full,label)].filter((job):job is Promise<Creation> => !!job) : runBatch(full,label,count);
       setSending(false); return await Promise.all(jobs);
     } finally { setSending(false); }
   }
@@ -69,7 +71,7 @@ export function useDraft({ initial, mode, kind, from, prompt: firstPrompt = '', 
         return next;
       });
       setSettings((s) => ({ ...s, ...patch }));
-    }, references, setReferences, slots, setSlot: (name: SlotName, media: Media | undefined) => setSlots((s) => { const next = { ...s }; if (media) next[name] = media; else delete next[name]; return next; }), sending, send,
+    }, references, setReferences, slots, setSlot: (name: SlotName, media: Media | undefined) => setSlots((s) => { const next = { ...s }; if (media) next[name] = media; else delete next[name]; return next; }), sending, request, send,
   };
 }
 export type Draft = ReturnType<typeof useDraft>;

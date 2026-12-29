@@ -1,47 +1,73 @@
 import { useState } from 'react';
-import { ArrowUpRight, ChevronRight, Film, Heart, Images, Languages, Network, PanelsTopLeft, Settings, Users } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, CircleUserRound, CreditCard, Film, Heart, Images, Languages, Network, PanelsTopLeft, Settings, ShieldCheck, Users } from 'lucide-react';
 import { creations } from '@openhiggsfield/studio-core';
 import { Button, Field, LinkButton, toast } from '@openhiggsfield/ui';
-import { useKept, useLive } from '../../kit/live.ts';
+import { useLive } from '../../kit/live.ts';
+import { RequestLimitPanel } from '../../kit/request-limit.tsx';
 import { useWork } from '../../kit/work.ts';
 import './profile.css';
 
 const actions = [
+  { title: 'Creator profile', about: 'Connect your community library', href: '#/community/cloud', Icon: CircleUserRound },
+  { title: 'Team workspace', about: 'Share projects and manage access', href: '#/team', Icon: Users },
+  { title: 'Team rooms', about: 'Approve collaborators and save versions', href: '#/team-plan', Icon: Users },
   { title: 'Live Canvas', about: 'Start or join a shared graph', href: '#/canvas/room', Icon: Users },
   { title: 'Sources', about: 'Models and connections', href: '#/sources', Icon: Settings },
   { title: 'Languages', about: 'Choose an interface language', href: '#/languages', Icon: Languages }
 ];
 
+// Canvas and Cinema read this same browser preference when opening a room.
+const nameKey = 'openhiggsfield.profile.name';
+function savedName() {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(nameKey) || 'null');
+    return typeof value === 'string' ? value : '';
+  } catch { return ''; }
+}
+
 export default function Profile() {
-  const [name, saveName] = useKept('profile.name', '');
+  const [name, setName] = useState(savedName);
   const [draft, type] = useState(name);
   const items = useLive(creations.items);
   const work = useWork();
   const counts = [
-    { name: 'Library', count: items.filter(c => c.status === 'done' && !!c.assetId).length, href: '#/gallery/all', Icon: Images },
+    { name: 'Library', count: items.length, href: '#/gallery/all', Icon: Images },
     { name: 'Favourites', count: items.filter(c => c.favourite).length, href: '#/gallery/all?show=favourites', Icon: Heart },
     { name: 'Projects', count: work.length, href: '#/community/projects', Icon: PanelsTopLeft }
   ];
   return <div className="page profile-page">
-    <section className="profile-intro">
-      <div className="profile-monogram" aria-hidden>{Array.from(name || 'G')[0]!.toUpperCase()}</div>
-      <div><h1>{name || 'Guest'}</h1><p className="dim">Local profile · This browser</p></div>
-    </section>
+    <header className="profile-intro">
+      <div className="profile-monogram" aria-hidden translate="no">{Array.from(name || 'G')[0]!.toUpperCase()}</div>
+      <div className="grow"><h1 translate="no" dir="auto">{name || 'Guest'}</h1><p className="dim">Local profile · This browser</p></div>
+      <nav className="row wrap" aria-label="Account">
+        <LinkButton href="#/team/account"><CreditCard size={16} aria-hidden />Account and billing</LinkButton>
+        <LinkButton href="#/trust"><ShieldCheck size={16} aria-hidden />Privacy and access</LinkButton>
+      </nav>
+    </header>
     <nav className="profile-stats" aria-label="Your work">
       {counts.map(({ name, count, href, Icon }) => <a href={href} key={name}><Icon size={17} /><strong>{count}</strong><span>{name}</span></a>)}
     </nav>
     <form className="panel profile-form" onSubmit={e => {
       e.preventDefault();
-      saveName(draft.trim());
-      type(draft.trim());
-      toast(draft.trim() ? 'Display name saved' : 'Guest name restored');
+      const next = draft.trim();
+      try {
+        if (next) localStorage.setItem(nameKey, JSON.stringify(next));
+        else localStorage.removeItem(nameKey);
+      } catch {
+        toast('Could not save your name. Allow site storage or free up space and try again.', { bad: true });
+        return;
+      }
+      setName(next);
+      type(next);
+      toast(next ? 'Display name saved' : 'Guest name restored');
     }}>
       <Field label="Display name">
         <input className="input" maxLength={28} value={draft} placeholder="Guest" onChange={e => type(e.target.value)} />
       </Field>
       <Button tone="lime" type="submit" disabled={draft.trim() === name}>Save</Button>
-      <p className="small dim">Live Canvas suggests this name when you enter a room. Change or clear it before joining.</p>
+      <p className="small dim">Canvas and Cinema suggest this name when you enter a room. Clear it and save to go back to Guest.</p>
     </form>
+    <div className="panel"><RequestLimitPanel /></div>
     <div className="profile-columns">
       <section><h2>Recent projects</h2>
         {work.length === 0 ? <div className="profile-empty"><Film size={22} /><p>Your films, edits and canvases will appear here.</p>

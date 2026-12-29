@@ -7,13 +7,16 @@ import { useLive } from '../kit/live.ts';
 import { modelRoute } from '../kit/model-route.ts';
 import { to } from '../kit/router.ts';
 import { modelLists } from '../kit/studio.ts';
+import { pluginLinks } from '../kit/plugin-links.ts';
+import { studioTools } from '../kit/studio-destinations.ts';
 import { useWork } from '../kit/work.ts';
 
 interface Hit { name: string; about: string; href: string; kind: string }
 const ALL: Hit[] = [
+  ...studioTools, ...pluginLinks,
   { name: 'Create Image', about: 'Generate an image', href: '#/ai/image', kind: 'Tool' },
   { name: 'Create Video', about: 'Generate a video', href: '#/ai/video', kind: 'Tool' },
-  { name: 'Edit Video', about: 'Change an existing clip', href: '#/ai/video/edit', kind: 'Tool' },
+  { name: 'Edit Video', about: 'Change an existing clip', href: '#/video/edit', kind: 'Tool' },
   { name: 'Animatic audio', about: 'Storyboard soundtrack, shot narration and video export', href: '#/storyboard-generator?mode=animatic', kind: 'Tool' },
   { name: 'Edit a moment', about: 'Relight, colour, move camera, change angle or focus on the timeline', href: '#/editing-room?tool=moments', kind: 'Tool' },
   { name: 'Live Canvas', about: 'Collaborate on a shared graph', href: '#/canvas/room', kind: 'Tool' },
@@ -24,7 +27,7 @@ const ALL: Hit[] = [
   ...EFFECTS.map(e => ({ name: e.name, about: e.about, href: to('effects', { use: e.id }), kind: 'Effect' })),
   ...MOVES.map(m => ({ name: m.name, about: 'Camera move', href: to('motion', { move: m.id }), kind: 'Move' })),
   ...STYLES.map(s => ({ name: s.name, about: s.category, href: to('ai/image', { style: s.id }), kind: 'Style' })),
-  ...FILMS.map(f => ({ name: f.title, about: f.description, href: to('community/originals', { q: f.title }), kind: 'Example' })),
+  ...FILMS.map(f => ({ name: f.title, about: f.description, href: to('community/examples', { q: f.title }), kind: 'Example' })),
 ];
 export function ranked(list: Hit[], query: string) {
   const w = query.trim().toLowerCase();

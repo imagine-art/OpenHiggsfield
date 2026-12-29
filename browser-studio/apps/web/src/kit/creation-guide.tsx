@@ -121,7 +121,7 @@ function Guides({video}:{video:boolean}) {
       <div className="guide-grid">{[
         ['Browser',video?'Animate a picture':'Make a sprite',video?'Move a virtual camera over a still image. Save a short video without sending the picture to a server.':'Create 16 × 16 art with a short English prompt. Download the small model on first use.','No account needed',video?'motion':'ai/image?model=browser-image%2Fmini-pixel-art'],
         ['This computer',video?'Generate short shots':'Render a full picture',video?'Use Wan to generate silent footage from text or a reference. Check the hardware and storage requirements first.':'Use Z-Image Turbo through your local launcher. You can also supply a reference photo.','Requires a compatible machine','gpu'],
-        ['Provider','Use another model','Connect an existing account in Sources. Review the provider’s charges and data policy before sending files.','Provider fees may apply','pricing']
+        ['Provider','Use another model','Connect an existing account in Sources. Review the provider’s charges and data policy before sending files.','Provider fees may apply','sources']
       ].map(([name,title,text,note,to])=><a key={name} href={'#/'+to}><small>{name}</small><h3>{title}</h3><p>{text}</p><b>{note} ↗</b></a>)}</div>
     </section>
     <section className="guide-lessons">
@@ -134,7 +134,7 @@ function Guides({video}:{video:boolean}) {
         <a href="#/apps"><Art id="poster"/><h3>App gallery</h3></a>
       </GuideRail>
     </section>
-    <section className="guide-faq"><h2>Frequently asked questions</h2>
+    <section className="guide-faq"><h2>Common questions</h2>
       {questions.map(([q,a],i)=><details name="creation-questions" key={q} open={i===0}><summary>{q}</summary><p>{a}</p></details>)}
       {video&&<div className="guide-help"><a className="btn btn-soft" href="#/learn?lesson=film">Plan a film</a><a className="btn btn-soft" href="#/learn?lesson=camera">Camera guide</a></div>}
     </section>

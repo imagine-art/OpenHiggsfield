@@ -25,7 +25,7 @@ export function useWork(): Work[] {
         video: !!shot?.videoId && !shot.imageId && !shot.guideId };
     }),
     ...timelines.map((e): Work => ({ kind: 'Edit', name: e.name || 'Untitled edit', href: '#/editor/' + encodeURIComponent(e.id),
-      about: e.clips.length + ' clips · ' + e.aspect, updatedAt: e.updatedAt, cover: e.clips[0]?.assetId, video: e.clips[0]?.kind === 'video' })),
+      about: (e.room?.clips ?? e.clips.length) + ' clips · ' + e.aspect, updatedAt: e.updatedAt, cover: e.clips[0]?.assetId, video: e.clips[0]?.kind === 'video' })),
     ...canvases.map((f): Work => ({ kind: 'Canvas', name: f.name || 'Untitled canvas', href: '#/canvas/' + encodeURIComponent(f.id),
       about: f.nodes.length + ' nodes · ' + f.edges.length + ' links', updatedAt: f.updatedAt }))
   ].sort((a, b) => b.updatedAt - a.updatedAt), [films, timelines, canvases]);

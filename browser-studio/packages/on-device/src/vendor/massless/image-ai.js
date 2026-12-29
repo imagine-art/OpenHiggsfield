@@ -2,37 +2,62 @@
 
 import { RUNTIME, MODELS, modelFile, CACHE_NAME, mb } from './image-models.js';
 
+// Adapted for OpenHiggsfield from ChuckGPTX/massless (MIT). Dispatch one
+// job at a time so stopping the active worker never loses other transfers.
 let worker = null;
 let seq = 0;
-const pending = new Map();
+let active = null;
+const queue = [];
 
-function getWorker() {
-  if (worker) return worker;
-  worker = new Worker(new URL('./image-ai-worker.js', import.meta.url), { type: 'module' });
-  worker.onmessage = ({ data }) => {
-    const job = pending.get(data.id);
-    if (!job) return;
-    if (data.type === 'progress') job.onProgress?.(data.fraction, data.label);
-    else {
-      pending.delete(data.id);
-      if (data.type === 'done') job.resolve(data.result);
-      else job.reject(new Error(data.message));
-    }
-  };
-  worker.onerror = (e) => {
-    for (const job of pending.values()) job.reject(new Error(e.message || 'The image tools stopped unexpectedly.'));
-    pending.clear();
-    worker = null;
-  };
-  return worker;
+function finish(job, error, result) {
+  job.signal?.removeEventListener('abort', job.abort);
+  if (job === active) active = null;
+  if (error) job.reject(error);
+  else job.resolve(result);
+  dispatch();
 }
 
-/** Run a job in the worker: 'remove-bg', 'upscale' or 'erase'. Buffers in `transfer` move to the worker. */
-export function runJob(type, payload, { transfer = [], onProgress } = {}) {
-  const id = ++seq;
+function dispatch() {
+  if (active || !queue.length) return;
+  const job = active = queue.shift();
+  try {
+    worker ??= new Worker(new URL('./image-ai-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      if (job !== active || data.id !== job.id) return;
+      if (data.type === 'progress') job.onProgress?.(data.fraction, data.label);
+      else finish(job, data.type === 'done' ? null : new Error(data.message), data.result);
+    };
+    worker.onerror = e => {
+      if (job !== active) return;
+      worker.terminate();
+      worker = null;
+      finish(job, new Error(e.message || 'The image tools stopped unexpectedly. Try again.'));
+    };
+    worker.postMessage({ id: job.id, type: job.type, payload: job.payload }, job.transfer);
+  } catch (error) {
+    finish(job, error);
+  }
+}
+
+/** Buffers transfer only when the job starts. A queued cancellation leaves the active job untouched. */
+export function runJob(type, payload, { transfer = [], onProgress, signal } = {}) {
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject, onProgress });
-    getWorker().postMessage({ id, type, payload }, transfer);
+    signal?.throwIfAborted();
+    const job = { id: ++seq, type, payload, transfer, resolve, reject, onProgress, signal };
+    job.abort = () => {
+      if (job === active) {
+        worker.terminate();
+        worker = null;
+      } else {
+        const index = queue.indexOf(job);
+        if (index < 0) return;
+        queue.splice(index, 1);
+      }
+      finish(job, new DOMException('Stopped.', 'AbortError'));
+    };
+    signal?.addEventListener('abort', job.abort, { once: true });
+    queue.push(job);
+    dispatch();
   });
 }
 

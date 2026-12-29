@@ -1,0 +1,59 @@
+name: Studio checks
+
+on:
+  push:
+    branches: [next]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: browser-studio
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: browser-studio/package-lock.json
+      - name: Install workspace
+        id: install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Browser and package unit tests
+        if: "!cancelled() && steps.install.outcome == 'success'"
+        run: npm test
+      - name: Runner, team and script unit tests
+        if: "!cancelled() && steps.install.outcome == 'success'"
+        run: node --test apps/runner/test/*.test.ts apps/runner/src/*.test.ts apps/teams/test/*.test.ts scripts/*.test.mjs
+      - name: Build the studio
+        id: build
+        if: "!cancelled() && steps.install.outcome == 'success'"
+        run: npm run build
+      - name: Install Chromium
+        id: chromium
+        if: "!cancelled() && steps.build.outcome == 'success'"
+        run: npx --no-install playwright-core install --with-deps chromium
+      - name: Start the built studio and check screens and links at both widths
+        if: "!cancelled() && steps.chromium.outcome == 'success'"
+        run: node scripts/check-screens.mjs
+      - name: Save desktop and phone screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-screens
+          path: browser-studio/screenshots/
+          if-no-files-found: error
+          retention-days: 7

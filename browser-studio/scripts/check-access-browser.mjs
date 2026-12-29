@@ -1,0 +1,306 @@
+// Production assets, disposable browser contexts and static files only.
+// External hosts, Google, providers, the local runner and all API writes are blocked.
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {directory,groups,screenId,sourceId,verify} from './check-access-proof.mjs';
+process.env.STUDIO_SCREEN_DIR=directory;
+const {checkBrowser,root}=await import('./check-browser.mjs');
+const active=process.argv[2]?[process.argv[2]]:Object.keys(groups);
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const privateNote='Review my workflow';
+const download=async(page,target)=>{
+  const [file]=await Promise.all([page.waitForEvent('download'),target.click()]);
+  return readFile(await file.path());
+};
+const button=(page,name)=>page.getByRole('button',{name,exact:true});
+const unexpected=[];
+const guard=async(page,base)=>page.route('**/*',route=>{
+  const request=route.request();
+  if(!request.url().startsWith(base)||!['GET','HEAD'].includes(request.method())){
+    unexpected.push([request.method(),new URL(request.url()).origin]);
+    return route.abort();
+  }
+  return route.fallback();
+});
+async function setup({page,button,link,goto,route,shot,facts}) {
+  await goto('#/gpu');
+  await button('Use the cloud').waitFor();
+  await shot('gpu');
+  await button('Use the cloud').click();
+  assert.equal(await link('Open Colab').getAttribute('href'),'https://colab.research.google.com/');
+  const original=await download(page,link('Download notebook'));
+  facts.notebook=hash(original);
+  await shot('notebook');
+  await page.route('**/notebook/Studio-Colab.ipynb',r=>r.fulfill({json:{}}),{times:1});
+  await button('Check models and sizes').click();
+  await page.getByRole('alert').filter({hasText:/model list/}).waitFor();
+  await button('Check models and sizes').click();
+  const choice=page.getByLabel('Notebook model');
+  await choice.waitFor();
+  facts.retry=!(await page.getByRole('alert').filter({hasText:/model list/}).count());
+  facts.tasks=await choice.locator('option').allTextContents();
+  await choice.selectOption({label:'Real-ESRGAN x4+'});
+  facts.selection=await choice.inputValue();
+  await page.getByText(/0.07 GB of weights/).waitFor();
+  await shot('models');
+  const custom=JSON.parse(await download(page,button('Download notebook')));
+  const saved=JSON.parse(original);
+  const line=saved.cells[1].source.findIndex(line=>line.startsWith('model = '));
+  saved.cells[1].source[line]=saved.cells[1].source[line].replace('"Z-Image Turbo"','"Real-ESRGAN x4+"');
+  assert.deepEqual(custom,saved);
+  await link('Import result').click();
+  await route('#/assets?import=colab');
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/Choose your Colab result/}).click()]);
+  await chooser.setFiles(join(root,'apps/web/public/reel/amber-dunes.jpg'));
+  await button('Open amber-dunes.jpg').waitFor();
+  await page.reload();
+  await button('Open amber-dunes.jpg').waitFor();
+  facts.reload=true;
+  await shot('import');
+  await button('Open amber-dunes.jpg').click();
+  facts.returned=hash(await download(page,page.getByRole('dialog').getByRole('button',{name:'Download',exact:true})));
+  await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+  await goto('#/sources');
+  await button('Use the cloud').click();
+  await link('Download notebook').waitFor();
+  await shot('sources');
+  await button('Back').click();
+  // Model selection checks whether this computer has ComfyUI. Exercise its offline case without a socket.
+  facts.offlineChecks=0;
+  await page.route('http://127.0.0.1:8188/system_stats',route=>{
+    if(route.request().method()!=='GET')return route.fallback();
+    facts.offlineChecks++;
+    return route.abort('connectionrefused');
+  });
+  await button('Choose a model').click();
+  await button('Use a provider').click();
+  await link('Get the launcher').waitFor();
+  facts.noProvider=await page.locator('input[type=password]').count()===0;
+  await shot('launcher');
+  await goto('#/gpu');
+  await page.locator('summary').filter({hasText:/Provider usage/}).click();
+  const limit=page.getByLabel('Request limit');
+  await limit.fill('2');
+  await button('Apply limit').click();
+  await page.getByText(/Limit saved/).waitFor();
+  const model=page.getByLabel('Model to estimate');
+  assert.ok(await model.locator('option').count()>1);
+  await model.selectOption({index:1});
+  await page.getByLabel('Your price per request in USD').fill('0.15');
+  await button('Save estimate').click();
+  await page.getByLabel('Requests to preview').selectOption('2');
+  facts.preview=await page.getByText(/Your estimate is/).innerText();
+  await shot('limit');
+  await page.reload();
+  await page.locator('summary').filter({hasText:/Provider usage/}).click();
+  facts.limit=await limit.inputValue();
+  await goto('#/pricing');
+  await link('Work together').waitFor();
+  await shot('pricing');
+  await goto('#/supercomputer');
+  await link('Provider usage and limits').waitFor();
+  await shot('agent');
+}
+async function learning({page,goto,button,link,shot,facts}) {
+  await goto('#/academy');
+  const query=page.getByRole('searchbox',{name:'Search lessons'});
+  await query.waitFor();
+  await shot('academy');
+  await query.fill('no-such-lesson');
+  facts.noMatches=await button('Show all lessons').isVisible();
+  await button('Show all lessons').click();
+  await query.fill('Prompts that work');
+  await button('Mark complete').click();
+  await page.reload();
+  await query.fill('Prompts that work');
+  await button('Mark incomplete').waitFor();
+  facts.completed=true;
+  await shot('lessons');
+  await link('Help center').first().click();
+  const search=page.getByRole('searchbox',{name:'Search help'});
+  await search.fill('unmatched');
+  await button('Clear search').click();
+  facts.cleared=await search.inputValue()==='';
+  await search.fill('rate limit');
+  await search.fill('commercial use');
+  await page.getByText('Rights and commercial use').waitFor();
+  await shot('help');
+  await goto('#/creator-hub/help-center/account/who-owns-my-generations-and-can-i-use-them-commercially');
+  await link('Review model files').waitFor();
+  facts.article=await link('Review model files').getAttribute('href')==='#/gpu';
+  await shot('rights');
+  await goto('#/enterprise-help-center');
+  await search.waitFor();
+  await shot('enterprise');
+  await goto('#/enterprise-help-center/manage-account/members-roles');
+  await link('Plan a session').waitFor();
+  await shot('account');
+  await goto('#/enterprise?from=home');
+  const directory=page.locator('.local-help details[open]').first();
+  assert.match(await directory.innerText(),/SSO, SAML and SCIM are unavailable/);
+  await shot('organization');
+  const rooms=link('Review room options');
+  assert.equal(await rooms.getAttribute('href'),'#/team-plan');
+  await rooms.click();
+  await link('Open Live Canvas').waitFor();
+  facts.organizationTarget=new URL(page.url()).hash;
+  await goto('#/start/agent?from=team');
+  const usage=link('Provider usage and limits');
+  await usage.waitFor();
+  assert.match(await page.locator('.agent-hero h1').innerText(),/^Agent$/i);
+  facts.agentTarget=await usage.getAttribute('href');
+  await shot('agent-start');
+  await goto('#/contact');
+  const draft=page.getByLabel('Private support draft');
+  await draft.fill(privateNote);
+  await page.reload();
+  const output=await download(page,button('Download draft'));
+  await shot('contact');
+  await button('Clear draft').click();
+  facts.draft=[output.toString(),await draft.inputValue()];
+  await link('What’s new').first().click();
+  await page.getByText('Learning progress',{exact:true}).waitFor();
+  await shot('changes');
+  await goto('#/profile');
+  await page.getByLabel('Display name').fill('River Studio');
+  await button('Save').click();
+  await page.reload();
+  const name=page.getByLabel('Display name');
+  await name.waitFor();
+  facts.name=await name.inputValue();
+  await shot('profile');
+  await goto('#/languages');
+  facts.languages=[];
+  const choose=async(label,heading)=>{
+    await button(label).click();
+    await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+    facts.languages.push(await page.evaluate(()=>[document.documentElement.lang,document.documentElement.dir]));
+  };
+  await choose('Español','Idiomas');
+  await shot('spanish');
+  await choose('العربية','اللغات');
+  await page.reload();
+  await page.getByRole('heading',{name:'اللغات',exact:true}).waitFor();
+  await shot('arabic');
+  await goto('#/profile');
+  await page.getByRole('heading',{name:'River Studio'}).waitFor();
+  facts.profileKept=await page.getByLabel('اسم العرض').inputValue()===facts.name;
+  await shot('translated');
+  await goto('#/languages');
+  await choose('English','Languages');
+}
+async function rooms({page,base,goto,button:host,link,shot,facts}) {
+  await goto('#/team-plan');
+  await link('Open Live Canvas').waitFor();
+  await shot('team');
+  for(const kind of ['canvas','cinema']){
+    const info=facts[kind]={roles:[]};
+    const canvas=kind==='canvas';
+    const url=canvas?'#/canvas/room':'#/cinema';
+    await goto(url);
+    const launch=host('Host private room');
+    await launch.waitFor();
+    if(canvas)await shot('lobby');
+    await launch.click();
+    await host('Access').click();
+    const code=await page.getByLabel('Private room code').inputValue();
+    assert.match(code,/^host-[a-f0-9-]{36}$/);
+    const [peer]=await Promise.all([page.waitForEvent('popup'), page.evaluate(()=>{window.open('about:blank','_blank')})]);
+    peer.setDefaultTimeout(7500);
+    const errors=[];
+    await guard(peer,base);
+    peer.on('pageerror',e=>errors.push(e.message));
+    try {
+      await peer.goto(base+url);
+      await peer.getByLabel('Room code',{exact:true}).fill(code);
+      await button(peer,'Join room').click();
+      await peer.getByText(/Waiting for the host/).waitFor();
+      info.roles.push('waiting');
+      await host('Allow viewing').click();
+      await button(peer,'Viewing').waitFor();
+      info.roles.push('viewer');
+      const field=canvas?'Name':'Private film title';
+      const title=peer.getByLabel(field,{exact:true});
+      info.readOnly=canvas ? (await title.count())===0 : !(await title.isEditable());
+      await host('Allow editing').click();
+      await button(peer,'Editing').waitFor();
+      info.roles.push('editor');
+      await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
+      const text='Review '+kind;
+      await title.fill(text);
+      await page.waitForFunction(([field,text])=>Array.from(document.querySelectorAll('input')).some(i=>i.getAttribute('aria-label')===field&&i.value===text),[field,text]);
+      info.edited=await page.getByLabel(field,{exact:true}).inputValue();
+      await shot(kind+'-host');
+      await host('Save version').click();
+      await link('Open version').waitFor();
+      info.version=await link('Open version').getAttribute('href');
+      const hostTitle=page.getByLabel(field,{exact:true});
+      await hostTitle.fill('Changed '+kind);
+      await peer.waitForFunction(([field,text])=>Array.from(document.querySelectorAll('input')).some(i=>i.getAttribute('aria-label')===field&&i.value===text),[field,'Changed '+kind]);
+      await host('History (1)').click();
+      page.once('dialog',d=>d.dismiss());
+      await host('Restore version 1').click();
+      assert.equal(await hostTitle.inputValue(),'Changed '+kind);
+      page.once('dialog',d=>d.accept());
+      await host('Restore version 1').click();
+      await peer.waitForFunction(([field,text])=>Array.from(document.querySelectorAll('input')).some(i=>i.getAttribute('aria-label')===field&&i.value===text),[field,text]);
+      info.rollback=await hostTitle.inputValue()===text;
+      await host('Access').click();
+      await host('Revoke access').click();
+      await peer.getByText(/removed your access/).waitFor();
+      info.roles.push('revoked');
+      assert.equal(await title.count(),0);
+      page.once('dialog',d=>d.accept());
+      await host('End room for everyone').click();
+      await launch.waitFor();
+      info.end=true;
+      assert.deepEqual(errors,[]);
+    } finally {await peer.close()}
+    await goto(info.version);
+    const saved=page.getByLabel(canvas?'Name':'Film title',{exact:true});
+    await saved.waitFor();
+    info.retained=(await saved.inputValue()).startsWith(info.edited);
+    await shot(kind+'-version');
+  }
+  await goto('#/community/projects');
+  await page.getByRole('heading',{name:'My projects'}).waitFor();
+  await page.getByText(/Review cinema/).filter({visible:true}).first().waitFor();
+  await shot('projects');
+}
+const checks={setup,learning,rooms};
+for(const group of active){
+  assert.ok(Object.hasOwn(groups,group),'Use setup, learning or rooms');
+  const source=await sourceId(group);
+  await checkBrowser(async context=>{
+    const {page,base,width,capture,write}=context;
+    await guard(page,base);
+    const facts={source,width,screens:{}};
+    const shot=async name=>{
+      await capture(name);
+      const rect=await page.locator('main').evaluate(main=>{
+        const selector=['h1','h2','input','button','summary'];
+        const el=selector.flatMap(name=>Array.from(main.querySelectorAll(name))).find(item=>{
+          const rect=item.getBoundingClientRect();
+          return rect.width>0 && rect.height>0 && rect.left>=-1 && rect.right<=innerWidth+1 &&
+            rect.top<innerHeight && rect.bottom>0 && getComputedStyle(item).visibility!=='hidden';
+        });
+        if(!el) throw Error('Missing visible heading or controls');
+        const {x,y,width,height}=el.getBoundingClientRect();
+        return [x,y,width,height,parseFloat(getComputedStyle(el).fontSize)].map(Math.round);
+      });
+      facts.screens[name]={picture:await screenId(name,width),size:await page.evaluate(()=>document.documentElement.scrollWidth),box:rect,route:new URL(page.url()).hash};
+      console.log(width,name);
+    };
+    try {await checks[group]({...context,shot,facts});}
+    catch(error){
+      console.error('Failed at',width,Object.keys(facts.screens).at(-1),error.message.slice(0,370));
+      await page.screenshot({path:join(root,'../.git/baccess-failure-'+group+'.png'),animations:'disabled',mask:[page.getByLabel('Private room code')]}).catch(()=>{});
+      throw error;
+    }
+    assert.deepEqual(unexpected,[]);
+    await write(group,facts);
+  });
+  await verify(group);
+}

@@ -1,5 +1,5 @@
 import { createStore, del, get, set, update, values } from 'idb-keyval';
-import { bars, first, stack, type Design } from './paint.ts';
+import { bars, first, stack, type Design, type Key } from './paint.ts';
 
 export interface Scene extends Design { id: string; mark?: { blob: Blob; name: string } }
 export interface Composition { name: string; fps: number; aspect: string; scenes: Scene[]; parent?: string }
@@ -17,6 +17,7 @@ export const templates: Record<string, Design> = {
     rows: 'Canal,48\nHarbour,27\nMeadow,64\nTown,31', background: '#132b38', accent: '#56ebca' },
   'Identity': { ...first, mode: 'logo', text: 'Pale sun', label: 'FIELD RECORDINGS', background: '#3b1831', accent: '#ff8263' },
 };
+export const chartExample = scene(templates['Data story']!);
 export function issue(d: Design) {
   if (!d.text.trim() || d.text.split('\n').length>6) return 'Enter one to six lines of type.';
   if (d.mode === 'chart') try { bars(d.rows); } catch (e) { return (e as Error).message; }
@@ -25,6 +26,20 @@ export function issue(d: Design) {
 
 export const frames = (p: Composition) => p.scenes.reduce((n, d) => n + d.seconds * p.fps, 0);
 export const startOf = (p: Composition, i: number) => p.scenes.slice(0,i).reduce((n,d) => n + d.seconds * p.fps, 0);
+export function minSeconds(scene: Scene, fps: number) {
+  return Math.max(2, ...(scene.layers ?? []).map(layer => Math.ceil((layer.keys?.length ?? 0) / fps)));
+}
+// Keep the original times in the draft when changing duration or frame rate.
+// Snap for the editor and Theatre together, reserving one frame per later key
+// so two close keys never become a single, unselectable marker.
+export function frameKeys(keys: Key[], count: number) {
+  let previous = -1;
+  return keys.map((key, i) => {
+    const nearest = Math.round(key.time * (count - 1));
+    previous = Math.min(count - keys.length + i, Math.max(previous + 1, nearest));
+    return { ...key, time: previous / (count - 1) };
+  });
+}
 /** The last frame before a cut belongs entirely to the outgoing scene. */
 export function locate(p: Composition, at: number) {
   let frame = Math.max(0, Math.min(frames(p)-1, Math.floor(at)));
@@ -36,12 +51,30 @@ export function locate(p: Composition, at: number) {
   throw Error('Add a scene first.');
 }
 
+// Keep the editable fields as the source of truth. Old projects without
+// explicit layers get the original stack once, before compiling their tracks.
+function editable(project:Composition): Composition {
+  return {...project, scenes:project.scenes.map(d=>d.layers ? d : {...d,layers:stack()})};
+}
+
 // A draft can be replaced. Versions have unique keys and retain their own copy
 // of each source logo, independent of the library and subsequent edits.
 let storage: ReturnType<typeof createStore> | undefined;
 const store = () => storage ??= createStore('openhiggsfield-motion', 'designs');
-export const draft = () => get<Composition>('draft', store());
-export const saveDraft = (p: Composition) => set('draft', p, store());
+export type Tab = 'design' | 'layers' | 'curve' | 'versions';
+export interface MotionDraft {
+  project: Composition; at: number; panel: Tab; selection?: string;
+  past?: Composition[]; future?: Composition[];
+}
+export async function draft(): Promise<MotionDraft | undefined> {
+  const saved = await get<MotionDraft | Composition>('draft', store());
+  if (!saved) return;
+  if ('project' in saved) return {
+    ...saved, project:editable(saved.project), past:saved.past?.map(editable), future:saved.future?.map(editable),
+  };
+  return { project: editable(saved), panel:'design', at: Math.floor(saved.scenes[0]!.seconds * saved.fps * .55) };
+}
+export const saveDraft = (p: MotionDraft) => set('draft', p, store());
 export async function keepVersion(input: Omit<Version,'number'>): Promise<Version> {
   let number = 0;
   await update<{ seq: number }>('sequence', old => ({ seq: number = (old?.seq ?? 0) + 1 }), store());
@@ -52,5 +85,5 @@ export async function keepVersion(input: Omit<Version,'number'>): Promise<Versio
 export const dropVersion = (id: string) => del(id, store());
 export async function history() {
   return (await values<Version | Composition | { seq: number }>(store()))
-    .filter((v): v is Version => 'saved' in v).sort((a,b) => b.number-a.number);
+    .filter((v): v is Version => 'saved' in v).map(v=>({...v,project:editable(v.project)})).sort((a,b) => b.number-a.number);
 }

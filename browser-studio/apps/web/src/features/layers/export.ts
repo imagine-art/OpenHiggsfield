@@ -36,7 +36,7 @@ export async function exportLayers(layers: Layer[], width: number, height: numbe
     if (f.width > 16384 || f.height > 16384 || f.width * f.height > 32e6) throw Error('Reduce the layer scale to save an editable file.');
     const g = surface(f.width, f.height);
     g.imageSmoothingQuality = 'high'; g.drawImage(masked(l), 0, 0, f.width, f.height); files.push([src, await png(g.canvas)]);
-    if (project && (l.scale !== 1 || l.mask?.length)) files.push([`openhiggsfield/source${i}.png`, await png(l.image)]);
+    if (project && (l.scale !== 1 || l.mask?.length || l.tone)) files.push([`openhiggsfield/source${i}.png`, await png(l.image)]);
     rows.push(`<layer name="${escapeName(l.name)}" src="${src}" x="${f.x}" y="${f.y}" opacity="${l.opacity}" visibility="${l.visible ? 'visible' : 'hidden'}" composite-op="svg:src-over"/>`);
   }
   files.push(['stack.xml', new Blob([`<?xml version="1.0" encoding="UTF-8"?><image version="0.0.3" w="${width}" h="${height}"><stack>${rows.join('')}</stack></image>`])]);
@@ -45,7 +45,7 @@ export async function exportLayers(layers: Layer[], width: number, height: numbe
     const data = {
       version: 1, back: scene.back, base: scene.layers.findIndex(l => l.id === base),
       selected: scene.layers.findIndex(l => l.id === scene.id),
-      layers: scene.layers.map(({ name, x, y, scale, opacity, visible, mask, type }) => ({ name, x, y, scale, opacity, visible, mask, type })),
+      layers: scene.layers.map(({ name, x, y, scale, opacity, visible, mask, type, tone }) => ({ name, x, y, scale, opacity, visible, mask, type, tone })),
     };
     const metadata = new Blob([JSON.stringify(data)]);
     if (metadata.size > 4 * 1024 * 1024)

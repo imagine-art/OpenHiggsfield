@@ -11,10 +11,11 @@ const icons: Record<string, typeof Sun> = {
   '#/upscale': Maximize, '#/layers': Layers, '#/moodboard': Palette, '#/apps/relight': Sun,
   '#/apps/outfit': Shirt, '#/image': Aperture, '#/apps': Grid2X2, '#/motion': Camera,
   '#/ai/video/recreate': WandSparkles, '#/anime-studio': Sparkles, '#/editing-room': Clapperboard,
-  '#/ai/video/reframe': Focus, '#/motion-design': Play, '#/storyboard': PanelsTopLeft,
+  '#/reframe': Focus, '#/motion-design': Play, '#/storyboard': PanelsTopLeft,
   '#/canvas': Network, '#/video/lip-sync': Mic, '#/video': Film, '#/apps/animate': Frame,
   '#/community': Users, '#/community/saved': Bookmark, '#/profile': CircleUserRound,
-  '#/community/contests': Trophy, '#/learn': BookOpen, '#/gpu': Cpu, '#/community/originals': Images,
+  '#/community/contests': Trophy, '#/learn': BookOpen, '#/gpu': Cpu, '#/community/examples': Images,
+  '#/community/cloud': Images,
   '#/canvas/room': MessageCircle, '#/sources':Settings, '#/languages':Languages, '#/library':Folder,
   '#/effects':Sparkles, '#/studios':Clapperboard
 };

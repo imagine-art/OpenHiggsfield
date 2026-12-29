@@ -1,0 +1,24 @@
+{
+  "display_information": {
+    "name": "Studio Inbox",
+    "description": "Save a selected brief or attachment locally and return an approved result to its thread."
+  },
+  "features": {
+    "bot_user": { "display_name": "Studio Inbox", "always_online": false },
+    "shortcuts": [
+      {
+        "type": "message",
+        "name": "Select for Studio",
+        "callback_id": "studio_select",
+        "description": "Choose text or an attachment to save on your studio computer."
+      }
+    ]
+  },
+  "oauth_config": {
+    "scopes": { "bot": ["commands", "files:read", "files:write"] }
+  },
+  "settings": {
+    "interactivity": { "is_enabled": true },
+    "socket_mode_enabled": true
+  }
+}

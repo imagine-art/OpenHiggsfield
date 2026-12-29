@@ -19,9 +19,9 @@ export function confirmStep(caller: Caller, words: string, signal: AbortSignal) 
   });
 }
 export function AskFirst({ caller }: { caller: Caller }) {
-  const on = useLive(ask[caller]); const label = 'Ask before each picture or clip';
+  const on = useLive(ask[caller]); const label = caller === 'Agent' ? 'Ask before running a plan' : 'Ask before each picture or clip';
   return <div><div className="row between small"><span>{label}</span><Switch label={label} on={on} onChange={ask[caller].set} /></div>
-    <p className="faint small">{on ? 'You can turn this off until reload.' : `${caller} can spend money in this tab until reload.`}</p></div>;
+    <p className="faint small">{on ? 'Turn this off to allow local jobs until reload. Paid requests always require approval.' : 'Local jobs can run until reload. Paid requests still require approval.'}</p></div>;
 }
 export function Approval() {
   const [q] = useLive(questions); if (!q) return null;

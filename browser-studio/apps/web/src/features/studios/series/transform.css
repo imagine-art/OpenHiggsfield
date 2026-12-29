@@ -1,0 +1,28 @@
+.transform-studio {max-width:1280px}
+.transfer-layout {display:grid;grid-template-columns:minmax(310px,390px) minmax(0,1fr);border:0;margin:24px 0;padding:0;min-width:0;align-items:start;gap:24px}
+.transfer-layout>*,.transfer-layout .row>* {min-width:0;max-width:100%}
+.transfer-layout aside {padding:20px}
+.transfer-layout small {line-height:1.45;color:var(--dim)}
+.transfer-layout audio {max-width:100%}
+.transfer-layout details p {margin-top:8px;overflow-wrap:anywhere}
+.transfer-layout summary {cursor:pointer}
+.transfer-picture img {width:48px;height:48px;border-radius:8px;object-fit:cover}
+.transfer-samples,.transfer-looks {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.transfer-samples button,.transfer-looks button {display:grid;gap:8px;text-align:left;padding:8px;background:var(--panel);border-radius:14px;border:1px solid var(--line)}
+.transfer-samples button:hover,.transfer-looks button:hover,.transfer-samples button[aria-pressed=true],.transfer-looks button[aria-pressed=true] {border-color:var(--accent)}
+.transfer-samples img,.transfer-looks span {display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.transfer-looks span {aspect-ratio:3}
+.swatch-ink {background:linear-gradient(132deg,#ffffff 20%,#15131a 20% 24%,#dc725f 24% 55%,#15131a 55% 59%,#96d2c4 59%)}
+.swatch-print {background:radial-gradient(#553386 1px,transparent 2px) 0 0/5px 5px,linear-gradient(30deg,#ff5e76,#faf35f,#56ded3)}
+.swatch-paper {background:radial-gradient(#17161d 1px,transparent 2px) 0 0/5px 5px,linear-gradient(50deg,#232530,#fff)}
+.swatch-night {background:linear-gradient(132deg,#2a144f 28%,#4949d0 28% 62%,#9bcaff 62% 74%,#140834 74%)}
+.transfer-comparison video,.transfer-comparison canvas {display:block;width:100%;max-height:36vh;background:#09090b;object-fit:contain;border-radius:14px;margin:8px 0}
+.transfer-comparison canvas {aspect-ratio:auto}
+.transfer-comparison:empty {display:none}
+@media(max-width:800px){
+  .transfer-layout {grid-template-columns:minmax(0,1fr);gap:16px}
+  .transfer-stage {grid-row:1}
+  .transfer-layout aside {padding:14px}
+  .transfer-samples {display:flex;overflow-x:auto}
+  .transfer-samples button {flex:0 0 48%}
+}

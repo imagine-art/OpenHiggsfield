@@ -26,7 +26,8 @@ const mime = (v: unknown) => {
 
 /** Whitelist timeline fields. The file contains no database identifiers or links to browser storage. */
 export async function exportEditBundle(edit: Edit) {
-  const ids = [...new Set([...edit.clips, ...edit.sounds].map(c => c.assetId))];
+  if (edit.room) throw new Error('Open this multitrack edit in Editing Room and export its project archive to include all tracks and media.');
+  const ids = [...new Set([...edit.clips, ...edit.sounds, ...(edit.moments ?? []).flatMap(m => m.render ? [m.render] : [])].map(c => c.assetId))];
   const media: Blob[] = [];
   for (const id of ids) {
     const file = await asset(id);
@@ -43,7 +44,10 @@ export async function exportEditBundle(edit: Edit) {
   const manifest = {
     name: edit.name, aspect: edit.aspect, clips: edit.clips.map(clip), sounds: edit.sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
-    moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade }) => ({ kind, start, length, strength, x, y, fade })),
+    moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade, render }) => ({
+      kind, start, length, strength, x, y, fade,
+      render: render && { source: ids.indexOf(render.assetId), label: render.label, full: render.full, from: render.from, box: render.box }
+    })),
     files: media.map(file => ({ type: mime(file.type), size: file.size }))
   };
   const header = new TextEncoder().encode(JSON.stringify(manifest));
@@ -83,6 +87,7 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   if (size > MAX_HEADER || at > file.size) throw invalid();
   let data: Record<string, unknown>;
   try { data = object(JSON.parse(await file.slice(12, at).text())); } catch { throw invalid(); }
+  if (data.room !== undefined) throw invalid();
   const media = rows(data.files).map(row => {
     const bytes = positive(row.size, 1, file.size);
     if (!Number.isSafeInteger(bytes) || at + bytes > file.size) throw invalid();
@@ -140,10 +145,26 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
     id: newId('cue'), ...(c.shot !== undefined ? { shotId: shotId(c.shot) } : {}), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
   }));
   const moments = data.moments === undefined ? undefined : rows(data.moments).map((m): Moment => {
-    const kind = momentKinds.find(k => k === m.kind);
+    const kind = m.kind === 'render' ? 'render' : momentKinds.find(k => k === m.kind);
     if (!kind) throw invalid();
-    return { id: newId('moment'), kind, start: positive(m.start), length: positive(m.length, 0.001),
-      strength: positive(m.strength, kind === 'focus' ? 0 : -100, 100),
+    const length = positive(m.length, 0.001);
+    let render: Moment['render'];
+    if (kind === 'render') {
+      const file = object(m.render);
+      const index = positive(file.source, 0, media.length - 1);
+      if (!media[index]?.type.startsWith('video/')) throw invalid();
+      used.add(index);
+      const from = positive(file.from), full = positive(file.full, .001);
+      if (from + length > full + .002) throw invalid();
+      render = { assetId: String(index), from, full, label: text(file.label) };
+      if (file.box !== undefined) {
+        const box = object(file.box);
+        const left = positive(box.left, 0, 1), top = positive(box.top, 0, 1);
+        render.box = { left, top, width: positive(box.width, .001, 1 - left + 1e-8), height: positive(box.height, .001, 1 - top + 1e-8) };
+      }
+    }
+    return { id: newId('moment'), kind, start: positive(m.start), length, ...(render && { render }),
+      strength: positive(m.strength, kind === 'focus' || kind === 'render' ? 0 : -100, 100),
       x: positive(m.x, 0, 100), y: positive(m.y, 0, 100), fade: positive(m.fade, 0, 50) };
   });
   if (moments && moments.length > 64) throw invalid();
@@ -160,7 +181,8 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
       const assets = media.map(blob => ({ id: newId('asset'), blob, name: timeline.name, createdAt: Date.now() }));
       const bind = (clip: Clip) => ({ ...clip, assetId: assets[Number(clip.assetId)]!.id });
       const edit: Edit = { ...timeline, id: newId('edit'), name: 'Remix of ' + (timeline.name || 'Untitled edit'),
-        updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind) };
+        updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind),
+        moments: timeline.moments?.map(m => m.render ? { ...m, render: { ...m.render, assetId: assets[Number(m.render.assetId)]!.id } } : m) };
       await writeBundle('edits', edit, assets);
       edits.items.set(list => [edit, ...list]);
       return edit;

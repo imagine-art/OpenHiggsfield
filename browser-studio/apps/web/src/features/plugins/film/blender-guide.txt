@@ -1,0 +1,36 @@
+Studio media for Blender 4.2 or later
+
+Install once
+Unzip the download. In Blender, open Edit → Preferences → Add-ons.
+From the menu in the top right, choose Install from Disk and select
+studio_blender.py. Enable Studio media. The add-on works with local files.
+It has no sign-in or background connection.
+
+Start with a render
+Use Render → Render Image to make a frame. Choose File → Export →
+Studio Render and save a new PNG. Select that picture in the browser
+studio and make your changes.
+
+Bring your result into Blender
+Unzip the result to a folder next to your project. Leave the media there
+so Blender can find it when you reopen the project.
+Choose File → Import → Studio Media and select artwork.png or artwork.mp4.
+Use the file picker's options to choose where the media goes.
+
+• 3D scene adds a plane at your 3D cursor in Object Mode. Switch to
+  Material Preview to see the texture. Edit the material or reposition
+  the plane as usual. For a movie, play the timeline to see it move.
+• New video edit opens a separate scene. Change an editor to Video
+  Sequencer to adjust the strip and any movie audio. You can shorten
+  or extend a picture by dragging the end of its strip.
+
+Save your .blend project after making changes.
+
+Remove or disable
+For a plane use Edit → Undo. For a new edit use the scene selector to
+switch back to the original project scene and delete the Studio scene.
+Disable or remove Studio media in Preferences → Add-ons to remove both
+commands. This leaves your project and saved files on disk.
+
+The video editing code adapts the MIT-licensed Blender Skills project.
+https://github.com/Rwijngaarden/blender_skills/blob/b1b21dfb73bc40b874ebf2aa12645931bfed3523/skills/blender-video-editing/scripts/vse_edit.py

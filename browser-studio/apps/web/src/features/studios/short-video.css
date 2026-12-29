@@ -1,0 +1,12 @@
+.short-video {max-width:1100px;margin-inline:auto;overflow-wrap:anywhere}
+.short-layout {display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.short-layout :is(fieldset,figure) {min-width:0;margin:0}
+.short-layout fieldset {padding:18px;border:1px solid var(--line-2);border-radius:18px}
+.short-layout :is(.input,video,audio) {width:100%;max-width:100%;min-width:0}
+.short-layout textarea.input {height:auto;resize:vertical}
+.short-layout :is(video,audio) {max-height:36vh;border-radius:12px}
+.short-layout :is(small,figcaption) {color:var(--dim);line-height:1.5}
+.short-layout .short-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.short-layout .cut {flex:1;min-width:90px}
+.short-layout [role=alert] {color:#ffb4a6}
+@media(max-width:740px){.short-layout{grid-template-columns:minmax(0,1fr);gap:14px}}

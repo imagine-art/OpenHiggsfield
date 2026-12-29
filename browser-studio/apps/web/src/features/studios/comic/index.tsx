@@ -1,6 +1,7 @@
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { MediaButton } from '../../../kit/media-pick.tsx';
+import { Art } from '../../../kit/scene.tsx';
 import { begin,chapter,draft,move,page,panel,paper,persist,replace,slots,
   type Book,type Chapter,type Layout,type Page,type Panel } from './book.ts';
 import { drawPage } from './art.ts';
@@ -8,6 +9,8 @@ import { output,type Format } from './export.ts';
 import './style.css';
 
 type Tab = 'art' | 'speech' | 'layout';
+const cues = ['Neon street','Old car','Moonlit planet','Sunlit dunes','Forest path','Lighthouse','Mountain peaks',
+  'Night stage','Temple','Empty room','Silk','Train tunnel','Ocean at dawn'];
 export default function ComicStudio() {
   const [book,set] = useState(begin);
   const [active,open] = useState(false);
@@ -22,6 +25,10 @@ export default function ComicStudio() {
   const [i,select] = useState(0);
   const [panelTab,tab] = useState<Tab>('art');
   const canvas = useRef<HTMLCanvasElement>(null);
+  const title = useRef<HTMLInputElement>(null);
+  const arrangement = useRef<HTMLSelectElement>(null);
+  const background = useRef<HTMLInputElement>(null);
+  const intro = location.hash.split('?')[0] === '#/mangaka-intro';
   const operation = useRef<AbortController>(undefined);
   const ch = book.chapters[c]!;
   const here = ch.pages[p]!;
@@ -59,6 +66,14 @@ export default function ComicStudio() {
   function arrange(fields:Partial<Page>) { change({pages:replace(ch.pages,p,fields)}); }
   function paint(fields:Partial<Panel>) { arrange({panels:replace(here.panels,i,fields)}); }
   function jump(next:number,page=0) { selectChapter(next);selectPage(page);select(0); }
+  function focusEditor(target:'title'|'layout'|'art') {
+    if (target !== 'title') tab(target);
+    requestAnimationFrame(() => {
+      const field = target === 'title' ? title.current : target === 'layout' ? arrangement.current : background.current;
+      field?.focus({preventScroll:true});
+      field?.scrollIntoView({block:'center'});
+    });
+  }
   async function publish(format:Format) {
     if (operation.current) return;
     const control = operation.current=new AbortController();
@@ -70,15 +85,31 @@ export default function ComicStudio() {
     finally { report(undefined);operation.current=undefined; }
   }
   if(!active)return <p className="page">Opening your comic…</p>;
-  return <div className="page comic">
+  return <div className="page comic" data-intro={intro || undefined}>
+    {intro && <section className="comic-intro">
+      <h1><strong>Comic</strong> <span>Studio</span></h1>
+      <p>{art.image ? 'Your uploaded picture is in place. Select Use 3D background in the panel editor to switch scenes.' :
+        'Choose a background for panel '+(i+1)+', add dialogue and arrange the page in either reading order.'}</p>
+      <div className="comic-actions">
+        <button type="button" disabled={busy} className="btn btn-lime" onClick={()=>focusEditor('title')}>Edit this book</button>
+        <button type="button" disabled={busy} className="btn btn-soft" onClick={()=>focusEditor('layout')}>Layout options</button>
+      </div>
+      <div className="comic-cues" role="group" aria-label="Panel backgrounds">
+        {cues.map(cue=><button type="button" key={cue} disabled={busy || !!art.image} aria-label={'Use '+cue}
+            aria-pressed={!art.image && art.scene===cue}
+            onClick={()=>{paint({scene:cue});focusEditor('art');}}>
+          <Art name={cue}/><span>{cue}</span>
+        </button>)}
+      </div>
+    </section>}
     <div className="comic-head row wrap between">
-      <div><small>COMIC STUDIO</small><h1 className="display">Draw your story</h1></div>
+      <div><small>COMIC STUDIO</small>{intro ? <h2 className="display">Draw your story</h2> : <h1 className="display">Draw your story</h1>}</div>
       <small className="dim">{storage?'Draft unsaved':book===saved?'Draft saved in this browser':'Saving draft…'}</small>
     </div>
     {storage && <p role="alert">{storage}</p>}
     <fieldset className="comic-grid" disabled={busy}>
       <aside className="panel stack">
-        <Field label="Book title"><input className="input" value={book.title} onChange={e=>edit({title:e.target.value})}/></Field>
+        <Field label="Book title"><input ref={title} className="input" value={book.title} onChange={e=>edit({title:e.target.value})}/></Field>
         <Segments label="Reading order" value={book.direction} options={[[ 'ltr','Left to right'],['rtl','Right to left']]} onChange={direction=>edit({direction})}/>
         <Field label="Chapter"><select className="input" value={c} onChange={e=>jump(+e.target.value)}>
           {book.chapters.map((item,n)=><option key={item.id} value={n}>{n+1} · {item.title}</option>)}
@@ -137,7 +168,7 @@ export default function ComicStudio() {
           {art.image ? <div className="row wrap">
             <span className="cut">{art.image.name}</span><Button size="small" onClick={()=>paint({image:undefined})}>Use 3D background</Button>
           </div>:<>
-            <Field label="Background cue"><input className="input" value={art.scene} onChange={e=>paint({scene:e.target.value})}/></Field>
+            <Field label="Background cue"><input ref={background} className="input" value={art.scene} onChange={e=>paint({scene:e.target.value})}/></Field>
             <small className="dim">Keywords such as ocean, planet or street choose a built-in 3D background.</small>
           </>}
           <Range label="Zoom" value={art.zoom} min={100} max={300} show={art.zoom+'%'} onChange={zoom=>paint({zoom})}/>
@@ -152,7 +183,7 @@ export default function ComicStudio() {
           <Range label="Balloon Y" value={art.y} min={0} max={100} onChange={y=>paint({y})}/>
         </>}
         {panelTab==='layout' && <>
-          <Field label="Panel arrangement"><select className="input" value={here.layout} onChange={e=>arrange({layout:e.target.value as Layout})}>
+          <Field label="Panel arrangement"><select ref={arrangement} className="input" value={here.layout} onChange={e=>arrange({layout:e.target.value as Layout})}>
             <option value="opening">Wide opening</option><option value="grid">Two columns</option><option value="strip">Stacked</option>
           </select></Field>
           <p className="dim">Add up to six panels. Right-to-left reading starts each row on the right. The scrolling export follows the panel numbers.</p>

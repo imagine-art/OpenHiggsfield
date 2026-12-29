@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import { checkBrowser } from './check-browser.mjs';
+import { checkSheet, photos } from './check-hig-looks.mjs';
+import { readFile } from 'node:fs/promises';
+
+await checkBrowser(async ({ page, goto, button, link, capture }) => {
+  const upload = async (name, path) => {
+    await page.getByRole('button', {name:new RegExp('^' + name)}).click();
+    await page.getByRole('dialog').locator('input[type=file]').setInputFiles(path);
+    await page.locator('.slot-media img').waitFor();
+  };
+  const verifyImage = async (selector, file) => {
+    const image = page.locator(selector).first();
+    await image.waitFor();
+    const bytes = await image.evaluate(async el => Array.from(new Uint8Array(await (await fetch(el.src)).arrayBuffer())));
+    assert.deepEqual(Buffer.from(bytes), await readFile(file));
+  };
+  await goto('#/influencer');
+  await button('Bold').click();
+  await capture('persona-start');
+  await link('Create AI Influencer').click();
+  assert.equal(await button('silver bob').getAttribute('aria-pressed'), 'true');
+  await button('Lock Hair').click();
+  await button('Surprise me').click();
+  assert.equal(await button('silver bob').getAttribute('aria-pressed'), 'true');
+  await page.getByRole('tab',{ name:'Animal' }).click();
+  assert.equal(await button('silver bob').count(), 0);
+  await button('Undo').click();
+  await button('Redo').click();
+  await button('Undo').click();
+  await page.getByLabel('Anything else').fill('Walking in a flower market');
+  await upload('Reference photo', photos[0]);
+  await button('Save draft').click();
+  await button('Reopen draft').waitFor();
+  await page.reload();
+  await verifyImage('.slot-media img', photos[0]);
+  assert.equal(await button('Lock Hair').getAttribute('aria-pressed'), 'true');
+  const first = await checkSheet(page, button, [photos[0]]);
+  assert.equal(first.settings.traits.values.hair, 'silver bob');
+  assert.equal(first.settings.extra, 'Walking in a flower market');
+  await capture('persona-design');
+  await link('Motion').click();
+  await upload('Choose portrait', photos[1]);
+  const permit = page.getByRole('checkbox', {name:/permission/});
+  assert.equal(await button('Continue').isEnabled(), false);
+  await page.getByLabel('Camera move', {exact:true}).selectOption('arc-left');
+  await page.getByLabel('Save a reusable character').fill('River Lane');
+  await button('Save draft').click();
+  await button('Reopen draft').waitFor();
+  await page.reload();
+  await verifyImage('.slot-media img', photos[1]);
+  assert.equal(await page.getByLabel('Camera move',{exact:true}).inputValue(), 'arc-left');
+  assert.equal(await button('Continue').isEnabled(), false);
+  await permit.check();
+  await capture('persona-motion');
+  await button('Save as element').click();
+  await page.waitForFunction(() => document.querySelector('input[placeholder="Character name"]')?.value === '');
+  await button('Continue').click();
+  await verifyImage('.motion .slot-media img', photos[1]);
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('move'),'arc-left');
+  for (const [action,slug] of [['Try an outfit','outfit'],['Pose with a product','commercial-faces']]) {
+    await goto('#/influencer/studio');
+    await page.getByRole('tab', {name:'History'}).click();
+    await button('Choose portrait 1').click();
+    await button(action).click();
+    await verifyImage('[data-tool="'+slug+'"] .slot-media img', photos[1]);
+  }
+  await goto('#/influencer/studio');
+  await page.getByRole('tab', {name:'History'}).click();
+  await link('Animate selection').click();
+  await verifyImage('.portrait-work .slot-media img', photos[1]);
+});

@@ -2,19 +2,53 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createFile, MP4BoxBuffer } from 'mp4box';
 
-export async function downloadButton(page, control, timeout = 15000) {
-  const [file] = await Promise.all([page.waitForEvent('download', { timeout }), control.click()]);
-  return readFile(await file.path());
+export async function bounded(task, timeout, label) {
+  let timer;
+  try {
+    return await Promise.race([task, new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(label + ' exceeded ' + timeout + 'ms')), timeout);
+    })]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
+export async function downloadButton(page, control, timeout = 15000) {
+  const [file] = await Promise.all([page.waitForEvent('download', { timeout }), control.click()]);
+  // The event marks the start of a download. Its path waits separately for completion.
+  const path = await bounded(file.path(), timeout, 'Completing download from ' + control);
+  return readFile(path);
+}
+
+// This function is serialized into the browser by Playwright. Pausing or seeking can
+// return a decoded video to HAVE_METADATA without ever firing loadeddata again.
 export async function frame(el, time) {
   if (el instanceof HTMLVideoElement) {
     el.pause();
-    if (el.readyState < 2) await new Promise(resolve => el.addEventListener('loadeddata', resolve, { once: true }));
+    if (!Number.isFinite(time) || time < 0) throw Error('Expected a non-negative frame time');
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(Error('Video seek failed')), 6000);
-      el.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, { once: true });
-      el.currentTime = time;
+      const events = ['loadedmetadata', 'loadeddata', 'canplay', 'seeked', 'error', 'abort'];
+      let requested = false;
+      const timer = setTimeout(() => finish('Timed out'), 6000);
+      function finish(reason) {
+        clearTimeout(timer);
+        for (const type of events) el.removeEventListener(type, update);
+        if (!reason) return resolve();
+        reject(new Error(reason + ' seeking to ' + time + 's (at ' + el.currentTime + 's, readyState=' +
+          el.readyState + ', seeking=' + el.seeking + ', mediaError=' + (el.error?.code ?? 'none') + ')'));
+      }
+      function update(event) {
+        if (el.error || event?.type === 'error' || event?.type === 'abort') return finish('Video load failed');
+        if (el.readyState < HTMLMediaElement.HAVE_METADATA) return;
+        if (!requested) {
+          requested = true;
+          try { el.currentTime = time; } catch (error) { return finish(error.message); }
+        }
+        if (!el.seeking && el.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA &&
+            Math.abs(el.currentTime - time) < .001) finish();
+      }
+      for (const type of events) el.addEventListener(type, update);
+      update();
     });
   }
   const ctx = new OffscreenCanvas(192, 108).getContext('2d');

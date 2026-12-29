@@ -4,6 +4,15 @@
 .layers-stage { position: sticky; top: 68px; min-width: 0; } .layers-stage .range { max-width: 380px; }
 .layers-mat { position: relative; background: #060709; border-radius: 16px; padding: 12px; }
 .layers-mat .paint-surface { cursor: inherit; }
+.layers-photo { position:absolute; inset:0; width:100%; height:100%; }
+/* Keep the drawing viewport the size of the visible photo as the user pans.
+   The Layers toolbar controls Excalidraw, with no second palette or menus. */
+.layers-drawing { position:sticky; top:0; left:0; isolation:isolate; }
+.layers-drawing .excalidraw { position:relative; width:100%; height:100%; overflow:hidden; user-select:none; }
+.layers-drawing .excalidraw canvas { position:absolute; inset:0; touch-action:none; }
+.layers-drawing .excalidraw__canvas-wrapper, .layers-drawing canvas.static { pointer-events:none; }
+.layers-drawing .excalidraw canvas.interactive { z-index:1; }
+.layers-drawing .layer-ui__wrapper, .layers-drawing .context-menu { display:none; }
 .layer-list { display: grid; gap: 4px; }
 .layer-list .row { gap: 4px; padding: 4px; border-radius: 10px; background: var(--soft); }
 .layer-list .grow { height: 32px; }
@@ -15,3 +24,9 @@
 
 .layers [aria-label="Subject"] {max-width:100%;display:flex;flex-wrap:wrap}
 .layers [aria-label="Subject"] [role=tab] {font-size:12px;padding-inline:8px}
+.layers .layer-list { grid-template-columns:minmax(0,1fr) }
+.layers .layer-list .row { min-width:0 }
+.layers .layer-list canvas { width:32px;height:32px;border-radius:6px;flex:none }
+.layers progress { width:100%;accent-color:var(--lime) }
+.layer-colours summary {cursor:pointer;font-size:14px;padding-block:6px}
+.layer-colours[open] summary {margin-bottom:8px}

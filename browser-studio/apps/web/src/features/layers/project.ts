@@ -61,7 +61,12 @@ export async function readProject(file: Blob): Promise<{ scene: Scene; original:
     const item = record(value);
     const scale = number(item.scale, 0.05, 4);
     const mask = strokes(item.mask ?? []);
-    const src = files[scale !== 1 || mask.length ? `openhiggsfield/source${i}.png` : `data/layer${i}.png`];
+    const settings = item.tone ? record(item.tone) : undefined;
+    const tone = settings ? {
+      hue:number(settings.hue,-180,180),light:number(settings.light,-100,100),
+      saturation:number(settings.saturation,-100,100),
+    } : undefined;
+    const src = files[scale !== 1 || mask.length || tone ? `openhiggsfield/source${i}.png` : `data/layer${i}.png`];
     if (!src || src.length < 33 || typeof item.visible !== 'boolean') throw invalid();
     const header = new DataView(src.buffer, src.byteOffset, 24);
     if (header.getUint32(0) !== 0x89504e47 || header.getUint32(4) !== 0x0d0a1a0a || header.getUint32(12) !== 0x49484452) throw invalid();
@@ -74,7 +79,7 @@ export async function readProject(file: Blob): Promise<{ scene: Scene; original:
       const type = record(item.type);
       l.type = { words: text(type.words), colour: colour(type.colour) };
     }
-    layers.push({ ...l, scale, mask, opacity: number(item.opacity, 0, 1), visible: item.visible });
+    layers.push({ ...l, scale, mask, tone, opacity: number(item.opacity, 0, 1), visible: item.visible });
   }
   const original = layers[number(data.base, 0, layers.length - 1)];
   const selected = layers[number(data.selected, 0, layers.length - 1)];

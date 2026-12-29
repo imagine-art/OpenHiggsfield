@@ -1,5 +1,6 @@
 import { PlainError, type Provider, type ProviderContext, type ModelSpec } from '@openhiggsfield/contracts';
 import { callJson, FinalError, fromBase64, poll, toDataUrl } from '../http.ts';
+import { mediaConflict } from '../spec.ts';
 
 export interface DeviceChoice {
   id: string; name: string; url: string; license: string; gb: number; installed: boolean;
@@ -18,6 +19,8 @@ export interface VideoChoice {
   model: string; name: string; license: string; gb: number;
   installed: boolean; ready: boolean; canInstall: boolean; reason?: string;
   variant?: 'standard' | 'compact';
+  supportsReference?: boolean;
+  referenceMode?: 'guide' | 'first-frame' | 'none';
 }
 export const wan: ModelSpec = {
   id: 'wan-t2v', provider: 'device', name: 'Wan 2.1 VACE 1.3B', maker: 'Wan', output: 'video',
@@ -32,6 +35,23 @@ export const isWan = (video?: VideoChoice): video is VideoChoice =>
   Number.isFinite(video.gb) && video.gb > 0 &&
   (video.variant === 'compact' ? video.name === wan.name + ' · Compact'
     : (!video.variant || video.variant === 'standard') && video.name === wan.name);
+
+function videoModel(video: VideoChoice): ModelSpec {
+  const model = { ...wan, name: video.name };
+  // Older standard launchers already accepted one guide. Compact needs an explicit first-frame capability.
+  if (video.variant !== 'compact' && video.supportsReference !== false &&
+      (video.referenceMode === undefined || video.referenceMode === 'guide')) return model;
+  if (video.variant === 'compact' && video.supportsReference === true && video.referenceMode === 'first-frame') {
+    return {
+      ...model, slots: { start: { ...wan.slots.references! } },
+      about: 'Short silent clips on this computer. Add one optional first frame as a PNG, JPEG or WebP up to 4 MB.'
+    };
+  }
+  return {
+    ...model, slots: {},
+    about: 'Text only on this computer. Describe the action for a short silent clip. Choose another model to use a picture.'
+  };
+}
 
 export const turbo = 'Z-Image Turbo';
 export const isTurbo = (choice?: DeviceChoice | null) =>
@@ -111,7 +131,7 @@ export function deviceModels(s: Device): ModelSpec[] {
     extras: [], slots: { references: { key: 'image', accept: 'image', max: 1, list: false, required: false } }
   }));
   if (isWan(s.video) && s.video.ready && s.video.installed && s.comfy && !s.installing) {
-    images.push({ ...wan, name: s.video.name });
+    images.push(videoModel(s.video));
   }
   return images;
 }
@@ -149,7 +169,7 @@ export const device: Provider = {
     if (handle.model !== wan.id || !handle.id) throw new FinalError('The saved job is missing its clip number.');
     return collectVideo(handle.id, c);
   },
-  async generate({ model, prompt, aspect, seed, references, duration, resolution }, c) {
+  async generate({ model, prompt, aspect, seed, references, start, end, video, audio, duration, resolution }, c) {
     const ref = references?.[0];
     if (model.id === wan.id) {
       const ratio = aspect ?? wan.aspect!.initial!;
@@ -159,9 +179,13 @@ export const device: Provider = {
         throw new PlainError('Choose a supported shape and a length of 3 to 5 seconds.');
       if (!prompt.trim() || prompt.length > 2000) throw new PlainError('Write a prompt of up to 2,000 characters.');
       if (!Number.isInteger(number) || number < 0 || number > 2147483647) throw new PlainError('Choose a whole seed from 0 to 2147483647.');
-      if (ref && (references!.length !== 1 || !/^image\/(jpeg|png|webp)$/.test(ref.blob.type) || !ref.blob.size || ref.blob.size > 4 * 2 ** 20))
+      const conflict = mediaConflict(model, { start, end, video, audio, references });
+      if (conflict) throw new PlainError(conflict);
+      const picture = start ?? ref;
+      if ((references?.length && !picture) || (picture && (!/^image\/(jpeg|png|webp)$/.test(picture.blob.type) || !picture.blob.size || picture.blob.size > 4 * 2 ** 20)))
         throw new PlainError('Choose one PNG, JPEG or WebP reference of up to 4 MB.');
-      const media = ref ? { images: [await toDataUrl(ref.blob)] } : {};
+      c.signal?.throwIfAborted();
+      const media = picture ? { images: [await toDataUrl(picture.blob)] } : {};
       c.signal?.throwIfAborted();
       c.onStatus?.('Sending your clip to this computer');
       // Keep the acceptance response so that Stop can target this specific job.

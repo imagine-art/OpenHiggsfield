@@ -2,7 +2,10 @@ import { projects } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Empty, IconButton, LinkButton, toast } from '@openhiggsfield/ui';
 import { ChevronLeft, ChevronRight, Heart, Play } from 'lucide-react';
 import { useState } from 'react';
-import { filmProject, filmRoute, type Film } from '../../kit/films.ts';
+import { filmRoute, type Film } from '../../kit/films.ts';
+import { exampleProject, STUDIO_NAME } from './credit.ts';
+import { exampleRoute } from './directory.tsx';
+import { Player } from './player.tsx';
 import { go } from '../../kit/router.ts';
 
 export function Showcase({ films, saved, toggle }: { films: Film[]; saved: string[]; toggle: (id: string) => void }) {
@@ -18,7 +21,7 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
   async function remix() {
     saving(true);
     try {
-      const project = filmProject(film);
+      const project = exampleProject(film);
       await projects.save(project);
       go('cinema/' + project.id);
     } catch (e) { toast((e as Error).message, { bad: true }); }
@@ -35,7 +38,7 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
       <div className="show-feature">
         <video key={film.id} muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
           poster={'./reel/' + film.cover + '.jpg'} src={'./reel/' + film.cover + '.mp4'}/>
-        <span>Studio selection</span>
+        <span>Watch a film and make it your own</span>
         <div className="show-description" aria-live="polite">
           <h2>{film.title}</h2><p>{film.description}</p>
           <div className="row">
@@ -52,7 +55,8 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
     </button>)}</div>
     <Dialog open={preview} title={film.title} onClose={() => watch(false)} width={820}>
       <div className="stack">
-        <video className="show-player" src={'./reel/' + film.cover + '.mp4'} controls autoPlay muted playsInline loop/>
+        <Player key={film.id} id={film.id} title={film.title} src={'./reel/' + film.cover + '.mp4'}/>
+        <a className="com-credit" href={exampleRoute(film)} onClick={() => watch(false)}>View project by {STUDIO_NAME}</a>
         <p className="dim">The preview illustrates the mood. Remix the three-shot storyboard in Cinema Studio or recreate one shot in Video.</p>
         <Button tone="lime" busy={busy} onClick={() => void remix()}>Remix in Cinema Studio</Button>
         {film.shots.map((action, i) => <div key={action} className="show-shot">

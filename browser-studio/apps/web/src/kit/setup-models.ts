@@ -20,7 +20,7 @@ export const runner = () => {
   return paired?.key ? { token: paired.key, origin: paired.url } : launcher;
 };
 export interface Match { model: ModelSpec; url?: string; device?: Device; available: boolean; memoryWarning?: boolean; manual?: boolean }
-export interface Inventory { options: Match[]; status?: Device; engine: boolean }
+export interface Inventory { options: Match[]; status?: Device; engine: boolean; issues?: string[] }
 export function workflowReady(report: Awaited<ReturnType<typeof inspectWorkflow>>) {
   return !report.unknown.length && report.files.length > 0 && report.files.every(file => file.status === 'installed');
 }
@@ -51,11 +51,17 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
   const url = launcher?.comfy || localAddress ||
     (location.origin === 'http://127.0.0.1:4747' ? location.origin + '/api/comfyui' : 'http://127.0.0.1:8188');
   const context = { ...localContext(url), signal };
-  const status = paired ? await inspectDevice(paired.token, paired.origin, signal, !goal || goal.id === 'video').catch(() => undefined) : undefined;
+  const issues = new Set<string>();
+  const unavailable = (message: string) => () => {
+    signal.throwIfAborted();
+    issues.add(message);
+    return undefined;
+  };
+  const status = paired ? await inspectDevice(paired.token, paired.origin, signal, !goal || goal.id === 'video').catch(unavailable('The desktop launcher did not answer. Reopen it to check installed models.')) : undefined;
   signal.throwIfAborted();
   // A closed desktop app cannot answer the proxy's metadata requests.
   if (launcher && status && !status.comfy) return { status, engine:false, options:[] };
-  const devices = await inspectComputer(context).catch(() => undefined);
+  const devices = await inspectComputer(context).catch(unavailable('The local image and video service did not answer. Start it and check again, or choose a browser tool.'));
   signal.throwIfAborted();
   const checkpoints = status ? runnerOptions(status).filter(option =>
     !goal || goal.id === (option.model.output === 'video' ? 'video' : 'z-image') ||
@@ -72,7 +78,7 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
     return files.get(key)!.then(result => result.clone());
   };
   const local = await Promise.all(models.map(async (model): Promise<Match> => {
-    const report = devices && await inspectWorkflow(model, context).catch(() => undefined);
+    const report = devices && await inspectWorkflow(model, context).catch(unavailable('Some models could not be checked. Try again after the local service finishes starting.'));
     const minimum = model.id === 'z-image' ? 8 : ['video', 'lip-sync'].includes(model.id) ? 16 : 0;
     const memoryWarning = !!minimum && !!devices?.length && devices.every(d => d.total !== undefined &&
       d.total < (model.id === 'z-image' && /mps|apple/i.test(d.name) ? 24 : minimum) * 2 ** 30);
@@ -80,5 +86,5 @@ export async function discover(goal: Goal | undefined, signal: AbortSignal): Pro
     return { model, url, available: !!report && workflowReady(report), memoryWarning, manual };
   }));
   signal.throwIfAborted();
-  return { status, engine: !!devices || !!status?.comfy, options: [...checkpoints, ...local] };
+  return { status, engine: !!devices || !!status?.comfy, options: [...checkpoints, ...local], issues: [...issues] };
 }

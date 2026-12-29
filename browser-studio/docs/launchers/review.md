@@ -54,7 +54,7 @@ The table shows public and local heights in CSS pixels after fonts settle. The t
 | animate | 510 / [511](image-animate-1440.jpg) | 490 / [492](image-animate-390.jpg) |
 | options | n/a / [585](image-options-1440.jpg) | n/a / [1034](image-options-390.jpg) |
 | lessons | 626 / [626](image-lessons-1440.jpg) | 774 / [776](image-lessons-390.jpg) |
-| faq | 836 / [835](image-faq-1440.jpg) | 988 / [988](image-faq-390.jpg) |
+| faq | 836 / [835](image-faq-1440.jpg) | 988 / [956](image-faq-390.jpg) |
 | more | 520 / [500](image-more-1440.jpg) | 1576 / [1568](image-more-390.jpg) |
 | Footer | [Five columns](image-footer-1440.jpg) | [Two columns](image-footer-390.jpg) |
 
@@ -71,7 +71,9 @@ The table shows public and local heights in CSS pixels after fonts settle. The t
 | cases | 854 / [854](video-cases-1440.jpg) | 704 / [706](video-cases-390.jpg) |
 | options | n/a / [585](video-options-1440.jpg) | n/a / [1054](video-options-390.jpg) |
 | lessons | 626 / [626](video-lessons-1440.jpg) | 774 / [776](video-lessons-390.jpg) |
-| faq | 900 / [907](video-faq-1440.jpg) | 1124 / [1124](video-faq-390.jpg) |
+| faq | 900 / [907](video-faq-1440.jpg) | 1124 / [1092](video-faq-390.jpg) |
 | more | 520 / [542](video-more-1440.jpg) | 1656 / [1664](video-more-390.jpg) |
 | Footer | [Five columns](video-footer-1440.jpg) | [Two columns](video-footer-390.jpg) |
+
+The heading “Common questions” fits one line on a phone. That shortens each phone section by 32 px. The [heading check](../original-headings/review.md) verifies the rendered heights and opens the instructions for editing a detail.
 

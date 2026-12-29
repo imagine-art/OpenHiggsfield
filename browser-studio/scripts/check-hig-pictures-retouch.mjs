@@ -1,0 +1,41 @@
+// Deferred production check. Local adjustments use no model or provider.
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+import {checkBrowser,root} from './check-browser.mjs';
+import {downloadButton} from './editor-output.mjs';
+
+await checkBrowser(async ({page,goto,button,capture})=>{
+  await goto('#/image-editing');
+  await button('Edit it now').click();
+  await page.getByRole('dialog').locator('input[type=file]').setInputFiles(join(root,'apps/web/public/reel/after-hours.jpg'));
+  await button('Select all').click();
+  await button('Undo selection').click();
+  assert.equal(await button('Preview edit').isDisabled(),true);
+  await button('Redo selection').click();
+  await button('Zoom in').click();
+  await page.getByLabel('Brightness',{exact:true}).press('ArrowRight');
+  await button('Preview edit').click();
+  const first=await downloadButton(page,button('Download PNG'));
+  assert.deepEqual([first.readUInt32BE(16),first.readUInt32BE(20)],[1120,630]);
+  await button('Save draft').click();
+  await page.getByText('Draft saved in this browser.',{exact:true}).waitFor();
+  await page.reload();
+  await button('Reopen draft').click();
+  await button('Download PNG').waitFor();
+  await button('Pan').waitFor();
+  assert.deepEqual(await downloadButton(page,button('Download PNG')),first);
+  await button('Undo edit').click();
+  assert.equal(await page.getByLabel('Brightness',{exact:true}).inputValue(),'121');
+  await button('Redo edit').click();
+  assert.deepEqual(await downloadButton(page,button('Download PNG')),first);
+  await capture('retouch-restored');
+  await button('Back to selection').click();
+  await button('Fit').click();
+  await button('Reset adjustments').click();
+  await button('Preview edit').click();
+  assert.notDeepEqual(await downloadButton(page,button('Download PNG')),first);
+  await button('Save revision to Library').click();
+  await page.getByRole('link',{name:'Open in Layers',exact:true}).click();
+  await button('View stack and export').waitFor();
+  await capture('retouch-to-layers');
+});

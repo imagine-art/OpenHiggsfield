@@ -37,8 +37,11 @@ export async function call(service: string, url: string, context: ProviderContex
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
+    if (url.startsWith('/api/imagineart/') && response.status === 429) {
+      throw new FinalError(reason(body, response.status));
+    }
     const unclear = Boolean(options.paid && response.status >= 500);
-    throw new PlainError(`${service}: ${reason(body, response.status)}.${response.status === 401 || response.status === 403 ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}`.replace('..', '.'), unclear);
+    throw new PlainError(`${service}: ${reason(body, response.status)}.${!url.startsWith('/api/imagineart/') && (response.status === 401 || response.status === 403) ? ' Check your key under Sources.' : ''}${unclear ? ' It may still have started the job, so check your history there before you try again.' : ''}`.replace('..', '.'), unclear);
   }
   return response;
 }

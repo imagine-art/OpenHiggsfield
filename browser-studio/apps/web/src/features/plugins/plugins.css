@@ -1,0 +1,64 @@
+.plugin-page { max-width: 1260px; padding-top: 32px; overflow-wrap: anywhere; }
+.plugin-page h2 { font: 650 21px/1.2 var(--display); letter-spacing: -.025em; }
+.plugin-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px; margin-top: 24px; }
+.plugin-cards .card strong { justify-content: space-between; margin-bottom: 3px; font-size: 16px; }
+.plugin-cards .card .art { object-position: center; transition: box-shadow .15s; }
+.plugin-cards .card:hover .art, .plugin-cards .card:focus-visible .art { box-shadow: 0 0 0 2px var(--lime); }
+.plugin-switch { padding: 3px; margin-inline: -3px; }
+.plugin-switch a { flex: none; }
+.plugin-title { margin: 32px 0 14px; align-items: center; }
+.plugin-status { margin-bottom: 20px; font-size: 12px; color: var(--dim); gap: 6px 16px; }
+.plugin-status span { display: inline-flex; align-items: center; gap: 7px; }
+.plugin-status span::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--faint); }
+.plugin-welcome, .plugin-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(365px, 1fr); }
+.plugin-welcome { border-radius: 22px; overflow: hidden; background: var(--page); }
+.plugin-welcome > img { height: 100%; width: 100%; object-fit: cover; max-height: 510px; }
+.plugin-welcome > div { align-self: center; padding: clamp(22px, 3.3vw, 52px); line-height: 1.5; }
+.plugin-welcome h2 { margin-top: 6px; font-size: clamp(26px, 2.2vw, 33px); }
+.plugin-welcome .btn-lime { margin-top: 8px; }
+.plugin-grid { gap: 14px; align-items: start; }
+.plugin-stage, .plugin-compose { min-width: 0; background: var(--page); border-radius: 18px; padding: 20px; }
+.plugin-preview { display: grid; place-items: center; position: relative; overflow: hidden; border-radius: 12px; height: clamp(290px, 41vh, 590px); background: #191a1b; }
+.plugin-preview > p { padding: 18px; }
+.plugin-preview > img, .plugin-preview video, .plugin-preview button, .plugin-preview button > img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: contain; }
+.plugin-preview[data-tiles=true] > img { image-rendering: pixelated; }
+.plugin-preview button { display: grid; place-items: center; }
+.plugin-preview button:focus-visible { outline-offset: -3px; }
+.plugin-preview button > img { object-fit: cover; opacity: .7; }
+.plugin-preview button .btn { z-index: 1; }
+.plugin-edits { flex-basis: 100%; }
+.plugin-edits summary { cursor: pointer; color: var(--dim); font-size: 13px; }
+.plugin-edits .row { margin-block: 10px; }
+.plugin-compose .seg button { padding-inline: 9px; }
+.plugin-example { color: var(--dim); font-size: 12px; line-height: 1.5; text-align: start; }
+.plugin-example:hover, .plugin-edits summary:hover { color: var(--lime); }
+.plugin-chat { max-height: 260px; overflow: auto; padding: 10px; background: var(--soft); border-radius: 10px; }
+.plugin-chat p { white-space: pre-wrap; margin-block: 4px; }
+.plugin-guide { margin-top: 38px; border-top: 1px solid var(--line-2); padding-top: 26px; }
+.plugin-guide input { accent-color: var(--lime); }
+.plugin-guide ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(245px, 100%), 1fr)); gap: 18px; margin-block: 22px; }
+.plugin-guide li { line-height: 1.6; color: var(--dim); padding-inline-end: 8px; }
+.plugin-guide li span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--raised); color: var(--text); margin-bottom: 10px; }
+.plugin-guide p { margin-top: 10px; }
+.plugin-guide strong { color: var(--text); margin-inline-end: 8px; }
+@media(max-width: 840px) {
+  .plugin-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .plugin-welcome, .plugin-grid { grid-template-columns: minmax(0,1fr); }
+  .plugin-welcome > img { max-height: 260px; }
+}
+@media(max-width: 600px) {
+  .plugin-page { padding: 14px 14px 62px; }
+  .plugin-cards { gap: 20px 12px; }
+  .plugin-cards .card strong { font-size: 14px; }
+  .plugin-title { margin-top: 18px; }
+  .plugin-welcome > img { height: 155px; }
+  .plugin-welcome > div { padding: 16px; gap: 10px; }
+  .plugin-welcome .maker { display: none; }
+  .plugin-welcome h2 { font-size: 22px; margin: 0; }
+  .plugin-stage, .plugin-compose { padding: 14px; }
+  .plugin-preview { height: clamp(190px, 60vw, 265px); }
+  .plugin-page .btn { white-space: normal; text-align: center; min-height: 38px; height: auto; }
+  .plugin-guide { margin-top: 24px; padding-top: 18px; }
+  .plugin-guide li { display: flex; gap: 10px; padding: 0; }
+  .plugin-guide li span { flex: none; }
+}

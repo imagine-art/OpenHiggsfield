@@ -51,9 +51,17 @@ async function soundtrack(data: ArrayBuffer, required: boolean) {
   }
 }
 
-export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, status: (s: string) => void, voice?: Blob, mix?: MixSettings) {
+interface VideoSize {
+  scale:2|4;
+  speed:1|0.5|0.25;
+}
+
+export async function convert(clip: Blob, mode: Mode|'120'|'resize', signal: AbortSignal, status: (s: string) => void,
+  voice?: Blob, mix?: MixSettings, resize?: VideoSize) {
   signal.throwIfAborted();
   if (mode === 'dub' && !voice) throw Error('Choose a replacement recording.');
+  const scale = resize?.scale ?? 1;
+  const speed = resize?.speed ?? 1;
   const video = document.createElement('video');
   video.muted = true;
   video.playsInline = true;
@@ -65,7 +73,12 @@ export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, statu
     video.src = url;
     await ready;
     if (!Number.isFinite(video.duration) || video.duration <= 0) throw Error('Choose a video with a known duration.');
+    const width = scale===1 ? video.videoWidth & ~1 : video.videoWidth;
+    const height = scale===1 ? video.videoHeight & ~1 : video.videoHeight;
+    if (scale>1 && (width*height*scale*scale>8847360 || Math.max(width,height)*scale>4096))
+      throw Error('Use a smaller clip or scale to keep the result within 8.8 million pixels.');
     const bytes = await clip.arrayBuffer();
+    signal.throwIfAborted();
     const source = readCadence(bytes);
     // Encoders pad the last audio packet. Do not let that padding change the
     // video cadence or accumulate a delay on every subsequent export.
@@ -80,12 +93,27 @@ export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, statu
       }
     } else sound = await original();
     signal.throwIfAborted();
-    const width = video.videoWidth & ~1;
-    const height = video.videoHeight & ~1;
+    if (sound && speed!==1) {
+      status('Slowing the soundtrack');
+      const audio = new OfflineAudioContext(sound.numberOfChannels,Math.ceil(seconds*sound.sampleRate/speed),sound.sampleRate);
+      const track = audio.createBufferSource();
+      track.buffer = sound;
+      track.playbackRate.value = speed;
+      track.connect(audio.destination);
+      track.start();
+      sound = await audio.startRendering();
+      signal.throwIfAborted();
+    }
+    // Keep interpolation at source resolution. Enlarge only the completed
+    // frames, so temporal smoothing does not allocate 16x the working memory.
     const canvas = Object.assign(document.createElement('canvas'), { width, height });
     const ctx = canvas.getContext('2d', { willReadFrequently:true });
     if (!ctx || !width || !height) throw Error('This browser could not read the video dimensions.');
-    const smooth = mode !== 'hdr' && mode !== 'dub';
+    const enlarged = scale===1 ? canvas : Object.assign(document.createElement('canvas'),{width:width*scale,height:height*scale});
+    const outputContext = enlarged.getContext('2d');
+    if (!outputContext) throw Error('The enlarged clip would be too large. Try 2× or a smaller clip.');
+    outputContext.imageSmoothingQuality='high';
+    const smooth = mode !== 'hdr' && mode !== 'dub' && mode !== 'resize';
     const sourceFps = source ? Math.max(1, source.times.length / seconds) : 30;
     const fps = smooth ? Number(mode) : sourceFps;
     const times = source?.times ?? Array.from({ length: Math.ceil(seconds * sourceFps) }, (_, i) => i / sourceFps);
@@ -105,8 +133,9 @@ export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, statu
     let index = -1;
     let previous: ImageData, next: ImageData | undefined;
     let tween: ReturnType<typeof movement> | undefined;
-    const output = ctx.createImageData(width, height);
-    async function draw(_part: number, time: number) {
+    const output = smooth ? ctx.createImageData(width, height) : undefined;
+    async function draw(_part: number, elapsed: number) {
+      const time = elapsed * speed;
       let at = Math.max(index, 0);
       while (at + 1 < times.length && times[at + 1]! <= time + 1e-6) ++at;
       if (at !== index) {
@@ -116,14 +145,15 @@ export async function convert(clip: Blob, mode: Mode, signal: AbortSignal, statu
         index = at;
       }
       const begin = times[at]!, end = times[at + 1];
-      if (smooth && end !== undefined && time > begin + 1e-6) {
+      if (output && end !== undefined && time > begin + 1e-6) {
         next ??= await frame(at + 1);
         tween ??= movement(previous.data, next.data, width, height);
         output.data.set(tween((time - begin) / (end - begin)));
         ctx!.putImageData(output, 0, 0);
       } else ctx!.putImageData(previous, 0, 0);
+      if (scale>1) outputContext!.drawImage(canvas,0,0,enlarged.width,enlarged.height);
     }
-    return await writeMovie({ canvas, seconds, fps, draw, sound, pq: mode === 'hdr', preferOpus:true, signal,
+    return await writeMovie({ canvas:enlarged, seconds:seconds/speed, fps, draw, sound, pq: mode === 'hdr', preferOpus:true, signal,
       onProgress: progress => status('Encoding · ' + Math.round(progress * 100) + '%') });
   } finally {
     video.removeAttribute('src');

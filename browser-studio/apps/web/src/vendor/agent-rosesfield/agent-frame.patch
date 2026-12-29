@@ -1,0 +1,128 @@
+diff --git a/agent-frame.tsx b/agent-frame.tsx
+index 60a2666..32f4c82 100644
+--- a/agent-frame.tsx
++++ b/agent-frame.tsx
+@@ -1,21 +1,5 @@
+-import { IconButton } from "@rosesfield/ui/components/button"
+-import {
+-  Sheet,
+-  SheetContent,
+-  SheetTitle,
+-  SheetTrigger,
+-} from "@rosesfield/ui/components/sheet"
+-import {
+-  Sidebar,
+-  SidebarContent,
+-  SidebarHeader,
+-  SidebarItem,
+-  SidebarName,
+-  SidebarProvider,
+-  useSidebar,
+-} from "@rosesfield/ui/components/sidebar"
+-import { Link } from "@tanstack/react-router"
+-import { PanelLeftIcon, SquarePenIcon, XIcon } from "lucide-react"
++import { Button, Dialog, IconButton } from "@openhiggsfield/ui"
++import { PanelLeftIcon, SquarePenIcon } from "lucide-react"
+ import { type ReactElement, type ReactNode, useState } from "react"
+-import { t } from "@/copy/t"
++import { SidebarProvider, useSidebar, useStudio } from "./host.ts"
+ import {
+@@ -23,36 +7,25 @@ import {
+   useOpenConversationId,
+-} from "@/screens/agent/conversation-list"
++} from "./conversation-list.tsx"
+ 
+ export function AgentSidebar(): ReactElement {
+-  const { mode, onNavigate, closeLabel } = useSidebar()
++  const onNavigate = useSidebar()
++  const studio = useStudio()
+   const openId = useOpenConversationId()
+   return (
+-    <Sidebar
++    <aside
+       data-slot="agent-sidebar"
+-      aria-label={t("agent.conversations")}
+-      variant={mode === "sheet" ? "flush" : "inset"}
++      aria-label="Chats"
++      className="agent-side"
+     >
+-      <SidebarHeader>
+-        <SidebarName>{t("agent.conversations")}</SidebarName>
+-        {mode === "sheet" ? (
+-          <IconButton
+-            label={closeLabel}
+-            tone="quiet"
+-            className="bg-transparent"
+-            onClick={onNavigate}
+-          >
+-            <XIcon aria-hidden="true" />
+-          </IconButton>
+-        ) : null}
+-      </SidebarHeader>
+-      <SidebarContent className="gap-s4">
+-        <SidebarItem
+-          icon={<SquarePenIcon aria-hidden="true" />}
+-          label={t("agent.start")}
+-          active={openId === null}
+-          render={<Link to="/agent" activeOptions={{ exact: true }} />}
+-        />
+-        <ConversationRows />
+-      </SidebarContent>
+-    </Sidebar>
++      <div className="row between wrap">
++        {!onNavigate && <h2>Chats</h2>}
++        <Button size="small" disabled={studio.busy} aria-current={openId === null}
++          onClick={() => { studio.open(); onNavigate?.() }}>
++          <SquarePenIcon size={15} aria-hidden="true" />New chat
++        </Button>
++      </div>
++      {studio.filters}
++      <ConversationRows />
++      {studio.jobs(onNavigate)}
++    </aside>
+   )
+@@ -63,22 +36,12 @@ export function ConversationsDrawer(): ReactElement {
+   return (
+-    <Sheet open={isOpen} onOpenChange={setOpen}>
+-      <SheetTrigger
+-        render={
+-          <IconButton label={t("agent.conversations")} tone="quiet">
+-            <PanelLeftIcon aria-hidden="true" />
+-          </IconButton>
+-        }
+-      />
+-      <SheetContent side="left" aria-label={t("agent.conversations")}>
+-        <SheetTitle className="sr-only">{t("agent.conversations")}</SheetTitle>
+-        <SidebarProvider
+-          mode="sheet"
+-          width="full"
+-          closeLabel={t("viewer.close")}
+-          onNavigate={() => setOpen(false)}
+-        >
++    <>
++      <IconButton label="Chats and jobs" onClick={() => setOpen(true)}>
++        <PanelLeftIcon aria-hidden="true" />
++      </IconButton>
++      <Dialog open={isOpen} onClose={() => setOpen(false)} title="Chats and jobs">
++        <SidebarProvider value={() => setOpen(false)}>
+           <AgentSidebar />
+         </SidebarProvider>
+-      </SheetContent>
+-    </Sheet>
++      </Dialog>
++    </>
+   )
+@@ -92,10 +55,7 @@ export function AgentFrame({
+   return (
+-    <div data-slot="agent-frame" className="flex h-full min-h-0 @regular:gap-2">
+-      <div
+-        data-slot="agent-sidebar-frame"
+-        className="hidden min-h-0 shrink-0 @regular:flex @regular:ps-4 @regular:pt-2 @regular:pb-4"
+-      >
++    <div data-slot="agent-frame">
++      <div data-slot="agent-sidebar-frame">
+         <AgentSidebar />
+       </div>
+-      <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
++      {children}
+     </div>

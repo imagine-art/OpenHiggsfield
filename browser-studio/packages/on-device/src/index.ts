@@ -7,19 +7,22 @@ import type { SpeechLine } from './speech.ts';
 import type { Progress } from './stage.ts';
 
 export { PhotoStage, measureDepth, guessDepth, FINISHES, LOCAL_EFFECTS, type Depth } from './stage.ts';
-export { cutOut, enlarge, eraseArea, enlargeLimit, firstUse, clearModels, type LocalModel } from './pictures.ts';
+export { cutOut, enlarge, enlargeFrame, eraseArea, enlargeLimit, firstUse, clearModels, type LocalModel } from './pictures.ts';
 export { writeMovie, movieSize, type Movie } from './movie.ts';
 export { speak } from './voice/client.ts';
 export { makeSprite } from './vendor/pixel/client.js';
 
 /** Transfers mono 16 kHz PCM to the shared worker. */
-export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Progress) {
-  return runJob<SpeechLine[]>('transcribe', { samples }, { transfer: [samples.buffer], onProgress });
+export function transcribe(samples: Float32Array<ArrayBuffer>, onProgress?: Progress, signal?: AbortSignal) {
+  return runJob<SpeechLine[]>('transcribe', { samples }, { transfer: [samples.buffer], onProgress, signal });
 }
 export { levelSpeech } from './voice/kokoro.ts';
 
-export { convert, type Mode } from './convert.ts';
+export { convert, mediaEvent, readCadence, type Mode } from './convert.ts';
 export { followSubject } from './follow.ts';
 export { scanCuts, selectCuts, type CutAnalysis } from './cuts.ts';
 export type { MixSettings } from './sound-mix.ts';
 export { dialogueRenderer, type DialogueLine } from './voice/dialogue.ts';
+export { enlargeClip, enlargedSize, inspectClip, processClip, type ClipInfo, type PixelSize } from './frames.ts';
+export { dubMux } from './dub-mux.ts';
+export { movieSource, audioForMix } from './movie-source.ts';

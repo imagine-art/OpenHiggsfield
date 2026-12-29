@@ -59,3 +59,13 @@ it('keeps the same object and mask when the high-resolution fill fails', async (
   expect(calls.map((c) => c[3])).toEqual(['detail', 'texture']); expect(calls[1]![1]).toBe(calls[0]![1]); expect(calls[1]![0]).toBe(calls[0]![0]);
   expect(result.fallback).toBe(true); expect(result.object).toBeDefined(); expect(cutOut).toHaveBeenCalledTimes(1);
 });
+it('does not restart a cancelled extraction with the fallback fill', async()=>{
+  const {base}=setup();
+  const controller=new AbortController();
+  vi.mocked(eraseArea).mockImplementationOnce(async()=>{
+    controller.abort();
+    throw new DOMException('Stopped','AbortError');
+  });
+  await expect(extract(base,[box],'lift','person',vi.fn(),controller.signal)).rejects.toMatchObject({name:'AbortError'});
+  expect(eraseArea).toHaveBeenCalledTimes(1);
+});

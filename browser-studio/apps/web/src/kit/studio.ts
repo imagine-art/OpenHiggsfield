@@ -4,6 +4,7 @@ import { browserSpeech, pixelArt, launcherImage, preferredImage, inspectDevice, 
 import { creations, trash, elements, flows, boards, edits, generate, isRunning, live, projects, projectTrash, resume, saveSource, sources, trouble, type Source } from '@openhiggsfield/studio-core';
 import { toast } from '@openhiggsfield/ui';
 import { launcher, localContext } from './launcher.ts';
+import { approve, approveMedia, modelKey } from './usage.ts';
 import snapshot from '../data/models.json';
 
 export interface ModelList { models: ModelSpec[]; text?: string[]; state: 'listed' | 'loading' | 'ready' | 'failed'; error?: string }
@@ -14,9 +15,7 @@ const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...n
 export const contextOf = (id: string): ProviderContext => {
   if (id === launcherImage.id) return {
     key: launcher?.token ?? '',url:launcher?.origin ?? '',
-    approveImage:(service,model,prompt)=>window.confirm(
-      'Send this text to '+service+' for one '+model+' image? The provider may charge your account. Check your plan and price before continuing.\n\n'+prompt
-    ),
+    approveImage:(service,model,prompt)=>approve(service,model,1,prompt,modelKey('launcher-image',service.toLowerCase())),
   };
   if (id === pixelArt.provider) return { key: '', url: '', makeSprite: async options => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Reload this page to make a sprite.'); });
@@ -28,14 +27,19 @@ export const contextOf = (id: string): ProviderContext => {
   } };
   const s = sources.get()[id];
   if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
-  return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? '') };
+  return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? ''),
+    approveTransfer: (model, summary) => {
+      const provider = providerById(id);
+      return !!provider && isOn(id) && sources.get()[id] === s && approve(provider.name, model, 1, summary, modelKey(id,model)) && sources.get()[id] === s;
+    },
+  };
 };
 export const isOn = (id: string) => id===launcherImage.id ? !!launcher && modelLists.get()[id]?.state==='ready' : providerById(id)?.needs === 'none' || Boolean(sources.get()[id]?.on);
 export const anySource = (all: Record<string, Source> = sources.get()) => Object.values(all).some((s) => s.on);
 
 /** Opened when something needs a source, with the reason as its first line. */
-export const sourceDialog = live<{ open: boolean; reason: string }>({ open: false, reason: '' });
-export const askForSource = (reason = '') => sourceDialog.set({ open: true, reason });
+export const sourceDialog = live<{ open: boolean; reason: string; provider?: string }>({ open: false, reason: '' });
+export const askForSource = (reason = '', provider?: string) => sourceDialog.set({ open: true, reason, provider });
 
 async function refresh(id: string): Promise<void> {
   const provider = providerById(id); if (!provider) return; const before = modelLists.get()[id]; setList(id, { models: before?.models ?? [], state: 'loading' });
@@ -81,15 +85,80 @@ export function fit(r: GenerateRequest): GenerateRequest {
   return r;
 }
 /** Starts a generation. Returns undefined when something is missing, after telling the user what. */
-export function run(request: GenerateRequest, from: string, options?: { id?: string; signal?: AbortSignal; onStatus?: (note: string) => void }): Promise<Creation> | undefined {
-  const provider = providerById(request.model.provider); if (!provider) return undefined;
-  request = fit(request); const lack = missing(request); if (lack) { toast(lack, { bad: true }); return undefined; }
-  if (!isOn(provider.id)) { askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`); return undefined; }
-  if ((provider.id === pixelArt.provider || provider.id === 'device') && request.seed === undefined)
-    request = { ...request, seed: Math.floor(Math.random() * 1e9) };
-  return generate(request, provider, { ...contextOf(provider.id), signal: options?.signal, onStatus: options?.onStatus }, from, options?.id).then((c) => { if (c.status === 'failed' && !options?.signal?.aborted) toast(c.error ?? 'That did not work.', { bad: true }); return c; });
+interface RunOptions { id?: string; signal?: AbortSignal; onStatus?: (note: string) => void; canStart?: () => boolean }
+export function run(request: GenerateRequest, from: string, options?: RunOptions): Promise<Creation> | undefined {
+  return submit(request,from,1,options)[0];
 }
-export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
+
+export function runBatch(request: GenerateRequest, from: string, count:number): Promise<Creation>[] {
+  return submit(request,from,count);
+}
+
+// The paired runner accepts one job at a time. Record every job immediately
+// so a pending seed is visible and can be stopped before its turn.
+let pairedReady = Promise.resolve();
+function pairedJob(request: GenerateRequest, provider: Provider, context: ProviderContext, from: string, id?: string) {
+  const previous = pairedReady;
+  const job = generate(request, { ...provider, async generate(input, current) {
+    const { signal } = current;
+    signal?.throwIfAborted();
+    await new Promise<void>((resolve, reject) => {
+      const stop = () => reject(signal?.reason);
+      signal?.addEventListener('abort', stop, { once:true });
+      void previous.then(() => {
+        signal?.removeEventListener('abort', stop);
+        resolve();
+      });
+    });
+    signal?.throwIfAborted();
+    const paired = sources.get().device;
+    if (!paired?.on || paired.url !== context.url || paired.key !== context.key)
+      throw new PlainError('The local connection changed. Check the model and try again.');
+    return provider.generate(input, current);
+  } }, context, from, id);
+  // A stopped middle job must never let its successor overtake a running job.
+  pairedReady = Promise.allSettled([previous, job]).then(() => undefined);
+  return job;
+}
+
+function submit(request: GenerateRequest, from: string, count:number, options?: RunOptions): Promise<Creation>[] {
+  const provider = providerById(request.model.provider);
+  const expired = () => options?.signal?.aborted || options?.canStart?.() === false;
+  if (!provider || !Number.isSafeInteger(count) || count < 1 || count > 64 || expired()) return [];
+  request = fit(request);
+  const lack = missing(request);
+  if (lack) { toast(lack, { bad: true }); return []; }
+  if (!isOn(provider.id)) {
+    askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`, provider.id);
+    return [];
+  }
+  const source = sources.get()[provider.id];
+  if (provider.id === launcherImage.id) {
+    // The launcher verifies its active service immediately before one mandatory approval.
+    if (count !== 1) return [];
+  } else if (!provider.local) {
+    request=structuredClone(request);
+    if (!approveMedia(provider.name,request,count) || source !== sources.get()[provider.id] || !isOn(provider.id) || expired()) {
+      toast('Cancelled. Nothing sent.');
+      return [];
+    }
+  }
+  const context = {...contextOf(provider.id), signal:options?.signal, onStatus:options?.onStatus};
+  // The launcher asks after checking its provider. A blocking dialog can outlast an MCP request.
+  const approveImage = context.approveImage;
+  if (approveImage && options?.canStart) context.approveImage = (...args) => !expired() && approveImage(...args) && !expired();
+  const start = provider.id === 'device' ? pairedJob : generate;
+  return Array.from({length:count},(_,i)=>{
+    const seed=request.seed !== undefined ? request.seed+i :
+      (provider.id === pixelArt.provider || provider.id === 'device') ? Math.floor(Math.random() * 1e9) : undefined;
+    return start(seed === undefined ? request : {...request,seed},provider,context,from,options?.id)
+      .then(c=>{
+        if (c.status === 'failed' && !options?.signal?.aborted) toast(c.error ?? 'That did not work.', {bad:true});
+        return c;
+      });
+  });
+}
+export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`, provider.id); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
 
 export const talkers = (): Provider[] => PROVIDERS.filter((p) => p.chat && isOn(p.id));
 export const canChat = () => talkers().length > 0;
@@ -106,7 +175,8 @@ export async function begin() {
     // Reuse settings must find the video model after a fresh visit to Library.
     const clips = creations.items.get().filter(c => c.provider === 'device' && c.kind === 'video');
     const pairing = inspectDevice(token, origin, AbortSignal.timeout(12000), clips.length > 0 || /video|canvas/.test(location.hash))
-      .then(status => applyDeviceStatus(token, status, origin)).catch(() => {});
+      .then(status => applyDeviceStatus(token, status, origin))
+      .catch(() => toast('The desktop launcher did not answer. Reopen it to check your local models.', { bad:true, href:'#/gpu', link:'Check setup' }));
     if (clips.some(c => c.handle)) await pairing;
   }
   for (const c of creations.items.get()) if ((c.status === 'waiting' || c.status === 'running') && !isRunning(c.id) && (isOn(c.provider) || !c.handle)) { const p = providerById(c.provider); if (p) void resume(c, p, contextOf(p.id)); }

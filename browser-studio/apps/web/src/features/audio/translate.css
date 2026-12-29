@@ -1,0 +1,8 @@
+.mix-form .seg button { padding-inline: 5px; white-space: normal; min-width: 0; height: auto; min-height: 38px; }
+.mix-form fieldset > .panel { min-width: 0; padding: 12px; }
+.mix-form .panel .mix-time { grid-template-columns: 1fr 1fr .9fr; }
+.mix-form .panel textarea.input { height: auto; min-height: 54px; resize: vertical; }
+.mix-form video[controls] { max-height: 225px; object-fit: contain; border-radius: 12px; background: #050506; }
+.mix-form audio { width: 100%; max-width: 100%; min-width: 0; }
+.mix-form details summary { cursor: pointer; }
+.mix-form details[open] p { margin: 8px 0; }

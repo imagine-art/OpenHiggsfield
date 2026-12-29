@@ -62,6 +62,66 @@ const adapter = providerById('device')!;
 const mp4 = 'data:video/mp4;base64,' + btoa('\x00\x00\x00\x10ftypisom');
 const sendClip = { model: video, prompt: 'A blue kite drifting over a field', duration: '4', aspect: '9:16', seed: 42 };
 const address = 'http://127.0.0.1:43567';
+const smallPack = { ...clip, name: clip.name + ' · Compact', variant: 'compact' as const, gb: 4.5 };
+const firstFrame = deviceModels({ ...status, models: [], video: {
+  ...smallPack, supportsReference: true, referenceMode: 'first-frame'
+} })[0]!;
+const frame = { blob: new Blob([Uint8Array.of(3)], { type: 'image/png' }) };
+
+it('distinguishes a standard appearance guide from a compact first frame', () => {
+  const standard = deviceModels({ ...status, models: [], video: {
+    ...clip, variant: 'standard', supportsReference: true, referenceMode: 'guide'
+  } })[0]!;
+  expect(standard.slots).toEqual(video.slots);
+  expect(standard.slots.references?.max).toBe(1);
+  expect(standard.slots.start).toBeUndefined();
+  expect(firstFrame.slots.references).toBeUndefined();
+  expect(firstFrame.slots.start).toEqual({ key: 'images', accept: 'image', list: true, required: false, max: 1 });
+  expect(firstFrame.about).toContain('first frame');
+});
+
+it('keeps text generation available but rejects pictures before upload when first-frame support is absent', async () => {
+  const send = vi.fn();
+  const context = { key: 'test', url: address, fetch: send, pause: 0 };
+  const reports = [
+    { ...smallPack, supportsReference: false, referenceMode: 'none' },
+    smallPack,
+    { ...smallPack, supportsReference: true },
+    { ...smallPack, supportsReference: false, referenceMode: 'first-frame' },
+    { ...clip, supportsReference: false, referenceMode: 'none' }
+  ] as const;
+  const models = reports.map(video => deviceModels({ ...status, models: [], video })[0]!);
+  for (const model of models) {
+    expect(model.slots).toEqual({});
+    expect(model.about).toContain('Text only');
+    await expect(adapter.generate({ ...sendClip, model, start: frame }, context)).rejects.toThrow('start image');
+    await expect(adapter.generate({ ...sendClip, model, references: [frame] }, context)).rejects.toThrow('reference images');
+  }
+  expect(send).not.toHaveBeenCalled();
+  send.mockResolvedValueOnce(Response.json({ id: 'text_clip' }))
+    .mockResolvedValueOnce(Response.json({ state: 'completed', video: mp4 }));
+  await adapter.generate({ ...sendClip, model: models[0]! }, context);
+  expect(JSON.parse(send.mock.calls[0]![1].body)).not.toHaveProperty('images');
+});
+
+it('submits a single compact first frame and rejects competing or unsupported attachments without dropping them', async () => {
+  const send = vi.fn();
+  const context = { key: 'test', url: address, fetch: send, pause: 0 };
+  const request = { ...sendClip, model: firstFrame, start: frame };
+  for (const extra of [{ references: [frame] }, { end: frame }, { video: frame }, { audio: frame }]) {
+    await expect(adapter.generate({ ...request, ...extra }, context)).rejects.toThrow();
+  }
+  expect(send).not.toHaveBeenCalled();
+  send.mockResolvedValueOnce(Response.json({ id: 'first_clip' }))
+    .mockResolvedValueOnce(Response.json({ state: 'completed', video: mp4 }));
+  await adapter.generate(request, context);
+  expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({
+    action: 'submit', model: clip.model, ratio: '9:16', seconds: 4, seed: 42,
+    prompt: sendClip.prompt, images: ['data:image/png;base64,Aw==']
+  });
+  expect(send).toHaveBeenCalledTimes(2);
+});
+
 it('sends a masked Z-Image request only to the paired launcher with its chosen strength', async () => {
   const send = vi.fn(async () => Response.json({image:'data:image/png;base64,Aw=='}));
   const context={key:'test',url:address,fetch:send};

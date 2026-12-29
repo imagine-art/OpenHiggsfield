@@ -30,12 +30,14 @@ function layers(image: Picture, map: { data: Uint8Array; w: number; h: number },
 /** A quick guess from the layout of the picture. Good enough to start with, and never fails. */
 export const guessDepth = (image: Picture) => layers(image, heuristicDepth(image), false);
 /** The real thing: a small open model that runs in this browser. The first use downloads it. */
-export async function measureDepth(image: Picture, onProgress?: Progress): Promise<Depth> {
+export async function measureDepth(image: Picture, onProgress?: Progress, signal?: AbortSignal): Promise<Depth> {
+  signal?.throwIfAborted();
   const small = toCanvas(image, 518); const side = (v: number) => Math.max(14, Math.round(v / 14) * 14);
   const canvas = document.createElement('canvas'); canvas.width = side(small.width); canvas.height = side(small.height);
   const context = canvas.getContext('2d', { willReadFrequently: true })!; context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const map = await runJob<{ data: Uint8Array; w: number; h: number }>('depth', { rgba: data, w: canvas.width, h: canvas.height }, { transfer: [data.buffer], ...(onProgress ? { onProgress } : {}) });
+  const map = await runJob<{ data: Uint8Array; w: number; h: number }>('depth', { rgba: data, w: canvas.width, h: canvas.height }, { transfer: [data.buffer], signal, ...(onProgress ? { onProgress } : {}) });
+  signal?.throwIfAborted();
   return layers(image, refine(map.data, map.w, map.h), true);
 }
 

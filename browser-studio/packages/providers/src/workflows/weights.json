@@ -245,6 +245,12 @@
   "license": "Apache-2.0",
   "page": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged"
  },
+ "wan2.1_vace_1.3B_fp16.safetensors": {
+  "folder": "diffusion_models",
+  "gb": 4.31,
+  "license": "Apache-2.0",
+  "page": "https://huggingface.co/Comfy-Org/Wan_2.1_ComfyUI_repackaged/tree/main/split_files/diffusion_models"
+ },
  "wan21_penqi_000003500.safetensors": {
   "folder": "loras",
   "gb": 0.36,

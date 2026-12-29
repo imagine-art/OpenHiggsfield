@@ -1,0 +1,4 @@
+.ad-import { gap:10px; min-width:0; overflow-wrap:anywhere; }
+.ad-import label, .ad-import input, .ad-import select { min-width:0; max-width:100%; }
+.ad-import .ad-import-review { padding:12px; background:var(--soft); gap:8px; border-radius:12px; }
+.ad-import .ad-import-review img { max-width:100%; max-height:170px; object-fit:contain; }

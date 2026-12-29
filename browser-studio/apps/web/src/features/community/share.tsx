@@ -6,19 +6,24 @@ import { useLive } from '../../kit/live.ts';
 import { inspectSharedMedia } from '../../kit/duration.ts';
 import { save } from '../../kit/media.ts';
 import { go } from '../../kit/router.ts';
+import { PrivateLinks } from './private-links.tsx';
+import { creditOf } from './credit.ts';
 import { readRemix, remixLink } from './remix.ts';
 
 const count = (n: number, noun: string) => n + ' ' + noun + (n === 1 ? '' : 's');
 
 export function Share({ incoming, editId }: { incoming: string | null; editId?: string | null }) {
-  const timelines = useLive(edits.items);
+  const allEdits = useLive(edits.items);
+  const timelines = allEdits.filter(edit => !edit.room);
+  const workspace = allEdits.find(edit => edit.id === editId && edit.room);
   const [selectedEdit, setEdit] = useState(editId ?? '');
-  const edit = timelines.find(e => e.id === selectedEdit) ?? timelines[0];
+  const edit = workspace ? undefined : timelines.find(e => e.id === selectedEdit) ?? timelines[0];
   const [pending, review] = useState<Awaited<ReturnType<typeof readEditBundle>>>();
   const [film, reviewFilm] = useState<Awaited<ReturnType<typeof readBundle>>>();
   const list = useLive(projects.items);
   const [selection, select] = useState('');
   const project = list.find(p => p.id === selection) ?? list[0];
+  const [by, setBy] = useState('');
   const [link, setLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -57,7 +62,8 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
     {incoming !== null && <div className="stack com-preview">
       {preview ? <>
         <h2>{preview.title || 'Untitled'}</h2>
-        <p className="dim">Shared storyboard · {preview.shots.length} shots · {preview.aspect}</p>
+        {creditOf(preview.extras.communityCredit) && <p>Credit supplied with this link · {creditOf(preview.extras.communityCredit)}</p>}
+        <p className="dim">Shared storyboard · {count(preview.shots.length,'shot')} · {preview.aspect}</p>
         <ol>{preview.shots.map(s => <li key={s.id}><strong>{s.title}</strong> · {s.durationSec}s <span className="dim">{s.action}</span></li>)}</ol>
         <div className="row wrap">
           <Button tone="lime" disabled={busy} onClick={() => open(incoming)}>Remix in Cinema Studio</Button>
@@ -98,6 +104,11 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
       </div>
     </section>}
     {!pending && !film && <p className="small dim">Open a Cinema storyboard (.json) or an Editing Room timeline (.ohfedit).</p>}
+    <PrivateLinks projects={list} />
+    {workspace && <div className="com-preview stack">
+      <p>Export the archive for {workspace.name || 'your project'} in Editing Room to include its tracks and source files.</p>
+      <LinkButton href={'#/editor/' + encodeURIComponent(workspace.id)}>Open Editing Room</LinkButton>
+    </div>}
     {edit && <div className="stack com-preview">
       <h3>Editing Room</h3>
       <p className="dim">Send an editable timeline with the complete source files, including any trimmed footage and muted audio. Share only media you have permission to send.</p>
@@ -114,13 +125,18 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
     </div>}
     {project ? <>
       <h3>Cinema Studio</h3>
-      <p className="dim">Anyone with a link can read and remix your shots, cast details and camera settings. Download a project file to include saved pictures and clips.</p>
+      <p className="dim">Anyone with the link can read and remix a copy of your shots, cast details and camera settings. You cannot revoke that copy. Download a project file to include saved pictures and clips.</p>
       <div className="row wrap">
         <select className="input grow" aria-label="Project to share" disabled={busy} value={project.id}
           onChange={e => { select(e.target.value); setLink(''); setError(''); }}>
-          {list.map(p => <option key={p.id} value={p.id}>{p.title || 'Untitled'} · {p.shots.length} shots</option>)}
+          {list.map(p => <option key={p.id} value={p.id}>{p.title || 'Untitled'} · {count(p.shots.length,'shot')}</option>)}
         </select>
-        <Button tone="lime" disabled={busy} onClick={() => void run(async () => setLink(remixLink(project, location.href)))}>
+      </div>
+      {creditOf(project.extras.communityCredit) && <p>Original credit · {creditOf(project.extras.communityCredit)}</p>}
+      <div className="row wrap">
+        <input aria-label="Credit on remix link" placeholder="Your name on the link (optional)" className="input grow" maxLength={64}
+          value={by} onChange={e => { setBy(e.target.value); setLink(''); }}/>
+        <Button tone="lime" disabled={busy} onClick={() => void run(async () => setLink(remixLink(project, location.href, by)))}>
           <Link2 size={15} />Create remix link
         </Button>
         <Button disabled={busy} onClick={() => void run(async () => {

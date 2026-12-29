@@ -1,151 +1,248 @@
-import type { MediaKind } from '@openhiggsfield/contracts';
-import { browserSpeech } from '@openhiggsfield/providers';
-import { addClip, asset, changeClip, clipAt, creations, edits, keep, lengthOf, moveClip, newEdit, newId, newMoment, removeItem, splitAt, type Clip, type Edit, type Moment } from '@openhiggsfield/studio-core';
-import { Button, Empty, IconButton, MenuItem, Pick, Pop, Range, toast } from '@openhiggsfield/ui';
-import { ArrowLeft, ArrowRight, ChevronDown, Download, Film, FolderOpen, Image as ImageIcon, Maximize, Music, Pause, Play, Plus, Redo2, Scissors, Share2, SkipBack, Trash2, Type, Undo2, Volume2 } from 'lucide-react';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Archive, FolderOpen, Film, ImagePlus, Music, Plus, Save, Video } from 'lucide-react';
+import { addClip, addCreation, asset, creations, edits, lengthOf, newEdit, type Edit } from '@openhiggsfield/studio-core';
+import { Button, Empty, toast } from '@openhiggsfield/ui';
 import type { PageProps } from '../../features.ts';
-import { useAsset, useLive } from '../../kit/live.ts';
-import { ratioOf } from '../../kit/local.ts';
-import { MediaButton } from '../../kit/media-pick.tsx';
-import { clock, type Media } from '../../kit/media.ts';
-import { go, to } from '../../kit/router.ts';
-import { CaptionTools, Join, Seconds } from './controls.tsx';
-import { TrackButton } from '../../kit/follow.tsx';
-import { FramingControls, shapes } from '../../kit/framing.tsx';
 import { lengthOfMedia } from '../../kit/duration.ts';
-import { playTimeline, exportTimeline } from '../../kit/edit-renderer/transport.ts';
-import { drawFrame, Pictures } from '../../kit/edit-renderer/film.ts';
-import { MomentTools, MomentTrack, Sample } from './moments.tsx';
-import './editor.css';
+import { useLive } from '../../kit/live.ts';
+import { clock, ending, kindOf, save, type Media } from '../../kit/media.ts';
+import { MediaButton } from '../../kit/media-pick.tsx';
+import { go, to } from '../../kit/router.ts';
+import type { Room, RoomSummary } from './room.ts';
+import './room.css';
 
-function Thumb({ clip }: { clip: Clip }) { const url = useAsset(clip.assetId); return url ? clip.kind === 'image' ? <img src={url} alt="" draggable={false} /> : <video src={`${url}#t=0.1`} muted preload="metadata" /> : null; }
-export default function Editor({ path, query }: PageProps) {
-  const list = useLive(edits.items); const ready = useLive(edits.ready); const loaded = useLive(creations.ready); const edit = list.find((e) => e.id === path[0]) ?? (path[0] ? undefined : list[0]); const [time, setTime] = useState(0); const [playing, setPlaying] = useState(false); const [chosen, setChosen] = useState<string>(); const [zoom, setZoom] = useState(60); const [busy, setBusy] = useState<number>(); const canvas = useRef<HTMLCanvasElement>(null); const film = useRef<Pictures>(undefined); film.current ??= new Pictures(); const stop = useRef<AbortController>(undefined);
-  const [moments, showMoments] = useState(query.get('tool') === 'moments');
-  const [effect, chooseEffect] = useState<string>();
-  const [original, compare] = useState(false);
-  const [warning, warn] = useState('');
-  film.current.warn = warn;
-  useEffect(() => {
-    showMoments(query.get('tool') === 'moments');
-    chooseEffect(undefined);
-    compare(false);
-  }, [query, edit?.id]);
-  const tools = useRef<HTMLElement>(null); const now = useRef<Edit>(undefined); now.current = edit; const past = useRef<Edit[]>([]); const future = useRef<Edit[]>([]); const last = useRef(0); const begun = useRef(false);
-  const [pending, writes] = useState(0);
-  const persist = useCallback((e: Edit) => {
-    writes(n => n + 1);
-    void edits.save(e).catch(() => toast('This edit could not be saved. Check browser storage.', { bad: true }))
-      .finally(() => writes(n => n - 1));
-  }, []);
-  const put = useCallback((f: (e: Edit) => Edit, group = false) => { const e = now.current; if (!e) return; if (!group || Date.now() - last.current > 700) past.current = [...past.current, e].slice(-60); last.current = group ? Date.now() : 0; future.current = []; const next = { ...f(e), updatedAt: Date.now() }; now.current = next; persist(next); }, [persist]);
-  const step = (from: typeof past, into: typeof past) => { last.current = 0; const e = from.current.at(-1); if (!e || !now.current) return; from.current = from.current.slice(0, -1); into.current = [...into.current, now.current]; now.current = e; persist(e); };
-  const add = useCallback(async (m: { blob: Blob; kind: MediaKind; name: string; assetId?: string }) => { try { const assetId = m.assetId ?? (await keep(m.blob, m.name)); const full = m.kind === 'image' ? 60 : await lengthOfMedia(m.blob, m.kind); put((e) => addClip(e, { assetId, kind: m.kind, name: m.name, length: m.kind === 'image' ? 3 : full, full })); } catch (e) { toast((e as Error).message, { bad: true }); } }, [put]);
-  useEffect(() => { if (!ready || !loaded || begun.current) return; begun.current = true; void (async () => { if (!now.current && !path[0]) { const e = newEdit(); now.current = e; await edits.save(e); } const c = query.get('add') ? creations.find(query.get('add')!) : undefined; if (c?.assetId && now.current) { const blob = await asset(c.assetId); if (blob) await add({ blob, kind: c.kind, name: c.prompt.slice(0, 30) || c.modelName, assetId: c.assetId }); go(`editor/${now.current!.id}`); } })(); }, [ready, loaded]);
-  const total = edit ? lengthOf(edit) : 0; const ratio = ratioOf(edit?.aspect ?? '16:9'); const W = ratio >= 1 ? 1280 : Math.round(1280 * ratio); const H = Math.round(W / ratio);
-  const jump = (at: number) => { setPlaying(false); setTime(at); };
-  useEffect(() => { if (time > total) jump(total); }, [total]);
-  useEffect(() => { setChosen(edit?.clips.find((c) => c.id === query.get('clip'))?.id); jump(0); past.current = []; future.current = []; }, [edit?.id]);
-  useEffect(() => { if (chosen && tools.current && tools.current.scrollHeight > tools.current.clientHeight) tools.current.querySelector('.edit-props')?.scrollIntoView({ block: 'nearest' }); }, [chosen]);
-  const timer = useRef(0); timer.current = time;
-  useEffect(() => {
-    const preview = canvas.current;
-    if (playing || !edit || !preview) return;
-    let active = true;
-    preview.setAttribute('aria-busy', 'true');
-    void (async () => {
-      try {
-        await film.current!.pauseAll();
-        if (active) await drawFrame(preview, edit, time, film.current!, true, original);
-      } catch {
-        if (active) toast('The preview could not be drawn. Check the source clip and retry.', { bad: true });
-      } finally {
-        if (active) preview.setAttribute('aria-busy', 'false');
-      }
-    })();
-    return () => { active = false; preview.removeAttribute('aria-busy'); };
-  }, [time, edit, playing, W, H, original]);
-  useEffect(() => {
-    if (!playing || !edit || !canvas.current) return;
-    return playTimeline({ edit, canvas: canvas.current, pictures: film.current!, from: timer.current, original,
-      tick: setTime, end: message => { setPlaying(false); if (message) toast(message, { bad: true }); } });
-  }, [playing, edit, original]);
-  useEffect(() => () => { stop.current?.abort(); film.current?.dispose(); }, []);
-  const item = edit?.clips.find((c) => c.id === chosen) ?? edit?.sounds.find((c) => c.id === chosen); const title = edit?.titles.find((t) => t.id === chosen); const split = () => { const target = item ?? (edit && clipAt(edit, time)); if (target && edit) {
-    const next = splitAt(edit, target.id, timer.current);
-    if (next.clips.length + next.sounds.length === edit.clips.length + edit.sounds.length) toast('Cut inside a clip, away from overlaps and edges.');
-    else put(() => next);
-  } }; const drop = () => { if (chosen) { put((e) => removeItem(e, chosen)); setChosen(undefined); } };
-  useEffect(() => { const key = (e: KeyboardEvent) => { if ((e.target as HTMLElement).closest('input, textarea, select, dialog')) return; if (e.key === ' ') { if ((e.target as HTMLElement).closest('button, a')) return; e.preventDefault(); setPlaying((p) => !p); } else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) split(); else if (e.key === 'Delete' || e.key === 'Backspace') drop(); else if (e.key.toLowerCase() === 'z' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); if (e.shiftKey) step(future, past); else step(past, future); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); jump(Math.min(total, Math.max(0, time + (e.key === 'ArrowLeft' ? -1 : 1) / 24))); } }; window.addEventListener('keydown', key); return () => window.removeEventListener('keydown', key); });
-  const exportFilm = async () => {
-    if (!edit || !total) return;
-    setPlaying(false);
-    const control = new AbortController();
-    stop.current = control;
-    setBusy(0);
+const Linked = lazy(() => import('./linked-edit.tsx'));
+const message = (error: unknown) => (error as Error)?.message || 'The operation failed. Check browser storage and try again.';
+const pathFor = (id: string) => 'editor/' + encodeURIComponent(id);
+const flatten = (e: Edit) => !!(e.titles.length || e.captions?.length || e.moments?.length ||
+  e.clips.some(c => c.framing || c.transition) || e.sounds.some(s => s.follow));
+function summary(project: RoomSummary, id: string, sourceId?: string): Edit {
+  const { width, height, title, clips, duration, updatedAt } = project;
+  const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;
+  const unit = gcd(width, height);
+  return { ...newEdit(title), id, updatedAt, aspect: width / unit + ':' + height / unit,
+    room: { id: project.id, clips, duration, sourceId } };
+}
+function named(blob: Blob, title: string) {
+  const suffix = ending(blob.type);
+  const name = title.replace(/[/\\:*?"<>|]/g, '-').trim() || 'Studio file';
+  return new File([blob], /\.[a-z0-9]{2,5}$/i.test(name) || suffix === 'bin' ? name : name + '.' + suffix, { type:blob.type });
+}
+
+function Projects({ list }: {list: Edit[]}) {
+  const [shape, setShape] = useState('16:9');
+  const [restore, setRestore] = useState<File | 'recover'>();
+  const [busy, setBusy] = useState(false);
+  const [problem, fail] = useState('');
+  const file = useRef<HTMLInputElement>(null);
+  async function recover(frame: HTMLIFrameElement) {
+    if (!restore) return;
     try {
-      await exportTimeline(edit, control.signal, setBusy);
-      if (!control.signal.aborted) toast('Exported and saved to your library.');
-    } catch (e) {
-      if ((e as Error).name !== 'AbortError') toast((e as Error).message, { bad: true });
-    } finally { setBusy(undefined); }
-  };
-  const drag = (e: PointerEvent, clip: { id: string; start: number }, mode: 'move' | 'left' | 'right') => { e.stopPropagation(); setChosen(clip.id); const x = e.clientX; const base = edit!.clips.concat(edit!.sounds).find((c) => c.id === clip.id); const text = edit!.titles.find((t) => t.id === clip.id); const picture = edit!.clips.some((c) => c.id === clip.id); let went = 0; const move = (m: globalThis.PointerEvent) => { const by = (m.clientX - x) / zoom; if (base) { if (mode === 'right') put((n) => changeClip(n, base.id, { length: base.length + by }), true); else if (mode === 'left') put((n) => changeClip(n, base.id, base.kind === 'image' ? { length: base.length - by } : { from: Math.max(0, base.from + by), length: base.length - Math.max(-base.from, by), ...(picture ? {} : { start: base.start + by }) }), true); else if (!picture) put((n) => changeClip(n, base.id, { start: base.start + by }), true); else { const i = edit!.clips.findIndex((c) => c.id === base.id); const center = base.start + base.length / 2 + by;
-          const want = edit!.clips.filter((c) => c !== base && c.start + c.length / 2 < center).length - i;
-          if (want !== went) { put(() => moveClip(edit!, base.id, want), true); went = want; } } } else if (text) put((n) => ({ ...n, titles: n.titles.map((t) => (t.id !== text.id ? t : mode === 'right' ? { ...t, length: Math.max(0.3, text.length + by) } : mode === 'left' ? { ...t, start: Math.max(0, text.start + by), length: Math.max(0.3, text.length - by) } : { ...t, start: Math.max(0, text.start + by) })) }), true); }; const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); };
-  const seek = (e: PointerEvent<HTMLDivElement>) => { const box = e.currentTarget.getBoundingClientRect(); const at = (x: number) => setTime(Math.min(total, Math.max(0, (x - box.left) / zoom))); setPlaying(false); at(e.clientX); const move = (m: globalThis.PointerEvent) => at(m.clientX); const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); }; window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); };
-  if (!edit) return ready && path[0] ? <Empty title="That edit is not in this browser" action={<Button onClick={() => go('editor')}>Open the newest</Button>} /> : null;
-  const selectEffect = (m?: Moment) => {
-    showMoments(true);
-    chooseEffect(m?.id);
-    setChosen(undefined);
-    compare(false);
-    if (m) jump(Math.min(total, m.start + m.length / 2));
-  };
-  const addDemo = async (source: { blob: Blob; name: string; kind: 'video' }) => {
-    const target = now.current;
-    if (!target || target.clips.length) return;
-    const [full, assetId] = await Promise.all([lengthOfMedia(source.blob, 'video'), keep(source.blob, source.name)]);
-    if (now.current !== target) return;
-    const light = { ...newMoment('light', 0, full), strength: 24, fade: 12 };
-    const movement = { ...newMoment('camera', 0, full), strength: 42, fade: 15 };
-    put(e => ({ ...addClip(e, { assetId, kind: 'video', name: source.name, length: full, full }),
-      moments: [...(e.moments ?? []), light, movement].slice(0, 64) }));
-    selectEffect(light);
-  };
-  const bring = (m: Media[]) => { void (async () => { for (const x of m) await add(x); })(); }; const width = Math.max(total + 4, 12) * zoom; const every = Math.max(Math.ceil(total / 2000), zoom > 90 ? 1 : zoom > 40 ? 2 : 5);
-  const block = (c: Clip, i: number) => {
-    const enter = c.kind === 'audio' ? 0 : edit.clips[i - 1]?.transition?.length ?? 0; const leave = c.transition?.length ?? 0;
-    const style = { left: c.start * zoom, width: Math.max(8, c.length * zoom - (leave ? 0 : 2)), '--enter': enter * zoom + 'px', '--leave': leave * zoom + 'px' } as CSSProperties;
-    return <button type="button" key={c.id} onClick={() => { setChosen(c.id); showMoments(false); compare(false); }} className={`clip clip-${c.kind}`} data-on={chosen === c.id || undefined} data-enter={enter > 0 || undefined} style={style} onPointerDown={(e) => drag(e, c, 'move')}>{c.kind !== 'audio' && <Thumb clip={c} />}<span>{c.name}</span><i className="edge" onPointerDown={(e) => drag(e, c, 'left')} /><i className="edge edge-r" onPointerDown={(e) => drag(e, c, 'right')} /></button>;
-  };
-  return <div className={'edit' + (moments ? ' edit-moments' : '')}><h1 className="only-read">Editing Room</h1>
-    <aside ref={tools} className="edit-tools">
-      <div className="edit-tabs">
-        <button type="button" aria-pressed={!moments} onClick={() => { showMoments(false); compare(false); }}>Media</button>
-        <button type="button" aria-pressed={moments} onClick={() => { showMoments(true); setChosen(undefined); }}>
-          Moments {edit.moments?.length || ''}
-        </button>
+      const room = editorOf(frame);
+      const found = restore === 'recover' ? await room.list() : [await room.restore(restore)];
+      for (const project of found) {
+        const known = list.find(e => e.room?.id === project.id);
+        const edit = summary(project, known?.id ?? newEdit().id, known?.room?.sourceId);
+        await edits.save(edit);
+        if (restore !== 'recover') go(pathFor(edit.id));
+      }
+      if (restore === 'recover') toast(found.length + ' multitrack projects found in this browser.');
+    } catch (error) { fail(message(error)); }
+    finally { setRestore(undefined); setBusy(false); }
+  }
+  return <section className="room-hub">
+    <h1>Editing Room</h1>
+    <p>Cut clips, mix sound and animate titles on a timeline, then export a movie.</p>
+    <div className="room-start">
+      <div className="stack">
+        <label>Frame shape <select aria-label="Frame shape" value={shape} onChange={e => setShape(e.target.value)}>
+          <option>16:9</option><option>9:16</option><option>1:1</option><option>4:5</option>
+        </select></label>
+        <Button tone="lime" onClick={() => go('editor/new', {shape})}><Plus size={17}/>New multitrack edit</Button>
+        <input ref={file} hidden type="file" accept=".zip" onChange={e => {
+          const source = e.target.files?.[0]; e.target.value = '';
+          if (source) { fail(''); setBusy(true); setRestore(source); }
+        }}/>
+        <Button disabled={busy} onClick={() => file.current?.click()}><Archive size={16}/>Open project archive</Button>
+        <a className="chip" href={to('editor', {tool:'moments'})}>Edit a tracked or masked section</a>
       </div>
-      {(!moments || !edit.clips.length) && <MediaButton accept="video" many label="Add clips" className="tool tool-main" onPick={bring}><Film size={20} />{moments ? 'Upload video to edit' : 'Add clips'}</MediaButton>}
-      {moments ? <MomentTools edit={edit} put={put} selected={effect} select={selectEffect} time={time} /> : <>
-      <div className="tool-grid"><MediaButton accept="image" many label="Add pictures" className="tool" onPick={bring}><ImageIcon size={18} />Picture</MediaButton><MediaButton accept="audio" label="Add sound" className="tool" onPick={bring}><Music size={18} />Sound</MediaButton><button type="button" className="tool" onClick={() => { const id = newId('title'); put((e) => ({ ...e, titles: [...e.titles, { id, text: 'Your title', start: time, length: 3 }] })); setChosen(id); }}><Type size={18} />Title</button><a className="tool" href="#/motion"><Maximize size={18} />Move</a><a className="tool" href="#/video"><Film size={18} />New clip</a><a className="tool" href={to('audio', { edit: edit.id, model: browserSpeech.id })}><Volume2 size={18} />New voice</a></div>
-      {!edit.captions?.some((c) => c.id === chosen) && <div className="edit-props">{title ? <div className="stack"><span className="label">Title</span><textarea aria-label="Title" className="input" value={title.text} onChange={(e) => put((n) => ({ ...n, titles: n.titles.map((t) => (t.id === title.id ? { ...t, text: e.target.value } : t)) }), true)} /><div className="row" key={title.id}>{(['start', 'length'] as const).map((key) => <Seconds key={key} label={key === 'start' ? 'Start (s)' : 'Length (s)'} value={title[key]} onChange={(v) => put((e) => ({ ...e, titles: e.titles.map((t) => t.id === chosen ? { ...t, [key]: Math.max(key === 'start' ? 0 : 0.3, v) } : t) }))} />)}</div></div> : item ? <div className="stack"><strong className="cut">{item.name}</strong>
-        {item.kind !== 'audio' && <FramingControls value={item.framing} change={(framing, group) => put((e) => changeClip(e, item.id, { framing }), group)} />}{item.kind === 'video' && <TrackButton key={item.id} assetId={item.assetId} framing={item.framing} change={framing => put(e => changeClip(e, item.id, { framing }))} />}{item.follow && <p className="small dim">{item.follow.shotId ? 'Follows its picture' : 'Follows the picture track'}. Editing this sound’s timing unlinks it.</p>}{item.kind === 'audio' && <Seconds key={item.id} label="Start (s)" value={item.start} onChange={(start) => put((e) => changeClip(e, item.id, { start }))} />}<Range label="Length" value={item.length} min={0.2} max={item.kind === 'image' ? 20 : Math.max(0.3, item.full - item.from)} step={0.1} show={`${item.length.toFixed(1)} s`} onChange={(length) => put((e) => changeClip(e, item.id, { length }), true)} />{item.kind !== 'image' && <><Range label="Starts inside the file at" value={item.from} min={0} max={Math.max(0.1, item.full - 0.2)} step={0.1} show={`${item.from.toFixed(1)} s`} onChange={(from) => put((e) => changeClip(e, item.id, { from }), true)} /><Range label="Volume" value={item.volume} min={0} max={1} step={0.05} show={`${Math.round(item.volume * 100)}%`} onChange={(volume) => put((e) => changeClip(e, item.id, { volume }), true)} /></>}{item.kind !== 'audio' && <div className="row"><Button size="small" onClick={() => put((e) => moveClip(e, item.id, -1))}><ArrowLeft size={13} />Earlier</Button><Button size="small" onClick={() => put((e) => moveClip(e, item.id, 1))}>Later<ArrowRight size={13} /></Button></div>}</div> : <p className="faint small">Pick something on the timeline to change it. Space plays, S cuts, Delete removes.</p>}</div>}
-      <CaptionTools key={edit.id} edit={edit} time={time} chosen={chosen} put={put} select={(c) => { setChosen(c.id); jump(c.start); }} drop={drop} /></>}
-    </aside>
-    <section className="edit-view"><header className="row"><Pop label="Edits" className="btn btn-plain" width={250} face={<><FolderOpen size={15} /><ChevronDown size={13} /></>}>{(close) => <>{list.map((e) => <MenuItem key={e.id} onClick={() => { close(); setChosen(undefined); setTime(0); past.current = []; go(`editor/${e.id}`); }} end={clock(lengthOf(e))}>{e.name}</MenuItem>)}<MenuItem icon={<Plus size={14} />} onClick={() => { close(); const e = newEdit(); void edits.save(e).then(() => go(`editor/${e.id}`)); }}>New edit</MenuItem><MenuItem href={to('community/projects', { edit: edit.id })} icon={<FolderOpen size={14} />}>Share or import timeline</MenuItem></>}</Pop><input className="board-title" aria-label="Name" value={edit.name} onChange={(e) => put((n) => ({ ...n, name: e.target.value }), true)} /><span className="grow" /><a className="icon-btn" aria-label="Share editable timeline" title="Share editable timeline" href={to('community/projects', { edit: edit.id })}><Share2 size={15}/></a><Pick label="Shape" value={edit.aspect} values={shapes} onChange={(aspect) => put((e) => ({ ...e, aspect }))} />{busy === undefined ? <Button tone="lime" size="small" disabled={!total || !!(edit.moments?.length && warning)} onClick={() => void exportFilm()}><Download size={14} />Export</Button> : <Button size="small" onClick={() => stop.current?.abort()}>{Math.round(busy * 100)}% · Stop</Button>}</header><div className="edit-screen">{pending > 0 && <span role="status" className="moment-pending">Saving…</span>}<canvas ref={canvas} width={W} height={H} aria-label="Preview" />{!edit.clips.length && (moments ? <Sample add={addDemo} /> : <Empty icon={<Film size={30} />} title="Start with a clip or a picture">Everything stays on this computer, also when you export.</Empty>)}
-      {!!edit.moments?.length && <div className="moment-compare">
-        <button type="button" aria-pressed={original} onClick={() => compare(true)}>Original</button>
-        <button type="button" aria-pressed={!original} onClick={() => compare(false)}>Edited</button>
-      </div>}
-      {!!edit.moments?.length && warning && <p role="alert" className="moment-warning">{warning}</p>}</div></section>
-    <section className="edit-line" aria-label="Timeline"><div className="edit-bar"><IconButton label="Undo" disabled={!past.current.length} onClick={() => step(past, future)}><Undo2 size={16} /></IconButton><IconButton label="Redo" disabled={!future.current.length} onClick={() => step(future, past)}><Redo2 size={16} /></IconButton><IconButton label="Cut here (S)" onClick={split}><Scissors size={16} /></IconButton><IconButton label="Delete" disabled={!chosen} onClick={drop}><Trash2 size={16} /></IconButton><span className="grow" /><IconButton label="To the start" onClick={() => jump(0)}><SkipBack size={16} /></IconButton><button type="button" className="play" aria-label={playing ? 'Pause' : 'Play'} disabled={!total} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={17} /> : <Play size={17} />}</button><span className="small">{clock(time)} / {clock(total)}</span><span className="grow" /><div style={{ width: 130 }}><input type="range" aria-label="Zoom" min={14} max={180} value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></div></div>
-      <div className="tracks"><div style={{ width }} className="tracks-in"><div className="ruler" tabIndex={0} role="slider" aria-label="Playhead" aria-valuemin={0} aria-valuenow={time} aria-valuemax={total} onKeyDown={(e) => { if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); jump(e.key === 'Home' ? 0 : total); } }} onPointerDown={seek}>{Array.from({ length: Math.ceil(width / zoom / every) }, (_, i) => <span key={i} style={{ left: i * every * zoom }}>{clock(i * every)}</span>)}</div><MomentTrack edit={edit} zoom={zoom} selected={moments ? effect : undefined} select={selectEffect} put={put} /><div className="track track-title">{edit.titles.map((t) => <button type="button" key={t.id} onClick={() => setChosen(t.id)} className="clip clip-title" data-on={chosen === t.id || undefined} style={{ left: t.start * zoom, width: t.length * zoom - 2 }} onPointerDown={(e) => drag(e, t, 'move')}><span>{t.text}</span><i className="edge" onPointerDown={(e) => drag(e, t, 'left')} /><i className="edge edge-r" onPointerDown={(e) => drag(e, t, 'right')} /></button>)}</div>
-        <div className="track track-caption" role="group" aria-label="Caption track">{edit.captions?.map((c) => <button type="button" className="clip clip-caption" key={c.id} data-on={chosen === c.id || undefined} style={{ left: c.start * zoom, width: Math.max(8, c.length * zoom - 2) }} onClick={() => { setChosen(c.id); jump(c.start); }}><span>{c.text || 'Empty caption'}</span></button>)}</div>
-        <div className="track track-picture" role="group" aria-label="Picture track">{edit.clips.map(block)}{edit.clips.slice(1).map((c, i) => <Join key={c.id} edit={edit} i={i} zoom={zoom} put={put} seek={jump} />)}</div><div className="track track-sound" aria-label="Shot audio">{edit.sounds.map((sound,i) =>
-          sound.follow && !sound.follow.shotId ? null : block(sound,i))}</div>
-        {edit.sounds.some(c => c.follow && !c.follow.shotId) && <div className="track track-score" role="group" aria-label="Soundtrack">
-          {edit.sounds.map((sound,i) => sound.follow && !sound.follow.shotId ? block(sound,i) : null)}</div>}<i className="playhead" style={{ left: time * zoom }} /></div></div></section></div>;
+      <a className="room-example" href={to('editor/new', {example:'car'})}>
+        <img src="./reel/after-hours.jpg" alt="Car on a night drive" />
+        <span>Try a sample clip</span>
+      </a>
+    </div>
+    <div className="row"><h2 className="grow">Your edits</h2>
+      <button className="chip" disabled={busy} onClick={() => { fail(''); setBusy(true); setRestore('recover'); }}>Find local projects</button>
+    </div>
+    {restore && <iframe hidden title="Read project files" src="./editing-room.html" onLoad={e => void recover(e.currentTarget)}/>}
+    {busy && <p role="status">Reading project files…</p>}
+    {problem && <p role="alert">{problem}</p>}
+    {!list.length && <p>Projects stay in this browser. Download a project archive to keep a copy with its media.</p>}
+    {list.map(edit => <article className="room-item" key={edit.id}>
+      <a className="grow" href={to(pathFor(edit.id))}><Film size={18}/><div><strong>{edit.name || 'Untitled edit'}</strong>
+        <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}</small></div></a>
+      {!edit.room && <a className="chip" href={to('editor/new', {copy: edit.id})}>{flatten(edit) ? 'Copy as one clip' : 'Copy tracks'}</a>}
+    </article>)}
+  </section>;
+}
+
+function editorOf(frame: HTMLIFrameElement) {
+  const editor = (frame.contentWindow as (Window & {editingRoom?: Room}) | null)?.editingRoom;
+  if (!editor) throw Error('The Editing Room did not load. Reload the studio in a recent browser.');
+  return editor;
+}
+
+function Session({ project, source, query }: {project?: Edit; source?: Edit; query: URLSearchParams}) {
+  const [draft] = useState(() => project ?? newEdit(source ? source.name + ' · Copy' : query.has('example') ? 'Night drive · Example' : undefined));
+  const [title, setTitle] = useState(draft.name);
+  const [status, setStatus] = useState('Opening the editor…');
+  const [error, fail] = useState('');
+  const [ready, setReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [control] = useState(() => new AbortController());
+  const room = useRef<Room>(undefined);
+  const sourceId = source?.id ?? draft.room?.sourceId;
+  const opening = useRef(false);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => { here.current = false; queueMicrotask(() => { if (!here.current) control.abort(); }); };
+  }, [control]);
+
+  async function open(frame: HTMLIFrameElement) {
+    if (opening.current) return;
+    opening.current = true;
+    try {
+      const editor = room.current = editorOf(frame);
+      const files = new Map<string, Blob>();
+      let initial = { ...draft };
+      const shape = query.get('shape');
+      if (!project && shape && ['16:9','9:16','1:1','4:5'].includes(shape)) initial.aspect = shape;
+      async function clip(blob: Blob, name: string, duration?: number) {
+        const kind = kindOf(blob);
+        if (!kind) throw Error('Choose a picture, audio file or video.');
+        const length = duration ?? (kind === 'image' ? 3 : await lengthOfMedia(blob, kind));
+        const assetId = crypto.randomUUID();
+        files.set(assetId, blob);
+        initial = addClip(initial, {kind, assetId, name, length, full:length});
+      }
+      if (source) {
+        initial.aspect = source.aspect;
+        if (flatten(source)) {
+          const { exportTimeline } = await import('../../kit/edit-renderer/transport.ts');
+          let master: Blob | undefined;
+          await exportTimeline(source, control.signal, value => setStatus('Rendering copy · ' + Math.round(value * 100) + '%'),
+            undefined, blob => { master = blob; });
+          control.signal.throwIfAborted();
+          if (!master) throw Error('Could not render the linked timeline. Check its original files and try again.');
+          await clip(master, source.name, lengthOf(source));
+        } else initial = { ...initial, clips: source.clips, sounds: source.sounds };
+      }
+      if (query.get('example') === 'car') {
+        const response = await fetch('./reel/after-hours.mp4', {signal:control.signal});
+        if (!response.ok) throw Error('Could not open the example. Try a file from your Library.');
+        await clip(await response.blob(), 'Night drive.mp4');
+      }
+      const add = query.get('add');
+      let imported: File | undefined;
+      if (add) {
+        await creations.load();
+        const item = creations.find(add);
+        const blob = await asset(item?.assetId);
+        if (!item || !blob) throw Error('This file is missing. Go to Library and choose another.');
+        imported = named(blob, item.title || item.prompt.slice(0,48) || item.modelName);
+        if (!project) await clip(imported, imported.name);
+      }
+      control.signal.throwIfAborted();
+      await editor.open(initial, {
+        async file(id, name) {
+          const blob = files.get(id) ?? await asset(id);
+          return blob ? named(blob, name) : undefined;
+        },
+        async saved(info) {
+          await edits.save(summary(info, draft.id, sourceId));
+          setTitle(info.title);
+        },
+        async rendered(blob) {
+          const kind = kindOf(blob);
+          if (!kind) throw Error('Download this format from the editor’s export panel.');
+          const edit = edits.find(draft.id);
+          await addCreation(blob, { kind, prompt: edit?.name || draft.name, from:'editor', modelName:'Editing Room',
+            editId:draft.id, aspect:edit?.aspect, duration:String(edit?.room?.duration ?? 0) });
+          toast('Export saved to Library.');
+        },
+        close() { go('editor'); }, status:setStatus, error:fail,
+      });
+      files.clear();
+      if (!here.current) return;
+      setReady(true);
+      setStatus('');
+      history.replaceState(history.state, '', to(pathFor(draft.id)));
+      if (project && imported) {
+        await editor.add(imported);
+        toast('Added to project media. Drag the file onto a track.');
+      }
+    } catch (e) { if (!control.signal.aborted) { fail(message(e)); setStatus(''); } }
+  }
+  async function run(action: (editor: Room) => Promise<void>) {
+    if (!room.current || busy) return;
+    setBusy(true); fail('');
+    try { await action(room.current); }
+    catch (e) { fail(message(e)); }
+    finally { setBusy(false); setStatus(''); }
+  }
+  function add(media: Media[]) {
+    for (const m of media) URL.revokeObjectURL(m.url);
+    void run(async editor => {
+      for (const m of media) { setStatus('Adding ' + m.name); await editor.add(named(m.blob, m.name)); }
+      toast('Added to project media. Drag files onto the timeline.');
+    });
+  }
+  return <section className="room-session">
+    <div className="room-controls">
+      <Button size="small" disabled={busy} onClick={() => {
+        if (!ready) { control.abort(); go('editor'); }
+        else void run(async editor => { await editor.save(); go('editor'); });
+      }}><FolderOpen size={15}/>{ready ? 'Save & close' : 'Back to edits'}</Button>
+      {ready && <>
+        <form onSubmit={e => { e.preventDefault(); if (title.trim()) void run(editor => editor.rename(title.trim())); }}>
+          <input aria-label="Project name" required value={title} onChange={e => setTitle(e.target.value)} onBlur={() => {
+            const saved = edits.find(draft.id)?.name || draft.name;
+            if (!title.trim()) setTitle(saved);
+            else if (title.trim() !== saved) void run(editor => editor.rename(title.trim()));
+          }}/>
+        </form>
+        <fieldset disabled={busy}>
+          <MediaButton accept="image" label="Add pictures from Library" many onPick={add}><ImagePlus size={16}/>Picture</MediaButton>
+          <MediaButton accept="video" label="Add clips from Library" many onPick={add}><Video size={16}/>Video</MediaButton>
+          <MediaButton accept="audio" label="Add sound from Library" many onPick={add}><Music size={16}/>Sound</MediaButton>
+          <button className="chip" onClick={() => void run(async editor => { await editor.save(); toast('Project saved.'); })}><Save size={15}/>Save</button>
+          <button className="chip" title="Include the original media and editable timeline" onClick={() => void run(async editor => {
+            save(await editor.archive(), title.replace(/[^\p{L}\p{N} -]/gu,'_') + '.studio.zip');
+          })}><Archive size={15}/>Download project</button>
+        </fieldset>
+        {sourceId && <a className="chip" href={to(pathFor(sourceId))}>Original timeline</a>}
+      </>}
+      {status && <span role="status">{status}</span>}
+      {error && <span role="alert">{error}</span>}
+    </div>
+    <div className="room-window"><iframe src="./editing-room.html" title="Multitrack editor" allow="fullscreen" onLoad={e => void open(e.currentTarget)}/></div>
+  </section>;
+}
+
+export default function EditingRoom(props: PageProps) {
+  const list = useLive(edits.items);
+  const ready = useLive(edits.ready);
+  const {path, query} = props;
+  const id = path[0];
+  const project = list.find(e => e.id === id);
+  const copy = query.get('copy');
+  const source = list.find(e => e.id === copy && !e.room);
+  if (!ready) return <p role="status">Finding your projects…</p>;
+  if ((id && id !== 'new' && !project) || (copy && !source))
+    return <Empty title="This project is missing on this device" action={<a href="#/editor">See all edits</a>}/>;
+  if ((project && !project.room) || (!id && query.get('tool') === 'moments'))
+    return <Suspense fallback="Opening linked timeline…"><Linked {...props}/></Suspense>;
+  if (!id && !query.has('add')) return <Projects list={list}/>;
+  return <Session key={id + '?' + query.toString()} project={project} source={source} query={query}/>;
 }

@@ -1,0 +1,300 @@
+--- a/src/editor/viewport/camera/camera-depth.ts
++++ b/src/editor/viewport/camera/camera-depth.ts
+@@ -1,4 +1,5 @@
+ import { RenderPassPrepass } from 'playcanvas';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app) => {
+     const scene = app.scene;
+@@ -10,4 +11,5 @@
+     let prePass = null;
+     let logged = false;
++    editor.once('scene:unload', () => prePass?.destroy());
+     const pixels = new Float32Array(1);
+ 
+@@ -72,2 +74,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-fly.ts
++++ b/src/editor/viewport/camera/camera-fly.ts
+@@ -2,4 +2,5 @@
+ import type { Application } from 'playcanvas';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app: Application) => {
+     // Variables
+@@ -73,5 +74,5 @@
+ 
+     // Event handlers
+-    window.addEventListener(
++    editor.call('viewport:canvas').dom.addEventListener(
+         'keydown',
+         (evt: KeyboardEvent) => {
+@@ -85,4 +86,5 @@
+             }
+ 
++            evt.preventDefault();
+             setKeyState(evt.code, true);
+             updateDirection();
+@@ -99,8 +101,8 @@
+             editor.call('viewport:render');
+         },
+-        false
++        { signal: editor.signal }
+     );
+ 
+-    window.addEventListener(
++    editor.call('viewport:canvas').dom.addEventListener(
+         'keyup',
+         (evt: KeyboardEvent) => {
+@@ -116,9 +118,9 @@
+             }
+         },
+-        false
++        { signal: editor.signal }
+     );
+ 
+-    window.addEventListener('blur', endFly);
+-    document.addEventListener('visibilitychange', endFly);
++    editor.call('viewport:canvas').dom.addEventListener('blur', endFly, { signal: editor.signal });
++    document.addEventListener('visibilitychange', endFly, { signal: editor.signal });
+ 
+     editor.on('viewport:update', (dt: number) => {
+@@ -174,2 +176,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-focus.ts
++++ b/src/editor/viewport/camera/camera-focus.ts
+@@ -2,4 +2,5 @@
+ import type { Application } from 'playcanvas';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app: Application) => {
+     // Focusing on a point and a distance
+@@ -90,2 +91,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-look-around.ts
++++ b/src/editor/viewport/camera/camera-look-around.ts
+@@ -1,4 +1,5 @@
+ import { PROJECTION_PERSPECTIVE, Vec2 } from 'playcanvas';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app) => {
+     // Looking around with right mouse button
+@@ -67,2 +68,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-orbit.ts
++++ b/src/editor/viewport/camera/camera-orbit.ts
+@@ -4,4 +4,5 @@
+ import type { ViewportTap } from '../viewport-tap';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app: Application) => {
+     // Orbit camera with virtual point of focus
+@@ -140,2 +141,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-pan.ts
++++ b/src/editor/viewport/camera/camera-pan.ts
+@@ -4,4 +4,5 @@
+ import type { ViewportTap } from '../viewport-tap';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app: Application) => {
+     // Panning with left mouse button while shift key is down
+@@ -154,2 +155,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/camera/camera-zoom.ts
++++ b/src/editor/viewport/camera/camera-zoom.ts
+@@ -4,4 +4,5 @@
+ import type { ViewportTap } from '../viewport-tap';
+ 
++export default function register(editor) {
+ editor.once('viewport:load', (app: Application) => {
+     // Moving towards mouse point in world using mouse wheel
+@@ -160,4 +161,5 @@
+         }
+ 
++        evt.preventDefault();
+         altKey = evt.altKey;
+ 
+@@ -195,4 +197,5 @@
+     });
+ 
+-    window.addEventListener('wheel', onMouseWheel, { passive: false });
++    editor.call('viewport:canvas').dom.addEventListener('wheel', onMouseWheel, { passive: false, signal: editor.signal });
+ });
++}
+--- a/src/editor/viewport/gizmo/gizmo-engine.ts
++++ b/src/editor/viewport/gizmo/gizmo-engine.ts
+@@ -2,4 +2,5 @@
+ import type { MeshInstance } from 'playcanvas';
+ 
++export default function mountGizmos(editor) {
+ // gizmos under the pointer and gizmos holding a press, across every engine gizmo
+ const hovering = new Set<Gizmo>();
+@@ -24,5 +25,5 @@
+  * @param gizmo - The gizmo.
+  */
+-export const releaseEngineGizmo = (gizmo: Gizmo) => {
++const releaseEngineGizmo = (gizmo: Gizmo) => {
+     hoverMeshes.set(gizmo, null);
+     track(hovering, gizmo, false, 'gizmo:hover');
+@@ -39,5 +40,5 @@
+  * @returns The gizmo.
+  */
+-export const initEngineGizmo = <T extends Gizmo>(gizmo: T, pointer = true) => {
++const initEngineGizmo = <T extends Gizmo>(gizmo: T, pointer = true) => {
+     // keep pointer defaults so viewport tap handling still runs
+     gizmo.preventDefault = false;
+@@ -85,2 +86,5 @@
+     return gizmo;
+ };
++
++return { initEngineGizmo, releaseEngineGizmo };
++}
+--- a/src/editor/viewport/gizmo/gizmo-transform.ts
++++ b/src/editor/viewport/gizmo/gizmo-transform.ts
+@@ -2,8 +2,8 @@
+ import type { Entity, Layer } from 'playcanvas';
+ 
+-import { Defer } from '@/common/defer';
++import { Defer } from '../../../common/defer';
+ import type { EntityObserver } from '@/editor-api';
+ 
+-import { initEngineGizmo, releaseEngineGizmo } from './gizmo-engine';
++import mountGizmos from './gizmo-engine';
+ 
+ type GizmoNodeTransform = {
+@@ -57,4 +57,7 @@
+     };
+ };
++
++export default function register(editor) {
++const { initEngineGizmo, releaseEngineGizmo } = mountGizmos(editor);
+ 
+ const GIZMO_AXES = ['x', 'y', 'z', 'xy', 'xz', 'yz', 'xyz', 'f'] as GizmoAxis[];
+@@ -340,7 +343,7 @@
+ });
+ editor.on('scene:unload', () => {
+-    translate.detach();
+-    rotate.detach();
+-    scale.detach();
++    translate.destroy();
++    rotate.destroy();
++    scale.destroy();
+ });
+ 
+@@ -469,4 +472,5 @@
+     // ensure gizmos loaded
+     await loaded.promise;
++    if (editor.signal.aborted) return;
+ 
+     const settings = editor.call('settings:user');
+@@ -543,2 +547,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/gizmo/gizmo-view-cube.ts
++++ b/src/editor/viewport/gizmo/gizmo-view-cube.ts
+@@ -7,4 +7,5 @@
+ const FIXED_DT = 1 / 60;
+ 
++export default function register(editor) {
+ editor.once('viewport:load', () => {
+     const vc = new ViewCube(new Vec4(0, 1, 1, 0));
+@@ -13,4 +14,5 @@
+     const viewport = editor.call('layout.viewport');
+     viewport.dom.appendChild(vc.dom);
++    editor.once('scene:unload', () => vc.destroy());
+     vc.dom.style.margin = '16px';
+ 
+@@ -195,2 +197,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/viewport-pick.ts
++++ b/src/editor/viewport/viewport-pick.ts
+@@ -2,9 +2,10 @@
+ import { Entity, Picker, Vec2 } from 'playcanvas';
+ 
+-import { frameLimiter } from '@/common/utils';
+-import { FORCE_PICK_TAG } from '@/core/constants';
++import { frameLimiter } from '../../common/utils';
++import { FORCE_PICK_TAG } from '../../core/constants';
+ 
+ import type { ViewportTap } from './viewport-tap';
+ 
++export default function register(editor) {
+ editor.once('load', () => {
+     const app = editor.call('viewport:app');
+@@ -99,5 +100,5 @@
+     // renders to its own buffer, so this is decoupled from the main viewport render —
+     // hovering no longer forces a full (splat) re-render
+-    const requestPick = frameLimiter(runPick);
++    const requestPick = frameLimiter(() => { if (!editor.signal.aborted) runPick(); });
+     editor.on('viewport:mouse:move', () => requestPick());
+     editor.on('viewport:hover', () => requestPick());
+@@ -269,4 +270,5 @@
+ 
+     editor.on('scene:unload', () => {
++        picker.destroy();
+         // this is needed to clear the picker layer composition
+         // from any mesh instances that are no longer there...
+@@ -276,2 +278,3 @@
+     });
+ });
++}
+--- a/src/editor/viewport/viewport-tap.ts
++++ b/src/editor/viewport/viewport-tap.ts
+@@ -12,4 +12,5 @@
+ };
+ 
++export default function register(editor) {
+ editor.once('load', () => {
+     const canvas = editor.call('viewport:canvas') as Canvas | null;
+@@ -172,4 +173,6 @@
+                 return;
+             }
++            canvas.dom.focus({ preventScroll: true });
++            editor.emit('hotkey:shift', evt.shiftKey);
+             const rect = canvas.dom.getBoundingClientRect();
+ 
+@@ -191,5 +194,5 @@
+             evt.preventDefault();
+         },
+-        false
++        { signal: editor.signal }
+     );
+ 
+@@ -199,5 +202,5 @@
+             editor.emit('viewport:hover', true);
+         },
+-        false
++        { signal: editor.signal }
+     );
+ 
+@@ -213,9 +216,10 @@
+             editor.emit('viewport:hover', false);
+         },
+-        false
++        { signal: editor.signal }
+     );
+ 
+-    window.addEventListener('mousemove', evtMouseMove, false);
+-    window.addEventListener('dragover', evtMouseMove, false);
+-    window.addEventListener('mouseup', evtMouseUp, false);
++    window.addEventListener('mousemove', evtMouseMove, { signal: editor.signal });
++    window.addEventListener('dragover', evtMouseMove, { signal: editor.signal });
++    window.addEventListener('mouseup', evtMouseUp, { signal: editor.signal });
+ });
++}

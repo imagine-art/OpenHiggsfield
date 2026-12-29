@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "0.18.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/space-grotesk": "^6.0.1",
     "@openhiggsfield/catalog": "*",
@@ -19,8 +20,12 @@
     "@openhiggsfield/scenes": "*",
     "@openhiggsfield/studio-core": "*",
     "@openhiggsfield/ui": "*",
+    "@studio/playcanvas-editor": "file:../../vendor/playcanvas-editor",
+    "@vastai/tripo-sdk": "0.7.0",
+    "ag-psd": "34.4.1",
+    "@theatre/core": "0.7.2",
+    "@xyflow/react": "12.12.1",
     "audiobuffer-to-wav": "1.0.0",
-    "bezier-easing": "3.2.0",
     "embla-carousel-react": "8.6.0",
     "fflate": "0.8.4",
     "fountain-js": "1.2.4",
@@ -28,9 +33,15 @@
     "idb-keyval": "6.3.0",
     "konva": "10.14.0",
     "lucide-react": "^1.96.0",
+    "nbtify": "2.2.0",
+    "parse5": "8.1.1",
     "pdf-lib": "1.17.1",
+    "playcanvas": "2.24.4",
+    "pocketbase": "0.29.0",
     "react": "^19.3.1",
+    "react-compare-slider": "4.0.0",
     "react-dom": "^19.3.1",
+    "three": "0.188.0",
     "y-websocket": "3.0.0",
     "yjs": "13.6.33"
   }

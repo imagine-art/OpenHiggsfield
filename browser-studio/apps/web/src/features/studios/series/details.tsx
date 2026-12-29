@@ -1,22 +1,13 @@
+import { useAsset, LocationPreview, PropPreview, SceneMedia } from './media.tsx';
 import { MOODS, WORLDS, type WorldId } from '@openhiggsfield/scenes';
 import { Button, Field, Range, Segments, toast } from '@openhiggsfield/ui';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { MediaButton } from '../../../kit/media-pick.tsx';
 import { fileName, save } from '../../../kit/media.ts';
 import { Art } from '../../../kit/scene.tsx';
 import { STAGE_MOVES } from '@openhiggsfield/studio-core';
 import { member, selected, type Member, type Part, type Series } from './script.ts';
 
-function useAsset(blob?:Blob) {
-  const [url, change] = useState('');
-  useEffect(() => {
-    if (!blob) { change(''); return; }
-    const url = URL.createObjectURL(blob);
-    change(url);
-    return () => URL.revokeObjectURL(url);
-  },[blob]);
-  return url;
-}
 function Portrait({ person, patch }: { person:Member; patch:(fields:Partial<Member>)=>void }) {
   const url = useAsset(person.reference?.blob);
   return <div className="series-person">
@@ -62,15 +53,16 @@ export function Fields({ scene, show, patch }:{scene:Part;show:Series;patch:(dat
   return <>
     <Field label="Scene heading"><input className="input" value={scene.title} onChange={e=>patch({title:e.target.value})}/></Field>
     <Field label="Action"><textarea className="input" rows={3} value={scene.action} onChange={e=>patch({action:e.target.value})}/></Field>
-    <div className="series-pair">
+    {!scene.backdrop && <div className="series-pair">
       <Field label="Location"><select className="input" value={scene.world} onChange={e=>patch({world:e.target.value as WorldId | ''})}>
         <option value="">Auto</option>{Object.keys(WORLDS).map(w=><option key={w} value={w}>{w[0]!.toUpperCase()+w.slice(1)}</option>)}
       </select></Field>
       <Field label="Camera"><select className="input" value={scene.move} onChange={e=>patch({move:e.target.value})}>
         {STAGE_MOVES.map(({id,name})=><option key={id} value={id}>{name}</option>)}
       </select></Field>
-    </div>
+    </div>}
     <Range label="Scene length" min={3} max={45} value={scene.seconds} show={scene.seconds+' s'} onChange={seconds=>patch({seconds})}/>
+    <SceneMedia show={show} scene={scene} patch={patch}/>
     {scene.lines.map((line,i)=><div key={i} className="series-line stack">
       <div className="row between">
         <select aria-label={'Speaker '+(i+1)} className="input" value={line.role} onChange={e=>update(i,{ role:e.target.value })}>
@@ -101,12 +93,13 @@ export function Preview({show,scene,choose}:{show:Series;scene:Part;choose:(id:s
     else video.pause();
   }
   return <>
-    <div className="series-frame" style={{aspectRatio:show.aspect==='9:16'?'9/16':'16/9'}}>
+    <div className={"series-frame"+(scene.backdrop&&!take?" series-backdrop":"")} style={{aspectRatio:show.aspect==='9:16'?'9/16':'16/9'}}>
       {take && url ? take.file.type.startsWith('video/') ? <video ref={player} playsInline src={url} aria-label="Scene take"
         onLoadedMetadata={e=>{measure(e.currentTarget.duration);seek(0);play(false);}}
         onClick={toggle} onPlay={()=>play(true)} onPause={e=>{play(false);seek(e.currentTarget.currentTime);}} onTimeUpdate={e=>seek(e.currentTarget.currentTime)}/> :
         <img src={url} alt="Scene take"/> :
-        <Art name={scene.title} about={scene.action} scene={{world:scene.world||undefined,mood:show.mood||undefined}} move={scene.move}/>}
+        scene.backdrop ? <LocationPreview scene={scene}/> : <Art name={scene.title} about={scene.action} scene={{world:scene.world||undefined,mood:show.mood||undefined}} move={scene.move}/>}
+      {!take && <PropPreview scene={scene}/>}
     </div>
     {take?.file.type.startsWith('video/') && <div className="row series-transport">
       <Button size="small" onClick={toggle}>{playing?'Pause take':'Play take'}</Button>

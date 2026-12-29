@@ -2,17 +2,24 @@ import useEmblaCarousel from 'embla-carousel-react';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 import {useEffect, useState, type ReactNode} from 'react';
 
+const positions = new Map<string,number>();
+
 /** Keep the carousel API out of individual guides and tool cards. */
-export function GuideRail({name, children, className=''}:{name:string;children:ReactNode;className?:string}) {
-  const [viewport, rail] = useEmblaCarousel({align:'start', containScroll:'trimSnaps'});
+export function GuideRail({name, children, className='',remember=false}:{name:string;children:ReactNode;className?:string;remember?:boolean}) {
+  const [startIndex] = useState(() => remember ? positions.get(name) ?? 0 : 0);
+  const [viewport, rail] = useEmblaCarousel({align:'start', containScroll:'trimSnaps', startIndex,
+    direction:document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'});
   const [can, setCan] = useState({prev:false,next:false});
   useEffect(()=>{
     if(!rail)return;
-    const sync=()=>setCan({prev:rail.canScrollPrev(),next:rail.canScrollNext()});
+    const sync=()=>{
+      if(remember) positions.set(name,rail.selectedScrollSnap());
+      setCan({prev:rail.canScrollPrev(),next:rail.canScrollNext()});
+    };
     sync();
     rail.on('select',sync).on('reInit',sync);
     return ()=>{rail.off('select',sync).off('reInit',sync)};
-  },[rail]);
+  },[rail,remember,name]);
   function scroll(direction:'scrollNext'|'scrollPrev'){
     rail?.[direction](matchMedia('(prefers-reduced-motion: reduce)').matches);
   }

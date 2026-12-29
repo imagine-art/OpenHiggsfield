@@ -1,10 +1,11 @@
-import bezier from 'bezier-easing';
-
 export type Curve = [number,number,number,number];
 export const curves: Record<string,Curve> = { Quick: [.16,1,.3,1], Smooth: [.42,0,.58,1], Linear: [0,0,1,1], Accelerate: [.42,0,1,1] };
+export interface Pose { x:number; y:number; size:number; rotation:number; opacity:number }
+export interface Key extends Pose { time:number }
 export interface Layer {
   id: string; kind: 'eyebrow'|'title'|'graphic'|'line'|'text'; name: string;
   x: number; y: number; size: number; opacity: number; start: number; end:number; hidden?:boolean; text?: string;
+  rotation?:number; keys?:Key[];
 }
 export const makeLayer = (kind: Layer['kind'], name:string):Layer => ({
   id: crypto.randomUUID(), kind, name, x: 0, y: 0, size: 100, opacity: 100, start: 0, end: 100,
@@ -47,43 +48,48 @@ export function bars(text:string) {
   });
 }
 
-const limit = (x:number)=>Math.max(0,Math.min(1,x));
-export function paint(canvas:HTMLCanvasElement,d:Design,time:number,logo?:ImageBitmap) {
+export function pose(layer:Layer, values?:Record<string,number>):Pose {
+  return {
+    x:values?.x ?? layer.x, y:values?.y ?? layer.y, size:values?.size ?? layer.size,
+    opacity:values?.opacity ?? layer.opacity, rotation:values?.rotation ?? layer.rotation ?? 0,
+  };
+}
+
+export function paint(canvas:HTMLCanvasElement,d:Design,time:number,layers:Record<string,number>[],logo?:ImageBitmap) {
   const g=canvas.getContext('2d');
   if (!g) throw Error('Canvas drawing is unavailable.');
   const w=canvas.width, h=canvas.height, unit=Math.min(w,h);
-  const fn=bezier(...d.curve ?? curves.Quick!);
-  const ease = (x:number) => fn(limit(x));
   const text=(value:string,x:number,y:number,size:number,width:number,color=d.ink,weight=650)=>{
     g.font=weight+' '+size+'px "Inter Variable", sans-serif';
     g.fillStyle=color;
     g.fillText(value,x,y,width);
   };
   g.fillStyle=d.background; g.fillRect(0,0,w,h);
-  for(const item of d.layers ?? stack()) {
+  for(const [index,item] of d.layers!.entries()) {
     if (item.hidden || time * 100 < item.start || time * 100 > item.end) continue;
-    const progress=limit((time*100-item.start)/(item.end-item.start));
-    const t=progress*d.speed;
-    const opacity=item.opacity/100;
+    const state=layers[index]!;
+    const transform=pose(item,state);
+    const opacity=transform.opacity/100;
     g.save(); g.textBaseline='middle'; g.globalAlpha=opacity;
-    g.translate(w*(.5+item.x/100),h*(.5+item.y/100));
-    g.scale(item.size/100,item.size/100); g.translate(-w/2,-h/2);
+    g.translate(w*(.5+transform.x/100),h*(.5+transform.y/100));
+    g.rotate(transform.rotation*Math.PI/180);
+    g.scale(transform.size/100,transform.size/100); g.translate(-w/2,-h/2);
     if (item.kind==='eyebrow') {
-      g.globalAlpha=opacity*ease(t*6);
+      g.globalAlpha=opacity*state.enter0!;
       g.fillStyle=d.accent; g.fillRect(w*.066,h*.085,unit*.025,unit*.025);
       text(d.label,w*.066+unit*.05,h*.085+unit*.0125,unit*.03,w*.76,d.ink,550);
     } else if (item.kind==='title') {
       if (d.mode==='chart') {
-        g.globalAlpha=opacity*ease(t*6);
+        g.globalAlpha=opacity*state.enter0!;
         text(d.text.replaceAll('\n',' '),w*.066,h*.21,unit*.078,w*.85);
       } else if (d.mode==='logo') {
-        g.textAlign='center';g.globalAlpha=opacity*ease((t-.18)*3);
+        g.textAlign='center';g.globalAlpha=opacity*state.enter0!;
         text(d.text.replaceAll('\n',' '),w*.5,h*.75,unit*.08,w*.82);
       } else {
         const lines=d.text.split('\n');
         const size=Math.min(unit*.195,h*.61/lines.length);
         lines.forEach((line,i)=>{
-          const p=ease((t-i*.06)*3.3);
+          const p=state['enter'+i]!;
           const y=h*.5 + (i-(lines.length-1)/2)*size*1.06;
           g.save();g.beginPath();g.rect(w*.065,y-size*.54,w*.87,size*1.08);g.clip();
           text(line,w*.068,y+(1-p)*size*1.14,size,w*.85,i===lines.length-1?d.accent:d.ink,800);
@@ -95,7 +101,7 @@ export function paint(canvas:HTMLCanvasElement,d:Design,time:number,logo?:ImageB
       const max=Math.max(...data.map(row=>row.value),1);
       const step=h*.58/data.length;
       data.forEach(({name,value},i)=>{
-        const p=ease((t-i*.045)*2.7);
+        const p=state['enter'+i]!;
         const y=h*.33+(i+.5)*step;
         const size=Math.min(step*.45,unit*.044);
         g.globalAlpha=opacity;
@@ -105,7 +111,7 @@ export function paint(canvas:HTMLCanvasElement,d:Design,time:number,logo?:ImageB
         text((value*p).toLocaleString(undefined,{maximumFractionDigits:2}),w*.81,y,size,w*.14);
       });
     } else if (item.kind==='graphic' && d.mode==='logo') {
-      const p=ease(t*2.2);
+      const p=state.enter0!;
       const scale=logo ? Math.min(w*.64/logo.width,h*.36/logo.height)*(.7+.3*p) : 1;
       g.beginPath();g.rect(0,h*.27,w,h*.38*p);g.clip();
       if (logo) g.drawImage(logo,(w-logo.width*scale)/2,h*.46-logo.height*scale/2,logo.width*scale,logo.height*scale);
@@ -114,10 +120,10 @@ export function paint(canvas:HTMLCanvasElement,d:Design,time:number,logo?:ImageB
         text(d.text.trim()[0]?.toUpperCase() ?? 'A',w*.5,h*.46,unit*.35,w*.63,d.accent,900);
       }
     } else if (item.kind==='text') {
-      g.textAlign='center'; g.globalAlpha=opacity*ease(t*4);
-      text(item.text ?? '',w*.5,h*.5 + unit*.12*(1-ease(t*4)),unit*.07,w*.9);
+      g.textAlign='center'; g.globalAlpha=opacity*state.enter0!;
+      text(item.text ?? '',w*.5,h*.5 + unit*.12*(1-state.enter0!),unit*.07,w*.9);
     } else if (item.kind==='line') {
-      g.fillStyle=d.accent;g.fillRect(w*.066,h*.94,w*.868*progress,Math.max(2,unit*.006));
+      g.fillStyle=d.accent;g.fillRect(w*.066,h*.94,w*.868*state.progress!,Math.max(2,unit*.006));
     }
     g.restore();
   }

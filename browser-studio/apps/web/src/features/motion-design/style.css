@@ -1,10 +1,38 @@
 .md-page .center {padding:24px 0 38px}
 .md-page .center small {color:var(--accent);font-weight:650}
 .md-page .center h1 {margin-block:12px}
+.md-page[data-intro] {padding:0 16px 96px}
+.md-intro {text-align:center;display:flex;align-items:center;flex-direction:column;margin-bottom:64px}
+.md-intro h1 {font-family:var(--display);letter-spacing:-.04em}
+.md-intro .btn {font-size:16px;border-radius:12px}
+.md-design {padding-top:116px}
+.md-design h1 {width:min(416px,100%);font-size:48px;line-height:56px;text-transform:uppercase}
+.md-design p {width:min(1100px,100%);font-size:18px;line-height:26px;margin-block:20px;color:#c7c8ca;text-wrap:balance}
+.md-design .btn {border-radius:16px;width:min(238px,100%);height:52px}
+.md-example {width:min(1248px,100%);margin-top:72px;aspect-ratio:1248/616;border-radius:36px;overflow:hidden;background:#08080c}
+.md-example canvas {height:100%;width:100%;object-fit:contain}
+.md-designer {position:relative;isolation:isolate;min-height:calc(100svh - 72px);margin-inline:-16px;padding:max(56px,50svh - 207px) 16px 120px}
+.md-designer .art,.md-designer::after {position:absolute;inset:0;z-index:-1}
+.md-designer::after {content:'';background:radial-gradient(ellipse closest-side,#050609ad,#05060945),linear-gradient(transparent 70%,#0f1113)}
+.md-designer h1 {width:min(774px,100%);font-size:72px;line-height:72px}
+.md-designer p {width:min(500px,100%);font-size:16px;line-height:24px;margin:16px 0 32px;text-wrap:balance}
+.md-designer .btn {width:116px;height:48px}
+.md-jump {position:absolute;bottom:24px;background:#0d0d0fa3;box-shadow:inset 0 0 0 1px #fff4;width:162px;height:44px;border-radius:24px;font-size:12px}
+.md-jump:hover {background:#0d0d0f}
+@media (max-width:840px){
+  .md-design h1 {width:min(246px,100%);font-size:28px;line-height:36px}
+  .md-design p {padding-inline:4%;font-size:12px;line-height:16px}
+  .md-design .btn {width:min(224px,100%);height:40px;font-size:14px;border-radius:12px}
+  .md-designer {padding-top:max(56px,50svh - 138px)}
+  .md-designer h1 {width:min(67.5vw,360px);font-size:40px;line-height:48px;text-wrap:balance}
+  .md-designer p {width:min(67.5vw,360px);font-size:14px;line-height:20px;margin-bottom:24px}
+  .md-jump {bottom:20px}
+}
 .md-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,350px);align-items:start;gap:24px}
 .md-form {min-width:0;padding:20px;margin:0;border:1px solid var(--line)}
 .md-form input[type=color] {cursor:pointer;width:64px;background:transparent;border:none;height:34px}
-.md-canvas {display:grid;place-items:center;min-height:320px;background:#0a0a0c;border-radius:20px;overflow:hidden}
+.md-canvas {display:grid;position:relative;place-items:center;min-height:320px;background:#0a0a0c;border-radius:20px;overflow:hidden}
+.md-canvas [role=status] {position:absolute;background:#0a0a0cdb;padding:10px 14px;border-radius:10px}
 .md-canvas canvas {width:100%;height:auto;max-height:min(62vh,max(320px,100vh - 300px));object-fit:contain}
 .md-track {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;font-variant-numeric:tabular-nums}
 .md-track input {min-width:0;accent-color:var(--accent)}
@@ -22,3 +50,10 @@
 .md-versions>div {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-size:13px}
 .md-versions img {width:100%;aspect-ratio:1.5;object-fit:contain;border-radius:10px;background:#0b0c10}
 @media(min-width:841px){.md-composition {position:sticky;top:68px}}
+
+.md-transform {padding:0;border:0;min-width:0;margin:0}
+.md-keys {max-height:104px;overflow:auto}
+.md-keys button {font-size:12px;padding:6px 10px;border-radius:8px;background:var(--soft);font-variant-numeric:tabular-nums}
+.md-keys [aria-pressed=true] {color:var(--lime);box-shadow:inset 0 0 0 1px var(--lime)}
+.md-export {position:sticky;bottom:16px;z-index:1;width:fit-content;max-width:100%;margin:12px auto;padding:12px 16px;background:#15151a;border:1px solid var(--line);border-radius:14px}
+.md-export progress {max-width:50vw;accent-color:var(--lime)}

@@ -1,5 +1,5 @@
 import type { Moment } from './moments.ts';
-import type { Board, Creation, Element, Flow, MediaKind, Project } from '@openhiggsfield/contracts';
+import type { Board, Creation, Element, Flow, MediaKind, MediaResult, Project } from '@openhiggsfield/contracts';
 import { erase, purgeTrashed, readAll, readOne, updateSelection, write, writeBundle, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
 
@@ -11,7 +11,7 @@ function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => nu
   return {
     items, ready, load, find: (id) => items.get().find((i) => i.id === id),
     async save(item) { items.set((now) => (now.some((i) => i.id === item.id) ? now.map((i) => (i.id === item.id ? item : i)) : [item, ...now]).toSorted(order)); try { await write(table, item); } catch (error) { trouble.set((error as Error).message); throw error; } },
-    async remove(id) { items.set((now) => now.filter((i) => i.id !== id)); await erase(table, id); },
+    async remove(id) { await erase(table, id); items.set((now) => now.filter((i) => i.id !== id)); },
   };
 }
 /** Set when the browser could not save something. The app shows it to the user. */
@@ -92,7 +92,10 @@ export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Tran
 export interface Title { id: string; text: string; start: number; length: number }
 export interface Caption { shotId?: string; id: string; text: string; start: number; length: number }
 export type CaptionStyle = 'box' | 'outline' | 'yellow';
-export interface Edit { moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
+export interface Edit {
+  /** Native multitrack projects keep their full scene and media in the browser file system. */
+  room?: { id: string; clips: number; duration: number; sourceId?: string };
+  moments?: Moment[]; captions?: Caption[]; captionStyle?: CaptionStyle; id: string; name: string; aspect: string; clips: Clip[]; sounds: Clip[]; titles: Title[]; updatedAt: number }
 export const edits = shelf<Edit>('edits', latest);
 
 interface Asset { id: string; blob: Blob; name: string; createdAt: number }
@@ -107,6 +110,8 @@ export function previewAsset(blob: Blob) {
 /** Promote temporary inputs once, retaining existing Library asset IDs and linked clip IDs. */
 export async function saveAnimatic(draft: Edit): Promise<Edit> {
   const existing = edits.find(draft.id);
+  if (draft.room || existing?.room)
+    throw Error('Open the multitrack project in Editing Room. Save the storyboard as a separate timeline.');
   if (existing) return existing;
   const media = new Map<string, Asset>();
   const now = Date.now();
@@ -126,15 +131,44 @@ export async function saveAnimatic(draft: Edit): Promise<Edit> {
   edits.items.set(items => [timeline, ...items]);
   return timeline;
 }
-export async function keep(blob: Blob, name = ''): Promise<string> { const id = newId('asset'); known.set(id, blob); try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); } catch (error) { trouble.set((error as Error).message); throw error; } return id; }
+export async function keep(blob: Blob, name = ''): Promise<string> {
+  const id = newId('asset');
+  try { await write('assets', { id, blob, name, createdAt: Date.now() } as Asset); }
+  catch (error) { trouble.set((error as Error).message); throw error; }
+  known.set(id, blob);
+  return id;
+}
 export async function asset(id: string | undefined): Promise<Blob | undefined> { if (!id) return undefined; const here = known.get(id); if (here) return here; const row = await readOne<Asset>('assets', id).catch(() => undefined); if (row) known.set(id, row.blob); return row?.blob; }
 /** A link to a saved file for img, video and audio tags. Made once per file. */
 export async function assetLink(id: string | undefined): Promise<string | undefined> { if (!id) return undefined; const here = links.get(id); if (here) return here; const blob = await asset(id); if (!blob) return undefined; const again = links.get(id); if (again) return again; const link = URL.createObjectURL(blob); links.set(id, link); return link; }
-export async function forget(id: string | undefined) { if (!id) return; const link = links.get(id); if (link) URL.revokeObjectURL(link); links.delete(id); known.delete(id); await erase('assets', id).catch(() => {}); }
+export async function forget(id: string | undefined) {
+  if (!id) return;
+  try { await erase('assets', id); discardCachedAsset(id); }
+  catch { trouble.set('The file could not be removed. Check browser storage and try again.'); }
+}
+
+/** Keep the accepted job recoverable until all returned files reach storage. */
+export async function saveResults(creation: Creation, results: MediaResult[]): Promise<Creation> {
+  if (!results.length || results.some(result => !result.blob?.size))
+    throw Error('A result was empty. Check the source before trying again.');
+  const { handle: _handle, note: _note, error: _error, ...base } = creation;
+  const createdAt = Date.now();
+  const files: Asset[] = results.map(({blob}) => ({id:newId('asset'), name:'', blob, createdAt}));
+  const records = results.map(({kind},index): Creation => ({
+    ...base, ...(index ? { id:newId('made'), createdAt } : {}),
+    status:'done', kind, assetId:files[index]!.id,
+  }));
+  try { await writeBundle('creations', records, files); }
+  catch (reason) { trouble.set((reason as Error).message); throw reason; }
+  for (const file of files) known.set(file.id, file.blob);
+  creations.items.set(items => [...records, ...items.filter(item => item.id !== creation.id)].sort(newest));
+  return records[0]!;
+}
 
 /** Saves something the user made or brought, so it shows up in the library. */
 export async function addCreation(blob: Blob, about: Pick<Creation, 'kind' | 'prompt' | 'from' | 'modelName'> & Partial<Creation>): Promise<Creation> {
-  const assetId = await keep(blob); const creation: Creation = { id: newId('made'), status: 'done', provider: 'on-device', model: '', createdAt: Date.now(), ...about, assetId }; await creations.save(creation); return creation;
+  const creation: Creation = { id: newId('made'), status: 'done', provider: 'on-device', model: '', createdAt: Date.now(), ...about };
+  return saveResults(creation, [{ kind:creation.kind, blob }]);
 }
 export async function removeCreation(id: string) { const item = creations.find(id); await creations.remove(id); if (item?.assetId && !inUse(item.assetId)) await forget(item.assetId); }
 /** True while a project, element, board, edit or canvas still shows the file. */

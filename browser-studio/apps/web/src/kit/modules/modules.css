@@ -1,0 +1,5 @@
+.module-run { min-width:0; padding:14px; border:1px solid var(--line-2); border-radius:14px; overflow-wrap:anywhere }
+.module-run :is(audio,video) { width:100%; max-height:42vh; border-radius:10px }
+.module-run [role=alert] { color:#ffb4a6 }
+.module-run .btn { white-space:normal; height:auto; min-height:36px; padding-block:7px }
+.module-run a { text-decoration:underline }

@@ -16,6 +16,8 @@ export interface Creation {
   note?: string;
   error?: string;
   handle?: JobHandle;
+  /** Local reference for rendering a completed draft at full quality. */
+  generationId?: string;
   assetId?: string;
   favourite?: boolean;
   /** Private Library annotations. They never replace the original generation prompt. */

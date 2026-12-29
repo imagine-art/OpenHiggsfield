@@ -11,6 +11,7 @@ import { comfyui } from './adapters/comfyui.ts';
 import { elevenlabs } from './adapters/elevenlabs.ts';
 import { fal } from './adapters/fal.ts';
 import { computerVoice, replicate } from './adapters/helper.ts';
+export { imagineModels, connectImagine } from './adapters/imagineart.ts';
 import { imagineart } from './adapters/imagineart.ts';
 import { openrouter } from './adapters/openrouter.ts';
 
@@ -22,3 +23,5 @@ export { inputFor, mediaConflict, missing, specFrom, type Field } from './spec.t
 export { trainingOptions, train } from './adapters/training.ts';
 export { LOCAL_MODELS, inspectComputer, inspectWorkflow } from './adapters/comfyui.ts';
 export { dub } from './adapters/dubbing.ts';
+export { voiceTake, voiceSetup, type VoiceTake } from './adapters/voice-take.ts';
+export { trainIdentity, resumeIdentity, portrait, collectPortrait, turboBase, type TrainedIdentity, type IdentitySettings } from './adapters/identity.ts';

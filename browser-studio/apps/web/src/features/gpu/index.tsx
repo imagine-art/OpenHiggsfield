@@ -8,6 +8,7 @@ import { useLive } from '../../kit/live.ts';
 import { modelRoute } from '../../kit/model-route.ts';
 import { NotebookCard, SourceCard } from '../../kit/source-dialog.tsx';
 import { contextOf } from '../../kit/studio.ts';
+import { ProviderUsage } from './provider-usage.tsx';
 import './gpu.css';
 
 const modes = [['comfyui', 'ComfyUI'], ['device', 'Local runner'], ['colab', 'Google Colab']] as const;
@@ -60,7 +61,7 @@ function Workflow({ connected }: { connected: boolean }) {
         <h3>{model.name}</h3><p className="dim">{model.about}</p>
         <div className="row wrap">
           {connected && <Button size="small" disabled={!report && !error} onClick={() => { check(true); refresh(attempt + 1); }}>Check installation</Button>}
-          <LinkButton size="small" tone="lime" href={modelRoute(model)}>Open {model.id === 'lip-sync' ? 'Lip sync' : model.output === 'image' ? 'Image' : 'Video'} <ArrowUpRight size={14}/></LinkButton>
+          <LinkButton size="small" tone="lime" href={modelRoute(model)}>Open {model.id === 'lip-sync' ? 'Lip sync' : model.id.startsWith('upscale') ? 'Upscale' : model.output === 'image' ? 'Image' : 'Video'} <ArrowUpRight size={14}/></LinkButton>
         </div>
         {!connected && <p className="small dim">Connect ComfyUI above to check installed files.</p>}
         <div aria-live="polite" className="stack">
@@ -99,5 +100,5 @@ function AdvancedGPU() {
 }
 
 export default function GPU() {
-  return <div className="page gpu-page"><QuickSetup><AdvancedGPU /></QuickSetup></div>;
+  return <div className="page gpu-page"><QuickSetup><AdvancedGPU /></QuickSetup><ProviderUsage/></div>;
 }

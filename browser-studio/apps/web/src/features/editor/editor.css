@@ -75,3 +75,21 @@
 .moment-pending {position:absolute;inset-block-end:20px;inset-inline-end:24px;z-index:1;padding:4px 8px;background:#000c;color:white;border-radius:8px;font-size:12px}
 .track-score {height:42px}
 .track-score .clip-audio {background:repeating-linear-gradient(90deg,#32538a 0 2px,#264779 2px 5px)}
+.section-work {display:grid;gap:9px;min-width:0;font-size:12px;overflow-wrap:anywhere}
+.section-work .moment-fields {border:1px solid var(--line);margin:0}
+.section-work [role=alert] {color:#ffb8ad}
+.section-work .input {min-width:0;max-width:100%}
+.section-work textarea {min-height:80px}
+.section-work a {color:var(--lime);text-decoration:underline}
+.section-work img {object-fit:cover;border-radius:6px}
+.section-work label {line-height:1.45}
+.section-mask {overflow:hidden;position:relative;cursor:crosshair;touch-action:none}
+.section-mask canvas {width:100%;height:auto;display:block}
+.section-mask i {position:absolute;border:2px solid var(--lime);box-shadow:0 0 0 500px #0006;pointer-events:none}
+.edit-thumb {width:100%;height:100%;pointer-events:none}
+.long-video {gap:5px}
+.long-video [role=alert] {color:#ffb8ad}
+.long-interrupted {display:grid;gap:6px;font-size:12px;padding:10px;border-radius:10px;background:var(--soft)}
+.edit-bar .field {max-width:98px;display:flex;align-items:center;gap:5px}
+.edit-bar .field input {height:29px;width:74px}
+@media (min-width:821px) and (max-width:1024px) { .edit-bar {gap:2px;padding-inline:5px} }

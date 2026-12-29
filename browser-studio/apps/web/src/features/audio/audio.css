@@ -12,3 +12,18 @@
 @media(max-width:760px){
   .mix-form .btn{scroll-margin-bottom:calc(72px + env(safe-area-inset-bottom))}
 }
+
+.audio-panel .tabs { flex-wrap:wrap }
+.audio-panel .voice-links { display:flex; flex-wrap:wrap; gap:6px }
+.audio-panel .voice-links a { font-size:12px; padding:8px; border-radius:9px; background:var(--soft) }
+.audio-panel .voice-links a:hover { background:var(--soft-2) }
+.voice-connect.btn { min-width:0; overflow-wrap:anywhere; white-space:normal; color:var(--lime) }
+.voice-take, .voice-audition { display:grid; grid-template-columns:minmax(0,1fr); gap:8px }
+.voice-take { max-width:650px; margin-bottom:20px }
+.audio-panel audio, .voice-take audio { width:100%; min-width:0 }
+.audio-panel .side-body>* { flex-shrink:0 }
+.audio-panel .side-body, .audio-panel .side-foot { min-width:0 }
+.audio-panel .side-body>.row { flex-wrap:wrap }
+.audio-panel .row .chip { white-space:normal; overflow-wrap:anywhere }
+.audio-panel .side-body .stack { word-break:normal; overflow-wrap:anywhere }
+@media(prefers-reduced-motion:reduce) { .audio-hero .bars i { animation:none } }

@@ -58,3 +58,40 @@
   .home .gpu-banner p {font-size:14px;line-height:18px;margin-top:8px}
   .home .model-wall {margin-top:48px;gap:16px;grid-template-rows:98px 98px;grid-auto-rows:124px}
 }
+
+/* Retain the featured strip dimensions when the introductory card is visible. */
+.home .launch-card { position:relative }
+.launch-intro { position:absolute; display:grid; gap:14px; align-content:end; justify-items:start; inset:0 0 32px; border-radius:13px; padding:clamp(16px,2vw,32px); background:linear-gradient(transparent 5%,#000d 100%); }
+.launch-intro h1 { font:600 clamp(21px,2.2vw,34px)/1.1 var(--display); max-width:21ch; text-wrap:balance; letter-spacing:-.03em }
+.launch-intro span { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:600; color:var(--lime) }
+.home-setup { position:relative }
+.home-setup .gpu-banner { padding-inline-end:54px }
+.hide-setup { position:absolute; inset-block-start:8px; inset-inline-end:8px; font-size:22px; width:36px; height:36px; color:var(--dim); border-radius:50% }
+.hide-setup:hover { background:var(--raised-2); color:white }
+.home-setup-links { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:16px; color:var(--dim); font-size:13px }
+.home-setup-links a { color:var(--lime) }
+.work-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr)); gap:12px }
+.work-links a { display:grid; gap:5px; min-width:0; background:var(--panel); padding:16px; border-radius:14px }
+.work-links small { color:var(--lime) }
+.work-links span, .home-reel span { font-size:14px; color:var(--dim) }
+.home-reel .guide-track a { flex-basis:clamp(240px,22vw,360px); display:grid; grid-template-rows:auto auto 1fr auto; gap:6px; border-radius:0; text-align:start }
+.home-reel .guide-track img { width:100%; aspect-ratio:16/10; object-fit:cover; border-radius:14px; margin-bottom:6px }
+.home-reel .guide-track small { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--faint); padding-top:4px }
+.home-reel .guide-track a:hover strong, .work-links a:hover strong { color:var(--lime) }
+.home-reel .guide-arrows { margin-top:16px; justify-content:flex-end }
+.home-reel:dir(rtl) .guide-arrows button { transform:scaleX(-1) }
+.first-project fieldset { border:0; margin:0; padding:0; min-width:0 }
+.first-project legend { margin-bottom:10px }
+.first-photos { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.first-photos>div { display:grid; justify-items:center; align-content:start; gap:8px }
+.first-photos img { width:100%; aspect-ratio:16/9; object-fit:contain; background:#050505; border-radius:9px }
+.first-project p { color:var(--dim); line-height:1.5 }
+.first-project strong { color:var(--text) }
+.first-project [role=alert] { color:#ffb7af }
+@media(max-width:680px) {
+  .home-setup .gpu-banner { padding-inline-end:36px }
+  .home-setup .gpu-banner em { white-space:normal }
+  .home-reel .guide-track { gap:12px }
+  .home-reel .guide-track a { flex-basis:76% }
+  .home .scroller { margin-inline:-16px; padding-inline:16px }
+}

@@ -1,0 +1,68 @@
+@font-face {
+  font-family: Inter;
+  src: url('./inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+body, button, input, textarea, select { font-family: Inter, system-ui, sans-serif; }
+body.theme-dark {
+  --background: #0f1113;
+  --text-color: #f7f7f8;
+  --text-color-muted: #b8b8b9;
+  --text-color-green: #7be495;
+  --text-color-red: #ff7a70;
+  --text-color-blue: #d1fe17;
+  --link-color: #d1fe17;
+  --section-background-color: #1a1c1f;
+  --area-background-color: #1c1e21;
+  --block-background-color: #1a1c1f;
+  --header-background-color: #26292d;
+  --button-background-color: #26292d;
+  --button-background-color-hover: #383b40;
+  --button-background-color-active: #313830;
+  --button-text-color-active: #d1fe17;
+  --input-background-color: #0f1113;
+  --input-background-color-hover: #1c1e21;
+  --input-border-color: #383b40;
+  --input-border-color-active: #d1fe17;
+  --menu-background-color: #1a1c1f;
+  --menu-dropdown-background-color: #1c1e21;
+  --menu-dropdown-hover-background-color: #d1fe17;
+  --menu-dropdown-hover-text-color: #1a1a1a;
+  --background-color-active: #46512d;
+  --background-color-hover: #383b40;
+  --border-color: #383b40;
+  --ruler-background-color: #1c1e21;
+  accent-color: #d1fe17;
+}
+.submenu .attributes { width: 100%; }
+/* The published layer editor ships without the optional PNG icons. */
+body .sidebar_left .gradient::after {
+  background-image: linear-gradient(to right, #111, #fff);
+}
+body .main_menu > ul.menu_dropdown > li > a[target="_blank"]::after {
+  background-image: none;
+  content: '↗';
+  line-height: 10px;
+}
+#studio-notices {
+  position: fixed;
+  z-index: 100000;
+  right: 12px;
+  bottom: 48px;
+  max-width: min(340px, 90vw);
+}
+#studio-notices > div {
+  max-height: 35vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  margin-top: 6px;
+  padding: 10px 14px;
+  background: #26292d;
+  border: 1px solid #383b40;
+  border-radius: 10px;
+  color: #f7f7f8;
+  box-shadow: 0 3px 12px #0008;
+}
+#studio-notices .error, #studio-notices .warning { color: #ff968e; }
+#studio-notices .success { color: #d1fe17; }

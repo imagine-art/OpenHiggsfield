@@ -58,6 +58,25 @@ await checkBrowser(async({page,goto,capture,write,width,link,button,mobile})=>{
   await range.press('End');
   assert.equal(await range.inputValue(),'100');
   assert.equal(await link('Apps').filter({visible:true}).first().getAttribute('href'),'#/apps');
+  const colors=page.getByRole('group',{name:'Preview background'});
+  const field=page.locator('.subject-scene>div').first();
+  const before=await field.evaluate(e=>getComputedStyle(e).backgroundImage);
+  await colors.getByRole('button',{name:'Gallery'}).click();
+  assert.notEqual(await field.evaluate(e=>getComputedStyle(e).backgroundImage),before);
+  assert.equal(await button('Gallery').getAttribute('aria-pressed'),'true');
+  await page.locator('.subject-scene').evaluate(e=>e.scrollIntoView({block:'start'}));
+  await capture('surfaces');
+  const related=page.locator('.subject-next a');
+  assert.deepEqual(await related.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+    ['product-shot','billboard','poster','product-spin'].map(id=>'#/apps/'+id));
+  await related.first().scrollIntoViewIfNeeded();
+  await page.locator('.subject-next img').evaluateAll(imgs=>Promise.all(imgs.map(img=>{img.loading='eager';return img.decode()})));
+  await capture('related');
+  const faq=page.locator('.subject-faq details').last();
+  await faq.locator('summary').click();
+  await faq.locator('p').waitFor();
+  assert.equal(await page.locator('.subject-links a').count(),4);
+  await capture('advice');
   const sample=await downloadButton(page,link('Download the example cutout'));
   assert(sample.equals(bytes));
   await remove.click();
@@ -69,5 +88,5 @@ await checkBrowser(async({page,goto,capture,write,width,link,button,mobile})=>{
   await page.getByText(/U²-NetP finds the main subject/).waitFor();
   if(mobile)await quick.evaluate(el=>el.scrollIntoView({block:'center'}));
   await capture('options');
-  await write('subject',{...layout,clear,opaque,sha256:report.sha256,exactExample:true,checksModel:false});
+  await write('subject',{...layout,clear,opaque,sha256:report.sha256,exactExample:true,checksModel:false,previewBackgrounds:3,related:4,faq:true});
 });

@@ -1,0 +1,32 @@
+.performance { display: grid; gap: 20px; max-width: 1480px; margin: auto; }
+.performance header { gap: 12px; }
+.performance [aria-current="page"] { background: var(--lime); color: #161616; }
+.performance fieldset { display: grid; grid-template-columns: minmax(0, 1fr) minmax(350px, 410px); align-items: start; gap: 22px; padding: 0; margin: 0; border: 0; }
+.performance :is(fieldset, aside, section, .stack, .row) { min-width: 0; }
+.performance h2 { font-size: 16px; }
+.performance aside { padding: 18px; gap: 16px; }
+.performance textarea { resize: vertical; }
+.performance summary { cursor: pointer; margin: 8px 0; font-size: 13px; }
+.performance :is(audio,video) { width: 100%; max-height: 52vh; border-radius: 12px; background: #0a0a0a; }
+.performance [role="status"] { position: sticky; top: 58px; z-index: 4; padding: 12px; background: #202123; }
+.performance [role="alert"] { overflow-wrap: anywhere; }
+.performance-preview { position: sticky; top: 62px; align-self: start; }
+.performance-frame { position: relative; width: 100%; margin: auto; border-radius: 12px; overflow: hidden; }
+.performance-frame video { height: 100%; display: block; }
+.performance-marker { position: absolute; inset: 0; cursor: crosshair; }
+.performance-marker span { position: absolute; transform: translate(-50%,-50%); border: 2px solid var(--lime); border-radius: 50%; box-shadow: 0 0 0 1px #161616; }
+.performance-examples, .performance-looks { display: grid; gap: 8px; grid-template-columns: repeat(3, 1fr); }
+.performance-looks { grid-template-columns: repeat(2, 1fr); }
+.performance :is(.performance-examples, .performance-looks) button { display: grid; padding: 6px; gap: 6px; border-radius: 10px; background: var(--soft); font-size: 12px; }
+.performance img { width: 100%; aspect-ratio: 1.7; object-fit: cover; border-radius: 8px; }
+.performance [aria-pressed="true"] { outline: 2px solid var(--lime); border-radius: 10px; }
+.performance-row { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items:center; gap: 14px; }
+.performance-row img { display: block; aspect-ratio: 1; }
+.performance-follow { padding: 12px; border-radius: 12px; background: var(--soft); }
+.performance button:disabled { opacity: .5; }
+@media(max-width:850px) {
+  .performance fieldset { grid-template-columns: minmax(0,1fr); }
+  .performance-preview { position: static; }
+  .performance aside { padding: 12px; }
+  .performance .chip { white-space: normal; }
+}

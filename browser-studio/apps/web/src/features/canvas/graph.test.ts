@@ -112,3 +112,24 @@ it('shares speech settings without leaking a local run record or result', () => 
   expect(b.copy().nodes.map(n => n.data)).toEqual([{ voice: 'af_bella', speed: '1.25' }, { peak: '-6' }]);
   expect(a.copy().nodes[0]?.data.runKey).toBe('private-word');
 });
+
+it('undoes local edits while keeping peer work and restoring private files only at the source', () => {
+  const { source } = abc();
+  const a = new CanvasGraph({ ...source, nodes: [node('box_upload', 'upload', { assetId: 'private-image' })] });
+  const b = new CanvasGraph();
+  sync(a, b);
+  expect(b.history.canUndo()).toBe(false);
+  a.change(f => ({ ...f, nodes: [] }));
+  b.change(f => ({ ...f, name: 'Peer change' }));
+  sync(a, b);
+  a.history.undo();
+  a.refresh();
+  sync(a, b);
+  expect(a.copy().name).toBe('Peer change');
+  expect(a.copy().nodes[0]?.data.assetId).toBe('private-image');
+  expect(b.copy().nodes[0]?.data.assetId).toBeUndefined();
+  expect(new TextDecoder().decode(Y.encodeStateAsUpdate(a.doc))).not.toContain('private-');
+  a.history.redo();
+  a.refresh();
+  expect(a.copy().nodes).toHaveLength(0);
+});

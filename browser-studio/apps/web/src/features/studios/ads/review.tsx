@@ -29,7 +29,7 @@ export function ApprovedDownload({history}:{history:Result[]}) {
   async function download(group:Result[],i:number) {
     setBusy(true);
     try {
-      const {archive}=await import('../../layers/export.ts');
+      const {archive}=await import('../../../kit/archive.ts');
       const zip=await archive(group.map<[string,Blob]>((r,n)=>[(n+1)+'-'+nameFor(r),publicationFile(r)]));
       save(zip,bundles.length===1?'approved-ads.zip':'approved-ads-'+(i+1)+'.zip');
     } catch { toast('The archive could not be saved. Download the approved ads individually.',{bad:true}); }

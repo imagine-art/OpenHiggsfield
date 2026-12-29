@@ -32,6 +32,9 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Type check
         run: npm run typecheck
+      - name: Module boundaries, notices and unfinished parts
+        if: "!cancelled() && steps.install.outcome == 'success'"
+        run: npm run check:boundaries && npm run notices -- --check && npm run stubs -- --check
       - name: Browser and package unit tests
         if: "!cancelled() && steps.install.outcome == 'success'"
         run: npm test

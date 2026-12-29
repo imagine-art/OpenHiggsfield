@@ -1,15 +1,8 @@
+import { archive } from '../../kit/archive.ts';
 import { fileName } from '../../kit/media.ts';
 import { png, surface } from '../../kit/paint.ts';
-import { zipSync } from 'fflate';
 import { composite, frame, masked, type Layer, type Scene } from './stack.ts';
 
-// PNG entries already use DEFLATE. OpenRaster expects an uncompressed mimetype first.
-export async function archive(files: [string, Blob][], type = 'application/zip') {
-  const entries: Record<string, Uint8Array> = Object.create(null);
-  for (const [name, file] of files) entries[name] = new Uint8Array(await file.arrayBuffer());
-  const bytes = zipSync(entries, { level: 0 });
-  return new Blob([bytes.buffer as ArrayBuffer], { type });
-}
 const escapeName = (s: string) => s.replace(/[\x00-\x1f]/g, ' ').replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 export type Format = 'png' | 'zip' | 'ora';
 export async function exportLayers(layers: Layer[], width: number, height: number, format: Format, project?: { scene: Scene; base: string }) {

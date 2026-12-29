@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { archive } from './export.ts';
+import { archive } from '../../kit/archive.ts';
 import { alphaBounds, composite, frame, layer, reorder, transform } from './stack.ts';
 
 const image = { width: 40, height: 20 } as HTMLCanvasElement;

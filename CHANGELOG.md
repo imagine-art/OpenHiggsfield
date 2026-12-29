@@ -4,20 +4,28 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 ## Unreleased
 
-### Coming in the next version
+[Changes since 1.0.0](https://github.com/imagine-art/OpenHiggsfield/compare/v1.0.0...main)
 
-- The multitrack editor saves a project archive with its media. Existing linked timelines still open in the original editor.
-- Rates compares provider quotes by billing unit and estimates the cost of a batch.
-- The repository now includes a [tool manual](docs/README.md), [editable example projects](examples/README.md) and a [Docker Compose setup](docs/self-hosting.md).
+## [1.0.0](https://github.com/imagine-art/OpenHiggsfield/releases/tag/v1.0.0) · 29 December 2026
 
-[Changes on main since studio-2026.12.29](https://github.com/imagine-art/OpenHiggsfield/compare/studio-2026.12.29...main)
+The first stable release of the browser studio. OpenHiggsfield is free and open source under Apache 2.0.
 
 ### Create and edit
 
+- **Rates** compares provider prices by billing unit, with ImagineArt first, and estimates the cost of a batch.
+- The multitrack editor saves a project archive with its media. Existing linked timelines still open in the original editor.
 - Generate pixel art and English speech in the browser. Record or mix dialogue, cue a voiceover, and lower the original soundtrack while speech plays.
 - Edit selected areas of a picture, remove a background locally, and exchange layered projects as OpenRaster files.
 - Keep alternate takes when moving shots between Storyboard and Cinema. Export timed voice tracks with an animatic.
 - Move editable Cinema and Editing Room projects between devices with their source media. Compare versions and recover deleted media in Library.
+
+### New: Storyboard app
+
+[`apps/storyboard`](apps/storyboard/README.md) turns a written scene into a shot list, directs each camera, keeps characters consistent, compares takes and exports the storyboard as a video. ([#1](https://github.com/imagine-art/OpenHiggsfield/pull/1) to [#10](https://github.com/imagine-art/OpenHiggsfield/pull/10), [#12](https://github.com/imagine-art/OpenHiggsfield/pull/12), [#14](https://github.com/imagine-art/OpenHiggsfield/pull/14))
+
+### New: the full studio, as a developer preview
+
+[`studio/`](studio/README.md) holds the full self-hosted studio with its server, library and workflows. It needs more setup than the browser studio and is not part of the stable downloads.
 
 ### Models and desktop launcher
 
@@ -26,8 +34,14 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 ### Fixes
 
+- A paid result that does not fit in the browser can be collected again without paying twice. ([#17](https://github.com/imagine-art/OpenHiggsfield/pull/17))
+- Open tabs no longer overwrite each other's comic, series and motion drafts. ([#19](https://github.com/imagine-art/OpenHiggsfield/pull/19))
+- Deleting a canvas frees its files. ([#21](https://github.com/imagine-art/OpenHiggsfield/pull/21))
 - Aligned timeline playback, subtitles, and exported frames. Preserved stacked effects through undo and export.
 - Fixed keyboard, touch, and Back navigation in menus and search.
+- The repository now includes a [tool manual](docs/README.md), [editable example projects](examples/README.md) and a [Docker Compose setup](docs/self-hosting.md).
+
+[Everything since the last release](https://github.com/imagine-art/OpenHiggsfield/compare/studio-2026.12.29...v1.0.0)
 
 ## [studio-2026.12.29](https://github.com/imagine-art/OpenHiggsfield/releases/tag/studio-2026.12.29) · 29 December 2026
 

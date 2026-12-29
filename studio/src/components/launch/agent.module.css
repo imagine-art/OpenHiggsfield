@@ -1,0 +1,104 @@
+.shell,.intro {--ink:#f3f3f4;--dim:#b4b5bd;--mint:#80f1cd;--edge:#ffffff20;background:#101112;color:var(--ink);min-height:100dvh;color-scheme:dark}
+.shell {display:grid;grid-template-columns:240px minmax(0,1fr)}
+.shell aside {background:#161719;border-right:1px solid var(--edge);padding:16px 9px}
+.brand {display:block;font-weight:650;letter-spacing:-.035em;padding:0 10px 0 42px;background:9px center/24px no-repeat url(/brand/fuobe-icon.svg);line-height:32px}
+.shell nav {display:flex;flex-direction:column;gap:4px;margin-top:36px}
+.shell nav a {display:flex;align-items:center;gap:12px;min-height:42px;padding:0 14px;border-radius:12px;font-size:14px;color:var(--dim);white-space:nowrap}
+.shell nav a:hover,.shell nav a[aria-current] {background:#ffffff0f;color:var(--ink)}
+.shell nav a[aria-current] svg {color:var(--mint)}
+.start {padding:clamp(90px,23.67dvh,213px) 24px 56px;text-align:center}
+.start h1,.directory h1 {font-size:36px;line-height:41px;letter-spacing:-.043em;font-weight:550}
+.start h1 {margin:0 auto 34px;max-width:688px}
+.prompt {display:flex;align-items:center;margin:0 auto;max-width:680px;height:90px;gap:8px;padding:0 16px 0 32px;background:#232427;border:1px solid var(--edge);border-radius:36px;box-shadow:0 12px 42px #0002}
+.prompt:focus-within {border-color:var(--mint);box-shadow:0 0 0 1px var(--mint)}
+.prompt input:focus-visible {outline:none!important}
+.prompt input {font-size:21px;line-height:36px;min-width:0;flex:1;outline:none}
+.prompt button {height:50px;aspect-ratio:1;display:grid;place-items:center;background:var(--mint);color:#101112;border-radius:50%}
+.prompt button:disabled {opacity:.45}
+.examples {display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:16px auto 0}
+.examples button,.connect details button {border:1px solid var(--edge);border-radius:24px;padding:9px 14px;font-size:13px;background:#181a1c}
+.examples button:hover,.examples button[aria-pressed=true],.connect details button[aria-pressed=true] {border-color:var(--mint)}
+.hint {font-size:13px;margin:14px auto;color:var(--dim);max-width:520px;text-wrap:balance}
+.tray {max-width:704px;min-height:254px;margin:clamp(45px,6.1dvh,60px) auto 0;text-align:left;padding:6px 20px 20px;background:#191a1c;border-radius:24px}
+.tray h2 {font-size:14px;line-height:20px;margin-bottom:12px}
+.tray>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tray a {font-size:14px;text-transform:capitalize}
+.tray a span,.list article div,.montage {display:block;background:center/cover no-repeat;height:161px;border-radius:16px;margin-bottom:9px}
+.tray svg {display:inline}
+.tray a:hover,.list article a:hover,.next a:hover h3 {color:var(--mint)}
+.directory {padding-top:48px}
+.banner {min-height:448px;padding:72px 24px 44px;background:linear-gradient(90deg,#101112f5 2%,#10111288 63%,transparent),center/cover url(/brand/art/cinema.svg)}
+.banner p {max-width:420px;line-height:1.55;margin:18px 0 25px;text-wrap:balance}
+.banner a,.primary {display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:32px;background:var(--mint);color:#101112;font-weight:570;font-size:15px}
+.banner h1 {line-height:40px}
+.list,.directory>p {max-width:1144px;margin:auto;padding:85px 24px}
+.list input,.connect input {border:1px solid var(--edge);background:#1d1f21;border-radius:22px;padding:10px 16px;width:min(100%,420px)}
+.list>p {color:var(--dim);margin:12px 0;font-size:14px}
+.list button,.detail,.connect p a {color:var(--mint);text-decoration:underline}
+.list section,.next {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:22px}
+.list article,.next a {padding:12px;background:#1b1d1e;border:1px solid var(--edge);border-radius:22px;overflow-wrap:anywhere}
+.list article h2,.next h3 {display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:550;font-size:18px;margin:5px 0;color:var(--ink)}
+.list article p,.next a {font-size:14px;color:var(--dim);line-height:1.55}
+.list article small {color:var(--mint)}
+.detail {display:inline-block;margin-top:12px;font-size:14px}
+.intro [role=main]>nav {display:flex;align-items:center;height:57px;padding:0 45px;gap:20px;border-bottom:1px solid var(--edge);font-size:14px}
+.intro [role=main]>nav [aria-current] {color:var(--mint)}
+.hero {min-height:1433px;padding:98px 12px 60px;text-align:center}
+.hero h1 {max-width:1256px;margin:auto;font-size:clamp(46px,4.45vw,64px);line-height:72px;letter-spacing:-.045em;font-weight:550;text-wrap:balance}
+.hero>p:first-of-type {max-width:660px;font-size:18px;line-height:26px;color:#e7e7ea;margin:20px auto 26px;text-wrap:balance}
+.montage {margin:65px auto 0;max-width:1190px;height:760px;border-radius:36px;background-image:url(/brand/art/editor.svg)}
+.intro[data-kind=studio] .hero {min-height:782px;padding:366px 32px 65px;margin-top:-52px;background:linear-gradient(transparent 0%,#101112cc 58%,#101112),center/cover url(/brand/art/effects.svg)}
+.intro[data-kind=studio] h1 {max-width:478px;font-size:63px;line-height:64px}
+.intro[data-kind=studio] .hero>p:first-of-type {margin-bottom:52px}
+.next {max-width:1200px;margin:0 auto;padding:64px 24px}
+.next h2 {grid-column:1/-1;font-weight:520;font-size:32px;letter-spacing:-.035em}
+.next a {padding:22px}
+.connect {min-height:514px;padding:85px 45px 48px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.connect h1 {font-size:32px;max-width:419px;line-height:36px;font-weight:550;letter-spacing:-.032em;text-wrap:balance}
+.connect ol {margin-top:24px;counter-reset:step}
+.connect ol li {position:relative;counter-increment:step;font-size:14px;color:var(--dim);min-height:92px;padding-left:48px;line-height:20px}
+.connect ol li::before {content:counter(step);position:absolute;left:0;top:0;display:grid;place-items:center;width:32px;height:32px;background:#232529;border-radius:50%;color:var(--mint)}
+.connect h3 {font-size:16px;line-height:24px;color:var(--ink);margin-bottom:4px;font-weight:550}
+.connect section {background:#1c1d1f;border:1px solid var(--edge);border-radius:22px;padding:24px;align-self:start;overflow-wrap:anywhere}
+.connect h2 {font-size:22px;letter-spacing:-.02em;font-weight:550}
+.connect p,.connect ul {color:var(--dim);font-size:14px;margin:12px 0}
+.connect details {margin-top:20px;padding-top:16px;border-top:1px solid var(--edge)}
+.connect summary {cursor:pointer}
+.connect details button {margin-right:6px}
+.connect pre,.connect ul {max-height:230px;overflow:auto;max-width:100%;margin:12px 0}
+.connect pre {padding:12px;border-radius:12px;background:#121314;font-size:13px}
+.connect ul li {padding:6px 0}
+.connect input {display:block;margin-top:16px}
+@media(max-width:780px) {
+  .shell {display:block}
+  .shell aside {padding:6px 12px;border:0;position:relative;z-index:1}
+  .brand {font-size:14px;background-position:left;padding-left:30px}
+  .shell nav {overflow:auto;flex-direction:row;margin:0;scrollbar-width:none}
+  .shell nav a {padding:0 10px;gap:6px}
+  .start {padding:59px 24px}
+  .start h1 {margin-bottom:32px;width:calc(100% - 32px)}
+  .prompt {height:64px;border-radius:28px;padding:0 10px 0 22px}
+  .prompt input {font-size:16px;line-height:20px}
+  .prompt button {height:40px}
+  .examples button {font-size:12px;padding:10px}
+  .tray {margin-top:63px}
+  .tray>div {display:flex;overflow:auto;scroll-snap-type:x mandatory}
+  .tray a {min-width:65%;scroll-snap-align:start}
+  .directory {padding:0}
+  .shell:has(.directory) aside {display:flex;gap:12px;padding:3px 12px}
+  .shell:has(.directory) .brand {width:25px;padding:0;flex:none;text-indent:-100vw;overflow:hidden}
+  .intro[data-kind=chat] header {height:36px}
+  .hero {min-height:762px;padding:90px 12px 32px}
+  .hero h1 {font-size:40px;line-height:48px}
+  .hero h1 span,.connect h1 span {display:block}
+  .hero>p:first-of-type {font-size:15px;line-height:22px}
+  .montage {height:205px;margin-top:30px;border-radius:18px}
+  .intro[data-kind=studio] .hero {min-height:582px;padding:212px 32px 24px;margin:0}
+  .intro[data-kind=studio] h1 {max-width:291px;font-size:clamp(28px,9.75vw,38px);line-height:42px}
+  .intro[data-kind=studio] .hero>p:first-of-type {margin:15px auto 49px}
+  .intro [role=main]>nav {padding:0 24px}
+  .connect {padding:61px 41px 42px;display:block;min-height:765px}
+  .connect ol li {min-height:88px;padding-bottom:10px}
+  .connect h3 {line-height:20px}
+  .connect section {margin:16px -16px 0;padding:16px}
+}

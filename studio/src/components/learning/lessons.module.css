@@ -1,0 +1,80 @@
+.academy,.help,.lesson,.prompts,.rights {--tint:#83f2d7;--muted:#b9bbbf;--edge:#ffffff22;min-height:100dvh;background:#101112;color:#f6f6f8}
+.academy h1,.help h1,.lesson h1,.prompts h1,.rights h1 {font-weight:550;letter-spacing:-.04em;line-height:56px;font-size:48px;text-wrap:balance}
+.academy p,.help p,.lesson p,.prompts p,.rights p {font-size:17px;color:var(--muted);line-height:1.57;margin:14px 0 24px;text-wrap:pretty}
+.academy h2,.help h2,.lesson h2,.rights h2 {font-size:28px;line-height:1.15;letter-spacing:-.024em;font-weight:550}
+.academy {padding:40px 64px 80px}
+.academy>section:first-child {padding:100px 0 56px;min-height:1134px;text-align:center}
+.academy h1 {max-width:951px;margin:auto}
+.academy>section>p,.prompts>section>p {max-width:640px;margin:18px auto;text-wrap:balance}
+.academy>section+section {scroll-margin-top:75px;text-align:center}
+.poster,.cover {background:center/cover url(/brand/art/video.svg);border-radius:28px;margin:46px 0}
+.poster {height:670px}
+.grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px auto;text-align:left}
+.grid>a,.grid article {padding:20px;border:1px solid var(--edge);border-radius:20px;background:#1b1c1e;color:var(--muted);font-size:15px;line-height:1.5}
+.grid>a:hover {border-color:var(--tint)}
+.grid h3 {font-size:19px;color:#fff;display:flex;align-items:start;justify-content:space-between;gap:5px;line-height:1.2;font-weight:550;margin:7px 0}
+.grid h3 svg {flex-shrink:0}
+.grid a>div {width:100%;margin-bottom:16px;aspect-ratio:1.58;background:center/cover;border-radius:14px}
+.grid small,.lesson small {color:var(--tint)}
+.action,.row button {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;font-size:15px;font-weight:530;border-radius:24px;background:var(--tint);color:#10211b}
+.row {display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.row button {background:#202124;color:#eee;border:1px solid var(--edge)}
+.row button[aria-pressed=true] {color:var(--tint)}
+.help {padding:120px 48px 80px}
+.help>section:first-child {text-align:center;min-height:206px;margin-bottom:64px}
+.help h1 {font-size:40px;line-height:48px;max-width:353px;margin:auto}
+.help input {display:block;margin:29px auto 16px;width:min(100%,720px);font-size:16px;line-height:16px;padding:22px 23px;background:#1d1f21;border:1px solid var(--edge);border-radius:20px}
+.help p {font-size:15px}
+.help p a,.help p button,.rights a:not(.action) {color:var(--tint);text-decoration:underline}
+.help h2 {font-size:22px;line-height:28px}
+.lesson {display:grid;grid-template-columns:minmax(0,1fr) min(29vw,400px);gap:0;min-height:100dvh}
+.lesson>section {margin:10px 10px 10px;max-height:calc(100dvh - 20px);overflow:auto;min-width:0;border:1px solid var(--edge);background:#17181a;border-radius:22px}
+.lesson header {display:flex;align-items:center;justify-content:space-between;gap:6px;background:#17181af0;backdrop-filter:blur(12px);border-bottom:1px solid var(--edge);height:80px;padding:0 36px;position:sticky;top:0;font-size:14px}
+.lesson header a,.lesson aside a {display:flex;align-items:center;gap:8px}
+.lesson article {padding:72px 40px 72px 64px}
+.lesson h1 {font-size:40px;line-height:48px;text-wrap:balance}
+.lesson article section {padding-top:20px;margin:48px 0;scroll-margin-top:86px;border-top:1px solid var(--edge)}
+.lesson article h2 {margin-top:14px}
+.lesson article p {max-width:710px}
+.lesson article .row {justify-content:start}
+.lesson aside {padding:38px 28px 16px}
+.lesson aside h2 {font-size:17px;line-height:20px;margin-bottom:16px}
+.lesson aside a {font-size:15px;padding:10px 0;color:var(--muted)}
+.lesson aside a:hover {color:var(--tint)}
+.lesson blockquote,.prompts blockquote {padding:24px;margin:16px auto;line-height:1.55;border-radius:16px;background:#202225;font-size:18px;overflow-wrap:anywhere}
+.cover {aspect-ratio:1.75}
+.prompts {padding:160px 80px 84px;text-align:center}
+.prompts h1 {max-width:1280px;margin:auto;font-size:64px;line-height:72px}
+.prompts .grid {max-width:1050px;margin:60px auto 32px}
+.prompts label {color:var(--tint)}
+.prompts textarea {display:block;margin-top:14px;width:100%;font-size:16px;line-height:1.45;resize:vertical;color:white}
+.prompts blockquote {max-width:760px}
+.rights {padding:48px 0}
+.rights article {max-width:768px;margin:auto;padding:48px 24px}
+.rights h2 {font-size:22px;line-height:28px;margin:44px 0 12px}
+@media(max-width:780px){
+  .academy {padding:0 16px 48px}
+  .academy>section:first-child {padding-top:68px;min-height:748px}
+  .academy h1 {font-size:36px;line-height:40px}
+  .poster {height:320px}
+  .grid {grid-template-columns:1fr}
+  .help {padding:66px 16px 50px}
+  .help>section:first-child {margin-bottom:40px;min-height:190px}
+  .help h1 {font-size:30px;line-height:32px;max-width:260px}
+  .help input {padding:20px;margin-top:32px}
+  .help h2 {font-size:17px;line-height:20px}
+  .lesson {display:block;padding:4px}
+  .lesson>section {max-height:none;margin:0;border-radius:14px;overflow:visible}
+  .lesson header {padding:0 16px;height:64px;border-radius:14px 14px 0 0}
+  .lesson article {padding:60px 16px}
+  .lesson[data-course=tokyo-night] article {padding-top:90px}
+  .lesson h1 {font-size:32px;line-height:36px}
+  .lesson aside {display:none}
+  .lesson .cover {aspect-ratio:1.3}
+  .prompts {padding:32px 16px 64px}
+  .prompts h1 {font-size:28px;line-height:36px}
+  .prompts .grid {margin-top:38px;display:flex;overflow:auto;scroll-snap-type:x mandatory}
+  .grid article {min-width:80%;scroll-snap-align:center}
+  .rights article {padding:48px 20px}
+  .rights h1 {font-size:30px;line-height:32px}
+}

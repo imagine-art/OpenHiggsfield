@@ -1,0 +1,80 @@
+.main {overflow:clip;text-align:center}
+.main :is(h1,h2,h3) {font-weight:565;letter-spacing:-.045em;margin:auto}
+.main p {text-wrap:pretty;margin:20px auto;color:#d1d3d9;font-size:16px;line-height:24px}
+.main :is(a,button):focus-visible {outline:2px solid var(--mint);outline-offset:3px}
+.main :is(a,button):hover {filter:brightness(1.12)}
+.main button {cursor:pointer}
+.main button:disabled {cursor:default;opacity:.6}
+.main :is(button,.start),.row a {display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:540;min-height:40px;padding:8px 14px;line-height:20px;border-radius:12px;background:#2d3036}
+.main :is(.start,[aria-pressed=true]),.main .canvas button,.main .handoff>button {background:var(--mint);color:#0c221e}
+.main .start {min-width:174px;height:52px;font-size:16px}
+.picks {display:flex;overflow-x:auto;padding:0 12px;gap:24px;scroll-snap-type:x proximity;scrollbar-width:none}
+.picks a {display:block;flex:none;position:relative;isolation:isolate;overflow:hidden;border-radius:22px;scroll-snap-align:center}
+.picks a:focus-visible {outline-offset:-5px}
+.picks svg,.talent svg {width:100%;height:100%}
+.controls {display:flex;align-items:center;gap:12px;justify-content:center;margin:18px auto}
+.controls button {padding:0;width:40px;border-radius:50%}
+.avatar {padding:60px 0 16px}
+.avatar h1 {font-size:48px;line-height:56px;width:min(784px,100% - 32px)}
+.avatar h1 span:last-child {display:block}
+.avatar p {font-size:18px;line-height:26px;width:min(1248px,100% - 32px);padding:0 clamp(4px,12vw,220px);min-height:52px}
+.avatar .picks {margin-top:72px;gap:20px;justify-content:safe center}
+.avatar .picks a {width:280px;height:376px}
+.soul {position:relative;isolation:isolate;display:flex;flex-direction:column;text-align:left;padding-bottom:24px}
+.soul .picks a {width:496px;height:692px}
+.soul .picks::after {content:"";position:absolute;inset:0 0 auto;height:692px;pointer-events:none;background:linear-gradient(90deg,#1011121a,#101112aa,#10111222)}
+.soul h1,.soul .start {position:absolute;top:200px;left:50%;transform:translateX(-50%);text-align:center}
+.soul h1 {font-size:40px;line-height:48px;font-weight:600;letter-spacing:-.035em;width:224px}
+.soul .start {top:440px;width:177px}
+.soul p {width:min(680px,100% - 32px);margin:24px 96px 0 auto}
+.soul .controls {position:absolute;bottom:24px;left:96px;margin:0}
+.talent {position:relative;isolation:isolate;padding:clamp(220px,calc(100dvh - 622px),540px) 20px 96px;min-height:calc(100dvh - 52px)}
+.talent>div {position:absolute;inset:0;z-index:-2}
+.talent svg {object-fit:cover}
+.talent::before {content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#060b18c7 10%,#060b1866 90%)}
+.talent h1 {font-size:84px;line-height:84px}
+.talent p {max-width:470px;margin:24px auto;color:white}
+.talent .start {width:110px;min-width:0;height:40px;font-size:14px}
+.studio {max-width:1180px;padding:56px 32px 128px;scroll-margin-top:52px;margin:auto}
+.studio :is(h1,h2) {font-size:46px;line-height:52px;text-align:left}
+.work {display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;margin-top:32px}
+.canvas {position:sticky;top:72px;align-self:start}
+.canvas>svg {display:block;width:100%;max-height:calc(100svh - 172px);aspect-ratio:4/5;border-radius:24px;overflow:hidden}
+.canvas button {margin-top:16px}
+.choices {text-align:left}
+.row {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.choices>div {margin:0 0 24px}
+.choices h3 {font-size:19px;line-height:24px;margin-bottom:12px;letter-spacing:-.015em}
+.choices p {font-size:15px;line-height:22px}
+.choices [role=alert] {color:#ffc09b}
+.choices [role=alert] a {text-decoration:underline}
+@media(max-width:980px) {
+  .soul .controls {position:static;margin:20px auto}
+  .soul p {margin-inline:auto}
+  .work {gap:20px}
+}
+@media(max-width:740px) {
+  .avatar {padding-top:112px}
+  .avatar h1 {font-size:28px;line-height:36px;width:min(358px,100% - 32px);padding:0 12px}
+  .avatar h1 span {display:block}
+  .avatar p {font-size:12px;line-height:16px;min-height:48px;padding:0}
+  .avatar .start {height:40px;font-size:14px;min-width:165px}
+  .avatar .picks {padding:0 10px}
+  .avatar .picks a {width:140px;height:188px;border-radius:14px}
+  .soul {padding-top:12px;text-align:center}
+  .soul .picks {gap:10px;padding:0 5px}
+  .soul .picks a {width:min(329px,85vw);height:460px}
+  .soul .picks::after {height:460px;top:12px}
+  .soul h1 {font-size:20px;line-height:28px;top:185px;width:115px}
+  .soul p {width:calc(100% - 48px);margin:32px auto;min-height:96px}
+  .soul .start {position:static;transform:none;width:167px;min-width:0;height:48px;margin:0 auto;font-size:14px}
+  .soul .controls {position:absolute;left:50%;transform:translateX(-50%);top:376px}
+  .talent {padding-top:179px}
+  .talent h1 {font-size:55px;line-height:55px;max-width:296px}
+  .talent p {font-size:14px;line-height:22px;margin:28px auto;max-width:350px;min-height:110px}
+  .studio {padding:38px 16px 90px}
+  .studio :is(h1,h2) {font-size:28px;line-height:36px}
+  .work {display:block;margin-top:24px}
+  .canvas {position:static;margin-bottom:32px}
+  .canvas>svg {width:min(320px,100%);max-height:none;margin:auto}
+}

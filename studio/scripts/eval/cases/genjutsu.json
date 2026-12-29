@@ -1,0 +1,653 @@
+{
+  "$schema": "./case.schema.json",
+  "suite": "genjutsu",
+  "title": "Fuobe Video swap · motion transfer, character swap, object swap, restyle",
+  "description": "Runs the Video swap studio route (POST /api/genjutsu, priced by /api/genjutsu/estimate) on your reference clips and images in local/genjutsu/: dance.mp4 (a 4–10 s clip of one person moving), person.mp4 (5–15 s, one continuous shot, the person visible in its first frame), character.png (who should move like that or take their place, a consenting person or a drawn character), street.mp4 (a clip with an object to swap), object.png (what replaces it), style.png (a look image you own). The Originals (O5) run on both engines: open weights on ComfyUI (Wan Animate 2, MiniMax H3 Character swap, Wan 2.1 VACE with SAM 3.1, Wan 2.2 Fun VACE) and hosted models on fal (MiniMax H3 Max Recast for motion, MiniMax H3 with Akatz Labs' swap LoRA, Wan VACE). The -lite cases run an Original's cheaper, faster tier on the same inputs (motion and object swap have one); the partner variant runs each mode's partner model on fal for reference (Kling 3.0 Motion Control, MiniMax H3 Max Recast, Kling O3 edit, Kling O3 4K edit). A job is skipped when the studio would pick another model than the one named.",
+  "original": [
+    "fuobe-genjutsu-motion",
+    "fuobe-character-swap",
+    "fuobe-genjutsu-swap",
+    "fuobe-genjutsu-restyle"
+  ],
+  "kind": "video",
+  "targets": {
+    "open": {
+      "models": ["fuobe-genjutsu-motion"]
+    },
+    "cloud": {
+      "models": ["fuobe-genjutsu-motion"]
+    },
+    "demo": {
+      "models": ["fuobe-genjutsu-motion"]
+    }
+  },
+  "defaults": {
+    "seeds": [1001],
+    "metrics": ["temporal", "clip"],
+    "timeoutSeconds": 2700,
+    "candidate": "original"
+  },
+  "variants": {
+    "original": {
+      "description": "The Original as the studio runs it (the -lite cases: its Lite tier)"
+    },
+    "partner": {
+      "description": "Each mode's partner model on fal, for reference (cases name it)",
+      "engines": ["cloud"]
+    }
+  },
+  "cases": [
+    {
+      "id": "genjutsu/move",
+      "title": "Motion transfer: your character dances the clip",
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "demoInputs": {
+        "video": "samples/demo-portrait.mp4",
+        "images": ["fixtures/character/drawn-face-1.png"]
+      },
+      "variantModels": {
+        "partner": {
+          "cloud": ["kling-motion-control"]
+        }
+      },
+      "prompts": [
+        {
+          "id": "dance",
+          "text": "the character performs the dance from the clip, same timing"
+        }
+      ],
+      "references": "local/genjutsu/character.png",
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "motion",
+          "modelId": "{{modelId}}",
+          "prompt": "{{prompt}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/move-lite",
+      "title": "Motion transfer on the Lite tier: Wan Animate at 480p in fewer steps",
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "demoInputs": {
+        "video": "samples/demo-portrait.mp4",
+        "images": ["fixtures/character/drawn-face-1.png"]
+      },
+      "prompts": [
+        {
+          "id": "dance",
+          "text": "the character performs the dance from the clip, same timing"
+        }
+      ],
+      "references": "local/genjutsu/character.png",
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "motion",
+          "modelId": "{{modelId}}",
+          "prompt": "{{prompt}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      },
+      "models": {
+        "open": ["fuobe-genjutsu-motion-lite"],
+        "cloud": ["fuobe-genjutsu-motion-lite"],
+        "demo": ["fuobe-genjutsu-motion-lite"]
+      }
+    },
+    {
+      "id": "genjutsu/character",
+      "title": "Character swap: your character takes the person's place, with the first frame made first",
+      "models": {
+        "open": ["fuobe-character-swap", "oss-h3-character-swap-relay"],
+        "cloud": ["fuobe-character-swap"],
+        "demo": ["fuobe-character-swap"]
+      },
+      "variantModels": {
+        "partner": {
+          "cloud": ["h3-max-recast", "p-video-replace", "kling-o3"]
+        }
+      },
+      "inputs": {
+        "video": "local/genjutsu/person.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "demoInputs": {
+        "video": "fixtures/walk-6s.mp4",
+        "images": ["fixtures/character/drawn-face-2.png"]
+      },
+      "prompts": [
+        {
+          "id": "direction",
+          "text": "keep the walk and the timing; the character wears the same clothes as in the picture"
+        }
+      ],
+      "references": "local/genjutsu/character.png",
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "character",
+          "modelId": "{{modelId}}",
+          "prompt": "{{prompt}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "range": {
+            "start": 0,
+            "end": 5
+          },
+          "character": {
+            "who": "largest"
+          },
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/character-plain",
+      "title": "Character swap at 480p without the first frame (what a failed anchor falls back to)",
+      "models": {
+        "open": ["fuobe-character-swap"],
+        "cloud": ["fuobe-character-swap"],
+        "demo": ["fuobe-character-swap"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/person.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "demoInputs": {
+        "video": "fixtures/walk-6s.mp4",
+        "images": ["fixtures/character/drawn-face-2.png"]
+      },
+      "prompts": [
+        {
+          "id": "plain",
+          "text": "the person walks across the scene"
+        }
+      ],
+      "references": "local/genjutsu/character.png",
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "character",
+          "modelId": "{{modelId}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "range": {
+            "start": 0,
+            "end": 5
+          },
+          "quality": "480p",
+          "character": {
+            "who": "largest",
+            "anchor": false
+          },
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/swap",
+      "title": "Object swap: replace the object in the clip",
+      "models": {
+        "open": ["fuobe-genjutsu-swap"],
+        "cloud": ["fuobe-genjutsu-swap"],
+        "demo": ["fuobe-genjutsu-swap"]
+      },
+      "variantModels": {
+        "partner": {
+          "cloud": ["kling-o3"]
+        }
+      },
+      "inputs": {
+        "video": "local/genjutsu/street.mp4",
+        "images": ["local/genjutsu/object.png"]
+      },
+      "demoInputs": {
+        "video": "samples/demo-landscape.mp4",
+        "images": ["fixtures/palette.png"]
+      },
+      "prompts": [
+        {
+          "id": "swap",
+          "text": "the car on the left"
+        }
+      ],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "swap",
+          "modelId": "{{modelId}}",
+          "target": "type",
+          "subject": "{{prompt}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/swap-lite",
+      "title": "Object swap on the Lite tier: VACE at 480p",
+      "models": {
+        "open": ["fuobe-genjutsu-swap-lite"],
+        "cloud": ["fuobe-genjutsu-swap-lite"],
+        "demo": ["fuobe-genjutsu-swap-lite"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/street.mp4",
+        "images": ["local/genjutsu/object.png"]
+      },
+      "demoInputs": {
+        "video": "samples/demo-landscape.mp4",
+        "images": ["fixtures/palette.png"]
+      },
+      "prompts": [
+        {
+          "id": "swap",
+          "text": "the car on the left"
+        }
+      ],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "swap",
+          "modelId": "{{modelId}}",
+          "target": "type",
+          "subject": "{{prompt}}",
+          "references": ["{{inputs.images.0}}"],
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/restyle",
+      "title": "Restyle: the clip in your look",
+      "models": {
+        "open": ["fuobe-genjutsu-restyle"],
+        "cloud": ["fuobe-genjutsu-restyle"],
+        "demo": ["fuobe-genjutsu-restyle"]
+      },
+      "variantModels": {
+        "partner": {
+          "cloud": ["kling-o3-4k-edit"]
+        }
+      },
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4",
+        "images": ["local/genjutsu/style.png"]
+      },
+      "demoInputs": {
+        "video": "samples/demo-portrait.mp4",
+        "images": ["fixtures/references/warm-1.png"]
+      },
+      "prompts": [
+        {
+          "id": "look",
+          "text": "the same scene as a warm hand-painted animation"
+        }
+      ],
+      "references": "local/genjutsu/style.png",
+      "metrics": ["temporal", "style", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "mode": "restyle",
+          "modelId": "{{modelId}}",
+          "look": {
+            "kind": "custom",
+            "images": ["{{inputs.images.0}}"],
+            "words": "{{prompt}}"
+          },
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}"
+        }
+      }
+    },
+    {
+      "id": "genjutsu/group",
+      "title": "Group swap: two characters, each taking over the person named",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-group-swap"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/duo.mp4",
+        "images": ["local/genjutsu/character.png", "local/genjutsu/character2.png"]
+      },
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "character",
+          "references": ["{{inputs.images.0}}", "{{inputs.images.1}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "quality": "720p",
+          "character": {
+            "people": [
+              {
+                "role": "the person on the left"
+              },
+              {
+                "role": "the person on the right"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/group-one-by-one",
+      "title": "Group swap, one by one: a pass for each person",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-group-swap"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/duo.mp4",
+        "images": ["local/genjutsu/character.png", "local/genjutsu/character2.png"]
+      },
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "character",
+          "references": ["{{inputs.images.0}}", "{{inputs.images.1}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "quality": "720p",
+          "character": {
+            "people": [
+              {
+                "role": "the person on the left"
+              },
+              {
+                "role": "the person on the right"
+              }
+            ],
+            "onePerPerson": true
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/scene-change",
+      "title": "Scene edit: the coat becomes a crimson velvet tailored blazer",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-scene-edit"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/street.mp4",
+        "images": ["local/genjutsu/object.png"]
+      },
+      "metrics": ["temporal", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "swap",
+          "target": "type",
+          "references": ["{{inputs.images.0}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "quality": "720p",
+          "object": {
+            "action": "change",
+            "target": "coat",
+            "becomes": "a crimson velvet tailored blazer"
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/scene-remove",
+      "title": "Scene edit: the handbag is removed and the boulevard continues",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-scene-edit"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/street.mp4"
+      },
+      "metrics": ["temporal", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "swap",
+          "target": "type",
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "quality": "720p",
+          "object": {
+            "action": "remove",
+            "target": "handbag"
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/scene-background",
+      "title": "Scene edit: the people on an Amalfi cliff terrace at golden hour",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-scene-edit"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4"
+      },
+      "metrics": ["temporal", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "swap",
+          "target": "type",
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "quality": "720p",
+          "object": {
+            "action": "background",
+            "target": "the people",
+            "becomes": "an Amalfi cliff terrace at golden hour, the sea below"
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/picture",
+      "title": "From picture: the character in the clip's first-frame pose, in the picture's setting (the first frame)",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-from-picture"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "metrics": ["clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "picture",
+          "references": ["{{inputs.images.0}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "picture": {
+            "stage": "frame"
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/picture-golden-halo",
+      "title": "From picture with the Golden halo light (the first frame)",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-from-picture"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/dance.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "metrics": ["clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "picture",
+          "references": ["{{inputs.images.0}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "picture": {
+            "stage": "frame",
+            "light": {
+              "look": "golden-halo"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/fix-faces",
+      "title": "Fix faces: small faces redrawn to match the character photo",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-h3-fix-faces"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/duo.mp4",
+        "images": ["local/genjutsu/character.png"]
+      },
+      "metrics": ["temporal", "identity", "clip"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "finish",
+          "references": ["{{inputs.images.0}}"],
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "finish": {
+            "tool": "faces",
+            "faceStyle": "mouth"
+          }
+        }
+      }
+    },
+    {
+      "id": "genjutsu/fix-colours",
+      "title": "Fix colours: the soft film finish",
+      "engines": ["open"],
+      "models": {
+        "open": ["oss-fix-colours"]
+      },
+      "inputs": {
+        "video": "local/genjutsu/person.mp4"
+      },
+      "metrics": ["temporal"],
+      "submit": {
+        "route": "/api/genjutsu",
+        "body": {
+          "engine": "{{engine}}",
+          "modelId": "{{modelId}}",
+          "source": "{{source:inputs.video}}",
+          "seed": "{{seed}}",
+          "requestId": "{{requestId}}",
+          "mode": "finish",
+          "range": {
+            "start": 0,
+            "end": 6
+          },
+          "finish": {
+            "tool": "colours",
+            "finish": "soft"
+          }
+        }
+      }
+    }
+  ]
+}

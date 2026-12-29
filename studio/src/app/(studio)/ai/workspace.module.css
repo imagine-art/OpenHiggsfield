@@ -1,0 +1,84 @@
+/* The alternate addresses use the live studio, including its current settings,
+   upload validation, engine choice and running jobs. Keep mobile in source order. */
+.image [data-studio-results] h2 {
+  font-size:20px;
+  line-height:20px;
+}
+@media (min-width: 960px) {
+  .image [data-studio-results] h2 {
+    max-width:513px;
+    font-size:36px;
+    line-height:36px;
+  }
+  .video [data-studio] {
+    display:grid;
+    grid-template-columns:332px minmax(0,1fr);
+    grid-template-rows:auto minmax(min-content,auto) minmax(0,1fr);
+    gap:8px 16px;
+    padding:0 8px 8px;
+    background:var(--background);
+    isolation:isolate;
+  }
+  .video [data-studio] > :first-child {
+    grid-column:1 / 3;
+    min-width:0;
+  }
+  .video [data-studio] > :first-child > header { min-height:45px; }
+  .video [data-studio] > :first-child:has(> header + div) {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .video [data-studio] > :first-child > header { flex:1; }
+  .video [data-studio] > :first-child > header + div {
+    flex:none;
+    border:0;
+    padding-block:0;
+    padding-inline:0 12px;
+  }
+  .video [data-studio] > :first-child > header + div > span { display:none; }
+  .video [data-studio-results] > div:has(> h2) { padding-top:123px; }
+  .video [data-studio]::before {
+    grid-column:2;
+    grid-row:2 / 4;
+    content:"";
+    border-radius:20px;
+    background:var(--card);
+    z-index:-1;
+  }
+  .video [data-studio-results] {
+    grid-column:2;
+    grid-row:2;
+    padding-inline:13px;
+    min-width:0;
+  }
+  .video [data-studio-results] h2 { font-size:36px; line-height:40px; }
+  .video [data-studio-suggestions] { grid-column:2; grid-row:3; min-width:0; }
+  .video [data-studio-controls] {
+    grid-column:1;
+    grid-row:2 / 4;
+    position:sticky;
+    top:calc(var(--chrome-top) + 8px);
+    bottom:auto;
+    padding:12px;
+    border-radius:20px;
+    background:var(--card);
+    min-width:0;
+    align-self:start;
+    min-height:calc(var(--content-h) - 61px);
+    max-height:calc(var(--content-h) - 16px);
+    overflow-y:auto;
+    scrollbar-width:thin;
+    z-index:1;
+  }
+  .video [data-studio-controls]::before { display:none; }
+  .video [data-composer-toolbar] { min-width:0; flex-wrap:wrap; gap:6px; }
+  .video [data-composer-toolbar] > * { max-width:100%; }
+  .video [data-composer-toolbar]:only-child { width:100%; }
+  .video [data-composer] :has(> [data-composer-toolbar]) {
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .video [data-composer-toolbar] { flex-basis:100%; }
+}

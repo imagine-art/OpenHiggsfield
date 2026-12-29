@@ -1,0 +1,165 @@
+{
+  "variants": [
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "krea2-edit-general",
+        "krea2-edit-identity",
+        "krea2-inpaint",
+        "krea2-outpaint",
+        "krea2-realism-t2i",
+        "krea2-turbo-i2i",
+        "krea2-turbo-t2i"
+      ],
+      "files": {
+        "diffusion_models/krea2_turbo_fp8_scaled.safetensors": "diffusion_models/krea2_turbo_int8_convrot.safetensors",
+        "text_encoders/qwen3vl_4b_fp8_scaled.safetensors": "text_encoders/qwen3vl_4b_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "video-inpaint-wan-vace",
+        "video-inpaint-wan-vace-painted",
+        "video-insert-wan-vace",
+        "video-swap-wan-vace"
+      ],
+      "files": {
+        "diffusion_models/wan2.1_vace_14B_fp16.safetensors": "diffusion_models/wan2.1_vace_14B_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "wan21-vace-14b-ref2v"
+      ],
+      "files": {
+        "diffusion_models/wan2.1_vace_14B_fp16.safetensors": "diffusion_models/wan2.1_vace_14B_int8_convrot.safetensors",
+        "text_encoders/umt5_xxl_fp16.safetensors": "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"
+      }
+    },
+    {
+      "id": "nvfp4",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "flux2-dev-edit",
+        "flux2-dev-multiref",
+        "flux2-dev-t2i",
+        "flux2-dev-t2i-turbo"
+      ],
+      "files": {
+        "diffusion_models/flux2_dev_fp8mixed.safetensors": "diffusion_models/flux2-dev-nvfp4-mixed.safetensors",
+        "text_encoders/mistral_3_small_flux2_bf16.safetensors": "text_encoders/mistral_3_small_flux2_fp8.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "grid-zimage-contact-sheet",
+        "mixed-media-zimage-frames",
+        "palette-zimage-hex",
+        "soul-cast-sheet-zimage",
+        "z-image-turbo-i2i",
+        "z-image-turbo-t2i"
+      ],
+      "files": {
+        "diffusion_models/z_image_turbo_bf16.safetensors": "diffusion_models/z_image_turbo_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": "compact",
+      "workflows": [
+        "grid-zimage-contact-sheet",
+        "mixed-media-zimage-frames",
+        "palette-zimage-hex",
+        "soul-cast-sheet-zimage",
+        "z-image-turbo-i2i",
+        "z-image-turbo-t2i"
+      ],
+      "files": {
+        "diffusion_models/z_image_turbo_bf16.safetensors": "diffusion_models/z_image_turbo_int8_convrot.safetensors",
+        "text_encoders/qwen_3_4b.safetensors": "text_encoders/qwen_3_4b_fp8_mixed.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "product-shot-qwen-edit-2509",
+        "qwen-image-edit-2509",
+        "qwen-image-edit-2509-angles",
+        "relight-qwen-edit-2509",
+        "relight-qwen-edit-2509-reference",
+        "storyboard-qwen-edit-2509-next-scene"
+      ],
+      "files": {
+        "diffusion_models/qwen_image_edit_2509_fp8_e4m3fn.safetensors": "diffusion_models/qwen_image_edit_2509_int8_convrot.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "flux1-dev-t2i"
+      ],
+      "files": {
+        "diffusion_models/flux1-dev.safetensors": "diffusion_models/flux1-dev-int8-convrot.safetensors",
+        "text_encoders/t5xxl_fp16.safetensors": "text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors"
+      }
+    },
+    {
+      "id": "fp4",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "ltx2-i2v",
+        "ltx2-t2v"
+      ],
+      "files": {
+        "checkpoints/ltx-2-19b-dev-fp8.safetensors": "checkpoints/ltx-2-19b-dev-fp4.safetensors"
+      }
+    },
+    {
+      "id": "int8",
+      "gpuGen": {
+        "min": "8.0",
+        "max": "8.6"
+      },
+      "workflows": [
+        "flux1-fill-inpaint",
+        "flux1-fill-outpaint"
+      ],
+      "files": {
+        "diffusion_models/flux1-fill-dev.safetensors": "diffusion_models/flux1-fill-dev-int8-convrot.safetensors",
+        "text_encoders/t5xxl_fp16.safetensors": "text_encoders/t5xxl_fp8_e4m3fn_scaled.safetensors"
+      }
+    }
+  ]
+}

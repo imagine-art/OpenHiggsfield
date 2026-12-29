@@ -1,0 +1,25825 @@
+// Maintained locally.
+import type { ModelDef } from "./types";
+
+export const CLOUD_MODELS: ModelDef[] = [
+  {
+    "id": "nano-banana-pro",
+    "added": "2026-10-16",
+    "name": "Nano Banana Pro",
+    "vendor": "Google",
+    "family": "gemini-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Gemini 3 Pro Image \u2014 best text rendering, reasoning and multi-reference edits up to 4K",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana-pro",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "3:2",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "2:3",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana-pro/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "3:2",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "2:3",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "google/nano-banana-pro",
+        "map": {
+          "images": "image_input",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "4:5",
+              "5:4",
+              "9:16",
+              "16:9",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "replicate",
+        "endpoint": "google/nano-banana-pro",
+        "map": {
+          "images": "image_input",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "4:5",
+              "5:4",
+              "9:16",
+              "16:9",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1K",
+              "2K",
+              "4K"
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16"
+      ],
+      "resolutions": [
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "badges": [
+      "top",
+      "4k"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1K"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.15,
+      "note": "4K is 2x"
+    }
+  },
+  {
+    "id": "nano-banana-2",
+    "added": "2026-10-16",
+    "name": "Nano Banana 2",
+    "vendor": "Google",
+    "family": "gemini-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Newest Gemini image model \u2014 sharper detail, 0.5K\u20134K, up to 14 references",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana-2",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana-2/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "audio": "audio_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16",
+        "4:1",
+        "1:4",
+        "8:1",
+        "1:8"
+      ],
+      "resolutions": [
+        "0.5K",
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "pick": true,
+    "badges": [
+      "4k"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1K"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.08,
+      "note": "2K 1.5x, 4K 2x, 0.5K 0.75x",
+      "byResolution": {
+        "0.5K": 0.06,
+        "1K": 0.08,
+        "2K": 0.12,
+        "4K": 0.16
+      }
+    }
+  },
+  {
+    "id": "nano-banana-2-1",
+    "added": "2026-10-16",
+    "name": "Nano Banana 2.1",
+    "vendor": "Google",
+    "family": "gemini-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Gemini 2.1 image with thinking \u2014 strongest instruction following",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "google/nano-banana-2.1",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "google/nano-banana-2.1/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16",
+        "4:1",
+        "1:4",
+        "8:1",
+        "1:8"
+      ],
+      "resolutions": [
+        "1K",
+        "2K",
+        "4K"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1K"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.1,
+      "note": "token-based, approx."
+    }
+  },
+  {
+    "id": "nano-banana",
+    "added": "2026-10-16",
+    "name": "Nano Banana",
+    "vendor": "Google",
+    "family": "gemini-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Gemini 2.5 Flash Image \u2014 fast, consistent edits",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "3:2",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "2:3",
+              "9:16"
+            ]
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/nano-banana/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "3:2",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "2:3",
+              "9:16"
+            ]
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "google/nano-banana",
+        "map": {
+          "images": "image_input",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "4:5",
+              "5:4",
+              "9:16",
+              "16:9",
+              "21:9"
+            ]
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "replicate",
+        "endpoint": "google/nano-banana",
+        "map": {
+          "images": "image_input",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "2:3",
+              "3:2",
+              "3:4",
+              "4:3",
+              "4:5",
+              "5:4",
+              "9:16",
+              "16:9",
+              "21:9"
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "3:2",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "2:3",
+        "9:16",
+        "auto"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.039
+    }
+  },
+  {
+    "id": "seedream-5-pro",
+    "added": "2026-10-16",
+    "name": "Seedream 5.0 Pro",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "ByteDance's flagship \u2014 photoreal 4K with multi-image editing",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/pro/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/pro/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "pick": true,
+    "badges": [
+      "4k"
+    ],
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.0675
+    }
+  },
+  {
+    "id": "seedream-5-lite",
+    "added": "2026-10-16",
+    "name": "Seedream 5.0 Lite",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Fast, affordable Seedream 5",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/lite/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/lite/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.035
+    }
+  },
+  {
+    "id": "seedream-5-flash",
+    "added": "2026-10-27",
+    "name": "Seedream 5.0 Flash",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "The fastest Seedream 5 \u2014 quick edits in bulk",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/flash/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/flash/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.027
+    }
+  },
+  {
+    "id": "seedream-4-5",
+    "added": "2026-10-16",
+    "name": "Seedream 4.5",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Photoreal 4K generation and multi-image editing",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/seedream/v4.5/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/seedream/v4.5/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "gpt-image-2-5",
+    "added": "2026-10-16",
+    "name": "GPT Image 2.5 Flare",
+    "vendor": "OpenAI",
+    "family": "gpt-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "OpenAI's latest \u2014 precise layouts, text and instruction edits",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/flare/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/flare/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/flare/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000,
+          "mask": "mask_url"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "auto",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 16
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1"
+    }
+  },
+  {
+    "id": "gpt-image-2-5-sunburst",
+    "added": "2026-10-16",
+    "name": "GPT Image 2.5 Sunburst",
+    "vendor": "OpenAI",
+    "family": "gpt-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Warmer, more stylized GPT Image 2.5 variant",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/sunburst/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/sunburst/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2.5/sunburst/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000,
+          "mask": "mask_url"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "auto",
+        "low",
+        "medium",
+        "high",
+        "xhigh",
+        "max"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 16
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    }
+  },
+  {
+    "id": "gpt-image-2",
+    "added": "2026-10-16",
+    "name": "GPT Image 2",
+    "vendor": "OpenAI",
+    "family": "gpt-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Reliable prompt following, text and graphic design",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "openai/gpt-image-2/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 32000,
+          "mask": "mask_url"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "auto",
+        "low",
+        "medium",
+        "high"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 16
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    }
+  },
+  {
+    "id": "gpt-image-1-5",
+    "added": "2026-10-16",
+    "name": "GPT Image 1.5",
+    "vendor": "OpenAI",
+    "family": "gpt-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Strong prompt following, text and layout",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/gpt-image-1.5",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "1024x1024",
+              "4:3": "1536x1024",
+              "3:4": "1024x1536",
+              "16:9": "1536x1024",
+              "9:16": "1024x1536",
+              "3:2": "1536x1024",
+              "2:3": "1024x1536",
+              "21:9": "1536x1024",
+              "5:4": "1536x1024",
+              "4:5": "1024x1536"
+            },
+            "accepts": [
+              "1:1",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16",
+              "3:2",
+              "2:3",
+              "21:9",
+              "5:4",
+              "4:5"
+            ]
+          },
+          "resolution": "quality",
+          "fixed": {
+            "quality": "high"
+          },
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/gpt-image-1.5/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "1024x1024",
+              "4:3": "1536x1024",
+              "3:4": "1024x1536",
+              "16:9": "1536x1024",
+              "9:16": "1024x1536",
+              "3:2": "1536x1024",
+              "2:3": "1024x1536",
+              "21:9": "1536x1024",
+              "5:4": "1536x1024",
+              "4:5": "1024x1536",
+              "auto": "auto"
+            },
+            "accepts": [
+              "1:1",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16",
+              "3:2",
+              "2:3",
+              "21:9",
+              "5:4",
+              "4:5",
+              "auto"
+            ]
+          },
+          "resolution": "quality",
+          "fixed": {
+            "quality": "high"
+          },
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "fal-ai/gpt-image-1.5/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "1024x1024",
+              "4:3": "1536x1024",
+              "3:4": "1024x1536",
+              "16:9": "1536x1024",
+              "9:16": "1024x1536",
+              "3:2": "1536x1024",
+              "2:3": "1024x1536",
+              "21:9": "1536x1024",
+              "5:4": "1536x1024",
+              "4:5": "1024x1536",
+              "auto": "auto"
+            },
+            "accepts": [
+              "1:1",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16",
+              "3:2",
+              "2:3",
+              "21:9",
+              "5:4",
+              "4:5",
+              "auto"
+            ]
+          },
+          "resolution": "quality",
+          "fixed": {
+            "quality": "high"
+          },
+          "promptMax": 32000,
+          "mask": "mask_image_url",
+          "maskFormat": "alpha"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5",
+        "auto"
+      ],
+      "resolutions": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.13,
+      "note": "high quality"
+    }
+  },
+  {
+    "id": "flux-3",
+    "added": "2026-10-16",
+    "name": "FLUX.3",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "BFL's newest image model with unified generation and editing",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/text-to-image",
+        "map": {
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "3:2",
+              "7:5",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "5:7",
+              "2:3",
+              "9:16",
+              "1:2"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "768sq",
+              "1k",
+              "1.5k",
+              "2k",
+              "4k"
+            ]
+          },
+          "promptExpansion": "enable_prompt_expansion"
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/edit-image",
+        "map": {
+          "images": "image_urls",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "3:2",
+              "7:5",
+              "4:3",
+              "5:4",
+              "1:1",
+              "4:5",
+              "3:4",
+              "5:7",
+              "2:3",
+              "9:16",
+              "1:2"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "768sq",
+              "1k",
+              "1.5k",
+              "2k",
+              "4k"
+            ]
+          },
+          "promptExpansion": "enable_prompt_expansion"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "3:2",
+        "7:5",
+        "4:3",
+        "5:4",
+        "1:1",
+        "4:5",
+        "3:4",
+        "5:7",
+        "2:3",
+        "9:16",
+        "1:2"
+      ],
+      "resolutions": [
+        "768sq",
+        "1k",
+        "1.5k",
+        "2k",
+        "4k"
+      ],
+      "maxImages": 10,
+      "layout": "flux3"
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1"
+    }
+  },
+  {
+    "id": "flux-2-pro",
+    "added": "2026-10-16",
+    "name": "FLUX.2 [pro]",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Production-grade photorealism with multi-reference editing",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2-pro",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2-pro/edit",
+        "map": {
+          "images": "image_urls",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxImages": 10
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.03
+    }
+  },
+  {
+    "id": "flux-kontext-max",
+    "added": "2026-10-16",
+    "name": "FLUX.1 Kontext [max]",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Precise local edits that keep everything else intact",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-pro/kontext/max/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio"
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-pro/kontext/max",
+        "map": {
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:21"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.08
+    }
+  },
+  {
+    "id": "ideogram-4-5",
+    "added": "2026-10-16",
+    "name": "Ideogram 4.5",
+    "vendor": "Ideogram",
+    "family": "ideogram",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Best-in-class typography, posters and graphic design",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "ideogram/v4.5",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": {
+            "key": "quality",
+            "values": {
+              "very_low": "low"
+            }
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "promptMax": 10000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "ideogram/v4.5/edit",
+        "map": {
+          "image": "image_url",
+          "images": "reference_image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 10000
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "ideogram/v4.5/edit",
+        "map": {
+          "image": "image_url",
+          "images": "reference_image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "resolution": "quality",
+          "promptMax": 10000,
+          "mask": "mask_url",
+          "maskFormat": "black"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "low",
+        "medium",
+        "high",
+        "very_low"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 4,
+      "layout": "ideogram"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.03
+    }
+  },
+  {
+    "id": "flux-fill-pro",
+    "added": "2026-10-17",
+    "name": "FLUX.1 Fill [pro]",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Precise inpainting and object replacement with a mask",
+    "routes": [
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-pro/v1/fill",
+        "map": {
+          "image": "image_url",
+          "mask": "mask_url",
+          "numOutputs": "num_images",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "z-image-inpaint",
+    "added": "2026-10-17",
+    "name": "Z-Image Turbo Inpaint (hosted)",
+    "vendor": "Alibaba Tongyi",
+    "family": "z-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Fast masked inpainting, great value",
+    "routes": [
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo/inpaint",
+        "map": {
+          "image": "image_url",
+          "mask": "mask_image_url",
+          "numOutputs": "num_images",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "recraft-4-1",
+    "added": "2026-10-16",
+    "name": "Recraft V4.1",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Brand-ready illustration, icons and design assets in your colour palette",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/recraft/v4.1/text-to-image",
+        "map": {
+          "palette": {
+            "key": "colors",
+            "format": "rgb-object",
+            "background": "background_color"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ]
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.035
+    }
+  },
+  {
+    "id": "qwen-image-3",
+    "added": "2026-10-16",
+    "name": "Qwen Image 3",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Hosted Qwen with superb bilingual text rendering",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "alibaba/qwen-image-3/text-to-image",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "alibaba/qwen-image-3/edit",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 5000,
+          "maxImages": 3
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 3
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    }
+  },
+  {
+    "id": "moss-image",
+    "added": "2026-10-31",
+    "name": "MOSS-Image",
+    "vendor": "OpenMOSS",
+    "family": "moss",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Clean Chinese and English text, and it follows layout boxes",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/moss-image",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "min": 512,
+            "max": 2048
+          },
+          "fixed": {
+            "output_format": "png"
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "promptMax": 16384
+        },
+        "loraEndpoint": "fal-ai/moss-image/lora"
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "num_inference_steps",
+          "label": "Steps",
+          "min": 1,
+          "max": 100,
+          "step": 1,
+          "default": 50
+        },
+        {
+          "param": "guidance_scale",
+          "label": "Guidance",
+          "min": 0,
+          "max": 10,
+          "step": 0.5,
+          "default": 3
+        }
+      ],
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4,
+      "layout": "moss"
+    },
+    "pick": true,
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Apache-2.0 weights (OpenMOSS-Team/MOSS-Image-SFT); hosted under fal's terms. fal's safety checker returns a black image when it flags an output",
+      "checked": "2026-10-29"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.05,
+      "lorasUnknown": true
+    }
+  },
+  {
+    "id": "flux-3-klein",
+    "added": "2026-11-02",
+    "name": "FLUX 3 Klein",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "BFL's open 5.6B model, hosted: up to 4K, edits with up to 10 references in image 1's shape, layout boxes, Prompt helper",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "min": 256,
+            "max": 4096,
+            "bases": {
+              "1K": 1024,
+              "1.5K": 1536,
+              "2K": 2048,
+              "4K": 4096
+            }
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "boundingBoxes": {
+            "key": "bounding_boxes",
+            "max": 32
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "ignore": [
+            "promptHelper"
+          ]
+        },
+        "loraEndpoint": "blackforestlabs/flux-3/klein/text-to-image/lora"
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/klein/edit-image",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "min": 256,
+            "max": 4096,
+            "bases": {
+              "1K": 1024,
+              "1.5K": 1536,
+              "2K": 2048,
+              "4K": 4096
+            }
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "boundingBoxes": {
+            "key": "bounding_boxes",
+            "max": 32
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "ignore": [
+            "promptHelper"
+          ]
+        },
+        "followsImage": true,
+        "loraEndpoint": "blackforestlabs/flux-3/klein/edit-image/lora"
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "1K",
+        "1.5K",
+        "2K",
+        "4K"
+      ],
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 10,
+      "layout": "flux3",
+      "controls": [
+        {
+          "param": "promptHelper",
+          "label": "Prompt helper",
+          "values": [
+            "on",
+            "off"
+          ],
+          "default": "on",
+          "labels": {
+            "on": "On \u00b7 full caption (not with boxes)",
+            "off": "Off \u00b7 your words as typed"
+          }
+        }
+      ]
+    },
+    "pick": true,
+    "licence": {
+      "licence": "FLUX Kommunity License v1.0",
+      "commercial": null,
+      "note": "FLUX Kommunity License v1.0: non-commercial use, plus commercial outputs for Qualifying Users under US$5M gross annual revenue (affiliates included); other commercial use needs a BFL licence. Its commercial-use exception is not blanket permission for commercial fine-tuning or distribution. The Qwen3-VL-4B-Instruct text encoder is Apache-2.0",
+      "checked": "2026-11-01"
+    },
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1K"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.009,
+      "note": "per image at 1K (fal's planned rates by size)",
+      "byResolution": {
+        "1K": 0.009,
+        "1.5K": 0.011,
+        "2K": 0.014,
+        "4K": 0.036
+      },
+      "withLorasPerMegapixel": 0.012
+    }
+  },
+  {
+    "id": "flux-3-klein-base",
+    "added": "2026-11-02",
+    "name": "FLUX 3 Klein Base",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "The undistilled Klein your FLUX 3 Klein LoRAs are trained on, hosted: up to 3 of them",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/klein/base/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "min": 256,
+            "max": 4096,
+            "bases": {
+              "1K": 1024,
+              "1.5K": 1536,
+              "2K": 2048,
+              "4K": 4096
+            }
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "boundingBoxes": {
+            "key": "bounding_boxes",
+            "max": 32
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "ignore": [
+            "promptHelper"
+          ]
+        },
+        "loraEndpoint": "blackforestlabs/flux-3/klein/base/text-to-image/lora"
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/klein/base/edit-image",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "min": 256,
+            "max": 4096,
+            "bases": {
+              "1K": 1024,
+              "1.5K": 1536,
+              "2K": 2048,
+              "4K": 4096
+            }
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "boundingBoxes": {
+            "key": "bounding_boxes",
+            "max": 32
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "ignore": [
+            "promptHelper"
+          ]
+        },
+        "followsImage": true,
+        "loraEndpoint": "blackforestlabs/flux-3/klein/base/edit-image/lora"
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "1K",
+        "1.5K",
+        "2K",
+        "4K"
+      ],
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 10,
+      "layout": "flux3",
+      "controls": [
+        {
+          "param": "promptHelper",
+          "label": "Prompt helper",
+          "values": [
+            "on",
+            "off"
+          ],
+          "default": "on",
+          "labels": {
+            "on": "On \u00b7 full caption (not with boxes)",
+            "off": "Off \u00b7 your words as typed"
+          }
+        }
+      ]
+    },
+    "pick": true,
+    "licence": {
+      "licence": "FLUX Kommunity License v1.0",
+      "commercial": null,
+      "note": "FLUX Kommunity License v1.0: non-commercial use, plus commercial outputs for Qualifying Users under US$5M gross annual revenue (affiliates included); other commercial use needs a BFL licence. Its commercial-use exception is not blanket permission for commercial fine-tuning or distribution. The Qwen3-VL-4B-Instruct text encoder is Apache-2.0",
+      "checked": "2026-11-01"
+    },
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1K"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.027,
+      "note": "per image at 1K (fal's planned rates by size)",
+      "byResolution": {
+        "1K": 0.027,
+        "1.5K": 0.033,
+        "2K": 0.042,
+        "4K": 0.108
+      },
+      "withLorasPerMegapixel": 0.035
+    }
+  },
+  {
+    "id": "wan-2-7-image",
+    "added": "2026-10-16",
+    "name": "Wan 2.7 Image",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Wan's image model \u2014 cinematic stills that animate well",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/pro/text-to-image",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/pro/edit",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 2000,
+          "maxImages": 4
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 4
+    },
+    "defaults": {
+      "aspectRatio": "16:9"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.075
+    }
+  },
+  {
+    "id": "z-image-turbo-cloud",
+    "added": "2026-10-16",
+    "name": "Z-Image Turbo (hosted)",
+    "vendor": "Alibaba Tongyi",
+    "family": "z-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Sub-second photoreal images",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/z-image/turbo/lora"
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "prunaai/z-image-turbo-lora:29c866f1269ef45b736fbcdff00d6da2a555ecf5f4e575c93ab38c2a2f2693a1",
+        "map": {
+          "seed": "seed",
+          "size": {
+            "width": "width",
+            "height": "height",
+            "multiple": 16,
+            "max": 1440,
+            "base": 1024
+          },
+          "loras": {
+            "shape": "arrays",
+            "weights": "lora_weights",
+            "scales": "lora_scales"
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "badges": [
+      "fast"
+    ],
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Z-Image Turbo / base weights are Apache-2.0 (HF Tongyi-MAI/Z-Image-Turbo, Tongyi-MAI/Z-Image)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.005,
+      "withLoras": 0.0085
+    }
+  },
+  {
+    "id": "qwen-image-2512-cloud",
+    "added": "2026-10-27",
+    "name": "Qwen-Image 2512 (hosted)",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Open-weights Qwen-Image: clean lettering and long prompts",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-2512",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/qwen-image-2512/lora"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Qwen-Image / 2512 / Edit 2509 / 2511 / Layered are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.02,
+      "note": "rounded up to whole megapixels",
+      "withLoras": 0.035
+    }
+  },
+  {
+    "id": "qwen-image-edit-2511-cloud",
+    "added": "2026-10-27",
+    "name": "Qwen-Image-Edit 2511 (hosted)",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Open-weights instruction edits with several references",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-edit-2511",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            },
+            "accepts": [
+              "1:1",
+              "4:3",
+              "3:4",
+              "16:9",
+              "9:16",
+              "3:2",
+              "2:3",
+              "21:9",
+              "5:4",
+              "4:5"
+            ]
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/qwen-image-edit-2511/lora"
+      },
+      {
+        "op": "edit",
+        "provider": "replicate",
+        "endpoint": "qwen/qwen-image-edit-2511",
+        "map": {
+          "images": "image",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4"
+            ]
+          },
+          "loras": {
+            "shape": "single",
+            "weights": "lora_weights",
+            "scale": "lora_scale",
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5",
+        "auto"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Qwen-Image / 2512 / Edit 2509 / 2511 / Layered are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.03,
+      "withLoras": 0.035
+    }
+  },
+  {
+    "id": "qwen-image-edit-2509-cloud",
+    "added": "2026-10-27",
+    "name": "Qwen-Image-Edit 2509 (hosted)",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Open-weights Qwen-Image-Edit 2509 with its LoRAs (relight, next scene, angles)",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-edit-plus-lora",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Qwen-Image / 2512 / Edit 2509 / 2511 / Layered are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.035
+    },
+    "hidden": true
+  },
+  {
+    "id": "flux-2-klein-4b-cloud",
+    "added": "2026-10-27",
+    "name": "FLUX.2 [klein] 4B (hosted)",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "The open FLUX.2: quick drafts and edits",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2/klein/4b",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/flux-2/klein/4b/lora"
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2/klein/4b/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "maxImages": 4
+        },
+        "loraEndpoint": "fal-ai/flux-2/klein/4b/edit/lora"
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 4
+    },
+    "badges": [
+      "fast"
+    ],
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "FLUX.2 [klein] 4B is Apache-2.0 (HF black-forest-labs/FLUX.2-klein-4B)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.005,
+      "withLoras": 0.01
+    }
+  },
+  {
+    "id": "wan-2-2-a14b-image-cloud",
+    "added": "2026-10-27",
+    "name": "Wan 2.2 A14B Image (hosted \u00b7 Wan 2.7)",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Wan stills in the cloud, made by Wan 2.7 on fal; it takes no LoRAs",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/text-to-image",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 2000
+        },
+        "note": "Wan 2.7 on fal \u00b7 no LoRAs"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "defaults": {
+      "aspectRatio": "16:9"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.03,
+      "note": "per image (Wan 2.7 on fal)"
+    }
+  },
+  {
+    "id": "flux-1-dev-lora-cloud",
+    "added": "2026-10-28",
+    "name": "FLUX.1 [dev] with LoRAs (hosted)",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "FLUX.1 [dev] with your trained characters and styles",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-lora",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "FLUX.1 [dev] Non-Commercial License",
+      "commercial": false,
+      "note": "Weights are non-commercial; the fal page says 'All generated images are cleared for commercial use' (fal's licence, not the weights')",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.035
+    }
+  },
+  {
+    "id": "flux-1-krea-lora-cloud",
+    "added": "2026-10-28",
+    "name": "FLUX.1 Krea [dev] with LoRAs (hosted)",
+    "vendor": "Black Forest Labs \u00d7 Krea",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Natural photoreal FLUX.1 Krea with FLUX.1 LoRAs",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-krea-lora",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "FLUX.1 [dev] Non-Commercial License",
+      "commercial": false,
+      "note": "Weights are non-commercial; the fal page says 'All generated images are cleared for commercial use' (fal's licence, not the weights')",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.035
+    }
+  },
+  {
+    "id": "flux-2-dev-lora-cloud",
+    "added": "2026-10-28",
+    "name": "FLUX.2 [dev] with LoRAs (hosted)",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "FLUX.2 [dev] with your trained characters and styles",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2/lora",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "FLUX [dev] Non-Commercial License",
+      "commercial": false,
+      "note": "Weights are non-commercial; fal marks the hosted endpoint 'Commercial use'",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.021
+    }
+  },
+  {
+    "id": "flux-2-klein-9b-lora-cloud",
+    "added": "2026-10-28",
+    "name": "FLUX.2 [klein] 9B with LoRAs (hosted)",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "The 9B FLUX.2 [klein] with your LoRAs",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2/klein/9b/lora",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "badges": [
+      "fast"
+    ],
+    "licence": {
+      "licence": "FLUX Non-Commercial License",
+      "commercial": false,
+      "note": "FLUX.2 [klein] 9B weights are non-commercial; fal's page marks its own API output 'Commercial use'",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.015
+    }
+  },
+  {
+    "id": "krea-2-turbo-lora-cloud",
+    "added": "2026-10-28",
+    "name": "Krea 2 Turbo with LoRAs (hosted)",
+    "vendor": "Krea",
+    "family": "krea",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Krea 2's aesthetic with your trained characters and styles",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/krea-2/turbo/lora",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4
+    },
+    "badges": [
+      "fast"
+    ],
+    "licence": {
+      "licence": "Krea 2 Community License (gated, revenue tiers)",
+      "commercial": null,
+      "note": "Free for individuals and small teams; an enterprise tier above Krea's thresholds (round-1 research). Not a default for Originals",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "imagen-4",
+    "added": "2026-10-16",
+    "name": "Imagen 4",
+    "vendor": "Google",
+    "family": "imagen",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Google's photoreal text-to-image",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "google/imagen-4",
+        "map": {
+          "aspectRatio": "aspect_ratio"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "9:16",
+        "16:9",
+        "3:4",
+        "4:3"
+      ]
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "recraft-4-1-pro",
+    "added": "2026-10-21",
+    "name": "Recraft V4.1 Pro",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Recraft's top tier \u2014 2K design-grade images in your exact palette",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/recraft/v4.1/pro/text-to-image",
+        "map": {
+          "palette": {
+            "key": "colors",
+            "format": "rgb-object",
+            "background": "background_color"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ]
+    },
+    "badges": [
+      "pro"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.21
+    }
+  },
+  {
+    "id": "recraft-4-style",
+    "added": "2026-10-21",
+    "name": "Recraft V4 Styles",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "A new picture in the style of 1\u201310 reference images",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "recraft/v4/style/text-to-image",
+        "map": {
+          "images": "image_urls",
+          "styleId": "style_id",
+          "palette": {
+            "key": "colors",
+            "format": "rgb-object",
+            "background": "background_color"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "style_match",
+          "label": "Style match",
+          "values": [
+            "precise",
+            "flexible"
+          ]
+        }
+      ],
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxImages": 10
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.035,
+      "note": "+$0.005 when a new style is made from references"
+    }
+  },
+  {
+    "id": "recraft-4-style-pro",
+    "added": "2026-10-21",
+    "name": "Recraft V4 Styles Pro",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Recraft styles from your references, at Pro quality",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "recraft/v4/style/pro/text-to-image",
+        "map": {
+          "images": "image_urls",
+          "styleId": "style_id",
+          "palette": {
+            "key": "colors",
+            "format": "rgb-object",
+            "background": "background_color"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "style_match",
+          "label": "Style match",
+          "values": [
+            "precise",
+            "flexible"
+          ]
+        }
+      ],
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxImages": 10
+    },
+    "badges": [
+      "pro"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.1,
+      "note": "+$0.005 when a new style is made from references"
+    }
+  },
+  {
+    "id": "recraft-4-style-saved",
+    "added": "2026-10-21",
+    "name": "Recraft V4 Styles \u00b7 saved style",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "A new picture in a style saved from your moodboard",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "recraft/v4/style/text-to-image",
+        "map": {
+          "styleId": "style_id",
+          "palette": {
+            "key": "colors",
+            "format": "rgb-object",
+            "background": "background_color"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "style_match",
+          "label": "Style match",
+          "values": [
+            "precise",
+            "flexible"
+          ]
+        }
+      ],
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ]
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.035
+    },
+    "hidden": true
+  },
+  {
+    "id": "ideogram-3",
+    "added": "2026-10-21",
+    "name": "Ideogram 3.0",
+    "vendor": "Ideogram",
+    "family": "ideogram",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Posters and type in your exact brand colours, with 60+ style presets and style references",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/ideogram/v3",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "palette": {
+            "key": "color_palette",
+            "format": "ideogram"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "ignore": [
+            "strength"
+          ]
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/ideogram/v3/remix",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "palette": {
+            "key": "color_palette",
+            "format": "ideogram"
+          },
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "ignore": [
+            "style_preset"
+          ]
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "fal-ai/ideogram/v3/edit",
+        "map": {
+          "image": "image_url",
+          "mask": "mask_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "maskFormat": "black",
+          "ignore": [
+            "style",
+            "strength"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "rendering_speed",
+          "label": "Speed",
+          "values": [
+            "TURBO",
+            "BALANCED",
+            "QUALITY"
+          ],
+          "default": "BALANCED"
+        },
+        {
+          "param": "style",
+          "label": "Style",
+          "values": [
+            "GENERAL",
+            "REALISTIC",
+            "DESIGN"
+          ]
+        },
+        {
+          "param": "style_preset",
+          "label": "Preset",
+          "values": [
+            "80S_ILLUSTRATION",
+            "90S_NOSTALGIA",
+            "ABSTRACT_ORGANIC",
+            "ANALOG_NOSTALGIA",
+            "ART_BRUT",
+            "ART_DECO",
+            "ART_POSTER",
+            "AURA",
+            "AVANT_GARDE",
+            "BAUHAUS",
+            "BLUEPRINT",
+            "BLURRY_MOTION",
+            "BRIGHT_ART",
+            "C4D_CARTOON",
+            "CHILDRENS_BOOK",
+            "COLLAGE",
+            "COLORING_BOOK_I",
+            "COLORING_BOOK_II",
+            "CUBISM",
+            "DARK_AURA",
+            "DOODLE",
+            "DOUBLE_EXPOSURE",
+            "DRAMATIC_CINEMA",
+            "EDITORIAL",
+            "EMOTIONAL_MINIMAL",
+            "ETHEREAL_PARTY",
+            "EXPIRED_FILM",
+            "FLAT_ART",
+            "FLAT_VECTOR",
+            "FOREST_REVERIE",
+            "GEO_MINIMALIST",
+            "GLASS_PRISM",
+            "GOLDEN_HOUR",
+            "GRAFFITI_I",
+            "GRAFFITI_II",
+            "HALFTONE_PRINT",
+            "HIGH_CONTRAST",
+            "HIPPIE_ERA",
+            "ICONIC",
+            "JAPANDI_FUSION",
+            "JAZZY",
+            "LONG_EXPOSURE",
+            "MAGAZINE_EDITORIAL",
+            "MINIMAL_ILLUSTRATION",
+            "MIXED_MEDIA",
+            "MONOCHROME",
+            "NIGHTLIFE",
+            "OIL_PAINTING",
+            "OLD_CARTOONS",
+            "PAINT_GESTURE",
+            "POP_ART",
+            "RETRO_ETCHING",
+            "RIVIERA_POP",
+            "SPOTLIGHT_80S",
+            "STYLIZED_RED",
+            "SURREAL_COLLAGE",
+            "TRAVEL_POSTER",
+            "VINTAGE_GEO",
+            "VINTAGE_POSTER",
+            "WATERCOLOR",
+            "WEIRD",
+            "WOODBLOCK_PRINT"
+          ]
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 4,
+      "sliders": [
+        {
+          "param": "strength",
+          "label": "Remix strength",
+          "min": 0.01,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.8
+        }
+      ]
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.06,
+      "note": "Balanced; Turbo $0.03, Quality $0.09"
+    }
+  },
+  {
+    "id": "krea-2-style",
+    "added": "2026-10-21",
+    "name": "Krea 2 Style Reference",
+    "vendor": "Krea",
+    "family": "krea",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Match the look of 1\u20133 reference images in a new picture, zero-shot",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/krea-2/turbo/style",
+        "map": {
+          "images": "reference_image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "style_scale",
+          "label": "Style strength",
+          "min": 0,
+          "max": 4,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 3
+    },
+    "pick": true,
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "flux-redux-ultra",
+    "added": "2026-10-21",
+    "name": "FLUX1.1 [pro] Ultra Redux",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Variations and remixes of an image, steered by a prompt, up to 4MP",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-pro/v1.1-ultra/redux",
+        "map": {
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio"
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "image_prompt_strength",
+          "label": "Reference strength",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.1
+        }
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:21"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "flux-redux-pro",
+    "added": "2026-10-21",
+    "name": "FLUX1.1 [pro] Redux",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Image-prompted FLUX: keeps the reference's look while you change the scene",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-pro/v1.1/redux",
+        "map": {
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "instant-character",
+    "added": "2026-10-21",
+    "name": "Instant Character",
+    "vendor": "Tencent Hunyuan",
+    "family": "instant-character",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "One photo of a character, any new scene \u2014 no training",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/instant-character",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "scale",
+          "label": "Character strength",
+          "min": 0,
+          "max": 2,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "qwen-multiple-angles",
+    "added": "2026-10-21",
+    "name": "Qwen Multiple Angles",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "See the same shot from another angle: rotate, tilt and zoom the camera",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-edit-2511-multiple-angles",
+        "map": {
+          "prompt": "additional_prompt",
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "maxImages": 1
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "horizontal_angle",
+          "label": "Rotate (\u00b0)",
+          "min": 0,
+          "max": 360,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "param": "vertical_angle",
+          "label": "Tilt (\u00b0)",
+          "min": -30,
+          "max": 90,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "param": "zoom",
+          "label": "Zoom",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "default": 5
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.035
+    }
+  },
+  {
+    "id": "fashn-tryon",
+    "added": "2026-10-21",
+    "name": "FASHN Try-On 1.6",
+    "vendor": "FASHN",
+    "family": "fashn",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Put a garment on a person: model photo first, then the garment",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/fashn/tryon/v1.6",
+        "map": {
+          "prompt": false,
+          "image": "model_image",
+          "numOutputs": "num_samples",
+          "seed": "seed",
+          "image2": "garment_image"
+        }
+      }
+    ],
+    "options": {
+      "minImages": 2,
+      "imageLabels": [
+        "person photo",
+        "garment"
+      ],
+      "controls": [
+        {
+          "param": "category",
+          "label": "Garment",
+          "values": [
+            "tops",
+            "bottoms",
+            "one-pieces"
+          ]
+        },
+        {
+          "param": "mode",
+          "label": "Quality",
+          "values": [
+            "performance",
+            "balanced",
+            "quality"
+          ],
+          "default": "balanced"
+        },
+        {
+          "param": "garment_photo_type",
+          "label": "Garment photo",
+          "values": [
+            "model",
+            "flat-lay"
+          ]
+        }
+      ],
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 2,
+      "promptless": true
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.075
+    }
+  },
+  {
+    "id": "google-try-on",
+    "added": "2026-10-21",
+    "name": "Google Virtual Try-On",
+    "vendor": "Google",
+    "family": "imagen",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Google's try-on: a person photo and a product photo",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "google/virtual-try-on",
+        "map": {
+          "prompt": false,
+          "image": "person_image_url",
+          "numOutputs": "num_images",
+          "image2": "product_image_url"
+        }
+      }
+    ],
+    "options": {
+      "minImages": 2,
+      "imageLabels": [
+        "person photo",
+        "garment"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 2,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.075
+    }
+  },
+  {
+    "id": "leffa-tryon",
+    "added": "2026-10-21",
+    "name": "Leffa Virtual Try-On",
+    "vendor": "Leffa",
+    "family": "leffa",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Open-weights try-on for tops, bottoms and dresses",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/leffa/virtual-tryon",
+        "map": {
+          "prompt": false,
+          "image": "human_image_url",
+          "image2": "garment_image_url",
+          "defaults": {
+            "garment_type": "upper_body"
+          }
+        }
+      }
+    ],
+    "options": {
+      "minImages": 2,
+      "imageLabels": [
+        "person photo",
+        "garment"
+      ],
+      "controls": [
+        {
+          "param": "garment_type",
+          "label": "Garment",
+          "values": [
+            "upper_body",
+            "lower_body",
+            "dresses"
+          ],
+          "default": "upper_body"
+        }
+      ],
+      "maxImages": 2,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "bria-product-shot",
+    "added": "2026-10-21",
+    "name": "Bria Product Shot",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Your product photo in a new scene \u2014 describe it or add a reference scene",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/bria/product-shot",
+        "map": {
+          "prompt": "scene_description",
+          "image": "image_url",
+          "numOutputs": "num_results",
+          "image2": "ref_image_url"
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "placement_type",
+          "label": "Placement",
+          "values": [
+            "original",
+            "automatic",
+            "manual_placement",
+            "manual_padding"
+          ],
+          "default": "manual_placement"
+        }
+      ],
+      "maxOutputs": 4,
+      "maxImages": 2
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "product-photography",
+    "added": "2026-10-21",
+    "name": "Product Photography",
+    "vendor": "fal",
+    "family": "image-apps",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "One tap: a clean studio shot of your product",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/image-apps-v2/product-photography",
+        "map": {
+          "prompt": false,
+          "image": "product_image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "bria-background-replace",
+    "added": "2026-10-21",
+    "name": "Bria Background Replace",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Keep the subject, swap the background for a prompt or a reference image",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/bria/background/replace",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "image2": "ref_image_url",
+          "seedRange": [
+            0,
+            2147483647
+          ]
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 2
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "bria-extract-object",
+    "added": "2026-10-21",
+    "name": "Bria Extract Object",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Cut out one thing by name, e.g. \u201cthe red mug\u201d",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "bria/extract-object",
+        "map": {
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.02
+    }
+  },
+  {
+    "id": "seedance-2-5",
+    "added": "2026-10-16",
+    "name": "Seedance 2.5",
+    "vendor": "ByteDance",
+    "family": "seedance",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "ByteDance's cinema model \u2014 multi-shot with native audio, up to 30s",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/text-to-video",
+        "map": {
+          "generateAudio": "generate_audio",
+          "draft": "draft",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "draft": "draft",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "draft": "draft",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          }
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videos": "video_urls",
+          "audios": "audio_urls",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "draft": "draft",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          }
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videoArray": "video_urls",
+          "audios": "audio_urls",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ]
+          },
+          "fixed": {
+            "task": "extension"
+          }
+        }
+      },
+      {
+        "op": "finalize",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.5/draft/complete",
+        "map": {
+          "prompt": false,
+          "draftId": "draft_id",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1080p"
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "draft": true,
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        30
+      ],
+      "endFrame": true,
+      "maxImages": 4,
+      "maxVideos": 10,
+      "maxAudios": 10,
+      "seed": true,
+      "multiShot": {
+        "mode": "prompt",
+        "maxShots": 6
+      }
+    },
+    "pick": true,
+    "badges": [
+      "top",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.46224,
+      "note": "720p; 480p $0.21494, 1080p $1.13724. Reference clips bill their own seconds with the output, at 0.6 times the rate",
+      "byResolution": {
+        "480p": 0.21494,
+        "720p": 0.46224,
+        "1080p": 1.13724
+      },
+      "clipInput": {
+        "usd": 0.27734,
+        "byResolution": {
+          "480p": 0.12897,
+          "720p": 0.27734,
+          "1080p": 0.68234
+        },
+        "plain": true
+      }
+    }
+  },
+  {
+    "id": "kling-4",
+    "added": "2026-11-02",
+    "name": "Kling 4.0",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kuaishou's newest flagship \u2014 3\u201330 s takes, multi-shot, @Elements and video edits up to 1080p",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "kling/v4/text-to-video",
+        "map": {
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "number",
+            "maxPrompt": 512,
+            "integer": true
+          },
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 26000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "kling/v4/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "number",
+            "maxPrompt": 512,
+            "integer": true
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 26000
+        },
+        "maxImages": 1
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "kling/v4/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "number",
+            "maxPrompt": 512,
+            "integer": true
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 26000
+        },
+        "maxImages": 1
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "kling/v4/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videos": "video_urls",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "number",
+            "maxPrompt": 512,
+            "integer": true
+          },
+          "elements": {
+            "key": "elements",
+            "frontal": "frontal_image_url",
+            "views": "reference_image_urls",
+            "max": 7,
+            "maxViews": 3,
+            "video": "video_url",
+            "maxVideos": 3
+          },
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 26000
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "kling/v4/video-to-video/edit",
+        "map": {
+          "videos": "video_urls",
+          "images": "image_urls",
+          "video": "video_url",
+          "elements": {
+            "key": "elements",
+            "frontal": "frontal_image_url",
+            "views": "reference_image_urls",
+            "max": 7,
+            "maxViews": 3,
+            "video": "video_url",
+            "maxVideos": 3
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "promptMax": 26000
+        }
+      },
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "kling/v4/video-to-video/edit",
+        "map": {
+          "videos": "video_urls",
+          "images": "image_urls",
+          "video": "video_url",
+          "elements": {
+            "key": "elements",
+            "frontal": "frontal_image_url",
+            "views": "reference_image_urls",
+            "max": 7,
+            "maxViews": 3,
+            "video": "video_url",
+            "maxVideos": 3
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "promptMax": 26000
+        }
+      },
+      {
+        "op": "video-insert",
+        "provider": "fal",
+        "endpoint": "kling/v4/video-to-video/edit",
+        "map": {
+          "videos": "video_urls",
+          "images": "image_urls",
+          "video": "video_url",
+          "elements": {
+            "key": "elements",
+            "frontal": "frontal_image_url",
+            "views": "reference_image_urls",
+            "max": 7,
+            "maxViews": 3,
+            "video": "video_url",
+            "maxVideos": 3
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "promptMax": 26000
+        }
+      },
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "kwaivgi/kling-v4.0",
+        "map": {
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "21:9"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "kwaivgi/kling-v4.0",
+        "map": {
+          "image": "start_image",
+          "endImage": "end_image",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        },
+        "maxImages": 1
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "kwaivgi/kling-v4.0",
+        "map": {
+          "image": "start_image",
+          "endImage": "end_image",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        },
+        "maxImages": 1
+      }
+    ],
+    "options": {
+      "multiShot": {
+        "mode": "native",
+        "maxShots": 6
+      },
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "21:9",
+        "auto"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20,
+        30
+      ],
+      "endFrame": true,
+      "maxImages": 10,
+      "maxVideos": 5,
+      "elements": {
+        "max": 7,
+        "views": 3,
+        "videos": 3,
+        "voices": false,
+        "ops": [
+          "ref2v",
+          "v2v",
+          "video-swap",
+          "video-insert"
+        ]
+      }
+    },
+    "pick": true,
+    "badges": [
+      "top",
+      "30s"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.235,
+      "note": "1080p; 720p $0.157. An edit, reference clips or video elements bill $0.141/s at 1080p ($0.094 at 720p) on the seconds in plus the seconds out, at least twice the output",
+      "byResolution": {
+        "720p": 0.157,
+        "1080p": 0.235
+      },
+      "clipInput": {
+        "usd": 0.141,
+        "byResolution": {
+          "720p": 0.094,
+          "1080p": 0.141
+        }
+      }
+    }
+  },
+  {
+    "id": "seedance-2-0",
+    "added": "2026-10-16",
+    "name": "Seedance 2.0",
+    "vendor": "ByteDance",
+    "family": "seedance",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Smooth multi-shot motion with audio",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/text-to-video",
+        "map": {
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videos": "video_urls",
+          "audios": "audio_urls",
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 9,
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "multiShot": {
+        "mode": "prompt",
+        "maxShots": 6
+      },
+      "maxReferences": 12
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.3034
+    }
+  },
+  {
+    "id": "seedance-2-0-fast",
+    "added": "2026-10-16",
+    "name": "Seedance 2.0 Fast",
+    "vendor": "ByteDance",
+    "family": "seedance",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Seedance 2 at draft speed",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/fast/text-to-video",
+        "map": {
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/fast/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/fast/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "bytedance/seedance-2.0/fast/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videos": "video_urls",
+          "audios": "audio_urls",
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 9,
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "maxReferences": 12
+    },
+    "badges": [
+      "fast",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.2419
+    }
+  },
+  {
+    "id": "seedance-1-pro",
+    "added": "2026-10-16",
+    "name": "Seedance 1.0 Pro",
+    "vendor": "ByteDance",
+    "family": "seedance",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Stable, physics-aware motion with start & end frames",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/seedance/v1/pro/text-to-video",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/seedance/v1/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.124,
+      "note": "1080p"
+    }
+  },
+  {
+    "id": "kling-3",
+    "added": "2026-10-16",
+    "name": "Kling 3.0",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kling's flagship \u2014 multi-shot, native audio, up to 15s",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/pro/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "multiShot": {
+        "mode": "native",
+        "maxShots": 6
+      },
+      "negativePrompt": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "top",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.168,
+      "note": "audio on; audio-off-half"
+    }
+  },
+  {
+    "id": "kling-3-turbo",
+    "added": "2026-10-16",
+    "name": "Kling 3.0 Turbo",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kling 3 quality, faster and lighter on cost",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/turbo/pro/text-to-video",
+        "map": {
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string"
+          },
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 3072
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/turbo/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 3072
+        }
+      }
+    ],
+    "options": {
+      "multiShot": {
+        "mode": "native",
+        "maxShots": 6
+      },
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "maxImages": 1
+    },
+    "badges": [
+      "fast",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    }
+  },
+  {
+    "id": "kling-3-4k",
+    "added": "2026-10-16",
+    "name": "Kling 3.0 4K",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Native 4K Kling 3",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/4k/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/4k/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/4k/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "4k",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "kling-o3",
+    "added": "2026-10-16",
+    "name": "Kling O3 Omni",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "One model for text, image, reference and video edits",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/text-to-video",
+        "map": {
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "multiShot": {
+            "key": "multi_prompt",
+            "durationType": "string",
+            "shotType": "shot_type"
+          },
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "video-insert",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/pro/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "multiShot": {
+        "mode": "native",
+        "maxShots": 6
+      },
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 4
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "kling-o1",
+    "added": "2026-10-16",
+    "name": "Kling O1 Omni",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Reference-driven video and natural-language video editing",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o1/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o1/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o1/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o1/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "endFrame": true,
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10
+      ],
+      "maxImages": 4,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ]
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.112
+    }
+  },
+  {
+    "id": "kling-motion-control",
+    "added": "2026-10-16",
+    "name": "Kling 3.0 Motion Control",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Copy the motion of a reference video onto your character",
+    "routes": [
+      {
+        "op": "motion-transfer",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v3/pro/motion-control",
+        "map": {
+          "image": "image_url",
+          "video": "video_url",
+          "defaults": {
+            "character_orientation": "video"
+          },
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "character_orientation",
+          "label": "Facing",
+          "values": [
+            "image",
+            "video"
+          ],
+          "default": "video"
+        }
+      ],
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.168
+    }
+  },
+  {
+    "id": "kling-2-6-pro",
+    "added": "2026-10-16",
+    "name": "Kling 2.6 Pro",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Cinematic motion with native audio and dialogue",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.6/pro/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.6/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.6/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        5,
+        10
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "audio-off-half"
+    }
+  },
+  {
+    "id": "kling-2-5-turbo",
+    "added": "2026-10-16",
+    "name": "Kling 2.5 Turbo Pro",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Fast, physics-aware motion and the best camera control",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.5-turbo/pro/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "tail_image_url",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "tail_image_url",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "kwaivgi/kling-v2.5-turbo-pro",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image",
+          "endImage": "end_image",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "kwaivgi/kling-v2.5-turbo-pro",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "start_image",
+          "endImage": "end_image",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              10
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "durations": [
+        5,
+        10
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.07
+    }
+  },
+  {
+    "id": "veo-3-1",
+    "added": "2026-10-16",
+    "name": "Veo 3.1",
+    "vendor": "Google",
+    "family": "veo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "State-of-the-art realism with synchronized sound and dialogue",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/first-last-frame-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "first_frame_url",
+          "endImage": "last_frame_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "google/veo-3.1",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image",
+          "endImage": "last_frame",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "google/veo-3.1",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image",
+          "endImage": "last_frame",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          }
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/extend-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              7
+            ]
+          },
+          "promptMax": 20000
+        },
+        "note": "fal retires Veo 3.1 extend on 2026-11-17"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "durations": [
+        4,
+        6,
+        8
+      ],
+      "maxImages": 4,
+      "endFrame": true
+    },
+    "badges": [
+      "top",
+      "audio",
+      "hd"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 8,
+      "resolution": "1080p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.4,
+      "note": "audio-off-half"
+    }
+  },
+  {
+    "id": "veo-3-1-fast",
+    "added": "2026-10-16",
+    "name": "Veo 3.1 Fast",
+    "vendor": "Google",
+    "family": "veo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Veo quality at a fraction of the cost",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/fast",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/fast/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/fast/first-last-frame-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "first_frame_url",
+          "endImage": "last_frame_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p",
+              "4k"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/fast/extend-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              7
+            ]
+          },
+          "promptMax": 20000
+        },
+        "note": "fal retires Veo 3.1 extend on 2026-11-17"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "durations": [
+        4,
+        6,
+        8
+      ],
+      "maxImages": 1,
+      "endFrame": true
+    },
+    "badges": [
+      "fast",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 8,
+      "resolution": "1080p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.15
+    }
+  },
+  {
+    "id": "veo-3-1-lite",
+    "added": "2026-10-16",
+    "name": "Veo 3.1 Lite",
+    "vendor": "Google",
+    "family": "veo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Veo for drafts and volume",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/lite",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/veo3.1/lite/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              4,
+              6,
+              8
+            ]
+          },
+          "promptMax": 20000
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        4,
+        6,
+        8
+      ],
+      "maxImages": 1
+    },
+    "badges": [
+      "fast",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 8,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "gemini-omni-flash",
+    "added": "2026-10-16",
+    "name": "Gemini Omni Flash 1.1",
+    "vendor": "Google",
+    "family": "gemini-omni",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Google's any-to-video model with reference and edit modes",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "google/gemini-omni-flash/v1.1/text-to-video",
+        "map": {
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "google/gemini-omni-flash/v1.1/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "google/gemini-omni-flash/v1.1/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "videos": "reference_video_urls",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "google/gemini-omni-flash/v1.1/edit",
+        "map": {
+          "video": "video_url",
+          "resolution": "resolution",
+          "promptMax": 20000
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "16:9",
+        "9:16"
+      ],
+      "resolutions": [
+        "360p",
+        "720p",
+        "1080p",
+        "4k"
+      ],
+      "endFrame": true,
+      "maxImages": 10,
+      "maxVideos": 3
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "720p; 360p $0.03, 1080p $0.15, 4K $0.30",
+      "byResolution": {
+        "360p": 0.03,
+        "720p": 0.1,
+        "1080p": 0.15,
+        "4k": 0.3
+      }
+    }
+  },
+  {
+    "id": "wan-3",
+    "added": "2026-10-16",
+    "name": "Wan 3.0",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Alibaba's newest video model with audio",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0/text-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "values": {
+              "auto": "adaptive"
+            },
+            "accepts": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "values": {
+              "auto": "adaptive"
+            },
+            "accepts": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "endFrame": true,
+      "maxImages": 10,
+      "maxVideos": 5,
+      "maxAudios": 5
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p",
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "wan-3-prime",
+    "added": "2026-10-16",
+    "name": "Wan 3.0 Prime",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Highest-fidelity Wan",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0-prime/text-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0-prime/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "values": {
+              "auto": "adaptive"
+            },
+            "accepts": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0-prime/image-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "values": {
+              "auto": "adaptive"
+            },
+            "accepts": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "auto"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "alibaba/wan-3.0-prime/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 20000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "endFrame": true,
+      "maxImages": 10,
+      "maxVideos": 5,
+      "maxAudios": 5
+    },
+    "badges": [
+      "pro",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p",
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "wan-2-7",
+    "added": "2026-10-16",
+    "name": "Wan 2.7",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Hosted Wan with references and video edit",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "audio": "audio_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "video": "video_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "video": "video_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/reference-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.7/edit-video",
+        "map": {
+          "image": "reference_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution"
+        },
+        "maxImages": 1
+      },
+      {
+        "op": "v2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.7-videoedit",
+        "map": {
+          "image": "reference_image",
+          "video": "video",
+          "seed": "seed",
+          "resolution": "resolution"
+        },
+        "maxImages": 1
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 4,
+      "maxVideos": 3
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "wan-2-6",
+    "added": "2026-10-16",
+    "name": "Wan 2.6",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Multi-shot Wan with audio",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "wan/v2.6/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "audio": "audio_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10,
+              15
+            ]
+          },
+          "promptMax": 1500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "wan/v2.6/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10,
+              15
+            ]
+          },
+          "promptMax": 1500
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "wan/v2.6/reference-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "videos": "video_urls",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 1500
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        10,
+        15
+      ],
+      "maxImages": 1,
+      "maxVideos": 3,
+      "multiShot": {
+        "mode": "prompt",
+        "maxShots": 6
+      }
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "wan-2-5",
+    "added": "2026-10-16",
+    "name": "Wan 2.5",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Audio-driven video up to 1080p",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-25-preview/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "audio": "audio_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-25-preview/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              5,
+              10
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        10
+      ],
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.15,
+      "note": "1080p"
+    }
+  },
+  {
+    "id": "minimax-h3",
+    "added": "2026-10-16",
+    "name": "MiniMax H3",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Video with its own synchronized sound, 5\u201315 s, from words, a start frame, start and end frames, or references",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3/text-to-video",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480P",
+        "768P",
+        "2K",
+        "4K"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 9,
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "maxReferences": 12
+    },
+    "pick": true,
+    "badges": [
+      "top",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.06,
+      "note": "768P; 480P $0.05, 2K $0.13, 4K $0.16",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.06,
+        "2K": 0.13,
+        "4K": 0.16
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max",
+    "added": "2026-10-16",
+    "name": "MiniMax H3 Max",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Top-tier MiniMax with extend",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/text-to-video",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/reference-to-video",
+        "map": {
+          "image": "image_url",
+          "images": "reference_image_urls",
+          "endImage": "end_image_url",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/extend-video",
+        "map": {
+          "video": "video_url",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
+      ],
+      "endFrame": true,
+      "maxImages": 9,
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "maxReferences": 12
+    },
+    "badges": [
+      "pro"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16, 2K $0.32 (extend) \u2014 image and text to video at the launch price $0.052 (480P $0.0325, 1080P $0.104) until 2026-10-31; reference to video: 4 square references included, about $0.02 for each one after",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16,
+        "2K": 0.32
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-camera",
+    "added": "2026-10-31",
+    "name": "MiniMax H3 Max camera controls",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A still filmed along a camera path you keyframe: orbits, arcs, dollies and slides that follow the path exactly",
+    "routes": [
+      {
+        "op": "camera-path",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/camera-controls",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "cameraPath": {
+            "key": "camera_trajectory",
+            "min": 2,
+            "max": 12,
+            "elevation": [
+              -90,
+              90
+            ],
+            "maxTurns": 32,
+            "free": {
+              "key": "free_camera_preset",
+              "values": [
+                "truck_right",
+                "truck_left",
+                "pedestal_up",
+                "pedestal_down",
+                "dolly_in",
+                "dolly_out",
+                "pan_right",
+                "pan_left",
+                "tilt_up",
+                "tilt_down",
+                "roll_right",
+                "roll_left",
+                "s_curve_forward"
+              ]
+            }
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 0.92,
+              "max": 15
+            }
+          },
+          "fixed": {
+            "prompt_expansion_mode": "disabled"
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16 \u2014 30% off, $0.056 (480P $0.035, 1080P $0.112), until 2026-11-15",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16
+      },
+      "promo": {
+        "until": "2026-11-15",
+        "usd": 0.056,
+        "byResolution": {
+          "480P": 0.035,
+          "768P": 0.056,
+          "1080P": 0.112
+        }
+      }
+    },
+    "hidden": true
+  },
+  {
+    "id": "minimax-h3-max-3d",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max 3D to video",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A grey-box blockout from Blender or the browser, rendered as a finished shot from your reference stills",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/3d-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "resolution": "resolution",
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P"
+      ],
+      "maxImages": 8
+    },
+    "defaults": {
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16; at least 5 s a shot; + $0.50 processing a request; + $0.10 for each reference it draws when given none (up to 2)",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16
+      },
+      "minSeconds": 5,
+      "perRequest": 0.5,
+      "generatedRefs": {
+        "usd": 0.1,
+        "count": 2
+      }
+    },
+    "hidden": true
+  },
+  {
+    "id": "minimax-h3-max-lipsync",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Lip Sync \u00b7 up to 15 min",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A portrait speaks your audio: 5 seconds to 15 minutes, as long as the voice, 480P to 2K",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/lip-sync/image-to-video",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K"
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
+      ],
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16, 2K $0.32; 1.2\u00d7 for audio over 15 s",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16,
+        "2K": 0.32
+      },
+      "longFactor": {
+        "over": 15,
+        "factor": 1.2
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-relight",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Relight",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Real footage relit to a light you pick \u2014 direction, colour and softness \u2014 up to 15 s",
+    "routes": [
+      {
+        "op": "relight-video",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/relight",
+        "map": {
+          "prompt": false,
+          "image": "reference_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P",
+              "2K"
+            ]
+          },
+          "fixed": {
+            "aspect_ratio": "adaptive"
+          },
+          "closedFields": [
+            "aspect_ratio",
+            "enable_safety_checker",
+            "reference_image_url",
+            "resolution",
+            "seed",
+            "sync_mode",
+            "video_url"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
+      ],
+      "maxImages": 1,
+      "promptless": true,
+      "lightSphere": true,
+      "promptOptional": true
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16, 2K $0.32; billed on the clip's length",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16,
+        "2K": 0.32
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-insert",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Insert a moment",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201313 s moment generated inside your clip, between two points you mark",
+    "routes": [
+      {
+        "op": "insert-moment",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/insert-video",
+        "map": {
+          "omitEmptyPrompt": true,
+          "videos": "reference_video_urls",
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "startTime": {
+            "key": "start_time",
+            "type": "number"
+          },
+          "endTime": {
+            "key": "resume_time",
+            "type": "number"
+          },
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "768p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000,
+          "closedFields": [
+            "color_match",
+            "duration",
+            "enable_prompt_expansion",
+            "prompt",
+            "reference_image_urls",
+            "reference_video_urls",
+            "resolution",
+            "resume_time",
+            "seed",
+            "start_time",
+            "video_url"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "maxVideos": 3,
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "768p"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        13
+      ],
+      "maxImages": 9,
+      "promptOptional": true
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "768p",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.06,
+      "note": "768p; 480p $0.05; only the new moment is billed; references past the first 4,096 tokens add $0.02 per 1,000",
+      "byResolution": {
+        "480p": 0.05,
+        "768p": 0.06
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-look-pixel",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max \u00b7 16-bit Pixel look",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201315 s clip with sound, made as 16-bit pixel art in motion, from words or a first frame (it doesn't restyle a clip)",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/16bit-pixel",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49815,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/16bit-pixel",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49815,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p, sound included"
+    }
+  },
+  {
+    "id": "minimax-h3-max-look-hand-drawn",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max \u00b7 Hand-drawn look",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201315 s clip with sound, made as a hand-drawn animation, from words or a first frame (it doesn't restyle a clip)",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/hand-drawn",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49868,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/hand-drawn",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49868,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p, sound included"
+    }
+  },
+  {
+    "id": "minimax-h3-max-look-low-poly",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max \u00b7 Low Poly look",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201315 s clip with sound, made as low-poly 3D, from words or a first frame (it doesn't restyle a clip)",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/low-poly",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49914,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/low-poly",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49914,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p, sound included"
+    }
+  },
+  {
+    "id": "minimax-h3-max-look-retro-toon",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max \u00b7 Retro Toon 70s look",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201315 s clip with sound, made as a 1970s cartoon, from words or a first frame (it doesn't restyle a clip)",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/retro-toon-70s",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49864,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/retro-toon-70s",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49864,
+          "closedFields": [
+            "aspect_ratio",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p, sound included"
+    }
+  },
+  {
+    "id": "minimax-h3-max-look-vhs",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max \u00b7 VHS look",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A new 5\u201315 s clip with sound, made as a worn VHS tape, with the tape damage you pick, from words or a first frame (it doesn't restyle a clip)",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/vhs",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49910,
+          "closedFields": [
+            "aspect_ratio",
+            "damage_level",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/styles/vhs",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 49910,
+          "closedFields": [
+            "aspect_ratio",
+            "damage_level",
+            "duration",
+            "image_url",
+            "prompt",
+            "seed"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "damage_level",
+          "label": "Tape wear",
+          "values": [
+            "light",
+            "medium",
+            "heavy"
+          ],
+          "default": "medium"
+        }
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p, sound included"
+    }
+  },
+  {
+    "id": "minimax-h3-max-turbo",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Turbo",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Fast, cheap H3 Max with sound \u2014 drafts and quick takes from words or frames, 1\u201315 s",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max-turbo/text-to-video",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max-turbo/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max-turbo/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        },
+        "endAlone": true
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "fast",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.04,
+      "note": "768P; 480P $0.025, 1080P $0.08 \u2014 $0.028 (480P $0.0175, 1080P $0.056) until 2026-11-15",
+      "byResolution": {
+        "480P": 0.025,
+        "768P": 0.04,
+        "1080P": 0.08
+      },
+      "promo": {
+        "until": "2026-11-15",
+        "usd": 0.028,
+        "byResolution": {
+          "480P": 0.0175,
+          "768P": 0.028,
+          "1080P": 0.056
+        }
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-turbo-refs",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Turbo \u00b7 references",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Turbo with up to 12 references \u2014 pictures, clips and sound together (Image 1, Video 1, Audio 1 in the prompt)",
+    "routes": [
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max-turbo/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "1080P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "prompt_expansion_mode": "balanced"
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 9,
+      "maxReferences": 12
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16; references past the first 4,096 tokens add $0.016 per 1,000",
+      "byResolution": {
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-turbo-extend",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Max Turbo \u00b7 extend",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Continue a 1.6\u201360 s clip with up to 15 s more, sound and all; only the new seconds are billed",
+    "routes": [
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max-turbo/extend-video",
+        "map": {
+          "video": "video_url",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "maxAudios": 3,
+      "seed": true,
+      "resolutions": [
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ]
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.04,
+      "note": "768P; 480P $0.025, 1080P $0.08, 2K $0.16; only the new seconds",
+      "byResolution": {
+        "480P": 0.025,
+        "768P": 0.04,
+        "1080P": 0.08,
+        "2K": 0.16
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-lite",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 Lite",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "The lightest H3 with sound: words, frames or references, 4\u201315 s at 480P or 768P",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-lite",
+        "map": {
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-lite",
+        "map": {
+          "image": "first_frame_image",
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-lite",
+        "map": {
+          "image": "first_frame_image",
+          "endImage": "last_frame_image",
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-lite",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          },
+          "publicLinks": true
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480P",
+        "768P"
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 9,
+      "endFrame": true,
+      "maxVideos": 3,
+      "maxAudios": 3
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.02,
+      "note": "768P; 480P $0.0125",
+      "byResolution": {
+        "480P": 0.0125,
+        "768P": 0.02
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-highspeed",
+    "added": "2026-11-02",
+    "name": "MiniMax H3 HighSpeed",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "H3 tuned for speed, with sound: words, frames or references, 4\u201315 s",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-highspeed",
+        "map": {
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-highspeed",
+        "map": {
+          "image": "first_frame_image",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          },
+          "fixed": {
+            "ratio": "adaptive"
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-highspeed",
+        "map": {
+          "image": "first_frame_image",
+          "endImage": "last_frame_image",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          },
+          "fixed": {
+            "ratio": "adaptive"
+          }
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "replicate",
+        "endpoint": "minimax/h3-highspeed",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "aspectRatio": {
+            "key": "ratio",
+            "accepts": [
+              "21:9",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "ranges": {
+            "duration": {
+              "min": 4,
+              "max": 15,
+              "integer": true
+            }
+          },
+          "publicLinks": true
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "durations": [
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 9,
+      "endFrame": true,
+      "maxVideos": 3,
+      "maxAudios": 3
+    },
+    "pick": true,
+    "badges": [
+      "audio",
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.03
+    }
+  },
+  {
+    "id": "hailuo-2-3",
+    "added": "2026-10-16",
+    "name": "MiniMax Hailuo 2.3",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Expressive characters and dynamic action",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/hailuo-2.3/pro/text-to-video",
+        "map": {
+          "fixed": {
+            "prompt_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/hailuo-2.3/pro/image-to-video",
+        "map": {
+          "image": "image_url",
+          "fixed": {
+            "prompt_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "defaults": {
+      "duration": 6
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.49
+    }
+  },
+  {
+    "id": "hailuo-02",
+    "added": "2026-10-16",
+    "name": "MiniMax Hailuo 02",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Physics-heavy shots with start & end frames",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/hailuo-02/standard/text-to-video",
+        "map": {
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              6,
+              10
+            ]
+          },
+          "fixed": {
+            "prompt_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/hailuo-02/standard/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              6,
+              10
+            ]
+          },
+          "fixed": {
+            "prompt_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/hailuo-02/standard/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "accepts": [
+              6,
+              10
+            ]
+          },
+          "fixed": {
+            "prompt_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        6,
+        10
+      ],
+      "endFrame": true,
+      "resolutions": [
+        "512P",
+        "768P"
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "duration": 6,
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.045
+    }
+  },
+  {
+    "id": "flux-3-video",
+    "added": "2026-10-16",
+    "name": "FLUX.3 Video",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "BFL's video model with keyframes and edits",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/text-to-video",
+        "map": {
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/image-to-video",
+        "map": {
+          "image": "image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/first-last-frame-to-video",
+        "map": {
+          "image": "start_image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/edit-video",
+        "map": {
+          "video": "video_url",
+          "promptMax": 4096
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3/extend-video",
+        "map": {
+          "video": "video_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "1440p",
+        "2160p"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "maxImages": 1,
+      "endFrame": true
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "16:9",
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "wan-2-2-a14b-cloud",
+    "added": "2026-10-27",
+    "name": "Wan 2.2 A14B (hosted)",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Open-weights Wan 2.2 that takes camera and effect LoRAs",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-t2v-fast",
+        "map": {
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "interpolate_output": false
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "interpolate_output": false
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "defaults": {
+            "interpolate_output": false
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        6
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.1 / 2.2 weights are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 6,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.11,
+      "note": "per clip of 81 frames at 720p on Replicate ($0.10 from words); 480p $0.05",
+      "byResolution": {
+        "720p": 0.11,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "ltx-2-3-22b-cloud",
+    "added": "2026-10-27",
+    "name": "LTX-2.3 22B (hosted)",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Open-weights LTX-2.3 with sound, camera and motion LoRAs",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "aspectRatio": {
+            "key": "video_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/text-to-video/lora"
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "aspectRatio": {
+            "key": "video_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/extend-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "endImage": "end_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8,
+            "fromDuration": true
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/extend-video/lora"
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/video-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "aspectRatio": {
+            "key": "video_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/video-to-video/lora"
+      }
+    ],
+    "options": {
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "licence": {
+      "licence": "LTX-2 / LTX-2.x Community License",
+      "commercial": true,
+      "note": "Free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.036,
+      "note": "$0.001605 per megapixel of video: about $0.18 for 5 s at 720p ($0.20 with LoRAs)",
+      "withLoras": 0.04
+    }
+  },
+  {
+    "id": "sam-3-1-face-mask",
+    "added": "2026-10-30",
+    "name": "SAM 3.1 face mask",
+    "vendor": "Meta",
+    "family": "sam",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Finds the faces (or what you name) in a picture; then pixelates them",
+    "routes": [
+      {
+        "op": "face-mosaic",
+        "provider": "fal",
+        "endpoint": "fal-ai/sam-3-1/image",
+        "map": {
+          "image": "image_url",
+          "fixed": {
+            "apply_mask": false,
+            "return_multiple_masks": true,
+            "max_masks": 16,
+            "output_format": "png"
+          },
+          "defaults": {
+            "prompt": "face"
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.01
+    },
+    "hidden": true
+  },
+  {
+    "id": "ltx-2-5",
+    "added": "2026-10-16",
+    "name": "LTX 2.5 Pro",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Fast 4K-capable video with audio",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "lightricks/ltx-2.5/text-to-video/pro",
+        "map": {
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              6,
+              8,
+              10
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "lightricks/ltx-2.5/image-to-video/pro",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              6,
+              8,
+              10
+            ]
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "auto"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        6,
+        8,
+        10
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.12
+    }
+  },
+  {
+    "id": "ltx-2-5-fast",
+    "added": "2026-10-27",
+    "name": "LTX 2.5 Fast",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "LTX-2.5's built-in camera moves (focus shift, dolly, jib) from a start frame",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "lightricks/ltx-2.5/image-to-video/fast",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              6,
+              8,
+              10,
+              12,
+              14,
+              16,
+              18,
+              20
+            ]
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "endFrame": true,
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "1440p",
+        "2160p"
+      ],
+      "durations": [
+        6,
+        8,
+        10,
+        12,
+        20
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "auto",
+      "duration": 6,
+      "resolution": "720p",
+      "generateAudio": false
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.09,
+      "note": "720p; 1080p $0.13/s, 1440p $0.19/s, 4K $0.30/s; sound included",
+      "byResolution": {
+        "720p": 0.09,
+        "1080p": 0.13,
+        "1440p": 0.19,
+        "2160p": 0.3
+      }
+    },
+    "hidden": true
+  },
+  {
+    "id": "pixverse-v6",
+    "added": "2026-10-16",
+    "name": "PixVerse V6",
+    "vendor": "PixVerse",
+    "family": "pixverse",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Stylized social video with transitions",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/pixverse/v6/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/pixverse/v6/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/pixverse/v6/transition",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "first_image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16",
+              "2:3",
+              "3:2",
+              "21:9"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "fal-ai/pixverse/v6/extend",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16",
+        "2:3",
+        "3:2",
+        "21:9"
+      ],
+      "resolutions": [
+        "360p",
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "maxImages": 1,
+      "endFrame": true
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.025
+    }
+  },
+  {
+    "id": "vidu-q3",
+    "added": "2026-10-16",
+    "name": "Vidu Q3",
+    "vendor": "Shengshu",
+    "family": "vidu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Anime-friendly video with references",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/vidu/q3/text-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/vidu/q3/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 2000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/vidu/q3/reference-to-video/mix",
+        "map": {
+          "images": "reference_image_urls",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4",
+        "1:1"
+      ],
+      "resolutions": [
+        "360p",
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "endFrame": true,
+      "maxImages": 4
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "generateAudio": true
+    }
+  },
+  {
+    "id": "vidu-q4",
+    "added": "2026-11-02",
+    "name": "Vidu Q4",
+    "vendor": "Shengshu",
+    "family": "vidu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Vidu's newest: a start frame or up to 12 references and 3 voices, 3\u201316 s, up to 4K",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/vidu/q4/image-to-video",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "540p",
+              "720p",
+              "1080p",
+              "2K",
+              "4K"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 3,
+              "max": 16,
+              "integer": true
+            }
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/vidu/q4/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "generateAudio": "audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "1:1"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "540p",
+              "720p",
+              "1080p",
+              "2K",
+              "4K"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 3,
+              "max": 16,
+              "integer": true
+            }
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "540p",
+        "720p",
+        "1080p",
+        "2K",
+        "4K"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        16
+      ],
+      "maxImages": 12,
+      "maxAudios": 3,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4",
+        "1:1"
+      ],
+      "referenceAudio": "mp3"
+    },
+    "pick": true,
+    "badges": [
+      "4k",
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0665,
+      "note": "720p; 540p $0.0315, 1080p $0.084, 2K $0.133, 4K $0.273; sound costs nothing extra",
+      "byResolution": {
+        "540p": 0.0315,
+        "720p": 0.0665,
+        "1080p": 0.084,
+        "2K": 0.133,
+        "4K": 0.273
+      }
+    }
+  },
+  {
+    "id": "luma-ray-3-2",
+    "added": "2026-10-16",
+    "name": "Luma Ray 3.2",
+    "vendor": "Luma",
+    "family": "luma",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "HDR, physically convincing motion",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "luma/agent/ray/v3.2/text-to-video",
+        "map": {
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 6000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "luma/agent/ray/v3.2/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "3:4",
+              "4:3",
+              "1:1",
+              "9:16",
+              "16:9",
+              "21:9"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 6000
+        }
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "luma/agent/ray/v3.2/video-to-video",
+        "map": {
+          "image": "start_image_url",
+          "video": "video_url",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "promptMax": 6000
+        }
+      },
+      {
+        "op": "reframe",
+        "provider": "fal",
+        "endpoint": "luma/agent/ray/v3.2/reframe",
+        "map": {
+          "omitEmptyPrompt": true,
+          "video": "video_url",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "string",
+            "suffix": "s",
+            "accepts": [
+              5,
+              10
+            ]
+          },
+          "defaults": {
+            "prompt": "Extend the scene into the new frame with matching light and detail"
+          },
+          "promptMax": 6000
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "3:4",
+        "4:3",
+        "1:1",
+        "9:16",
+        "16:9",
+        "21:9"
+      ],
+      "resolutions": [
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        10
+      ],
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "defaults": {
+      "aspectRatio": "16:9"
+    }
+  },
+  {
+    "id": "ltx-reframe",
+    "added": "2026-10-17",
+    "name": "LTX Reframe",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Change a clip's aspect ratio \u2014 fast, no prompt needed",
+    "routes": [
+      {
+        "op": "reframe",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3/reframe",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "4:5",
+        "5:4",
+        "9:16",
+        "16:9"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "promptless": true
+    },
+    "defaults": {
+      "aspectRatio": "9:16"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "happy-horse-video-edit",
+    "added": "2026-10-21",
+    "name": "Happy Horse Video Edit",
+    "vendor": "Alibaba",
+    "family": "happy-horse",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Restyle or swap things in 3\u201315 s clips, with up to 5 reference images",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "alibaba/happy-horse/video-edit",
+        "map": {
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "audio_setting",
+          "label": "Audio",
+          "values": [
+            "origin"
+          ]
+        }
+      ],
+      "seed": true,
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "maxImages": 4
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.28,
+      "note": "720p, input and output seconds together; 1080p $0.56",
+      "byResolution": {
+        "720p": 0.28,
+        "1080p": 0.56
+      }
+    }
+  },
+  {
+    "id": "happy-horse-1-1",
+    "added": "2026-10-29",
+    "name": "Happy Horse 1.1",
+    "vendor": "Alibaba",
+    "family": "happy-horse",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Alibaba's expressive character-animation video model",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "alibaba/happy-horse/v1.1/text-to-video",
+        "map": {
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "alibaba/happy-horse/v1.1/image-to-video",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "alibaba/happy-horse/v1.1/reference-to-video",
+        "map": {
+          "images": "image_urls",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          },
+          "promptMax": 2500,
+          "maxImages": 9
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9",
+        "9:21",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        15
+      ],
+      "maxImages": 9
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "720p; 1080p $0.18/s",
+      "byResolution": {
+        "720p": 0.14,
+        "1080p": 0.18
+      }
+    }
+  },
+  {
+    "id": "lucy-edit-pro",
+    "added": "2026-10-21",
+    "name": "Lucy Edit Pro",
+    "vendor": "Decart",
+    "family": "lucy",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Text-guided video edits that keep motion and identity \u2014 outfits, props, styles",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "decart/lucy-edit/pro",
+        "map": {
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "fixed": {
+            "sync_mode": false
+          },
+          "promptMax": 1500
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "720p"
+      ]
+    },
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.15,
+      "note": "720p"
+    }
+  },
+  {
+    "id": "runway-aleph-2",
+    "added": "2026-10-21",
+    "name": "Runway Aleph 2",
+    "vendor": "Runway",
+    "family": "runway",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Runway's in-context video editor: restyle, relight, add or remove anything",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "replicate",
+        "endpoint": "runwayml/aleph-2",
+        "map": {
+          "video": "video"
+        }
+      }
+    ],
+    "options": {},
+    "badges": [
+      "pro"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.336
+    }
+  },
+  {
+    "id": "kling-o3-4k-edit",
+    "added": "2026-10-21",
+    "name": "Kling O3 4K Edit",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kling O3 video edits rendered in native 4K, keeps the original audio",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/4k/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/4k/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/4k/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      },
+      {
+        "op": "video-insert",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/o3/4k/video-to-video/edit",
+        "map": {
+          "images": "image_urls",
+          "video": "video_url",
+          "promptMax": 2500
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 4
+    },
+    "badges": [
+      "4k"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.42
+    }
+  },
+  {
+    "id": "grok-imagine-video-edit",
+    "added": "2026-10-21",
+    "name": "Grok Imagine Video Edit",
+    "vendor": "xAI",
+    "family": "grok",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Edit clips up to 8 s with a sentence",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/edit-video",
+        "map": {
+          "video": "video_url",
+          "resolution": "resolution",
+          "promptMax": 4096
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "auto",
+        "480p",
+        "720p"
+      ]
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.06,
+      "note": "480p incl. input seconds; 720p $0.08"
+    }
+  },
+  {
+    "id": "ltx-2-3-restyle",
+    "added": "2026-10-21",
+    "name": "LTX 2.3 Reference Restyle",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Restyle a clip from a styled first frame, following its depth, edges or pose",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "video": "video_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio"
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "video_strength",
+          "label": "Strength",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "controls": [
+        {
+          "param": "preprocessor",
+          "label": "Follow",
+          "values": [
+            "depth",
+            "canny",
+            "pose"
+          ]
+        },
+        {
+          "param": "camera_lora",
+          "label": "Camera",
+          "values": [
+            "dolly_in",
+            "dolly_out",
+            "dolly_left",
+            "dolly_right",
+            "jib_up",
+            "jib_down",
+            "static"
+          ]
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "endFrame": true,
+      "audio": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.18,
+      "note": "\u22485 s at 720p; billed per megapixel of video"
+    }
+  },
+  {
+    "id": "kling-avatar-2",
+    "added": "2026-10-16",
+    "name": "Kling Avatar 2.0",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Photo + voice \u2192 expressive talking video",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/ai-avatar/v2/pro",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.115
+    }
+  },
+  {
+    "id": "kling-avatar",
+    "added": "2026-10-16",
+    "name": "Kling AI Avatar",
+    "vendor": "Kuaishou",
+    "family": "kling",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Photo + voice \u2192 talking video",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/kling-video/v1/pro/ai-avatar",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.115
+    }
+  },
+  {
+    "id": "omnihuman-2",
+    "added": "2026-10-16",
+    "name": "OmniHuman 2",
+    "vendor": "ByteDance",
+    "family": "omnihuman",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Full-body talking avatars with gestures",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "bytedance/omnihuman/v2",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "second",
+      "usd": 0.105
+    }
+  },
+  {
+    "id": "omnihuman",
+    "added": "2026-10-16",
+    "name": "OmniHuman 1.5",
+    "vendor": "ByteDance",
+    "family": "omnihuman",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Full-body talking avatars",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance/omnihuman/v1.5",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url",
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.16
+    }
+  },
+  {
+    "id": "infinitetalk-cloud",
+    "added": "2026-10-16",
+    "name": "InfiniteTalk (hosted)",
+    "vendor": "MeiGen",
+    "family": "infinitetalk",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Long-form talking video from one photo",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/infinitalk",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 25,
+            "min": 41,
+            "max": 721
+          },
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "resolution": "480p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.2
+    }
+  },
+  {
+    "id": "sync-lipsync-3",
+    "added": "2026-10-16",
+    "name": "Sync Lipsync 3",
+    "vendor": "Sync Labs",
+    "family": "sync",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Re-sync any video's lips to new audio",
+    "routes": [
+      {
+        "op": "lipsync",
+        "provider": "fal",
+        "endpoint": "fal-ai/sync-lipsync/v3",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "audio": "audio_url"
+        }
+      },
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/sync-lipsync/v3/image-to-video",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "minute",
+      "usd": 8.0
+    }
+  },
+  {
+    "id": "sync-lipsync-2-pro",
+    "added": "2026-10-16",
+    "name": "Sync Lipsync 2 Pro",
+    "vendor": "Sync Labs",
+    "family": "sync",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Studio-grade lipsync for existing footage",
+    "routes": [
+      {
+        "op": "lipsync",
+        "provider": "fal",
+        "endpoint": "fal-ai/sync-lipsync/v2/pro",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 5
+    }
+  },
+  {
+    "id": "topaz-image",
+    "added": "2026-10-16",
+    "name": "Topaz Upscale",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Up to 4x photo upscale with face recovery",
+    "routes": [
+      {
+        "op": "upscale-image",
+        "provider": "fal",
+        "endpoint": "fal-ai/topaz/upscale/image",
+        "map": {
+          "image": "image_url",
+          "fixed": {
+            "upscale_factor": 2,
+            "face_enhancement": true
+          },
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "strength",
+          "label": "Strength",
+          "min": 0.01,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.01
+        }
+      ],
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.08
+    }
+  },
+  {
+    "id": "seedvr-image",
+    "added": "2026-10-16",
+    "name": "SeedVR2 Upscale",
+    "vendor": "ByteDance Seed",
+    "family": "seedvr",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "One-step diffusion upscaling",
+    "routes": [
+      {
+        "op": "upscale-image",
+        "provider": "fal",
+        "endpoint": "fal-ai/seedvr/upscale/image",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "seed",
+          "resolution": "target_resolution"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "720p",
+        "1080p",
+        "1440p",
+        "2160p"
+      ],
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.001
+    }
+  },
+  {
+    "id": "recraft-crisp",
+    "added": "2026-10-16",
+    "name": "Recraft Crisp Upscale",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Clean, crisp upscale for design work",
+    "routes": [
+      {
+        "op": "upscale-image",
+        "provider": "fal",
+        "endpoint": "fal-ai/recraft/upscale/crisp",
+        "map": {
+          "prompt": false,
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.004
+    }
+  },
+  {
+    "id": "topaz-video",
+    "added": "2026-10-16",
+    "name": "Topaz Video",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Enhance and upscale low- to medium-quality footage, up to 4K and 60 fps",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "topaz/upscale/video/precision",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "targetFps": "target_fps",
+          "upscaleFactor": {
+            "key": "upscale_factor",
+            "min": 1,
+            "max": 4
+          },
+          "ranges": {
+            "target_fps": {
+              "min": 16,
+              "max": 60,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "H264_output": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "recover_detail",
+          "label": "Recover details",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "noise",
+          "label": "Reduce noise",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "compression",
+          "label": "Revert compression",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "halo",
+          "label": "Reduce halo",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "grain",
+          "label": "Grain",
+          "min": 0,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0
+        }
+      ],
+      "controls": [
+        {
+          "param": "model",
+          "label": "Model",
+          "values": [
+            "Proteus",
+            "Proteus Natural",
+            "Iris",
+            "Iris Low Quality",
+            "Dione DV",
+            "Dione TV",
+            "Dione Robust",
+            "Dione Dehalo",
+            "Dione Robust Dehalo",
+            "Artemis High Quality",
+            "Artemis Medium Quality",
+            "Artemis Low Quality",
+            "Artemis Strong Halo",
+            "Artemis Medium Halo",
+            "Artemis Aliasing & Moire",
+            "Gaia HQ",
+            "Gaia CG",
+            "Gaia 2",
+            "Rhea",
+            "Theia Fine Tune Detail",
+            "Theia Fine Tune Fidelity"
+          ],
+          "default": "Proteus"
+        }
+      ],
+      "fpsTargets": [
+        24,
+        30,
+        60
+      ],
+      "resolutions": [
+        "Original",
+        "1080p",
+        "1440p",
+        "4K"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "4k"
+    ],
+    "defaults": {
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.02,
+      "note": "1080p at 30 fps; 720p $0.01/s, above 1080p $0.06/s; 60 fps doubles",
+      "byResolution": {
+        "1080p": 0.02,
+        "1440p": 0.06,
+        "4K": 0.06
+      },
+      "factors": [
+        {
+          "param": "targetFps",
+          "values": {
+            "60": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "topaz-starlight",
+    "added": "2026-10-24",
+    "name": "Topaz Starlight",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Recover natural detail in faces, textures and text: generative upscale to 1080p or 4K",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "topaz/upscale/video/generative",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "targetFps": "target_fps",
+          "upscaleFactor": {
+            "key": "upscale_factor",
+            "min": 1,
+            "max": 4
+          },
+          "ranges": {
+            "target_fps": {
+              "min": 16,
+              "max": 60,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "H264_output": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "softness",
+          "label": "Softness",
+          "min": 1,
+          "max": 5,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "controls": [
+        {
+          "param": "model",
+          "label": "Model",
+          "values": [
+            "Starlight Precise 2.6",
+            "Starlight HQ",
+            "Starlight Mini",
+            "Starlight Sharp",
+            "Starlight Fast 2"
+          ],
+          "default": "Starlight Precise 2.6"
+        }
+      ],
+      "fpsTargets": [
+        24,
+        30,
+        60
+      ],
+      "resolutions": [
+        "1080p",
+        "4K"
+      ],
+      "promptless": true
+    },
+    "pick": true,
+    "badges": [
+      "4k"
+    ],
+    "defaults": {
+      "resolution": "4K"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.26,
+      "note": "4K at 30 fps; up to 1080p $0.12/s; 60 fps doubles; Starlight Fast 2 is half",
+      "byResolution": {
+        "1080p": 0.12,
+        "4K": 0.26
+      },
+      "factors": [
+        {
+          "param": "targetFps",
+          "values": {
+            "60": 2
+          }
+        },
+        {
+          "param": "model",
+          "values": {
+            "Starlight Fast 2": 0.5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "topaz-astra",
+    "added": "2026-11-02",
+    "name": "Topaz Astra 2",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Creative upscale that invents fine detail and texture, steered by optional words: to 1080p or 4K",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "topaz/upscale/video/creative",
+        "map": {
+          "omitEmptyPrompt": true,
+          "video": "video_url",
+          "targetFps": "target_fps",
+          "upscaleFactor": {
+            "key": "upscale_factor",
+            "min": 1,
+            "max": 4
+          },
+          "ranges": {
+            "target_fps": {
+              "min": 16,
+              "max": 60,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "H264_output": true
+          },
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "creativity",
+          "label": "Creativity",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "fpsTargets": [
+        24,
+        30,
+        60
+      ],
+      "resolutions": [
+        "1080p",
+        "4K"
+      ],
+      "promptOptional": true
+    },
+    "pick": true,
+    "badges": [
+      "4k"
+    ],
+    "defaults": {
+      "resolution": "4K"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.5,
+      "note": "4K at 30 fps; up to 1080p $0.30/s; 60 fps doubles",
+      "byResolution": {
+        "1080p": 0.3,
+        "4K": 0.5
+      },
+      "factors": [
+        {
+          "param": "targetFps",
+          "values": {
+            "60": 2
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "bytedance-video-upscale",
+    "added": "2026-10-24",
+    "name": "ByteDance Upscale",
+    "vendor": "ByteDance",
+    "family": "bytedance-upscaler",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Choose a scene type and enlarge up to 8K",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/bytedance-upscaler/upscale/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "targetFps": "target_fps",
+          "resolution": "target_resolution",
+          "ranges": {
+            "target_fps": {
+              "min": 24,
+              "max": 120
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "enhancement_preset",
+          "label": "Preset",
+          "values": [
+            "general",
+            "ugc",
+            "short_series",
+            "aigc",
+            "old_film"
+          ],
+          "default": "general",
+          "labels": {
+            "general": "Common",
+            "ugc": "UGC (social clips)",
+            "short_series": "Short series",
+            "aigc": "AI-generated video",
+            "old_film": "Old film"
+          }
+        },
+        {
+          "param": "enhancement_tier",
+          "label": "Model version",
+          "values": [
+            "fast",
+            "standard",
+            "pro"
+          ],
+          "default": "standard"
+        },
+        {
+          "param": "fidelity",
+          "label": "Fidelity",
+          "values": [
+            "high",
+            "medium"
+          ],
+          "default": "high"
+        },
+        {
+          "param": "bit_depth",
+          "label": "Bit depth",
+          "values": [
+            8,
+            10,
+            12
+          ],
+          "default": 8
+        }
+      ],
+      "fpsTargets": [
+        30,
+        60
+      ],
+      "resolutions": [
+        "1080p",
+        "2k",
+        "4k",
+        "6k",
+        "8k"
+      ],
+      "promptless": true
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "1080p",
+      "targetFps": 30
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0072,
+      "note": "1080p at 30 fps; 2K $0.0144/s, 4K $0.0288/s (6K / 8K estimated from 4K by pixel count); 60 fps doubles; Pro is 10x",
+      "byResolution": {
+        "1080p": 0.0072,
+        "2k": 0.0144,
+        "4k": 0.0288,
+        "6k": 0.0648,
+        "8k": 0.1152
+      },
+      "factors": [
+        {
+          "param": "targetFps",
+          "values": {
+            "60": 2
+          }
+        },
+        {
+          "param": "enhancement_tier",
+          "values": {
+            "pro": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "flux-video-upscale",
+    "added": "2026-10-24",
+    "name": "FLUX.3 Upscale",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Preserve the original or creatively enhance detail (MP4, up to 20 s)",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-video-upscale",
+        "map": {
+          "omitEmptyPrompt": true,
+          "video": "video_url",
+          "upscaleFactor": {
+            "key": "upscale_factor",
+            "min": 1.5,
+            "max": 3
+          },
+          "defaults": {
+            "creativity": 0
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "creativity",
+          "label": "Creativity",
+          "values": [
+            0,
+            1
+          ],
+          "default": 0,
+          "labels": {
+            "0": "Precise",
+            "1": "Creative"
+          }
+        }
+      ],
+      "resolutions": [
+        "1080p",
+        "1440p",
+        "4K"
+      ],
+      "promptOptional": true,
+      "maxSourceSeconds": 20
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "1440p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.15,
+      "note": "2K, precise; 1080p $0.084/s, 4K $0.33/s; Creative about 1.4x",
+      "byResolution": {
+        "1080p": 0.084,
+        "1440p": 0.15,
+        "4K": 0.33
+      },
+      "factors": [
+        {
+          "param": "creativity",
+          "values": {
+            "1": 1.4
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "seedvr-video",
+    "added": "2026-10-16",
+    "name": "SeedVR2 Video Upscale",
+    "vendor": "ByteDance Seed",
+    "family": "seedvr",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Restore and upscale video",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/seedvr/upscale/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "target_resolution",
+          "fixed": {
+            "upscale_mode": "target"
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "noise_scale",
+          "label": "Noise",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.1
+        }
+      ],
+      "seed": true,
+      "resolutions": [
+        "720p",
+        "1080p",
+        "1440p",
+        "2160p"
+      ],
+      "promptless": true
+    },
+    "defaults": {
+      "resolution": "1080p"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.001
+    }
+  },
+  {
+    "id": "birefnet-cloud",
+    "added": "2026-10-16",
+    "name": "BiRefNet background removal",
+    "vendor": "ZhengPeng7",
+    "family": "birefnet",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Clean cut-outs with hair detail",
+    "routes": [
+      {
+        "op": "bg-remove",
+        "provider": "fal",
+        "endpoint": "fal-ai/birefnet/v2",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "fixed": {
+            "operating_resolution": "2048x2048",
+            "output_format": "png"
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.0
+    }
+  },
+  {
+    "id": "elevenlabs-tts",
+    "added": "2026-10-16",
+    "name": "ElevenLabs v3",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Most expressive speech \u2014 audio tags like [whispers] and [laughs]",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/tts/eleven-v3",
+        "map": {
+          "prompt": "text",
+          "voice": "voice",
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "stability",
+          "label": "Stability",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ]
+    },
+    "badges": [
+      "top"
+    ],
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "elevenlabs-v4",
+    "added": "2026-10-17",
+    "name": "ElevenLabs v4",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Newest ElevenLabs voice model \u2014 natural, stable long-form",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "elevenlabs/tts/eleven-v4",
+        "map": {
+          "prompt": "text",
+          "voice": "voice",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "stability",
+          "label": "Stability",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "param": "similarity_boost",
+          "label": "Similarity",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.75
+        }
+      ],
+      "seed": true
+    },
+    "pick": true,
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.08,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "elevenlabs-v4-turbo",
+    "added": "2026-10-17",
+    "name": "ElevenLabs v4 Turbo",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Low-latency v4 at half the price",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "elevenlabs/tts/eleven-v4-turbo",
+        "map": {
+          "prompt": "text",
+          "voice": "voice",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "stability",
+          "label": "Stability",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "param": "similarity_boost",
+          "label": "Similarity",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.75
+        }
+      ],
+      "seed": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.04,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "elevenlabs-multilingual-v2",
+    "added": "2026-10-17",
+    "name": "ElevenLabs Multilingual v2",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "29 languages with speed and style control",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/tts/multilingual-v2",
+        "map": {
+          "prompt": "text",
+          "voice": "voice"
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "stability",
+          "label": "Stability",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        },
+        {
+          "param": "similarity_boost",
+          "label": "Similarity",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.75
+        },
+        {
+          "param": "style",
+          "label": "Style exaggeration",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "speed",
+          "label": "Speed",
+          "min": 0.7,
+          "max": 1.2,
+          "step": 0.05,
+          "default": 1
+        }
+      ]
+    },
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "elevenlabs-dialogue",
+    "added": "2026-10-17",
+    "name": "ElevenLabs Dialogue",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Several speakers, one natural conversation",
+    "routes": [
+      {
+        "op": "dialogue",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/text-to-dialogue/eleven-v3",
+        "map": {
+          "prompt": false,
+          "dialogue": {
+            "key": "inputs",
+            "text": "text",
+            "voice": "voice"
+          },
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "stability",
+          "label": "Stability",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        }
+      ],
+      "seed": true,
+      "promptless": true
+    },
+    "pick": true,
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "chatterbox-cloud",
+    "added": "2026-10-17",
+    "name": "Chatterbox (hosted)",
+    "vendor": "Resemble AI",
+    "family": "chatterbox",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Clone any voice from a 10-second sample",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/chatterbox/text-to-speech",
+        "map": {
+          "prompt": "text",
+          "voiceAudio": "audio_url",
+          "seed": "seed",
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "voiceClone": true,
+      "sliders": [
+        {
+          "param": "exaggeration",
+          "label": "Emotion",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.25
+        },
+        {
+          "param": "temperature",
+          "label": "Variety",
+          "min": 0.05,
+          "max": 2,
+          "step": 0.05,
+          "default": 0.7
+        },
+        {
+          "param": "cfg",
+          "label": "Pace / guidance",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5
+        }
+      ],
+      "seed": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.025,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "index-tts-2-cloud",
+    "added": "2026-10-17",
+    "name": "IndexTTS-2 (hosted)",
+    "vendor": "Bilibili",
+    "family": "index-tts",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Zero-shot cloning with emotion control",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/index-tts-2/text-to-speech",
+        "map": {
+          "voiceAudio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "voiceClone": true,
+      "sliders": [
+        {
+          "param": "strength",
+          "label": "Voice strength",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 1
+        }
+      ]
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.002
+    }
+  },
+  {
+    "id": "inworld-tts",
+    "added": "2026-10-21",
+    "name": "Inworld TTS 1.5 Max",
+    "vendor": "Inworld",
+    "family": "inworld",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Natural narration, great value \u2014 113 voices in 15 languages",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/inworld-tts",
+        "map": {
+          "prompt": "text",
+          "voice": "voice",
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "Loretta (en)",
+          "name": "Loretta",
+          "hint": "en"
+        },
+        {
+          "id": "Darlene (en)",
+          "name": "Darlene",
+          "hint": "en"
+        },
+        {
+          "id": "Marlene (en)",
+          "name": "Marlene",
+          "hint": "en"
+        },
+        {
+          "id": "Hank (en)",
+          "name": "Hank",
+          "hint": "en"
+        },
+        {
+          "id": "Evelyn (en)",
+          "name": "Evelyn",
+          "hint": "en"
+        },
+        {
+          "id": "Celeste (en)",
+          "name": "Celeste",
+          "hint": "en"
+        },
+        {
+          "id": "Pippa (en)",
+          "name": "Pippa",
+          "hint": "en"
+        },
+        {
+          "id": "Tessa (en)",
+          "name": "Tessa",
+          "hint": "en"
+        },
+        {
+          "id": "Liam (en)",
+          "name": "Liam",
+          "hint": "en"
+        },
+        {
+          "id": "Callum (en)",
+          "name": "Callum",
+          "hint": "en"
+        },
+        {
+          "id": "Hamish (en)",
+          "name": "Hamish",
+          "hint": "en"
+        },
+        {
+          "id": "Abby (en)",
+          "name": "Abby",
+          "hint": "en"
+        },
+        {
+          "id": "Graham (en)",
+          "name": "Graham",
+          "hint": "en"
+        },
+        {
+          "id": "Rupert (en)",
+          "name": "Rupert",
+          "hint": "en"
+        },
+        {
+          "id": "Mortimer (en)",
+          "name": "Mortimer",
+          "hint": "en"
+        },
+        {
+          "id": "Snik (en)",
+          "name": "Snik",
+          "hint": "en"
+        },
+        {
+          "id": "Anjali (en)",
+          "name": "Anjali",
+          "hint": "en"
+        },
+        {
+          "id": "Saanvi (en)",
+          "name": "Saanvi",
+          "hint": "en"
+        },
+        {
+          "id": "Arjun (en)",
+          "name": "Arjun",
+          "hint": "en"
+        },
+        {
+          "id": "Claire (en)",
+          "name": "Claire",
+          "hint": "en"
+        },
+        {
+          "id": "Oliver (en)",
+          "name": "Oliver",
+          "hint": "en"
+        },
+        {
+          "id": "Simon (en)",
+          "name": "Simon",
+          "hint": "en"
+        },
+        {
+          "id": "Elliot (en)",
+          "name": "Elliot",
+          "hint": "en"
+        },
+        {
+          "id": "James (en)",
+          "name": "James",
+          "hint": "en"
+        },
+        {
+          "id": "Serena (en)",
+          "name": "Serena",
+          "hint": "en"
+        },
+        {
+          "id": "Gareth (en)",
+          "name": "Gareth",
+          "hint": "en"
+        },
+        {
+          "id": "Vinny (en)",
+          "name": "Vinny",
+          "hint": "en"
+        },
+        {
+          "id": "Lauren (en)",
+          "name": "Lauren",
+          "hint": "en"
+        },
+        {
+          "id": "Jessica (en)",
+          "name": "Jessica",
+          "hint": "en"
+        },
+        {
+          "id": "Ethan (en)",
+          "name": "Ethan",
+          "hint": "en"
+        },
+        {
+          "id": "Tyler (en)",
+          "name": "Tyler",
+          "hint": "en"
+        },
+        {
+          "id": "Jason (en)",
+          "name": "Jason",
+          "hint": "en"
+        },
+        {
+          "id": "Chloe (en)",
+          "name": "Chloe",
+          "hint": "en"
+        },
+        {
+          "id": "Veronica (en)",
+          "name": "Veronica",
+          "hint": "en"
+        },
+        {
+          "id": "Victoria (en)",
+          "name": "Victoria",
+          "hint": "en"
+        },
+        {
+          "id": "Miranda (en)",
+          "name": "Miranda",
+          "hint": "en"
+        },
+        {
+          "id": "Sebastian (en)",
+          "name": "Sebastian",
+          "hint": "en"
+        },
+        {
+          "id": "Victor (en)",
+          "name": "Victor",
+          "hint": "en"
+        },
+        {
+          "id": "Malcolm (en)",
+          "name": "Malcolm",
+          "hint": "en"
+        },
+        {
+          "id": "Kayla (en)",
+          "name": "Kayla",
+          "hint": "en"
+        },
+        {
+          "id": "Nate (en)",
+          "name": "Nate",
+          "hint": "en"
+        },
+        {
+          "id": "Jake (en)",
+          "name": "Jake",
+          "hint": "en"
+        },
+        {
+          "id": "Brian (en)",
+          "name": "Brian",
+          "hint": "en"
+        },
+        {
+          "id": "Amina (en)",
+          "name": "Amina",
+          "hint": "en"
+        },
+        {
+          "id": "Kelsey (en)",
+          "name": "Kelsey",
+          "hint": "en"
+        },
+        {
+          "id": "Derek (en)",
+          "name": "Derek",
+          "hint": "en"
+        },
+        {
+          "id": "Grant (en)",
+          "name": "Grant",
+          "hint": "en"
+        },
+        {
+          "id": "Evan (en)",
+          "name": "Evan",
+          "hint": "en"
+        },
+        {
+          "id": "Alex (en)",
+          "name": "Alex",
+          "hint": "en"
+        },
+        {
+          "id": "Ashley (en)",
+          "name": "Ashley",
+          "hint": "en"
+        },
+        {
+          "id": "Craig (en)",
+          "name": "Craig",
+          "hint": "en"
+        },
+        {
+          "id": "Deborah (en)",
+          "name": "Deborah",
+          "hint": "en"
+        },
+        {
+          "id": "Dennis (en)",
+          "name": "Dennis",
+          "hint": "en"
+        },
+        {
+          "id": "Edward (en)",
+          "name": "Edward",
+          "hint": "en"
+        },
+        {
+          "id": "Elizabeth (en)",
+          "name": "Elizabeth",
+          "hint": "en"
+        },
+        {
+          "id": "Hades (en)",
+          "name": "Hades",
+          "hint": "en"
+        },
+        {
+          "id": "Julia (en)",
+          "name": "Julia",
+          "hint": "en"
+        },
+        {
+          "id": "Pixie (en)",
+          "name": "Pixie",
+          "hint": "en"
+        },
+        {
+          "id": "Mark (en)",
+          "name": "Mark",
+          "hint": "en"
+        },
+        {
+          "id": "Olivia (en)",
+          "name": "Olivia",
+          "hint": "en"
+        },
+        {
+          "id": "Priya (en)",
+          "name": "Priya",
+          "hint": "en"
+        },
+        {
+          "id": "Ronald (en)",
+          "name": "Ronald",
+          "hint": "en"
+        },
+        {
+          "id": "Sarah (en)",
+          "name": "Sarah",
+          "hint": "en"
+        },
+        {
+          "id": "Shaun (en)",
+          "name": "Shaun",
+          "hint": "en"
+        },
+        {
+          "id": "Theodore (en)",
+          "name": "Theodore",
+          "hint": "en"
+        },
+        {
+          "id": "Timothy (en)",
+          "name": "Timothy",
+          "hint": "en"
+        },
+        {
+          "id": "Wendy (en)",
+          "name": "Wendy",
+          "hint": "en"
+        },
+        {
+          "id": "Dominus (en)",
+          "name": "Dominus",
+          "hint": "en"
+        },
+        {
+          "id": "Hana (en)",
+          "name": "Hana",
+          "hint": "en"
+        },
+        {
+          "id": "Clive (en)",
+          "name": "Clive",
+          "hint": "en"
+        },
+        {
+          "id": "Carter (en)",
+          "name": "Carter",
+          "hint": "en"
+        },
+        {
+          "id": "Blake (en)",
+          "name": "Blake",
+          "hint": "en"
+        },
+        {
+          "id": "Luna (en)",
+          "name": "Luna",
+          "hint": "en"
+        },
+        {
+          "id": "Yichen (zh)",
+          "name": "Yichen",
+          "hint": "zh"
+        },
+        {
+          "id": "Xiaoyin (zh)",
+          "name": "Xiaoyin",
+          "hint": "zh"
+        },
+        {
+          "id": "Xinyi (zh)",
+          "name": "Xinyi",
+          "hint": "zh"
+        },
+        {
+          "id": "Jing (zh)",
+          "name": "Jing",
+          "hint": "zh"
+        },
+        {
+          "id": "Erik (nl)",
+          "name": "Erik",
+          "hint": "nl"
+        },
+        {
+          "id": "Katrien (nl)",
+          "name": "Katrien",
+          "hint": "nl"
+        },
+        {
+          "id": "Lennart (nl)",
+          "name": "Lennart",
+          "hint": "nl"
+        },
+        {
+          "id": "Lore (nl)",
+          "name": "Lore",
+          "hint": "nl"
+        },
+        {
+          "id": "Alain (fr)",
+          "name": "Alain",
+          "hint": "fr"
+        },
+        {
+          "id": "H\u00e9l\u00e8ne (fr)",
+          "name": "H\u00e9l\u00e8ne",
+          "hint": "fr"
+        },
+        {
+          "id": "Mathieu (fr)",
+          "name": "Mathieu",
+          "hint": "fr"
+        },
+        {
+          "id": "\u00c9tienne (fr)",
+          "name": "\u00c9tienne",
+          "hint": "fr"
+        },
+        {
+          "id": "Johanna (de)",
+          "name": "Johanna",
+          "hint": "de"
+        },
+        {
+          "id": "Josef (de)",
+          "name": "Josef",
+          "hint": "de"
+        },
+        {
+          "id": "Gianni (it)",
+          "name": "Gianni",
+          "hint": "it"
+        },
+        {
+          "id": "Orietta (it)",
+          "name": "Orietta",
+          "hint": "it"
+        },
+        {
+          "id": "Asuka (ja)",
+          "name": "Asuka",
+          "hint": "ja"
+        },
+        {
+          "id": "Satoshi (ja)",
+          "name": "Satoshi",
+          "hint": "ja"
+        },
+        {
+          "id": "Hyunwoo (ko)",
+          "name": "Hyunwoo",
+          "hint": "ko"
+        },
+        {
+          "id": "Minji (ko)",
+          "name": "Minji",
+          "hint": "ko"
+        },
+        {
+          "id": "Seojun (ko)",
+          "name": "Seojun",
+          "hint": "ko"
+        },
+        {
+          "id": "Yoona (ko)",
+          "name": "Yoona",
+          "hint": "ko"
+        },
+        {
+          "id": "Szymon (pl)",
+          "name": "Szymon",
+          "hint": "pl"
+        },
+        {
+          "id": "Wojciech (pl)",
+          "name": "Wojciech",
+          "hint": "pl"
+        },
+        {
+          "id": "Heitor (pt)",
+          "name": "Heitor",
+          "hint": "pt"
+        },
+        {
+          "id": "Mait\u00ea (pt)",
+          "name": "Mait\u00ea",
+          "hint": "pt"
+        },
+        {
+          "id": "Diego (es)",
+          "name": "Diego",
+          "hint": "es"
+        },
+        {
+          "id": "Lupita (es)",
+          "name": "Lupita",
+          "hint": "es"
+        },
+        {
+          "id": "Miguel (es)",
+          "name": "Miguel",
+          "hint": "es"
+        },
+        {
+          "id": "Rafael (es)",
+          "name": "Rafael",
+          "hint": "es"
+        },
+        {
+          "id": "Svetlana (ru)",
+          "name": "Svetlana",
+          "hint": "ru"
+        },
+        {
+          "id": "Elena (ru)",
+          "name": "Elena",
+          "hint": "ru"
+        },
+        {
+          "id": "Dmitry (ru)",
+          "name": "Dmitry",
+          "hint": "ru"
+        },
+        {
+          "id": "Nikolai (ru)",
+          "name": "Nikolai",
+          "hint": "ru"
+        },
+        {
+          "id": "Riya (hi)",
+          "name": "Riya",
+          "hint": "hi"
+        },
+        {
+          "id": "Manoj (hi)",
+          "name": "Manoj",
+          "hint": "hi"
+        },
+        {
+          "id": "Yael (he)",
+          "name": "Yael",
+          "hint": "he"
+        },
+        {
+          "id": "Oren (he)",
+          "name": "Oren",
+          "hint": "he"
+        },
+        {
+          "id": "Nour (ar)",
+          "name": "Nour",
+          "hint": "ar"
+        },
+        {
+          "id": "Omar (ar)",
+          "name": "Omar",
+          "hint": "ar"
+        }
+      ]
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "voice": "Craig (en)"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.01,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "minimax-speech-2-8",
+    "added": "2026-10-21",
+    "name": "MiniMax Speech 2.8 HD",
+    "vendor": "MiniMax",
+    "family": "minimax-speech",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Expressive multilingual speech with emotion control",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax/speech-2.8-hd",
+        "map": {
+          "voice": "voice_setting.voice_id",
+          "fixed": {
+            "output_format": "url"
+          },
+          "promptMax": 10000
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "Wise_Woman",
+          "name": "Wise Woman"
+        },
+        {
+          "id": "Friendly_Person",
+          "name": "Friendly Person"
+        },
+        {
+          "id": "Inspirational_girl",
+          "name": "Inspirational girl"
+        },
+        {
+          "id": "Deep_Voice_Man",
+          "name": "Deep Voice Man"
+        },
+        {
+          "id": "Calm_Woman",
+          "name": "Calm Woman"
+        },
+        {
+          "id": "Casual_Guy",
+          "name": "Casual Guy"
+        },
+        {
+          "id": "Lively_Girl",
+          "name": "Lively Girl"
+        },
+        {
+          "id": "Patient_Man",
+          "name": "Patient Man"
+        },
+        {
+          "id": "Young_Knight",
+          "name": "Young Knight"
+        },
+        {
+          "id": "Determined_Man",
+          "name": "Determined Man"
+        },
+        {
+          "id": "Lovely_Girl",
+          "name": "Lovely Girl"
+        },
+        {
+          "id": "Decent_Boy",
+          "name": "Decent Boy"
+        },
+        {
+          "id": "Imposing_Manner",
+          "name": "Imposing Manner"
+        },
+        {
+          "id": "Elegant_Man",
+          "name": "Elegant Man"
+        },
+        {
+          "id": "Abbess",
+          "name": "Abbess"
+        },
+        {
+          "id": "Sweet_Girl_2",
+          "name": "Sweet Girl 2"
+        },
+        {
+          "id": "Exuberant_Girl",
+          "name": "Exuberant Girl"
+        }
+      ],
+      "sliders": [
+        {
+          "param": "voice_setting.speed",
+          "label": "Speed",
+          "min": 0.5,
+          "max": 2,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "controls": [
+        {
+          "param": "voice_setting.emotion",
+          "label": "Emotion",
+          "values": [
+            "happy",
+            "sad",
+            "angry",
+            "fearful",
+            "disgusted",
+            "surprised",
+            "neutral"
+          ]
+        },
+        {
+          "param": "language_boost",
+          "label": "Language",
+          "values": [
+            "Chinese",
+            "Chinese,Yue",
+            "English",
+            "Arabic",
+            "Russian",
+            "Spanish",
+            "French",
+            "Portuguese",
+            "German",
+            "Turkish",
+            "Dutch",
+            "Ukrainian",
+            "Vietnamese",
+            "Indonesian",
+            "Japanese",
+            "Italian",
+            "Korean",
+            "Thai",
+            "Polish",
+            "Romanian",
+            "Greek",
+            "Czech",
+            "Finnish",
+            "Hindi",
+            "Bulgarian",
+            "Danish",
+            "Hebrew",
+            "Malay",
+            "Slovak",
+            "Swedish",
+            "Croatian",
+            "Hungarian",
+            "Norwegian",
+            "Slovenian",
+            "Catalan",
+            "Nynorsk",
+            "Afrikaans"
+          ]
+        }
+      ]
+    },
+    "defaults": {
+      "voice": "Wise_Woman"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "elevenlabs-voice-changer",
+    "added": "2026-10-17",
+    "name": "ElevenLabs Voice Changer",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Re-voice a recording with any premade voice",
+    "routes": [
+      {
+        "op": "voice-change",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/voice-changer",
+        "map": {
+          "prompt": false,
+          "voice": "voice",
+          "audio": "audio_url",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "CwhRBWXzGAHq8TQ4Fs17",
+          "name": "Roger",
+          "hint": "Laid-Back, Casual, Resonant \u00b7 american"
+        },
+        {
+          "id": "EXAVITQu4vr4xnSDxMaL",
+          "name": "Sarah",
+          "hint": "Mature, Reassuring, Confident \u00b7 american"
+        },
+        {
+          "id": "FGY2WhTYpPnrIDTdsKH5",
+          "name": "Laura",
+          "hint": "Enthusiast, Quirky Attitude \u00b7 american"
+        },
+        {
+          "id": "IKne3meq5aSn9XLyUdCD",
+          "name": "Charlie",
+          "hint": "Deep, Confident, Energetic \u00b7 australian"
+        },
+        {
+          "id": "JBFqnCBsd6RMkjVDRZzb",
+          "name": "George",
+          "hint": "Warm, Captivating Storyteller \u00b7 british"
+        },
+        {
+          "id": "N2lVS1w4EtoT3dr4eOWO",
+          "name": "Callum",
+          "hint": "Husky Trickster \u00b7 american"
+        },
+        {
+          "id": "SAz9YHcvj6GT2YYXdXww",
+          "name": "River",
+          "hint": "Relaxed, Neutral, Informative \u00b7 american"
+        },
+        {
+          "id": "SOYHLrjzK2X1ezoPC6cr",
+          "name": "Harry",
+          "hint": "Fierce Warrior \u00b7 american"
+        },
+        {
+          "id": "TX3LPaxmHKxFdv7VOQHJ",
+          "name": "Liam",
+          "hint": "Energetic, Social Media Creator \u00b7 american"
+        },
+        {
+          "id": "Xb7hH8MSUJpSbSDYk0k2",
+          "name": "Alice",
+          "hint": "Clear, Engaging Educator \u00b7 british"
+        },
+        {
+          "id": "XrExE9yKIg1WjnnlVkGX",
+          "name": "Matilda",
+          "hint": "Knowledgable, Professional \u00b7 american"
+        },
+        {
+          "id": "bIHbv24MWmeRgasZH58o",
+          "name": "Will",
+          "hint": "Relaxed Optimist \u00b7 american"
+        },
+        {
+          "id": "cgSgspJ2msm6clMCkdW9",
+          "name": "Jessica",
+          "hint": "Playful, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "cjVigY5qzO86Huf0OWal",
+          "name": "Eric",
+          "hint": "Smooth, Trustworthy \u00b7 american"
+        },
+        {
+          "id": "hpp4J3VqNfWAUOO0d1Us",
+          "name": "Bella",
+          "hint": "Professional, Bright, Warm \u00b7 american"
+        },
+        {
+          "id": "iP95p4xoKVk53GoZ742B",
+          "name": "Chris",
+          "hint": "Charming, Down-to-Earth \u00b7 american"
+        },
+        {
+          "id": "nPczCjzI2devNBz1zQrb",
+          "name": "Brian",
+          "hint": "Deep, Resonant and Comforting \u00b7 american"
+        },
+        {
+          "id": "onwK4e9ZLuTAKqWW03F9",
+          "name": "Daniel",
+          "hint": "Steady Broadcaster \u00b7 british"
+        },
+        {
+          "id": "pFZP5JQG7iQjIQuC4Bku",
+          "name": "Lily",
+          "hint": "Velvety Actress \u00b7 british"
+        },
+        {
+          "id": "pNInz6obpgDQGcFmaJgB",
+          "name": "Adam",
+          "hint": "Dominant, Firm \u00b7 american"
+        },
+        {
+          "id": "pqHfZKP75CvOlQylNhV4",
+          "name": "Bill",
+          "hint": "Wise, Mature, Balanced \u00b7 american"
+        }
+      ],
+      "seed": true,
+      "promptless": true
+    },
+    "defaults": {
+      "voice": "JBFqnCBsd6RMkjVDRZzb"
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.3
+    }
+  },
+  {
+    "id": "chatterbox-vc-cloud",
+    "added": "2026-10-17",
+    "name": "Chatterbox Voice Conversion (hosted)",
+    "vendor": "Resemble AI",
+    "family": "chatterbox",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Turn a recording into any voice from a sample",
+    "routes": [
+      {
+        "op": "voice-change",
+        "provider": "fal",
+        "endpoint": "fal-ai/chatterbox/speech-to-speech",
+        "map": {
+          "prompt": false,
+          "voiceAudio": "target_voice_audio_url",
+          "audio": "source_audio_url"
+        }
+      }
+    ],
+    "options": {
+      "voiceClone": true,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.015
+    }
+  },
+  {
+    "id": "heygen-translate",
+    "added": "2026-10-17",
+    "name": "HeyGen Translate",
+    "vendor": "HeyGen",
+    "family": "heygen",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Lip-synced video translation into 170+ languages and accents",
+    "routes": [
+      {
+        "op": "dub",
+        "provider": "fal",
+        "endpoint": "fal-ai/heygen/v2/translate/precision",
+        "map": {
+          "prompt": false,
+          "targetLanguage": "output_language",
+          "video": "video_url"
+        }
+      }
+    ],
+    "options": {
+      "languages": [
+        "English",
+        "Spanish",
+        "French",
+        "Hindi",
+        "Italian",
+        "German",
+        "Polish",
+        "Portuguese",
+        "Chinese",
+        "Japanese",
+        "Dutch",
+        "Turkish",
+        "Korean",
+        "Danish",
+        "Arabic",
+        "Romanian",
+        "Mandarin",
+        "Filipino",
+        "Swedish",
+        "Indonesian",
+        "Ukrainian",
+        "Greek",
+        "Czech",
+        "Bulgarian",
+        "Malay",
+        "Slovak",
+        "Croatian",
+        "Tamil",
+        "Finnish",
+        "Russian",
+        "Afrikaans (South Africa)",
+        "Albanian (Albania)",
+        "Amharic (Ethiopia)",
+        "Arabic (Algeria)",
+        "Arabic (Bahrain)",
+        "Arabic (Egypt)",
+        "Arabic (Iraq)",
+        "Arabic (Jordan)",
+        "Arabic (Kuwait)",
+        "Arabic (Lebanon)",
+        "Arabic (Libya)",
+        "Arabic (Morocco)",
+        "Arabic (Oman)",
+        "Arabic (Qatar)",
+        "Arabic (Saudi Arabia)",
+        "Arabic (Syria)",
+        "Arabic (Tunisia)",
+        "Arabic (United Arab Emirates)",
+        "Arabic (Yemen)",
+        "Armenian (Armenia)",
+        "Azerbaijani (Latin, Azerbaijan)",
+        "Bangla (Bangladesh)",
+        "Basque",
+        "Bengali (India)",
+        "Bosnian (Bosnia and Herzegovina)",
+        "Bulgarian (Bulgaria)",
+        "Burmese (Myanmar)",
+        "Catalan",
+        "Chinese (Cantonese, Traditional)",
+        "Chinese (Jilu Mandarin, Simplified)",
+        "Chinese (Mandarin, Simplified)",
+        "Chinese (Northeastern Mandarin, Simplified)",
+        "Chinese (Southwestern Mandarin, Simplified)",
+        "Chinese (Taiwanese Mandarin, Traditional)",
+        "Chinese (Wu, Simplified)",
+        "Chinese (Zhongyuan Mandarin Henan, Simplified)",
+        "Chinese (Zhongyuan Mandarin Shaanxi, Simplified)",
+        "Croatian (Croatia)",
+        "Czech (Czechia)",
+        "Danish (Denmark)",
+        "Dutch (Belgium)",
+        "Dutch (Netherlands)",
+        "English (Australia)",
+        "English (Canada)",
+        "English (Hong Kong SAR)",
+        "English (India)",
+        "English (Ireland)",
+        "English (Kenya)",
+        "English (New Zealand)",
+        "English (Nigeria)",
+        "English (Philippines)",
+        "English (Singapore)",
+        "English (South Africa)",
+        "English (Tanzania)",
+        "English (UK)",
+        "English (United States)",
+        "Estonian (Estonia)",
+        "Filipino (Philippines)",
+        "Finnish (Finland)",
+        "French (Belgium)",
+        "French (Canada)",
+        "French (France)",
+        "French (Switzerland)",
+        "Galician",
+        "Georgian (Georgia)",
+        "German (Austria)",
+        "German (Germany)",
+        "German (Switzerland)",
+        "Greek (Greece)",
+        "Gujarati (India)",
+        "Hebrew (Israel)",
+        "Hindi (India)",
+        "Hungarian (Hungary)",
+        "Icelandic (Iceland)",
+        "Indonesian (Indonesia)",
+        "Irish (Ireland)",
+        "Italian (Italy)",
+        "Japanese (Japan)",
+        "Javanese (Latin, Indonesia)",
+        "Kannada (India)",
+        "Kazakh (Kazakhstan)",
+        "Khmer (Cambodia)",
+        "Korean (Korea)",
+        "Lao (Laos)",
+        "Latvian (Latvia)",
+        "Lithuanian (Lithuania)",
+        "Macedonian (North Macedonia)",
+        "Malay (Malaysia)",
+        "Malayalam (India)",
+        "Maltese (Malta)",
+        "Marathi (India)",
+        "Mongolian (Mongolia)",
+        "Nepali (Nepal)",
+        "Norwegian Bokm\u00e5l (Norway)",
+        "Pashto (Afghanistan)",
+        "Persian (Iran)",
+        "Polish (Poland)",
+        "Portuguese (Brazil)",
+        "Portuguese (Portugal)",
+        "Romanian (Romania)",
+        "Russian (Russia)",
+        "Serbian (Latin, Serbia)",
+        "Sinhala (Sri Lanka)",
+        "Slovak (Slovakia)",
+        "Slovenian (Slovenia)",
+        "Somali (Somalia)",
+        "Spanish (Argentina)",
+        "Spanish (Bolivia)",
+        "Spanish (Chile)",
+        "Spanish (Colombia)",
+        "Spanish (Costa Rica)",
+        "Spanish (Cuba)",
+        "Spanish (Dominican Republic)",
+        "Spanish (Ecuador)",
+        "Spanish (El Salvador)",
+        "Spanish (Equatorial Guinea)",
+        "Spanish (Guatemala)",
+        "Spanish (Honduras)",
+        "Spanish (Mexico)",
+        "Spanish (Nicaragua)",
+        "Spanish (Panama)",
+        "Spanish (Paraguay)",
+        "Spanish (Peru)",
+        "Spanish (Puerto Rico)",
+        "Spanish (Spain)",
+        "Spanish (United States)",
+        "Spanish (Uruguay)",
+        "Spanish (Venezuela)",
+        "Sundanese (Indonesia)",
+        "Swahili (Kenya)",
+        "Swahili (Tanzania)",
+        "Swedish (Sweden)",
+        "Tamil (India)",
+        "Tamil (Malaysia)",
+        "Tamil (Singapore)",
+        "Tamil (Sri Lanka)",
+        "Telugu (India)",
+        "Thai (Thailand)",
+        "Turkish (T\u00fcrkiye)",
+        "Ukrainian (Ukraine)",
+        "Urdu (India)",
+        "Urdu (Pakistan)",
+        "Uzbek (Latin, Uzbekistan)",
+        "Vietnamese (Vietnam)",
+        "Welsh (United Kingdom)",
+        "Zulu (South Africa)",
+        "English - Your Accent",
+        "English - American Accent"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "heygen-translate-fast",
+    "added": "2026-10-17",
+    "name": "HeyGen Translate Speed",
+    "vendor": "HeyGen",
+    "family": "heygen",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Faster lip-synced translation, lighter on cost",
+    "routes": [
+      {
+        "op": "dub",
+        "provider": "fal",
+        "endpoint": "fal-ai/heygen/v2/translate/speed",
+        "map": {
+          "prompt": false,
+          "targetLanguage": "output_language",
+          "video": "video_url"
+        }
+      }
+    ],
+    "options": {
+      "languages": [
+        "English",
+        "Spanish",
+        "French",
+        "Hindi",
+        "Italian",
+        "German",
+        "Polish",
+        "Portuguese",
+        "Chinese",
+        "Japanese",
+        "Dutch",
+        "Turkish",
+        "Korean",
+        "Danish",
+        "Arabic",
+        "Romanian",
+        "Mandarin",
+        "Filipino",
+        "Swedish",
+        "Indonesian",
+        "Ukrainian",
+        "Greek",
+        "Czech",
+        "Bulgarian",
+        "Malay",
+        "Slovak",
+        "Croatian",
+        "Tamil",
+        "Finnish",
+        "Russian",
+        "Afrikaans (South Africa)",
+        "Albanian (Albania)",
+        "Amharic (Ethiopia)",
+        "Arabic (Algeria)",
+        "Arabic (Bahrain)",
+        "Arabic (Egypt)",
+        "Arabic (Iraq)",
+        "Arabic (Jordan)",
+        "Arabic (Kuwait)",
+        "Arabic (Lebanon)",
+        "Arabic (Libya)",
+        "Arabic (Morocco)",
+        "Arabic (Oman)",
+        "Arabic (Qatar)",
+        "Arabic (Saudi Arabia)",
+        "Arabic (Syria)",
+        "Arabic (Tunisia)",
+        "Arabic (United Arab Emirates)",
+        "Arabic (Yemen)",
+        "Armenian (Armenia)",
+        "Azerbaijani (Latin, Azerbaijan)",
+        "Bangla (Bangladesh)",
+        "Basque",
+        "Bengali (India)",
+        "Bosnian (Bosnia and Herzegovina)",
+        "Bulgarian (Bulgaria)",
+        "Burmese (Myanmar)",
+        "Catalan",
+        "Chinese (Cantonese, Traditional)",
+        "Chinese (Jilu Mandarin, Simplified)",
+        "Chinese (Mandarin, Simplified)",
+        "Chinese (Northeastern Mandarin, Simplified)",
+        "Chinese (Southwestern Mandarin, Simplified)",
+        "Chinese (Taiwanese Mandarin, Traditional)",
+        "Chinese (Wu, Simplified)",
+        "Chinese (Zhongyuan Mandarin Henan, Simplified)",
+        "Chinese (Zhongyuan Mandarin Shaanxi, Simplified)",
+        "Croatian (Croatia)",
+        "Czech (Czechia)",
+        "Danish (Denmark)",
+        "Dutch (Belgium)",
+        "Dutch (Netherlands)",
+        "English (Australia)",
+        "English (Canada)",
+        "English (Hong Kong SAR)",
+        "English (India)",
+        "English (Ireland)",
+        "English (Kenya)",
+        "English (New Zealand)",
+        "English (Nigeria)",
+        "English (Philippines)",
+        "English (Singapore)",
+        "English (South Africa)",
+        "English (Tanzania)",
+        "English (UK)",
+        "English (United States)",
+        "Estonian (Estonia)",
+        "Filipino (Philippines)",
+        "Finnish (Finland)",
+        "French (Belgium)",
+        "French (Canada)",
+        "French (France)",
+        "French (Switzerland)",
+        "Galician",
+        "Georgian (Georgia)",
+        "German (Austria)",
+        "German (Germany)",
+        "German (Switzerland)",
+        "Greek (Greece)",
+        "Gujarati (India)",
+        "Hebrew (Israel)",
+        "Hindi (India)",
+        "Hungarian (Hungary)",
+        "Icelandic (Iceland)",
+        "Indonesian (Indonesia)",
+        "Irish (Ireland)",
+        "Italian (Italy)",
+        "Japanese (Japan)",
+        "Javanese (Latin, Indonesia)",
+        "Kannada (India)",
+        "Kazakh (Kazakhstan)",
+        "Khmer (Cambodia)",
+        "Korean (Korea)",
+        "Lao (Laos)",
+        "Latvian (Latvia)",
+        "Lithuanian (Lithuania)",
+        "Macedonian (North Macedonia)",
+        "Malay (Malaysia)",
+        "Malayalam (India)",
+        "Maltese (Malta)",
+        "Marathi (India)",
+        "Mongolian (Mongolia)",
+        "Nepali (Nepal)",
+        "Norwegian Bokm\u00e5l (Norway)",
+        "Pashto (Afghanistan)",
+        "Persian (Iran)",
+        "Polish (Poland)",
+        "Portuguese (Brazil)",
+        "Portuguese (Portugal)",
+        "Romanian (Romania)",
+        "Russian (Russia)",
+        "Serbian (Latin, Serbia)",
+        "Sinhala (Sri Lanka)",
+        "Slovak (Slovakia)",
+        "Slovenian (Slovenia)",
+        "Somali (Somalia)",
+        "Spanish (Argentina)",
+        "Spanish (Bolivia)",
+        "Spanish (Chile)",
+        "Spanish (Colombia)",
+        "Spanish (Costa Rica)",
+        "Spanish (Cuba)",
+        "Spanish (Dominican Republic)",
+        "Spanish (Ecuador)",
+        "Spanish (El Salvador)",
+        "Spanish (Equatorial Guinea)",
+        "Spanish (Guatemala)",
+        "Spanish (Honduras)",
+        "Spanish (Mexico)",
+        "Spanish (Nicaragua)",
+        "Spanish (Panama)",
+        "Spanish (Paraguay)",
+        "Spanish (Peru)",
+        "Spanish (Puerto Rico)",
+        "Spanish (Spain)",
+        "Spanish (United States)",
+        "Spanish (Uruguay)",
+        "Spanish (Venezuela)",
+        "Sundanese (Indonesia)",
+        "Swahili (Kenya)",
+        "Swahili (Tanzania)",
+        "Swedish (Sweden)",
+        "Tamil (India)",
+        "Tamil (Malaysia)",
+        "Tamil (Singapore)",
+        "Tamil (Sri Lanka)",
+        "Telugu (India)",
+        "Thai (Thailand)",
+        "Turkish (T\u00fcrkiye)",
+        "Ukrainian (Ukraine)",
+        "Urdu (India)",
+        "Urdu (Pakistan)",
+        "Uzbek (Latin, Uzbekistan)",
+        "Vietnamese (Vietnam)",
+        "Welsh (United Kingdom)",
+        "Zulu (South Africa)",
+        "English - Your Accent",
+        "English - American Accent"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "elevenlabs-dubbing",
+    "added": "2026-10-17",
+    "name": "ElevenLabs Dubbing",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Dub video or audio while keeping each speaker's voice",
+    "routes": [
+      {
+        "op": "dub",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/dubbing",
+        "map": {
+          "prompt": false,
+          "targetLanguage": "target_lang",
+          "video": "video_url",
+          "audio": "audio_url",
+          "sourceLanguage": "source_lang"
+        }
+      }
+    ],
+    "options": {
+      "languages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "pl",
+        "hi",
+        "ja",
+        "ko",
+        "zh",
+        "ar",
+        "ru",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "uk",
+        "el",
+        "cs",
+        "ro",
+        "da",
+        "fi",
+        "bg",
+        "hr",
+        "sk",
+        "ms",
+        "ta",
+        "vi",
+        "hu",
+        "no"
+      ],
+      "sourceLanguages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "pl",
+        "hi",
+        "ja",
+        "ko",
+        "zh",
+        "ar",
+        "ru",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "uk",
+        "el",
+        "cs",
+        "ro",
+        "da",
+        "fi",
+        "bg",
+        "hr",
+        "sk",
+        "ms",
+        "ta",
+        "vi",
+        "hu",
+        "no"
+      ],
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.6
+    }
+  },
+  {
+    "id": "mirelo-sfx-2",
+    "added": "2026-10-21",
+    "name": "Mirelo SFX 2.0",
+    "vendor": "Mirelo",
+    "family": "mirelo",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Layered, cinematic sound effects for a clip or a prompt, up to 10 minutes",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "mirelo-ai/sfx2.0/text-to-audio",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_samples",
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4,
+      "durations": [
+        2,
+        5,
+        10,
+        30,
+        60
+      ]
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "defaults": {
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.01,
+      "note": "intro price until 2026-12-13, then $0.015"
+    }
+  },
+  {
+    "id": "sonilo-sfx",
+    "added": "2026-10-21",
+    "name": "Sonilo SFX 1.1",
+    "vendor": "Sonilo",
+    "family": "sonilo",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Fast sound effects up to 3 minutes",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "sonilo/v1.1/text-to-sound-effects",
+        "map": {
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "fixed": {
+            "audio_format": "mp3"
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        2,
+        5,
+        8,
+        15,
+        30
+      ]
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0018
+    }
+  },
+  {
+    "id": "stable-audio-3-sfx",
+    "added": "2026-10-21",
+    "name": "Stable Audio 3 SFX",
+    "vendor": "Stability AI",
+    "family": "stable-audio",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Stability's small SFX model \u2014 crisp one-shots and ambiences",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "fal-ai/stable-audio-3/small/sfx/text-to-audio",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "durations": [
+        5,
+        10,
+        30,
+        60
+      ]
+    },
+    "defaults": {
+      "duration": 10
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.0206
+    }
+  },
+  {
+    "id": "cassette-sfx",
+    "added": "2026-10-21",
+    "name": "CassetteAI Sound Effects",
+    "vendor": "CassetteAI",
+    "family": "cassette",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "One-cent sound effects up to 30 s",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "cassetteai/sound-effects-generator",
+        "map": {
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        2,
+        5,
+        10,
+        30
+      ]
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "seed-audio",
+    "added": "2026-10-21",
+    "name": "Seed Audio 1.0",
+    "vendor": "ByteDance",
+    "family": "seed-audio",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Speech, ambience, music and Foley from one prompt",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "bytedance/seed-audio-1.0",
+        "map": {
+          "voice": "voice",
+          "image": "image_url",
+          "audios": "audio_urls",
+          "promptMax": 2048
+        }
+      },
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "bytedance/seed-audio-1.0",
+        "map": {
+          "voice": "voice",
+          "image": "image_url",
+          "audios": "audio_urls",
+          "promptMax": 2048
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "stokie_en",
+          "name": "Stokie",
+          "hint": "en"
+        },
+        {
+          "id": "vivi_mixed_en_zh_ja_es_id",
+          "name": "Vivi",
+          "hint": "en \u00b7 zh \u00b7 ja \u00b7 es \u00b7 id"
+        },
+        {
+          "id": "mindy_en_es_id_pt_zh",
+          "name": "Mindy",
+          "hint": "en \u00b7 es \u00b7 id \u00b7 pt \u00b7 zh"
+        }
+      ],
+      "maxAudios": 3,
+      "maxImages": 1,
+      "sliders": [
+        {
+          "param": "speed",
+          "label": "Speed",
+          "min": 0.5,
+          "max": 2,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "pictureOrSounds": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.1875
+    }
+  },
+  {
+    "id": "sonilo-music",
+    "added": "2026-10-21",
+    "name": "Sonilo Music 1.1",
+    "vendor": "Sonilo",
+    "family": "sonilo",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Full music tracks up to 10 minutes",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "sonilo/v1.1/text-to-music",
+        "map": {
+          "numOutputs": "num_samples",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxOutputs": 3,
+      "durations": [
+        15,
+        30,
+        60,
+        120,
+        240
+      ]
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "defaults": {
+      "duration": 30
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0025
+    }
+  },
+  {
+    "id": "lyria-3",
+    "added": "2026-10-21",
+    "name": "Lyria 3",
+    "vendor": "Google",
+    "family": "lyria",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Google DeepMind's music model, from a prompt or an image",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/lyria3",
+        "map": {
+          "image": "image_url",
+          "promptMax": 5000,
+          "maxImages": 1
+        }
+      },
+      {
+        "op": "music",
+        "provider": "replicate",
+        "endpoint": "google/lyria-3",
+        "map": {
+          "images": "images"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 4
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "lyria-3-pro",
+    "added": "2026-10-21",
+    "name": "Lyria 3 Pro",
+    "vendor": "Google",
+    "family": "lyria",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Longer, richer Lyria 3 tracks",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/lyria3/pro",
+        "map": {
+          "image": "image_url",
+          "promptMax": 5000,
+          "maxImages": 1
+        }
+      },
+      {
+        "op": "music",
+        "provider": "replicate",
+        "endpoint": "google/lyria-3-pro",
+        "map": {
+          "images": "images"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 4
+    },
+    "badges": [
+      "pro"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.08
+    }
+  },
+  {
+    "id": "minimax-music-2-5",
+    "added": "2026-10-21",
+    "name": "MiniMax Music 2.5",
+    "vendor": "MiniMax",
+    "family": "minimax-music",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Songs with vocals, lyrics written from your prompt",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/minimax-music/v2.5",
+        "map": {
+          "lyrics": {
+            "key": "lyrics",
+            "max": 3500,
+            "instrumental": "is_instrumental",
+            "autoLyrics": "lyrics_optimizer"
+          },
+          "fixed": {
+            "lyrics_optimizer": true
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "max": 3500
+      }
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.15
+    }
+  },
+  {
+    "id": "stable-audio-3-music",
+    "added": "2026-10-21",
+    "name": "Stable Audio 3 Music",
+    "vendor": "Stability AI",
+    "family": "stable-audio",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Quick loops and beds up to 2 minutes",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/stable-audio-3/small/music/text-to-audio",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "durations": [
+        10,
+        30,
+        60,
+        120
+      ]
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "duration": 30
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.0217
+    }
+  },
+  {
+    "id": "mureka-song",
+    "added": "2026-10-21",
+    "name": "Mureka 9.5",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Full songs with vocals in many genres, 2 to 5 minutes",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "mureka/v9.5/generate/song",
+        "map": {
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "lyrics": {
+            "key": "lyrics",
+            "max": 5000
+          },
+          "ranges": {
+            "duration": {
+              "min": 120,
+              "max": 300,
+              "integer": true
+            }
+          },
+          "promptMax": 2000,
+          "ignore": [
+            "model"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "max": 5000,
+        "promptMax": 1024,
+        "instrumentalModel": "mureka-9-5-instrumental"
+      },
+      "durations": [
+        120,
+        180,
+        240,
+        300
+      ]
+    },
+    "defaults": {
+      "duration": 180
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.5,
+      "note": "a song from a prompt; with your lyrics $0.15",
+      "withLyrics": 0.15
+    }
+  },
+  {
+    "id": "mureka-9",
+    "added": "2026-11-02",
+    "name": "Mureka 9",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Songs with vocals at a lower price, sung from your lyrics or written for you",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "mureka/v9/generate/song",
+        "map": {
+          "lyrics": {
+            "key": "lyrics",
+            "max": 5000
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "max": 5000,
+        "promptMax": 1024,
+        "instrumentalModel": "mureka-9-instrumental"
+      }
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "a song from a prompt; with your lyrics $0.045",
+      "withLyrics": 0.045
+    }
+  },
+  {
+    "id": "mureka-9-5-instrumental",
+    "added": "2026-11-02",
+    "name": "Mureka 9.5 Instrumental",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Mureka's newest instrumental tracks and beds, no vocals",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "mureka/v9.5/generate/instrumental",
+        "map": {
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {},
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.15
+    }
+  },
+  {
+    "id": "mureka-9-instrumental",
+    "added": "2026-11-02",
+    "name": "Mureka 9 Instrumental",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Instrumental tracks and beds, no vocals",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "mureka/v9/generate/instrumental",
+        "map": {
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {},
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.045
+    }
+  },
+  {
+    "id": "mureka-8",
+    "added": "2026-11-02",
+    "name": "Mureka 8",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Mureka's earlier versions (8, O2, 7.6), for songs made with them",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "mureka/api/generate/song",
+        "map": {
+          "lyrics": {
+            "key": "lyrics",
+            "max": 5000
+          },
+          "defaults": {
+            "model": "mureka-8"
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "max": 5000,
+        "promptMax": 1024,
+        "instrumentalModel": "mureka-9-instrumental"
+      },
+      "controls": [
+        {
+          "param": "model",
+          "label": "Version",
+          "values": [
+            "mureka-8",
+            "mureka-o2",
+            "mureka-7.6"
+          ],
+          "default": "mureka-8",
+          "labels": {
+            "mureka-8": "Mureka 8",
+            "mureka-o2": "Mureka O2",
+            "mureka-7.6": "Mureka 7.6"
+          }
+        }
+      ]
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "a song from a prompt; with your lyrics $0.045 ($0.03 on 7.6)",
+      "withLyrics": 0.045
+    }
+  },
+  {
+    "id": "minimax-music-3",
+    "added": "2026-11-02",
+    "name": "MiniMax Music 3 \u00b7 both engines",
+    "vendor": "MiniMax",
+    "family": "minimax-music",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Full songs with expressive vocals up to 5 minutes, from your lyrics and a style",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "minimax/music-3",
+        "map": {
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "lyrics": {
+            "key": "lyrics"
+          },
+          "ranges": {
+            "duration": {
+              "min": 1,
+              "max": 300
+            }
+          },
+          "defaults": {
+            "lyrics": "[instrumental]"
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "lyrics": {},
+      "durations": [
+        30,
+        60,
+        120,
+        180,
+        240,
+        300
+      ]
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "licence": {
+      "licence": "MiniMax-Music3 Community License",
+      "commercial": true,
+      "note": "MIT-style grant with notice and an Acceptable Use Policy; commercial products show \"MiniMax-Music3\" in their interface; above US$20M yearly revenue needs MiniMax's written authorisation. The Comfy-Org repack is tagged Apache-2.0.",
+      "checked": "2026-11-01"
+    },
+    "defaults": {
+      "duration": 120
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.002
+    }
+  },
+  {
+    "id": "elevenlabs-music-2-5",
+    "added": "2026-11-02",
+    "name": "ElevenLabs Music v2.5",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Studio-quality songs and scores up to 10 minutes",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "elevenlabs/music/v2.5",
+        "map": {
+          "duration": {
+            "key": "music_length_ms",
+            "type": "number",
+            "multiplier": 1000
+          },
+          "ranges": {
+            "music_length_ms": {
+              "min": 3000,
+              "max": 600000,
+              "integer": true
+            }
+          },
+          "promptMax": 4100
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        15,
+        30,
+        60,
+        120,
+        180,
+        300,
+        600
+      ]
+    },
+    "pick": true,
+    "defaults": {
+      "duration": 60
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.6,
+      "note": "billed per started minute",
+      "roundUp": true
+    }
+  },
+  {
+    "id": "mureka-extend",
+    "added": "2026-11-02",
+    "name": "Mureka Extend",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Makes a song longer with new lyrics, after its end or before its start",
+    "routes": [
+      {
+        "op": "song-extend",
+        "provider": "fal",
+        "endpoint": "mureka/v8/song/extend",
+        "map": {
+          "prompt": false,
+          "lyrics": {
+            "key": "lyrics",
+            "max": 3000
+          },
+          "songSource": {
+            "songId": "song_id",
+            "uploadId": "upload_audio_id",
+            "upload": {
+              "endpoint": "mureka/api/files/upload",
+              "purpose": "audio"
+            }
+          },
+          "startTime": {
+            "key": "extend_at",
+            "type": "number",
+            "multiplier": 1000
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "extend_type",
+          "label": "Where",
+          "values": [
+            "tail",
+            "head"
+          ],
+          "default": "tail",
+          "labels": {
+            "tail": "After the end",
+            "head": "Before the start"
+          }
+        }
+      ],
+      "lyrics": {
+        "max": 3000,
+        "required": true
+      },
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.004,
+      "note": "plus $0.01 to send a song Mureka didn't make",
+      "uploadUsd": 0.01
+    }
+  },
+  {
+    "id": "mureka-remix",
+    "added": "2026-11-02",
+    "name": "Mureka Remix",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "A new arrangement of a song in the style you describe, with its lyrics",
+    "routes": [
+      {
+        "op": "song-remix",
+        "provider": "fal",
+        "endpoint": "mureka/v8/song/remix",
+        "map": {
+          "lyrics": {
+            "key": "lyrics",
+            "max": 5000
+          },
+          "songSource": {
+            "songId": "song_id",
+            "uploadId": "upload_audio_id",
+            "upload": {
+              "endpoint": "mureka/api/files/upload",
+              "purpose": "remix"
+            }
+          },
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "max": 5000,
+        "required": true
+      }
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.2,
+      "note": "plus $0.01 to send a song Mureka didn't make",
+      "uploadUsd": 0.01
+    }
+  },
+  {
+    "id": "mureka-stems",
+    "added": "2026-11-02",
+    "name": "Mureka Stems",
+    "vendor": "Mureka",
+    "family": "mureka",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "A song split into its vocal and instrument tracks",
+    "routes": [
+      {
+        "op": "song-stems",
+        "provider": "fal",
+        "endpoint": "mureka/api/song/stem",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.2,
+      "note": "audio-separation-3, the default"
+    }
+  },
+  {
+    "id": "lyria-3-5",
+    "added": "2026-11-02",
+    "name": "Lyria 3.5",
+    "vendor": "Google",
+    "family": "lyria",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Google DeepMind's newest music model: full songs from words or a picture",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "google/lyria-3.5",
+        "map": {
+          "image": "image_url",
+          "lyrics": {
+            "inPrompt": true,
+            "max": 5000
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "lyrics": {
+        "inPrompt": true,
+        "max": 5000
+      },
+      "maxImages": 1
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "stable-audio-2-5",
+    "added": "2026-10-21",
+    "name": "Stable Audio 2.5",
+    "vendor": "Stability AI",
+    "family": "stable-audio",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Sound design and music beds up to 3 minutes",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "fal-ai/stable-audio-25/text-to-audio",
+        "map": {
+          "seed": "seed",
+          "duration": {
+            "key": "seconds_total",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/stable-audio-25/text-to-audio",
+        "map": {
+          "seed": "seed",
+          "duration": {
+            "key": "seconds_total",
+            "type": "number"
+          }
+        }
+      },
+      {
+        "op": "sfx",
+        "provider": "replicate",
+        "endpoint": "stability-ai/stable-audio-2.5",
+        "map": {
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 1,
+              "max": 190,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "music",
+        "provider": "replicate",
+        "endpoint": "stability-ai/stable-audio-2.5",
+        "map": {
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 1,
+              "max": 190,
+              "integer": true
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "durations": [
+        10,
+        30,
+        60,
+        120,
+        190
+      ]
+    },
+    "defaults": {
+      "duration": 30
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.2
+    }
+  },
+  {
+    "id": "elevenlabs-sfx",
+    "added": "2026-10-16",
+    "name": "ElevenLabs Sound Effects",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Describe a sound, get a sound",
+    "routes": [
+      {
+        "op": "sfx",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/sound-effects/v2",
+        "map": {
+          "prompt": "text",
+          "duration": {
+            "key": "duration_seconds",
+            "type": "number"
+          },
+          "promptMax": 450
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        2,
+        5,
+        10,
+        22
+      ]
+    },
+    "defaults": {
+      "duration": 5
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.002
+    }
+  },
+  {
+    "id": "elevenlabs-music",
+    "added": "2026-10-16",
+    "name": "ElevenLabs Music",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Studio-quality songs from a prompt",
+    "routes": [
+      {
+        "op": "music",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/music",
+        "map": {
+          "duration": {
+            "key": "music_length_ms",
+            "type": "number",
+            "multiplier": 1000
+          },
+          "promptMax": 4100
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        15,
+        30,
+        60,
+        120
+      ]
+    },
+    "defaults": {
+      "duration": 30
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.6
+    }
+  },
+  {
+    "id": "birefnet-video",
+    "added": "2026-10-17",
+    "name": "BiRefNet video (hosted)",
+    "vendor": "ZhengPeng7",
+    "family": "birefnet",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Transparent WebM cut-outs of the subject, or their alpha mask",
+    "routes": [
+      {
+        "op": "bg-remove-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/birefnet/v2/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "matteOutput": {
+            "key": "output_mask",
+            "values": {
+              "cutout": false,
+              "matte": true
+            }
+          },
+          "fixed": {
+            "video_output_type": "VP9 (.webm)",
+            "model": "General Use (Heavy)"
+          }
+        }
+      }
+    ],
+    "options": {
+      "matteOutputs": [
+        "cutout",
+        "matte"
+      ],
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0
+    }
+  },
+  {
+    "id": "bria-video-bg",
+    "added": "2026-10-17",
+    "name": "Bria video background removal",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Production-grade video matting with audio kept",
+    "routes": [
+      {
+        "op": "bg-remove-video",
+        "provider": "fal",
+        "endpoint": "bria/video/background-removal/v3",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "fixed": {
+            "background_color": "Transparent",
+            "output_container_and_codec": "webm_vp9"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true,
+      "matteOutputs": [
+        "cutout"
+      ]
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "bria-green-screen",
+    "added": "2026-11-04",
+    "name": "Bria green screen",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Keys green-screen footage onto transparency and cleans the green spill off the edges",
+    "routes": [
+      {
+        "op": "bg-remove-video",
+        "provider": "fal",
+        "endpoint": "bria/video/background-removal/green-screen-despill",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "fixed": {
+            "output_container_and_codec": "webm_vp9"
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "spill_suppression",
+          "label": "Spill cleanup",
+          "min": 0,
+          "max": 1,
+          "step": 0.1,
+          "default": 1
+        }
+      ],
+      "promptless": true,
+      "matteOutputs": [
+        "cutout"
+      ],
+      "greenScreen": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "second",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "depth-anything-video-cloud",
+    "added": "2026-10-17",
+    "name": "Video Depth Anything (hosted)",
+    "vendor": "ByteDance",
+    "family": "depth-anything",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Stable depth maps for every frame",
+    "routes": [
+      {
+        "op": "depth-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/depth-anything-video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "colormap": "colormap",
+          "sideBySide": "side_by_side",
+          "resolution": "resolution",
+          "fixed": {
+            "model": "VDA-Base"
+          },
+          "defaults": {
+            "colormap": "grayscale"
+          }
+        }
+      }
+    ],
+    "options": {
+      "colormaps": [
+        "grayscale",
+        "turbo",
+        "inferno",
+        "magma",
+        "viridis"
+      ],
+      "sideBySide": true,
+      "resolutions": [
+        "auto",
+        "360p",
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "lightx-relight",
+    "added": "2026-10-17",
+    "name": "LightX Relight",
+    "vendor": "LightX",
+    "family": "lightx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Relight a video from a description and a light direction",
+    "routes": [
+      {
+        "op": "relight-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/lightx/relight",
+        "map": {
+          "prompt": "relight_parameters.relight_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "fixed": {
+            "relit_cond_type": "ic",
+            "relight_parameters.bg_source": "Left"
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "controls": [
+        {
+          "param": "relight_parameters.bg_source",
+          "label": "Light from",
+          "values": [
+            "Left",
+            "Right",
+            "Top",
+            "Bottom"
+          ],
+          "default": "Left"
+        }
+      ]
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "mmaudio-cloud",
+    "added": "2026-10-16",
+    "name": "MMAudio",
+    "vendor": "hkchengrex",
+    "family": "mmaudio",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Add matching sound to a silent video",
+    "routes": [
+      {
+        "op": "v2a",
+        "provider": "fal",
+        "endpoint": "fal-ai/mmaudio-v2",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            65535
+          ],
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.001
+    }
+  },
+  {
+    "id": "mirelo-sfx-2-video",
+    "added": "2026-10-21",
+    "name": "Mirelo SFX 2.0 for video",
+    "vendor": "Mirelo",
+    "family": "mirelo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Sound effects in sync with your video, speech kept",
+    "routes": [
+      {
+        "op": "v2a",
+        "provider": "fal",
+        "endpoint": "mirelo-ai/sfx2.0/video-to-video",
+        "map": {
+          "prompt": "text_prompt",
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "numOutputs": "num_samples",
+          "seed": "seed",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "defaults": {
+            "duration": 600
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "second",
+      "usd": 0.01,
+      "note": "intro price until 2026-12-13, then $0.015"
+    }
+  },
+  {
+    "id": "seedream-5-layers",
+    "added": "2026-10-21",
+    "name": "Seedream 5.0 Layers",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Splits a picture into a background and up to 16 named, positioned layers",
+    "routes": [
+      {
+        "op": "layers",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/pro/layerize",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image_url",
+          "resolution": "image_size"
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "auto",
+        "auto_1K",
+        "auto_1.5K",
+        "auto_2K"
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "defaults": {
+      "resolution": "auto"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.17,
+      "note": "$0.034 per layer, \u22485 layers; double above 1536\u00b2"
+    }
+  },
+  {
+    "id": "seedream-5-flash-layers",
+    "added": "2026-10-21",
+    "name": "Seedream 5.0 Flash Layers",
+    "vendor": "ByteDance",
+    "family": "seedream",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Faster Seedream layer split, lighter on cost",
+    "routes": [
+      {
+        "op": "layers",
+        "provider": "fal",
+        "endpoint": "bytedance/seedream/v5/flash/layerize",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image_url",
+          "resolution": "image_size"
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "auto",
+        "auto_1K",
+        "auto_1.5K",
+        "auto_2K"
+      ],
+      "maxImages": 1
+    },
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "resolution": "auto"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.135,
+      "note": "$0.027 per layer, \u22485 layers"
+    }
+  },
+  {
+    "id": "qwen-image-layered-cloud",
+    "added": "2026-10-21",
+    "name": "Qwen-Image Layered (hosted)",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-image",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Open-weights layer split: 1\u201310 full-canvas RGBA layers",
+    "routes": [
+      {
+        "op": "layers",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-layered",
+        "map": {
+          "omitEmptyPrompt": true,
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "numLayers": "num_layers",
+          "ranges": {
+            "num_layers": {
+              "min": 1,
+              "max": 10,
+              "integer": true
+            }
+          }
+        }
+      },
+      {
+        "op": "layers",
+        "provider": "replicate",
+        "endpoint": "qwen/qwen-image-layered",
+        "map": {
+          "prompt": "description",
+          "omitEmptyPrompt": true,
+          "image": "image",
+          "seed": "seed",
+          "numLayers": "num_layers",
+          "ranges": {
+            "num_layers": {
+              "min": 2,
+              "max": 8,
+              "integer": true
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "ideogram-3-text-layers",
+    "added": "2026-10-21",
+    "name": "Ideogram 3.0 Text Layers",
+    "vendor": "Ideogram",
+    "family": "ideogram",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Lift the text off a poster: a clean background plus editable text blocks",
+    "routes": [
+      {
+        "op": "text-layers",
+        "provider": "fal",
+        "endpoint": "fal-ai/ideogram/v3/layerize-text",
+        "map": {
+          "image": "image_url",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxImages": 1
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "image",
+      "usd": 0.09
+    }
+  },
+  {
+    "id": "ideogram-remove-bg",
+    "added": "2026-10-21",
+    "name": "Ideogram Remove Background",
+    "vendor": "Ideogram",
+    "family": "ideogram",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Clean transparent cut-outs for one cent",
+    "routes": [
+      {
+        "op": "bg-remove",
+        "provider": "fal",
+        "endpoint": "fal-ai/ideogram/remove-background",
+        "map": {
+          "prompt": false,
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "image",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "bria-guided-cutout",
+    "added": "2026-11-04",
+    "name": "Bria guided cut-out",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Cut out the subject, then say what to keep or drop: \u201ckeep the shadow\u201d, \u201cwithout the hand\u201d",
+    "routes": [
+      {
+        "op": "bg-remove",
+        "provider": "fal",
+        "endpoint": "bria/guided-remove-background",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptOptional": true,
+      "guided": true,
+      "promptPlaceholder": "What to keep or drop, e.g. \u201ckeep the shadow\u201d or \u201cwithout the hand\u201d"
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "image",
+      "usd": 0.03
+    }
+  },
+  {
+    "id": "recraft-vectorize",
+    "added": "2026-10-21",
+    "name": "Recraft Vectorize",
+    "vendor": "Recraft",
+    "family": "recraft",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Turn any image into a clean, editable SVG",
+    "routes": [
+      {
+        "op": "vectorize",
+        "provider": "fal",
+        "endpoint": "fal-ai/recraft/vectorize",
+        "map": {
+          "prompt": false,
+          "image": "image_url"
+        }
+      },
+      {
+        "op": "vectorize",
+        "provider": "replicate",
+        "endpoint": "recraft-ai/recraft-vectorize",
+        "map": {
+          "prompt": false,
+          "image": "image"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "image",
+      "usd": 0.01
+    }
+  },
+  {
+    "id": "image2svg",
+    "added": "2026-10-21",
+    "name": "Image to SVG (VTracer)",
+    "vendor": "VTracer",
+    "family": "vtracer",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Half-cent tracing for logos, icons and flat art",
+    "routes": [
+      {
+        "op": "vectorize",
+        "provider": "fal",
+        "endpoint": "fal-ai/image2svg",
+        "map": {
+          "prompt": false,
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "colormode",
+          "label": "Colours",
+          "values": [
+            "color",
+            "binary"
+          ],
+          "default": "color"
+        },
+        {
+          "param": "mode",
+          "label": "Curves",
+          "values": [
+            "spline",
+            "polygon"
+          ],
+          "default": "spline"
+        }
+      ],
+      "maxImages": 1,
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "image",
+      "usd": 0.005
+    }
+  },
+  {
+    "id": "trim-video",
+    "added": "2026-10-21",
+    "name": "Trim video",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Keep the part between two times",
+    "routes": [
+      {
+        "op": "trim",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/trim-video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "startTime": {
+            "key": "start_time",
+            "type": "number"
+          },
+          "endTime": {
+            "key": "end_time",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "merge-audio-video",
+    "added": "2026-10-21",
+    "name": "Add soundtrack",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Replace a video's sound with an audio track",
+    "routes": [
+      {
+        "op": "mux",
+        "provider": "fal",
+        "endpoint": "fal-ai/ffmpeg-api/merge-audio-video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "audio": "audio_url",
+          "startTime": {
+            "key": "start_offset",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0002
+    },
+    "hidden": true
+  },
+  {
+    "id": "auto-subtitle",
+    "added": "2026-10-21",
+    "name": "Auto Subtitle",
+    "vendor": "fal",
+    "family": "captions",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "TikTok-style karaoke captions; English unless you pick the spoken language",
+    "routes": [
+      {
+        "op": "captions",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/auto-subtitle",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "sourceLanguage": "language"
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "words_per_subtitle",
+          "label": "Words per caption",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 3
+        },
+        {
+          "param": "font_size",
+          "label": "Size",
+          "min": 20,
+          "max": 150,
+          "step": 1,
+          "default": 100
+        }
+      ],
+      "controls": [
+        {
+          "param": "font_weight",
+          "label": "Weight",
+          "values": [
+            "normal",
+            "bold",
+            "black"
+          ],
+          "default": "bold"
+        },
+        {
+          "param": "font_color",
+          "label": "Colour",
+          "values": [
+            "white",
+            "black",
+            "red",
+            "green",
+            "blue",
+            "yellow",
+            "orange",
+            "purple",
+            "pink",
+            "brown",
+            "gray",
+            "cyan",
+            "magenta"
+          ],
+          "default": "white"
+        },
+        {
+          "param": "highlight_color",
+          "label": "Highlight",
+          "values": [
+            "white",
+            "black",
+            "red",
+            "green",
+            "blue",
+            "yellow",
+            "orange",
+            "purple",
+            "pink",
+            "brown",
+            "gray",
+            "cyan",
+            "magenta"
+          ],
+          "default": "purple"
+        },
+        {
+          "param": "position",
+          "label": "Position",
+          "values": [
+            "top",
+            "center",
+            "bottom"
+          ],
+          "default": "bottom"
+        }
+      ],
+      "sourceLanguages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "pl",
+        "hi",
+        "ja",
+        "ko",
+        "zh",
+        "ar",
+        "ru",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "uk",
+        "el",
+        "cs",
+        "ro",
+        "da",
+        "fi",
+        "bg",
+        "hr",
+        "sk",
+        "ms",
+        "ta",
+        "vi",
+        "hu",
+        "no"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.03
+    }
+  },
+  {
+    "id": "veed-subtitles",
+    "added": "2026-10-21",
+    "name": "VEED Subtitles",
+    "vendor": "VEED",
+    "family": "veed",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "30 designed caption styles, with optional translation",
+    "routes": [
+      {
+        "op": "captions",
+        "provider": "fal",
+        "endpoint": "veed/subtitles",
+        "map": {
+          "prompt": false,
+          "targetLanguage": "translation_language",
+          "video": "video_url",
+          "sourceLanguage": {
+            "key": "language",
+            "values": [
+              "af-ZA",
+              "am-ET",
+              "ar-AE",
+              "ar-BH",
+              "ar-DZ",
+              "ar-EG",
+              "ar-IL",
+              "ar-IQ",
+              "ar-JO",
+              "ar-KW",
+              "ar-LB",
+              "ar-MA",
+              "ar-OM",
+              "ar-PS",
+              "ar-QA",
+              "ar-SA",
+              "ar-TN",
+              "ast-ES",
+              "az-AZ",
+              "ba",
+              "bas",
+              "be-BY",
+              "bg-BG",
+              "br",
+              "bs-BA",
+              "ca-ES",
+              "ceb-PH",
+              "ckb-IQ",
+              "cs-CZ",
+              "cy-GB",
+              "da-DK",
+              "de-DE",
+              "dyu",
+              "el-GR",
+              "en-AU",
+              "en-GB",
+              "en-IN",
+              "en-NZ",
+              "en-US",
+              "eo",
+              "es-AR",
+              "es-BO",
+              "es-CL",
+              "es-CO",
+              "es-CR",
+              "es-DO",
+              "es-EC",
+              "es-ES",
+              "es-GT",
+              "es-HN",
+              "es-MX",
+              "es-NI",
+              "es-PA",
+              "es-PE",
+              "es-PR",
+              "es-PY",
+              "es-SV",
+              "es-US",
+              "es-UY",
+              "es-VE",
+              "et-EE",
+              "eu-ES",
+              "fa-IR",
+              "ff",
+              "fi-FI",
+              "fil-PH",
+              "fo",
+              "fr-CA",
+              "fr-FR",
+              "fy",
+              "ga",
+              "gd",
+              "gl-ES",
+              "ha-NG",
+              "haw",
+              "he-IL",
+              "hr-HR",
+              "hsb",
+              "ht",
+              "hu-HU",
+              "hy-AM",
+              "id-ID",
+              "ig",
+              "is-IS",
+              "it-IT",
+              "ja-JP",
+              "ja-Latn-JP",
+              "jv-ID",
+              "ka-GE",
+              "kab",
+              "kam-KE",
+              "kea-CV",
+              "kk-KZ",
+              "ko-KR",
+              "ku",
+              "ky-KG",
+              "la",
+              "lb-LU",
+              "lg",
+              "lij",
+              "ln-CD",
+              "lo-LA",
+              "lt-LT",
+              "luo-KE",
+              "lv-LV",
+              "mg",
+              "mi-NZ",
+              "mk-MK",
+              "mn-MN",
+              "ms-MY",
+              "mt-MT",
+              "nb-NO",
+              "nl-NL",
+              "nso-ZA",
+              "ny-MW",
+              "oc-FR",
+              "pl-PL",
+              "ps-AF",
+              "pt-BR",
+              "pt-PT",
+              "ro-RO",
+              "roh",
+              "ru-RU",
+              "rw-RW",
+              "sah",
+              "sk-SK",
+              "sl-SI",
+              "sm",
+              "sn-ZW",
+              "so-SO",
+              "sq-AL",
+              "sr-Latn-RS",
+              "sr-RS",
+              "srd",
+              "ss",
+              "su-ID",
+              "sv-SE",
+              "sw-KE",
+              "sw-TZ",
+              "tg-TJ",
+              "th-TH",
+              "tk",
+              "tn",
+              "tok",
+              "ton",
+              "tr-TR",
+              "ts-ZA",
+              "tt",
+              "uk-UA",
+              "umb-AO",
+              "ur-IN",
+              "ur-PK",
+              "uz-UZ",
+              "vi-VN",
+              "vro",
+              "wo-SN",
+              "xh-ZA",
+              "yi",
+              "yo-NG",
+              "yue-Hant-HK",
+              "zh",
+              "zh-HK",
+              "zh-TW",
+              "zu-ZA"
+            ]
+          },
+          "fixed": {
+            "preset": "simple"
+          }
+        }
+      }
+    ],
+    "options": {
+      "languages": [
+        "ab",
+        "ace",
+        "ach",
+        "af-ZA",
+        "ak",
+        "alz",
+        "am-ET",
+        "ar-AE",
+        "ar-BH",
+        "ar-DZ",
+        "ar-EG",
+        "ar-IL",
+        "ar-IQ",
+        "ar-JO",
+        "ar-KW",
+        "ar-LB",
+        "ar-MA",
+        "ar-OM",
+        "ar-PS",
+        "ar-QA",
+        "ar-SA",
+        "ar-TN",
+        "awa",
+        "ay",
+        "az-AZ",
+        "ban",
+        "bbc",
+        "be-BY",
+        "bem",
+        "bew",
+        "bg-BG",
+        "bho",
+        "bik",
+        "bm",
+        "bs-BA",
+        "bts",
+        "btx",
+        "bua",
+        "ca-ES",
+        "ceb-PH",
+        "cgg",
+        "chm",
+        "ckb-IQ",
+        "cnh",
+        "co",
+        "crh",
+        "crs",
+        "cs-CZ",
+        "cv",
+        "cy-GB",
+        "da-DK",
+        "de-DE",
+        "din",
+        "doi",
+        "dov",
+        "dv",
+        "dz",
+        "ee",
+        "el-GR",
+        "en-AU",
+        "en-GB",
+        "en-IN",
+        "en-NZ",
+        "en-US",
+        "eo",
+        "es-AR",
+        "es-BO",
+        "es-CL",
+        "es-CO",
+        "es-CR",
+        "es-DO",
+        "es-EC",
+        "es-ES",
+        "es-GT",
+        "es-HN",
+        "es-MX",
+        "es-NI",
+        "es-PA",
+        "es-PE",
+        "es-PR",
+        "es-PY",
+        "es-SV",
+        "es-US",
+        "es-UY",
+        "es-VE",
+        "et-EE",
+        "eu-ES",
+        "fa-IR",
+        "ff",
+        "fi-FI",
+        "fil-PH",
+        "fj",
+        "fr-CA",
+        "fr-FR",
+        "fy",
+        "ga",
+        "gaa",
+        "gd",
+        "gl-ES",
+        "gn",
+        "gom",
+        "ha-NG",
+        "haw",
+        "he-IL",
+        "hil",
+        "hmn",
+        "hr-HR",
+        "hrx",
+        "ht",
+        "hu-HU",
+        "hy-AM",
+        "id-ID",
+        "ig",
+        "ilo",
+        "is-IS",
+        "it-IT",
+        "ja-JP",
+        "ja-Latn-JP",
+        "jv-ID",
+        "ka-GE",
+        "kk-KZ",
+        "ko-KR",
+        "kri",
+        "ktu",
+        "ku",
+        "ky-KG",
+        "la",
+        "lb-LU",
+        "lg",
+        "li",
+        "lij",
+        "lmo",
+        "ln-CD",
+        "lo-LA",
+        "lt-LT",
+        "ltg",
+        "luo-KE",
+        "lus",
+        "lv-LV",
+        "mai",
+        "mak",
+        "mg",
+        "mi-NZ",
+        "min",
+        "mk-MK",
+        "mn-MN",
+        "mni-Mtei",
+        "ms-Arab",
+        "ms-MY",
+        "mt-MT",
+        "nb-NO",
+        "new",
+        "nl-NL",
+        "nr",
+        "nso-ZA",
+        "nus",
+        "ny-MW",
+        "oc-FR",
+        "om",
+        "pag",
+        "pam",
+        "pap",
+        "pl-PL",
+        "ps-AF",
+        "pt-BR",
+        "pt-PT",
+        "qu",
+        "rn",
+        "ro-RO",
+        "rom",
+        "ru-RU",
+        "rw-RW",
+        "scn",
+        "sg",
+        "shn",
+        "sk-SK",
+        "sl-SI",
+        "sm",
+        "sn-ZW",
+        "so-SO",
+        "sq-AL",
+        "sr-Latn-RS",
+        "sr-RS",
+        "ss",
+        "st",
+        "su-ID",
+        "sv-SE",
+        "sw-KE",
+        "sw-TZ",
+        "szl",
+        "tet",
+        "tg-TJ",
+        "th-TH",
+        "ti",
+        "tk",
+        "tn",
+        "tr-TR",
+        "ts-ZA",
+        "tt",
+        "ug",
+        "uk-UA",
+        "ur-IN",
+        "ur-PK",
+        "uz-UZ",
+        "vi-VN",
+        "xh-ZA",
+        "yi",
+        "yo-NG",
+        "yua",
+        "yue-Hant-HK",
+        "zh",
+        "zh-HK",
+        "zh-TW",
+        "zu-ZA"
+      ],
+      "controls": [
+        {
+          "param": "preset",
+          "label": "Style",
+          "values": [
+            "glass",
+            "whisper",
+            "glide2",
+            "fusion",
+            "glide",
+            "terminal",
+            "handwritten",
+            "backdrop",
+            "backdrop2",
+            "simple",
+            "plain",
+            "beans",
+            "corpo",
+            "boo",
+            "shadeplay",
+            "casper",
+            "capri",
+            "lowkey",
+            "vinta",
+            "diego",
+            "ali",
+            "slay",
+            "kitty",
+            "hustle",
+            "karl",
+            "sprout",
+            "flex",
+            "mint",
+            "rizz",
+            "vegas"
+          ]
+        }
+      ],
+      "sourceLanguages": [
+        "af",
+        "am",
+        "ar",
+        "ast",
+        "az",
+        "ba",
+        "bas",
+        "be",
+        "bg",
+        "br",
+        "bs",
+        "ca",
+        "ceb",
+        "ckb",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "dyu",
+        "el",
+        "en",
+        "eo",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "ff",
+        "fi",
+        "fil",
+        "fo",
+        "fr",
+        "fy",
+        "ga",
+        "gd",
+        "gl",
+        "ha",
+        "haw",
+        "he",
+        "hr",
+        "hsb",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "ig",
+        "is",
+        "it",
+        "ja",
+        "jv",
+        "ka",
+        "kab",
+        "kam",
+        "kea",
+        "kk",
+        "ko",
+        "ku",
+        "ky",
+        "la",
+        "lb",
+        "lg",
+        "lij",
+        "ln",
+        "lo",
+        "lt",
+        "luo",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "mn",
+        "ms",
+        "mt",
+        "nb",
+        "nl",
+        "nso",
+        "ny",
+        "oc",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "roh",
+        "ru",
+        "rw",
+        "sah",
+        "sk",
+        "sl",
+        "sm",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "srd",
+        "ss",
+        "su",
+        "sv",
+        "sw",
+        "tg",
+        "th",
+        "tk",
+        "tn",
+        "tok",
+        "ton",
+        "tr",
+        "ts",
+        "tt",
+        "uk",
+        "umb",
+        "ur",
+        "uz",
+        "vi",
+        "vro",
+        "wo",
+        "xh",
+        "yi",
+        "yo",
+        "yue",
+        "zh",
+        "zu"
+      ],
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.1,
+      "note": "basic styles; dynamic styles (glass, whisper, glide, fusion, terminal, handwritten, backdrop) and >1080p 2x; translation +$0.20/min"
+    }
+  },
+  {
+    "id": "scribe-v2",
+    "added": "2026-10-21",
+    "name": "ElevenLabs Scribe v2",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "text",
+    "tagline": "Word-timed transcripts with speakers and sound events",
+    "routes": [
+      {
+        "op": "transcribe",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/speech-to-text/scribe-v2",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url",
+          "sourceLanguage": "language_code",
+          "video": "audio_url"
+        }
+      },
+      {
+        "op": "transcribe",
+        "provider": "replicate",
+        "endpoint": "elevenlabs/scribe-v2",
+        "map": {
+          "prompt": false,
+          "audio": "audio",
+          "sourceLanguage": "language_code",
+          "video": "audio",
+          "fixed": {
+            "diarize": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "sourceLanguages": [
+        "en",
+        "es",
+        "fr",
+        "de",
+        "it",
+        "pt",
+        "pl",
+        "hi",
+        "ja",
+        "ko",
+        "zh",
+        "ar",
+        "ru",
+        "tr",
+        "nl",
+        "sv",
+        "id",
+        "fil",
+        "uk",
+        "el",
+        "cs",
+        "ro",
+        "da",
+        "fi",
+        "bg",
+        "hr",
+        "sk",
+        "ms",
+        "ta",
+        "vi",
+        "hu",
+        "no"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.008,
+      "note": "+30% with key terms"
+    }
+  },
+  {
+    "id": "wizper",
+    "added": "2026-10-21",
+    "name": "Wizper (Whisper v3)",
+    "vendor": "fal",
+    "family": "whisper",
+    "engine": "cloud",
+    "kind": "text",
+    "tagline": "Fast Whisper large-v3 transcripts in segments, any language",
+    "routes": [
+      {
+        "op": "transcribe",
+        "provider": "fal",
+        "endpoint": "fal-ai/wizper",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url",
+          "sourceLanguage": {
+            "key": "language",
+            "values": [
+              "af",
+              "am",
+              "ar",
+              "as",
+              "az",
+              "ba",
+              "be",
+              "bg",
+              "bn",
+              "bo",
+              "br",
+              "bs",
+              "ca",
+              "cs",
+              "cy",
+              "da",
+              "de",
+              "el",
+              "en",
+              "es",
+              "et",
+              "eu",
+              "fa",
+              "fi",
+              "fo",
+              "fr",
+              "gl",
+              "gu",
+              "ha",
+              "haw",
+              "he",
+              "hi",
+              "hr",
+              "ht",
+              "hu",
+              "hy",
+              "id",
+              "is",
+              "it",
+              "ja",
+              "jw",
+              "ka",
+              "kk",
+              "km",
+              "kn",
+              "ko",
+              "la",
+              "lb",
+              "ln",
+              "lo",
+              "lt",
+              "lv",
+              "mg",
+              "mi",
+              "mk",
+              "ml",
+              "mn",
+              "mr",
+              "ms",
+              "mt",
+              "my",
+              "ne",
+              "nl",
+              "nn",
+              "no",
+              "oc",
+              "pa",
+              "pl",
+              "ps",
+              "pt",
+              "ro",
+              "ru",
+              "sa",
+              "sd",
+              "si",
+              "sk",
+              "sl",
+              "sn",
+              "so",
+              "sq",
+              "sr",
+              "su",
+              "sv",
+              "sw",
+              "ta",
+              "te",
+              "tg",
+              "th",
+              "tk",
+              "tl",
+              "tr",
+              "tt",
+              "uk",
+              "ur",
+              "uz",
+              "vi",
+              "yi",
+              "yo",
+              "zh"
+            ]
+          },
+          "video": "audio_url",
+          "defaults": {
+            "language": null
+          }
+        }
+      }
+    ],
+    "options": {
+      "sourceLanguages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "ha",
+        "haw",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ]
+  },
+  {
+    "id": "whisper",
+    "added": "2026-10-21",
+    "name": "Whisper large-v3",
+    "vendor": "OpenAI",
+    "family": "whisper",
+    "engine": "cloud",
+    "kind": "text",
+    "tagline": "Whisper large-v3 with word timings, any language",
+    "routes": [
+      {
+        "op": "transcribe",
+        "provider": "fal",
+        "endpoint": "fal-ai/whisper",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url",
+          "sourceLanguage": {
+            "key": "language",
+            "values": [
+              "af",
+              "am",
+              "ar",
+              "as",
+              "az",
+              "ba",
+              "be",
+              "bg",
+              "bn",
+              "bo",
+              "br",
+              "bs",
+              "ca",
+              "cs",
+              "cy",
+              "da",
+              "de",
+              "el",
+              "en",
+              "es",
+              "et",
+              "eu",
+              "fa",
+              "fi",
+              "fo",
+              "fr",
+              "gl",
+              "gu",
+              "ha",
+              "haw",
+              "he",
+              "hi",
+              "hr",
+              "ht",
+              "hu",
+              "hy",
+              "id",
+              "is",
+              "it",
+              "ja",
+              "jw",
+              "ka",
+              "kk",
+              "km",
+              "kn",
+              "ko",
+              "la",
+              "lb",
+              "ln",
+              "lo",
+              "lt",
+              "lv",
+              "mg",
+              "mi",
+              "mk",
+              "ml",
+              "mn",
+              "mr",
+              "ms",
+              "mt",
+              "my",
+              "ne",
+              "nl",
+              "nn",
+              "no",
+              "oc",
+              "pa",
+              "pl",
+              "ps",
+              "pt",
+              "ro",
+              "ru",
+              "sa",
+              "sd",
+              "si",
+              "sk",
+              "sl",
+              "sn",
+              "so",
+              "sq",
+              "sr",
+              "su",
+              "sv",
+              "sw",
+              "ta",
+              "te",
+              "tg",
+              "th",
+              "tk",
+              "tl",
+              "tr",
+              "tt",
+              "uk",
+              "ur",
+              "uz",
+              "vi",
+              "yi",
+              "yo",
+              "zh"
+            ]
+          },
+          "video": "audio_url",
+          "fixed": {
+            "chunk_level": "word"
+          }
+        }
+      }
+    ],
+    "options": {
+      "sourceLanguages": [
+        "af",
+        "am",
+        "ar",
+        "as",
+        "az",
+        "ba",
+        "be",
+        "bg",
+        "bn",
+        "bo",
+        "br",
+        "bs",
+        "ca",
+        "cs",
+        "cy",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "eu",
+        "fa",
+        "fi",
+        "fo",
+        "fr",
+        "gl",
+        "gu",
+        "ha",
+        "haw",
+        "he",
+        "hi",
+        "hr",
+        "ht",
+        "hu",
+        "hy",
+        "id",
+        "is",
+        "it",
+        "ja",
+        "jw",
+        "ka",
+        "kk",
+        "km",
+        "kn",
+        "ko",
+        "la",
+        "lb",
+        "ln",
+        "lo",
+        "lt",
+        "lv",
+        "mg",
+        "mi",
+        "mk",
+        "ml",
+        "mn",
+        "mr",
+        "ms",
+        "mt",
+        "my",
+        "ne",
+        "nl",
+        "nn",
+        "no",
+        "oc",
+        "pa",
+        "pl",
+        "ps",
+        "pt",
+        "ro",
+        "ru",
+        "sa",
+        "sd",
+        "si",
+        "sk",
+        "sl",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "su",
+        "sv",
+        "sw",
+        "ta",
+        "te",
+        "tg",
+        "th",
+        "tk",
+        "tl",
+        "tr",
+        "tt",
+        "uk",
+        "ur",
+        "uz",
+        "vi",
+        "yi",
+        "yo",
+        "zh"
+      ],
+      "promptless": true
+    }
+  },
+  {
+    "id": "demucs",
+    "added": "2026-10-21",
+    "name": "Demucs stem split",
+    "vendor": "Meta",
+    "family": "demucs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Split a track into vocals, drums, bass and the rest",
+    "routes": [
+      {
+        "op": "separate-audio",
+        "provider": "fal",
+        "endpoint": "fal-ai/demucs",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url",
+          "fixed": {
+            "model": "htdemucs"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0007
+    }
+  },
+  {
+    "id": "compose-timeline",
+    "added": "2026-10-21",
+    "name": "Voice timeline",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Place audio clips at their start times on a timeline",
+    "routes": [
+      {
+        "op": "timeline",
+        "provider": "fal",
+        "endpoint": "fal-ai/ffmpeg-api/compose",
+        "map": {
+          "prompt": false,
+          "timeline": "tracks"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0002
+    },
+    "hidden": true
+  },
+  {
+    "id": "extract-soundtrack",
+    "added": "2026-10-21",
+    "name": "Extract soundtrack",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "A video's soundtrack as an audio file",
+    "routes": [
+      {
+        "op": "separate-audio",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/extract-audio",
+        "map": {
+          "prompt": false,
+          "video": "video_url"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0002,
+      "note": "billed by compute time"
+    },
+    "hidden": true
+  },
+  {
+    "id": "elevenlabs-voice-isolation",
+    "added": "2026-10-21",
+    "name": "ElevenLabs Voice Isolation",
+    "vendor": "ElevenLabs",
+    "family": "elevenlabs",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Clean speech from a video or recording \u2014 music and noise removed",
+    "routes": [
+      {
+        "op": "separate-audio",
+        "provider": "fal",
+        "endpoint": "fal-ai/elevenlabs/audio-isolation",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "audio": "audio_url"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "veed-clean-audio",
+    "added": "2026-11-02",
+    "name": "VEED Clean Audio",
+    "vendor": "VEED",
+    "family": "veed",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Removes background noise from speech and levels it, keeping quiet and distant words",
+    "routes": [
+      {
+        "op": "enhance-voice",
+        "provider": "fal",
+        "endpoint": "veed/clean-audio",
+        "map": {
+          "prompt": false,
+          "video": "audio_url",
+          "audio": "audio_url",
+          "fixed": {
+            "output_format": "flac"
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "strength",
+          "label": "Strength",
+          "min": 0,
+          "max": 1,
+          "step": 0.01,
+          "default": 0.874
+        }
+      ],
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "minute",
+      "usd": 0.0125,
+      "note": "per minute of input, rounded up to whole minutes, at least 1",
+      "roundUp": true
+    }
+  },
+  {
+    "id": "deepfilternet3",
+    "added": "2026-11-02",
+    "name": "DeepFilterNet 3",
+    "vendor": "DeepFilterNet",
+    "family": "deepfilternet",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Open-source speech denoiser: steady noise, hiss and hum out of a voice",
+    "routes": [
+      {
+        "op": "enhance-voice",
+        "provider": "fal",
+        "endpoint": "fal-ai/deepfilternet3",
+        "map": {
+          "prompt": false,
+          "audio": "audio_url",
+          "fixed": {
+            "audio_format": "flac"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "licence": {
+      "licence": "MIT OR Apache-2.0",
+      "commercial": true,
+      "note": "MIT OR Apache-2.0 (DeepFilterNet code and the DeepFilterNet3 weights, github.com/Rikorose/DeepFilterNet README, read 2026-11-02); fal hosts it as a paid API",
+      "checked": "2026-11-02"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.001,
+      "note": "per second of audio"
+    }
+  },
+  {
+    "id": "hunyuan-3d-3-1-pro",
+    "added": "2026-10-21",
+    "name": "Hunyuan3D 3.1 Pro",
+    "vendor": "Tencent Hunyuan",
+    "family": "hunyuan-3d",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Textured, game-ready 3D models from a product photo",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/hunyuan-3d/v3.1/pro/image-to-3d",
+        "map": {
+          "prompt": false,
+          "image": "input_image_url"
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "generate_type",
+          "label": "Mode",
+          "values": [
+            "Normal",
+            "Geometry"
+          ],
+          "default": "Normal"
+        }
+      ],
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "badges": [
+      "top"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.375,
+      "note": "+$0.15 with PBR"
+    }
+  },
+  {
+    "id": "hunyuan-3d-3-1-rapid",
+    "added": "2026-10-21",
+    "name": "Hunyuan3D 3.1 Rapid",
+    "vendor": "Tencent Hunyuan",
+    "family": "hunyuan-3d",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Faster single-view Hunyuan3D, lighter on cost",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/hunyuan-3d/v3.1/rapid/image-to-3d",
+        "map": {
+          "prompt": false,
+          "image": "input_image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.225,
+      "note": "+$0.15 with PBR"
+    }
+  },
+  {
+    "id": "trellis-2",
+    "added": "2026-10-21",
+    "name": "TRELLIS.2",
+    "vendor": "Microsoft",
+    "family": "trellis",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Open-weights image to GLB with detailed geometry",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/trellis-2",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "resolution": {
+            "key": "resolution",
+            "values": {
+              "512": 512,
+              "1024": 1024,
+              "1536": 1536
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "512",
+        "1024",
+        "1536"
+      ],
+      "maxImages": 1,
+      "promptless": true
+    },
+    "defaults": {
+      "resolution": "1024"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "1024p; 512p $0.25, 1536p $0.35"
+    }
+  },
+  {
+    "id": "tripo-h3-1",
+    "added": "2026-10-21",
+    "name": "Tripo H3.1",
+    "vendor": "Tripo",
+    "family": "tripo",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Clean topology and PBR textures, ready for engines",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "tripo3d/h3.1/image-to-3d",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "model_seed"
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "texture_quality",
+          "label": "Texture",
+          "values": [
+            "standard",
+            "detailed"
+          ],
+          "default": "standard"
+        },
+        {
+          "param": "geometry_quality",
+          "label": "Geometry",
+          "values": [
+            "standard",
+            "detailed"
+          ],
+          "default": "standard"
+        }
+      ],
+      "seed": true,
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "standard textures; untextured $0.20, HD $0.40"
+    }
+  },
+  {
+    "id": "meshy-7-1",
+    "added": "2026-10-21",
+    "name": "Meshy 7.1",
+    "vendor": "Meshy",
+    "family": "meshy",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Textured models with optional auto-rigging; describe the texture in the prompt",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "meshy/v7.1/image-to-3d",
+        "map": {
+          "prompt": "texture_prompt",
+          "image": "image_url",
+          "promptMax": 800
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "model_type",
+          "label": "Mesh",
+          "values": [
+            "standard",
+            "smart-topology",
+            "smart-topology-t2"
+          ],
+          "default": "standard"
+        },
+        {
+          "param": "topology",
+          "label": "Topology",
+          "values": [
+            "quad",
+            "triangle"
+          ],
+          "default": "triangle"
+        }
+      ],
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 1.2,
+      "note": "textured; untextured $0.80, rigging +$0.20"
+    }
+  },
+  {
+    "id": "bria-video-erase",
+    "added": "2026-10-23",
+    "name": "Bria Video Eraser",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Name what to remove from a clip under 5 s \u2014 sound kept",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "bria/video/erase/prompt",
+        "map": {
+          "video": "video_url"
+        }
+      }
+    ],
+    "options": {},
+    "pick": true,
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "clips under 5 s; longer ones are cut to their first 5 s"
+    }
+  },
+  {
+    "id": "bria-video-erase-points",
+    "added": "2026-10-23",
+    "name": "Bria Video Eraser \u00b7 points",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Remove what you click on the first frame (under 5 s)",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "bria/video/erase/keypoints",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "points": {
+            "key": "keypoints",
+            "format": "bria"
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true,
+      "requires": {
+        "points": true,
+        "msg": "Click what to remove on the first frame"
+      }
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "clips under 5 s"
+    },
+    "hidden": true
+  },
+  {
+    "id": "bria-video-erase-mask",
+    "added": "2026-10-23",
+    "name": "Bria Video Eraser \u00b7 mask video",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Remove what a mask video marks (white), under 5 s",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "bria/video/erase/mask",
+        "map": {
+          "prompt": false,
+          "mask": "mask_video_url",
+          "video": "video_url"
+        }
+      },
+      {
+        "op": "remove-object",
+        "provider": "replicate",
+        "endpoint": "bria/video-erase-object",
+        "map": {
+          "prompt": false,
+          "mask": "mask_url",
+          "video": "video_url",
+          "fixed": {
+            "auto_trim": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true,
+      "requires": {
+        "mask": true,
+        "msg": "Add the mask video (white = what to remove)"
+      }
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "fal; $0.05/s on Replicate"
+    },
+    "hidden": true
+  },
+  {
+    "id": "void-video-inpainting",
+    "added": "2026-10-23",
+    "name": "VOID Video Eraser",
+    "vendor": "Netflix",
+    "family": "void",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Removes an object and what it causes \u2014 shadows, reflections, ripples \u2014 from clips up to ~8 s",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "fal-ai/void-video-inpainting",
+        "map": {
+          "prompt": "mask_prompt",
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 1,
+            "max": 197
+          },
+          "defaults": {
+            "prompt": "The same shot with nothing there: the background continues naturally, matching the light, texture and motion around it"
+          }
+        },
+        "note": "Up to 197 frames (about 8 s at 24 fps): split longer clips"
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "strength",
+          "label": "Strength",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 1
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1,
+      "note": "$0.05 per clip + $0.05 for the mask made from your words; Pass 2 refinement doubles the first part; up to 197 frames"
+    }
+  },
+  {
+    "id": "ltx-2-3-clean-plate",
+    "added": "2026-10-23",
+    "name": "LTX 2.3 Clean Plate",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Removes every person from a shot for a clean background plate",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-quality/clean-plate",
+        "map": {
+          "prompt": false,
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "frames_per_second",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481
+          },
+          "resolution": "resolution",
+          "ranges": {
+            "frames_per_second": {
+              "min": 1,
+              "max": 60
+            }
+          }
+        },
+        "note": "720p up to about 6 s, 480p up to about 15 s"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "promptless": true
+    },
+    "defaults": {
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.27,
+      "note": "121 frames at 720p; billed per megapixel of video"
+    }
+  },
+  {
+    "id": "wan-22-vace-inpaint",
+    "added": "2026-10-23",
+    "name": "Wan 2.2 VACE Fun Inpaint (hosted)",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Paint an area on the first frame: erase it, or swap or add something from a reference image \u00b7 Wan VACE runs on fal until 4 January 2027",
+    "routes": [
+      {
+        "op": "remove-object",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
+        "map": {
+          "prompt": false,
+          "negativePrompt": "negative_prompt",
+          "mask": "mask_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "ranges": {
+            "frames_per_second": {
+              "min": 5,
+              "max": 30,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true,
+            "prompt": "The same shot with nothing there: the background continues naturally, matching the light, texture and motion around it"
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      },
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "ref_image_urls",
+          "mask": "mask_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "ranges": {
+            "frames_per_second": {
+              "min": 5,
+              "max": 30,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      },
+      {
+        "op": "video-insert",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "ref_image_urls",
+          "mask": "mask_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "ranges": {
+            "frames_per_second": {
+              "min": 5,
+              "max": 30,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "resolutions": [
+        "auto",
+        "240p",
+        "360p",
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 4,
+      "requires": {
+        "mask": true,
+        "msg": "Paint the area to change on the first frame"
+      }
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "720p, billed as frames \u00f7 16 (a 30 fps clip costs about 1.9\u00d7 its length); 580p $0.075, 480p $0.05",
+      "byResolution": {
+        "720p": 0.1,
+        "580p": 0.075,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "sam-3-1-video-mask",
+    "added": "2026-10-23",
+    "name": "SAM 3.1 video mask",
+    "vendor": "Meta",
+    "family": "sam",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "The alpha mask of what you name (\u201cthe dog\u201d), tracked through the clip",
+    "routes": [
+      {
+        "op": "bg-remove-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/sam-3-1/video",
+        "map": {
+          "video": "video_url",
+          "points": {
+            "key": "point_prompts",
+            "format": "sam"
+          },
+          "fixed": {
+            "apply_mask": false
+          }
+        }
+      }
+    ],
+    "options": {
+      "keepsNamed": true,
+      "matteOutputs": [
+        "matte"
+      ]
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.015,
+      "note": "$0.01 per 16 input frames (24 fps)"
+    }
+  },
+  {
+    "id": "p-video-replace",
+    "added": "2026-10-23",
+    "name": "P-Video Replace",
+    "vendor": "Pruna AI",
+    "family": "p-video",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Put the people from 1\u20133 photos into a clip \u2014 same motion, timing, camera and sound",
+    "routes": [
+      {
+        "op": "video-swap",
+        "provider": "replicate",
+        "endpoint": "prunaai/p-video-replace",
+        "map": {
+          "prompt": "instruction_prompt",
+          "omitEmptyPrompt": true,
+          "images": "images",
+          "video": "video",
+          "seed": "seed",
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "promptOptional": true,
+      "seed": true,
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "maxImages": 3
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.03,
+      "note": "720p; 1080p $0.06",
+      "byResolution": {
+        "720p": 0.03,
+        "1080p": 0.06
+      }
+    }
+  },
+  {
+    "id": "scail-2",
+    "added": "2026-10-28",
+    "name": "SCAIL-2 (hosted)",
+    "vendor": "SCAIL",
+    "family": "scail",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Character animation without skeletons: humans, several people or animals; or replace the person",
+    "routes": [
+      {
+        "op": "motion-transfer",
+        "provider": "fal",
+        "endpoint": "fal-ai/scail-2",
+        "map": {
+          "image": "image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "fixed": {
+            "mode": "animation"
+          },
+          "defaults": {
+            "prompt": "The reference character performs the motion of the video"
+          }
+        }
+      },
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/scail-2",
+        "map": {
+          "image": "image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "fixed": {
+            "mode": "replacement"
+          },
+          "defaults": {
+            "prompt": "The reference character performs the motion of the video"
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "subject_type",
+          "label": "Subject",
+          "values": [
+            "human",
+            "animal"
+          ],
+          "default": "human"
+        },
+        {
+          "param": "driving_type",
+          "label": "Driven by",
+          "values": [
+            "end_to_end",
+            "pose"
+          ],
+          "default": "end_to_end"
+        }
+      ],
+      "seed": true,
+      "resolutions": [
+        "512p",
+        "704p"
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "defaults": {
+      "resolution": "512p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.2,
+      "note": "512p or 704p; output at 16 fps, up to 10 s a call"
+    }
+  },
+  {
+    "id": "wan-motion",
+    "added": "2026-10-28",
+    "name": "Wan Motion (hosted)",
+    "vendor": "Alibaba Wan",
+    "family": "wan",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Wan-Animate with pose retargeting: the motion fitted to your character's proportions",
+    "routes": [
+      {
+        "op": "motion-transfer",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-motion",
+        "map": {
+          "image": "image_url",
+          "video": "video_url",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxImages": 1
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.06,
+      "note": "720p; billed as frames \u00f7 24 (a 30 fps clip costs 1.25\u00d7 its length); +$0.08 with identity enhancement"
+    }
+  },
+  {
+    "id": "h3-max-recast",
+    "added": "2026-10-28",
+    "name": "MiniMax H3 Max Recast",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "MiniMax's own person swap: 1\u20134 people from photos, across shots, sound kept",
+    "routes": [
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/recast",
+        "map": {
+          "omitEmptyPrompt": true,
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "768P",
+              "1080P"
+            ]
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "promptOptional": true,
+      "seed": true,
+      "resolutions": [
+        "768P",
+        "1080P"
+      ],
+      "maxImages": 4
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "resolution": "768P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.3,
+      "note": "768p; 1080p $0.45/s; references free; 5\u201330 s, no shot over 15 s",
+      "byResolution": {
+        "768p": 0.3,
+        "1080p": 0.45
+      }
+    }
+  },
+  {
+    "id": "topaz-fps-boost",
+    "added": "2026-10-23",
+    "name": "Topaz FPS Boost",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Smooth frame interpolation to 16\u2013120 fps, or up to 8\u00d7 slow motion",
+    "routes": [
+      {
+        "op": "interpolate",
+        "provider": "fal",
+        "endpoint": "topaz/interpolate/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "slowdown": "slowdown_factor",
+          "targetFps": "target_fps",
+          "ranges": {
+            "target_fps": {
+              "min": 16,
+              "max": 120,
+              "integer": true
+            },
+            "slowdown_factor": {
+              "min": 1,
+              "max": 8,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "H264_output": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "model",
+          "label": "Model",
+          "values": [
+            "Apollo",
+            "Chronos",
+            "Aion"
+          ],
+          "default": "Apollo"
+        }
+      ],
+      "fpsTargets": [
+        24,
+        30,
+        60,
+        90,
+        120
+      ],
+      "promptless": true,
+      "slowdowns": [
+        1,
+        2,
+        4,
+        8
+      ]
+    },
+    "pick": true,
+    "defaults": {
+      "targetFps": 60
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.03,
+      "note": "1080p 30\u219260 fps with Apollo or Chronos; 4K $0.06; Aion $0.05 / $0.17; slow motion bills the whole output",
+      "factors": [
+        {
+          "param": "model",
+          "values": {
+            "Aion": 1.67
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "rife-video-cloud",
+    "added": "2026-10-23",
+    "name": "RIFE (hosted)",
+    "vendor": "Open source",
+    "family": "rife",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Frame interpolation: twice the frames, same speed",
+    "routes": [
+      {
+        "op": "interpolate",
+        "provider": "fal",
+        "endpoint": "fal-ai/rife/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url"
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second ($0.0013/s)"
+    }
+  },
+  {
+    "id": "topaz-sdr-to-hdr",
+    "added": "2026-10-23",
+    "name": "Topaz SDR to HDR",
+    "vendor": "Topaz Labs",
+    "family": "topaz",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Hyperion 2.5: SDR footage to 10-bit HDR10 (H.265) or ProRes 422 HQ",
+    "routes": [
+      {
+        "op": "sdr-to-hdr",
+        "provider": "fal",
+        "endpoint": "topaz/sdr-to-hdr/video",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "format": {
+            "key": "output_format",
+            "values": {
+              "h265_10bit": "mp4",
+              "prores_422_hq": "prores"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "formats": [
+        "h265_10bit",
+        "prores_422_hq"
+      ],
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "second",
+      "usd": 0.24,
+      "note": "up to 1080p at 30 fps; 4K $0.51"
+    }
+  },
+  {
+    "id": "ltx-2-3-hdr",
+    "added": "2026-10-23",
+    "name": "LTX 2.3 HDR (EXR frames)",
+    "vendor": "Lightricks",
+    "family": "ltx",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "SDR to 16-bit EXR frames for compositing, with an SDR preview",
+    "routes": [
+      {
+        "op": "sdr-to-hdr",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-quality/hdr",
+        "map": {
+          "prompt": false,
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "frames_per_second",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481
+          },
+          "ranges": {
+            "frames_per_second": {
+              "min": 1,
+              "max": 60
+            }
+          },
+          "defaults": {
+            "prompt": "The same shot in high dynamic range: deeper shadows and brighter highlights, every detail and movement unchanged"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 2
+            },
+            "transformer": "both"
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-quality/hdr/lora"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "promptless": true,
+      "formats": [
+        "exr"
+      ]
+    },
+    "licence": {
+      "licence": "LTX-2 / LTX-2.x Community License",
+      "commercial": true,
+      "note": "Free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1). Information, never a gate",
+      "checked": "2026-10-29"
+    },
+    "defaults": {
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.3,
+      "note": "121 frames at 720p; billed per megapixel of HDR video"
+    }
+  },
+  {
+    "id": "ken-burns",
+    "added": "2026-10-23",
+    "name": "Ken Burns",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A slow zoom into (or out of) a still, toward a focal point",
+    "routes": [
+      {
+        "op": "still-motion",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/image-to-video",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "fps": "frames_per_second",
+          "zoom": {
+            "factor": "zoom_factor",
+            "max": 2,
+            "direction": {
+              "key": "zoom_direction",
+              "in": "in",
+              "out": "out"
+            },
+            "x": "zoom_x",
+            "y": "zoom_y",
+            "percent": true,
+            "easing": {
+              "key": "easing",
+              "values": {
+                "linear": "linear",
+                "ease-in-out": "ease_in_out"
+              }
+            }
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "zoom_x": {
+              "min": 0,
+              "max": 100
+            },
+            "zoom_y": {
+              "min": 0,
+              "max": 100
+            },
+            "frames_per_second": {
+              "min": 24,
+              "max": 60,
+              "integer": true
+            },
+            "duration": {
+              "min": 1,
+              "max": 30
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "overlay-image",
+    "added": "2026-10-23",
+    "name": "Overlay image",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Places a logo or picture on another, at a position and size",
+    "routes": [
+      {
+        "op": "overlay",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/overlay-image",
+        "map": {
+          "prompt": false,
+          "image": "background_image_url",
+          "image2": "overlay_image_url",
+          "position": {
+            "x": "x_percent",
+            "y": "y_percent",
+            "percent": true
+          },
+          "scale": {
+            "key": "scale_percent",
+            "multiplier": 100
+          },
+          "ranges": {
+            "scale_percent": {
+              "min": 25,
+              "max": 200
+            },
+            "x_percent": {
+              "min": 0,
+              "max": 100
+            },
+            "y_percent": {
+              "min": 0,
+              "max": 100
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "minImages": 2,
+      "imageLabels": [
+        "picture",
+        "logo or overlay"
+      ],
+      "maxImages": 2,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "extract-frames",
+    "added": "2026-10-23",
+    "name": "Extract frames",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Every Nth frame of a video as images (up to 500 a call)",
+    "routes": [
+      {
+        "op": "extract-frames",
+        "provider": "fal",
+        "endpoint": "fal-ai/workflow-utilities/extract-nth-frame",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "frameInterval": "frame_interval",
+          "ranges": {
+            "frame_interval": {
+              "min": 1,
+              "max": 300,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "max_frames": 500
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "images-to-video",
+    "added": "2026-10-23",
+    "name": "Images to video",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Images in order as the frames of a video",
+    "routes": [
+      {
+        "op": "images-to-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/ffmpeg-api/images-to-video",
+        "map": {
+          "prompt": false,
+          "fps": "fps",
+          "frames": {
+            "key": "images",
+            "url": "url",
+            "frames": "frames"
+          },
+          "ranges": {
+            "fps": {
+              "min": 1,
+              "max": 120
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 200,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "join-audio",
+    "added": "2026-10-23",
+    "name": "Join audio",
+    "vendor": "fal",
+    "family": "utility",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Audio clips one after another, or one clip played several times",
+    "routes": [
+      {
+        "op": "audio-join",
+        "provider": "fal",
+        "endpoint": "fal-ai/ffmpeg-api/merge-audios",
+        "map": {
+          "prompt": false,
+          "audios": "audio_urls"
+        }
+      },
+      {
+        "op": "audio-loop",
+        "provider": "fal",
+        "endpoint": "fal-ai/ffmpeg-api/merge-audios",
+        "map": {
+          "prompt": false,
+          "loop": {
+            "key": "audio_urls",
+            "max": 5
+          }
+        }
+      }
+    ],
+    "options": {
+      "maxAudios": 5,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    },
+    "hidden": true
+  },
+  {
+    "id": "florence-2-ocr",
+    "added": "2026-10-23",
+    "name": "Florence-2 OCR",
+    "vendor": "Microsoft",
+    "family": "florence",
+    "engine": "cloud",
+    "kind": "text",
+    "tagline": "Every line of text in an image, with its box",
+    "routes": [
+      {
+        "op": "ocr",
+        "provider": "fal",
+        "endpoint": "fal-ai/florence-2-large/ocr-with-region",
+        "map": {
+          "prompt": false,
+          "image": "image_url"
+        }
+      }
+    ],
+    "options": {
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.001,
+      "note": "billed per compute second"
+    }
+  },
+  {
+    "id": "triposplat",
+    "added": "2026-10-23",
+    "name": "TripoSplat",
+    "vendor": "Tripo",
+    "family": "tripo",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "A Gaussian splat of the subject in one photo (background removed)",
+    "routes": [
+      {
+        "op": "splat",
+        "provider": "fal",
+        "endpoint": "tripo3d/triposplat",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "seed",
+          "fixed": {
+            "output_format": "ply"
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "num_gaussians",
+          "label": "Gaussians",
+          "min": 32768,
+          "max": 262144,
+          "step": 1,
+          "default": 262144
+        }
+      ],
+      "seed": true,
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.05
+    }
+  },
+  {
+    "id": "idol-3d",
+    "added": "2026-11-02",
+    "name": "Idol 3D",
+    "vendor": "Speridlabs",
+    "family": "idol",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "A Gaussian splat (.ply) of one object from one picture \u00b7 TripoSplat's architecture, retrained",
+    "routes": [
+      {
+        "op": "splat",
+        "provider": "fal",
+        "endpoint": "speridlabs/idol",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "seed"
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "num_gaussians",
+          "label": "Gaussians",
+          "min": 32768,
+          "max": 1048576,
+          "step": 32768,
+          "default": 262144
+        },
+        {
+          "param": "num_inference_steps",
+          "label": "Steps",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "default": 50
+        }
+      ],
+      "controls": [
+        {
+          "param": "image_type",
+          "label": "Picture",
+          "values": [
+            "synthetic",
+            "real"
+          ],
+          "default": "synthetic",
+          "labels": {
+            "synthetic": "A render or generated image",
+            "real": "A photo"
+          }
+        }
+      ],
+      "seed": true,
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Apache-2.0 (speridlabs/idol weights); TripoSplat's architecture (MIT); DINOv3 image encoder under the DINOv3 License (\"Built with DINOv3\"). fal's safety checker reads the input image",
+      "checked": "2026-11-02"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.1
+    }
+  },
+  {
+    "id": "sam-3d-objects",
+    "added": "2026-10-23",
+    "name": "SAM 3D Objects",
+    "vendor": "Meta",
+    "family": "sam",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "The objects you name, rebuilt in 3D where they stand in the photo",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/sam-3/3d-objects",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "points": {
+            "key": "point_prompts",
+            "format": "sam"
+          },
+          "fixed": {
+            "export_textured_glb": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxImages": 1,
+      "requires": {
+        "prompt": true,
+        "msg": "Name the objects to rebuild, e.g. \u201cchair, lamp\u201d"
+      }
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.02,
+      "note": "per unit; fal does not say what a unit is"
+    }
+  },
+  {
+    "id": "tripo-h3-1-text",
+    "added": "2026-10-23",
+    "name": "Tripo H3.1 Text to 3D",
+    "vendor": "Tripo",
+    "family": "tripo",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "A textured 3D model from a description",
+    "routes": [
+      {
+        "op": "text-to-3d",
+        "provider": "fal",
+        "endpoint": "tripo3d/h3.1/text-to-3d",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "model_seed",
+          "promptMax": 1024
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "texture_quality",
+          "label": "Texture",
+          "values": [
+            "standard",
+            "detailed"
+          ],
+          "default": "standard"
+        },
+        {
+          "param": "geometry_quality",
+          "label": "Geometry",
+          "values": [
+            "standard",
+            "detailed"
+          ],
+          "default": "standard"
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.2,
+      "note": "standard textures; untextured $0.10, HD $0.30"
+    }
+  },
+  {
+    "id": "meshy-7-1-multi",
+    "added": "2026-10-23",
+    "name": "Meshy 7.1 Multi-view",
+    "vendor": "Meshy",
+    "family": "meshy",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "One object from up to 4 photos of different sides",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "meshy/v7.1/multi-image-to-3d",
+        "map": {
+          "prompt": "texture_prompt",
+          "images": "image_urls",
+          "promptMax": 800
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "topology",
+          "label": "Topology",
+          "values": [
+            "quad",
+            "triangle"
+          ],
+          "default": "triangle"
+        }
+      ],
+      "maxImages": 4,
+      "minImages": 2
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 1.2,
+      "note": "textured; untextured $0.80, rigging +$0.20"
+    }
+  },
+  {
+    "id": "meshy-rigging",
+    "added": "2026-10-23",
+    "name": "Meshy Rigging",
+    "vendor": "Meshy",
+    "family": "meshy",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Rig a humanoid GLB with a skeleton, walk and run cycles, or an animation preset",
+    "routes": [
+      {
+        "op": "rig-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/meshy/rigging",
+        "map": {
+          "prompt": false,
+          "model3d": "model_url",
+          "animation": {
+            "key": "animation_action_id",
+            "flag": "enable_animation"
+          },
+          "ranges": {
+            "animation_action_id": {
+              "min": 0,
+              "max": 696,
+              "integer": true
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "promptless": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.2,
+      "note": "+$0.12 with an animation preset",
+      "animationUsd": 0.12
+    }
+  },
+  {
+    "id": "meshy-7-retexture",
+    "added": "2026-11-02",
+    "name": "Meshy 7 Retexture",
+    "vendor": "Meshy",
+    "family": "meshy",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "New textures on a 3D model, from words or a style picture",
+    "routes": [
+      {
+        "op": "retexture-3d",
+        "provider": "fal",
+        "endpoint": "meshy/v7/retexture",
+        "map": {
+          "prompt": "text_style_prompt",
+          "omitEmptyPrompt": true,
+          "image": "image_style_url",
+          "model3d": "model_url",
+          "fixed": {
+            "enable_pbr": true
+          },
+          "promptMax": 800
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "texture_resolution",
+          "label": "Texture size",
+          "values": [
+            "2k",
+            "4k",
+            "8k"
+          ],
+          "default": "2k"
+        }
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "2K or 4K textures; 8K $0.45; realistic surface detail included",
+      "factors": [
+        {
+          "param": "texture_resolution",
+          "values": {
+            "8k": 1.5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "meshy-6-retexture",
+    "added": "2026-11-02",
+    "name": "Meshy 6 Retexture",
+    "vendor": "Meshy",
+    "family": "meshy",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "New textures on a 3D model, from words or a style picture",
+    "routes": [
+      {
+        "op": "retexture-3d",
+        "provider": "fal",
+        "endpoint": "meshy/v6/retexture",
+        "map": {
+          "prompt": "text_style_prompt",
+          "omitEmptyPrompt": true,
+          "image": "image_style_url",
+          "model3d": "model_url",
+          "fixed": {
+            "enable_pbr": true
+          },
+          "promptMax": 800
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "texture_resolution",
+          "label": "Texture size",
+          "values": [
+            "2k",
+            "4k",
+            "8k"
+          ],
+          "default": "2k"
+        }
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.3,
+      "note": "2K or 4K textures; 8K $0.45; realistic surface detail included",
+      "factors": [
+        {
+          "param": "texture_resolution",
+          "values": {
+            "8k": 1.5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "tripo-p2",
+    "added": "2026-11-02",
+    "name": "Tripo P2",
+    "vendor": "Tripo",
+    "family": "tripo",
+    "engine": "cloud",
+    "kind": "model3d",
+    "tagline": "Tripo's production tier: detailed 3D models with realistic textures",
+    "routes": [
+      {
+        "op": "image-to-3d",
+        "provider": "fal",
+        "endpoint": "tripo3d/p2/image-to-3d",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "model_seed",
+          "fixed": {
+            "texture_version": "v3.5-20260815"
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "texture_quality",
+          "label": "Texture",
+          "values": [
+            "fast",
+            "standard",
+            "detailed",
+            "extreme"
+          ],
+          "default": "standard"
+        }
+      ],
+      "seed": true,
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pick": true,
+    "badges": [
+      "pro"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 1.1,
+      "note": "standard textures; detailed $1.20, extreme $1.30",
+      "factors": [
+        {
+          "param": "texture_quality",
+          "values": {
+            "detailed": 1.0909090909090908,
+            "extreme": 1.1818181818181817
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "marigold-depth",
+    "added": "2026-10-24",
+    "name": "Marigold V2 Depth",
+    "vendor": "Marigold",
+    "family": "marigold",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "A depth map of the whole frame, for the 3D scene your browser builds",
+    "routes": [
+      {
+        "op": "scene-3d",
+        "provider": "fal",
+        "endpoint": "fal-ai/marigold-v2",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "seed": "seed",
+          "fixed": {
+            "prediction_type": "depth"
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxImages": 1,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.03
+    },
+    "hidden": true
+  },
+  {
+    "id": "flux-3-max",
+    "added": "2026-10-23",
+    "name": "FLUX 3 Max",
+    "vendor": "Black Forest Labs",
+    "family": "flux",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "BFL's top video model: 5\u201320 s with sound, start and end frames, or up to 10 keyframes",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3-max/text-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3-max/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3-max/image-to-video",
+        "map": {
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "21:9",
+              "2:1",
+              "16:9",
+              "4:3",
+              "1:1",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      },
+      {
+        "op": "keyframes",
+        "provider": "fal",
+        "endpoint": "blackforestlabs/flux-3-max/keyframes-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "keyframes": {
+            "key": "keyframes",
+            "image": "image_url",
+            "frame": "frame_index",
+            "fps": 24
+          },
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "reasoning_level",
+          "label": "Reasoning",
+          "values": [
+            "low",
+            "high"
+          ],
+          "default": "high"
+        }
+      ],
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "21:9",
+        "2:1",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "endFrame": true,
+      "maxImages": 10
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.17,
+      "note": "720p; 1080p $0.29 \u2014 launch price $0.0425 (1080p $0.0725) until 2026-11-07",
+      "byResolution": {
+        "720p": 0.17,
+        "1080p": 0.29
+      },
+      "promo": {
+        "until": "2026-11-07",
+        "usd": 0.0425,
+        "byResolution": {
+          "720p": 0.0425,
+          "1080p": 0.0725
+        }
+      }
+    }
+  },
+  {
+    "id": "heygen-video",
+    "added": "2026-10-23",
+    "name": "HeyGen Video",
+    "vendor": "HeyGen",
+    "family": "heygen",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "HeyGen's model on MiniMax H3 \u2014 768p clips, references with sound",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "heygen/heygen-video/text-to-video",
+        "map": {
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "heygen/heygen-video/image-to-video",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 32000
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "heygen/heygen-video/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "videos": "reference_video_urls",
+          "audios": "reference_audio_urls",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 32000
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "prompt_enhancement",
+          "label": "Prompt boost",
+          "values": [
+            "turbo",
+            "quality",
+            "ultraquality",
+            "disabled"
+          ],
+          "default": "turbo"
+        }
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "768p",
+        "1080p",
+        "2k"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 9,
+      "maxVideos": 3,
+      "maxAudios": 3
+    },
+    "pick": true,
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.02,
+      "note": "480p and 768p; 1080p and 2K $0.06",
+      "byResolution": {
+        "480p": 0.02,
+        "768p": 0.02,
+        "1080p": 0.06,
+        "2k": 0.06
+      }
+    }
+  },
+  {
+    "id": "kandinsky-6",
+    "added": "2026-11-04",
+    "name": "Kandinsky 6.0",
+    "vendor": "Kandinsky Lab",
+    "family": "kandinsky",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kandinsky 6.0 \u00b7 both engines: 5 s clips with dialogue, lip sync and sound from words or a first frame \u00b7 MIT",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kandinsky6-pro/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4"
+            ]
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "ignore": [
+            "variant",
+            "quality",
+            "promptHelper"
+          ]
+        },
+        "when": {
+          "param": "variant",
+          "value": "pro"
+        }
+      },
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kandinsky6-lite/text-to-video",
+        "map": {
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4"
+            ]
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "ignore": [
+            "variant",
+            "quality",
+            "promptHelper"
+          ]
+        },
+        "when": {
+          "param": "variant",
+          "value": "lite"
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kandinsky6-pro/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fixed": {
+            "aspect_ratio": "auto"
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "ignore": [
+            "variant",
+            "quality",
+            "promptHelper"
+          ]
+        },
+        "when": {
+          "param": "variant",
+          "value": "pro"
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/kandinsky6-lite/image-to-video",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fixed": {
+            "aspect_ratio": "auto"
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "promptExpansion": "enable_prompt_expansion",
+          "ignore": [
+            "variant",
+            "quality",
+            "promptHelper"
+          ]
+        },
+        "when": {
+          "param": "variant",
+          "value": "lite"
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4"
+      ],
+      "maxImages": 1,
+      "durations": [
+        5
+      ],
+      "resolutions": [
+        "480p"
+      ],
+      "controls": [
+        {
+          "param": "quality",
+          "label": "Quality",
+          "values": [
+            "pro-fast",
+            "pro-standard",
+            "pro-best",
+            "lite-fast",
+            "lite-standard",
+            "lite-best"
+          ],
+          "default": "pro-standard",
+          "labels": {
+            "pro-fast": "Pro \u00b7 Fast, 8 steps",
+            "pro-standard": "Pro \u00b7 Standard, 20 steps",
+            "pro-best": "Pro \u00b7 Best, 50 steps",
+            "lite-fast": "Lite \u00b7 Fast, 4 steps \u00b7 no negative prompt",
+            "lite-standard": "Lite \u00b7 Standard, 10 steps \u00b7 no negative prompt",
+            "lite-best": "Lite \u00b7 Best, 16 steps \u00b7 no negative prompt"
+          },
+          "sets": {
+            "pro-fast": {
+              "variant": "pro",
+              "num_inference_steps": 8
+            },
+            "pro-standard": {
+              "variant": "pro",
+              "num_inference_steps": 20
+            },
+            "pro-best": {
+              "variant": "pro",
+              "num_inference_steps": 50
+            },
+            "lite-fast": {
+              "variant": "lite",
+              "num_inference_steps": 4
+            },
+            "lite-standard": {
+              "variant": "lite",
+              "num_inference_steps": 10
+            },
+            "lite-best": {
+              "variant": "lite",
+              "num_inference_steps": 16
+            }
+          }
+        },
+        {
+          "param": "promptHelper",
+          "label": "Prompt helper",
+          "values": [
+            "off",
+            "on"
+          ],
+          "default": "off",
+          "labels": {
+            "off": "Off \u00b7 your words as typed",
+            "on": "On \u00b7 Kandinsky writes a fuller caption"
+          }
+        }
+      ],
+      "promptFormat": "kandinsky6",
+      "promptPlaceholder": "Describe the shot. Put what someone says in quotes: she smiles and says \u201cLook over there!\u201d \u00b7 end with Sound: \u2026 for ambience or music"
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "licence": {
+      "licence": "MIT",
+      "commercial": true,
+      "note": "Kandinsky Lab's weights (Pro, Lite, VSR) on Hugging Face; the Qwen2.5-VL text encoder is Apache-2.0",
+      "checked": "2026-11-02"
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "480p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.56,
+      "note": "a 5 s clip at 480p: Pro about $0.027 a step ($0.24 Fast, $0.56 Standard, $1.35 Best), Lite about $0.013 ($0.08, $0.16, $0.24); from a first frame a little more",
+      "steps": {
+        "variantKey": "variant",
+        "stepsKey": "num_inference_steps",
+        "prices": {
+          "pro": {
+            "t2v": {
+              "8": 0.24,
+              "20": 0.56,
+              "50": 1.35
+            },
+            "i2v": {
+              "8": 0.25,
+              "20": 0.58,
+              "50": 1.4
+            }
+          },
+          "lite": {
+            "t2v": {
+              "4": 0.08,
+              "10": 0.16,
+              "16": 0.24
+            },
+            "i2v": {
+              "4": 0.085,
+              "10": 0.17,
+              "16": 0.25
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "id": "kandinsky-vsr",
+    "added": "2026-11-04",
+    "name": "Kandinsky VSR",
+    "vendor": "Kandinsky Lab",
+    "family": "kandinsky",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Kandinsky 6.0 \u00b7 both engines: sharp 2x, 2.25x or 4x video upscale, clips up to 5 s \u00b7 MIT",
+    "routes": [
+      {
+        "op": "upscale-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/kandinsky6-vsr",
+        "map": {
+          "prompt": false,
+          "video": "video_url",
+          "seed": "seed",
+          "upscaleFactor": {
+            "key": "upscale_factor"
+          }
+        }
+      }
+    ],
+    "options": {
+      "resolutions": [
+        "2x",
+        "2.25x",
+        "4x"
+      ],
+      "seed": true,
+      "promptless": true,
+      "maxSourceSeconds": 5,
+      "sideMultiple": {
+        "of": 16,
+        "factors": [
+          "2x",
+          "4x"
+        ]
+      }
+    },
+    "pick": true,
+    "badges": [
+      "fast"
+    ],
+    "licence": {
+      "licence": "MIT",
+      "commercial": true,
+      "note": "Kandinsky Lab's weights (Pro, Lite, VSR) on Hugging Face; the Qwen2.5-VL text encoder is Apache-2.0",
+      "checked": "2026-11-02"
+    },
+    "defaults": {
+      "resolution": "2.25x"
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.09,
+      "note": "$0.00036 per output megapixel per frame: about $0.09 for 5 s of 480p to 1080p, $0.29 at 4x",
+      "outputFrames": {
+        "usd": 0.00036,
+        "fps": 24,
+        "maxFrames": 121,
+        "assume": {
+          "width": 848,
+          "height": 480
+        }
+      }
+    }
+  },
+  {
+    "id": "grok-imagine-video-1-5",
+    "added": "2026-10-23",
+    "name": "Grok Imagine Video 1.5",
+    "vendor": "xAI",
+    "family": "grok",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "xAI's video model with references and audio",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/v1.5/text-to-video",
+        "map": {
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4096
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/v1.5/image-to-video",
+        "map": {
+          "image": "image_url",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p",
+              "1080p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4096
+        }
+      },
+      {
+        "op": "ref2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/v1.5/reference-to-video",
+        "map": {
+          "images": "reference_image_urls",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4096
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 7
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 6,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.14,
+      "note": "720p; 480p $0.08, 1080p $0.25; +$0.01 per input image",
+      "byResolution": {
+        "480p": 0.08,
+        "720p": 0.14,
+        "1080p": 0.25
+      }
+    }
+  },
+  {
+    "id": "grok-imagine-video-1-5-lite",
+    "added": "2026-10-23",
+    "name": "Grok Imagine Video 1.5 Lite",
+    "vendor": "xAI",
+    "family": "grok",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Great-value 720p video, 1\u201315 s",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/v1.5/lite/text-to-video",
+        "map": {
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4096
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-video/v1.5/lite/image-to-video",
+        "map": {
+          "image": "image_url",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4096
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 6,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.03,
+      "note": "720p; 480p $0.02, 1080p $0.14; +$0.01 per input image",
+      "byResolution": {
+        "480p": 0.02,
+        "720p": 0.03,
+        "1080p": 0.14
+      }
+    }
+  },
+  {
+    "id": "pixverse-v6-max",
+    "added": "2026-10-23",
+    "name": "PixVerse V6 Max",
+    "vendor": "PixVerse",
+    "family": "pixverse",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "PixVerse's top model \u2014 up to 15 s 1080p with sound and dialogue",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "replicate",
+        "endpoint": "pixverse/pixverse-v6-max",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "quality",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              8,
+              10,
+              15
+            ]
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "pixverse/pixverse-v6-max",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image",
+          "seed": "seed",
+          "generateAudio": "generate_audio_switch",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "16:9",
+              "9:16",
+              "1:1"
+            ]
+          },
+          "resolution": "quality",
+          "duration": {
+            "key": "duration",
+            "type": "number",
+            "accepts": [
+              5,
+              8,
+              10,
+              15
+            ]
+          },
+          "promptMax": 2048
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "resolutions": [
+        "360p",
+        "540p",
+        "720p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        8,
+        10,
+        15
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.15,
+      "note": "720p with sound; without $0.11; 1080p $0.28 / $0.22",
+      "byResolution": {
+        "360p": 0.09,
+        "540p": 0.11,
+        "720p": 0.15,
+        "1080p": 0.28
+      }
+    }
+  },
+  {
+    "id": "p-video-2-pro-reference",
+    "added": "2026-10-23",
+    "name": "P-Video 2 Pro Reference",
+    "vendor": "Pruna AI",
+    "family": "p-video",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "MiniMax H3 reference-to-video: images, clips and sound to follow, optional first and last frame",
+    "routes": [
+      {
+        "op": "ref2v",
+        "provider": "replicate",
+        "endpoint": "prunaai/p-video-2-pro-reference",
+        "map": {
+          "images": "image",
+          "endImage": "last_frame_image",
+          "videos": "video",
+          "audios": "audio",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "mode",
+          "label": "Mode",
+          "values": [
+            "speed",
+            "cost"
+          ],
+          "default": "speed"
+        }
+      ],
+      "maxVideos": 3,
+      "maxAudios": 3,
+      "seed": true,
+      "endFrame": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "4:3",
+        "3:4",
+        "3:2",
+        "2:3",
+        "1:1"
+      ],
+      "resolutions": [
+        "768p",
+        "480p"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 4
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.035,
+      "note": "768p speed mode; cost mode $0.025; + reference clips and images",
+      "byResolution": {
+        "480p": 0.02,
+        "768p": 0.035
+      }
+    }
+  },
+  {
+    "id": "creatify-boreal",
+    "added": "2026-10-23",
+    "name": "Creatify Boreal",
+    "vendor": "Creatify",
+    "family": "creatify",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "UGC, product and presenter clips with sound for a cent a second",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "creatify/boreal",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "audio": "audio_url",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "creatify/boreal",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "audio": "audio_url",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4"
+            ]
+          },
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p",
+        "2k"
+      ],
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "maxImages": 1
+    },
+    "pick": true,
+    "badges": [
+      "audio",
+      "fast"
+    ],
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 10,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.01,
+      "note": "720p; 1080p $0.03, 2K $0.12",
+      "byResolution": {
+        "720p": 0.01,
+        "1080p": 0.03,
+        "2k": 0.12
+      }
+    }
+  },
+  {
+    "id": "pixelcut-looping-video",
+    "added": "2026-10-23",
+    "name": "Pixelcut Looping Video",
+    "vendor": "Pixelcut",
+    "family": "pixelcut",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A product photo as a seamless 5\u201315 s loop, camera locked",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "pixelcut/looping-video",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image_url",
+          "generateAudio": "include_audio",
+          "resolution": "resolution",
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "promptMax": 4000
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "motion",
+          "label": "Motion",
+          "values": [
+            "subtle",
+            "spin"
+          ],
+          "default": "subtle"
+        }
+      ],
+      "audio": true,
+      "resolutions": [
+        "480p",
+        "768p",
+        "1080p"
+      ],
+      "durations": [
+        5,
+        6,
+        8,
+        10,
+        12,
+        15
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "pick": true,
+    "defaults": {
+      "duration": 5,
+      "resolution": "768p",
+      "generateAudio": false
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.16,
+      "note": "768p; 480p $0.08, 1080p $0.32",
+      "byResolution": {
+        "480p": 0.08,
+        "768p": 0.16,
+        "1080p": 0.32
+      }
+    }
+  },
+  {
+    "id": "minimax-h3-max-reframe",
+    "added": "2026-10-23",
+    "name": "MiniMax H3 Max Reframe",
+    "vendor": "MiniMax",
+    "family": "hailuo",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Outpaints a clip to a new shape \u2014 9:16, 1:1, 21:9 and more \u2014 sound and timing kept",
+    "routes": [
+      {
+        "op": "reframe",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/reframe-video",
+        "map": {
+          "video": "video_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1",
+        "4:3",
+        "3:4",
+        "21:9",
+        "9:21"
+      ],
+      "resolutions": [
+        "480p",
+        "768p",
+        "1080p"
+      ]
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "9:16",
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "768p; 480p $0.05; long clips run in overlapping windows, and the overlap is billed",
+      "byResolution": {
+        "480p": 0.05,
+        "768p": 0.08
+      }
+    }
+  },
+  {
+    "id": "p-video-2-pro-avatar",
+    "added": "2026-10-23",
+    "name": "P-Video 2 Pro Avatar",
+    "vendor": "Pruna AI",
+    "family": "p-video",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A portrait and a voice track \u2192 a talking video up to 3 minutes",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "replicate",
+        "endpoint": "prunaai/p-video-2-pro-avatar",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image",
+          "audio": "audio",
+          "seed": "seed",
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "768p"
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "pick": true,
+    "defaults": {
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.04,
+      "note": "768p; 480p $0.02",
+      "byResolution": {
+        "480p": 0.02,
+        "768p": 0.04
+      }
+    }
+  },
+  {
+    "id": "krea-3",
+    "added": "2026-10-23",
+    "name": "Krea 3",
+    "vendor": "Krea",
+    "family": "krea",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Krea's new image model \u2014 generate or edit with up to 8 references",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "krea/v3/text-to-image",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 5000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "krea/v3/edit",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "promptMax": 5000,
+          "maxImages": 8
+        }
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "krea/krea-3",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "maxImages": 8
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "replicate",
+        "endpoint": "krea/krea-3",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "images",
+          "seed": "seed",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "maxImages": 8
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5",
+        "auto"
+      ],
+      "maxImages": 8,
+      "resolutions": [
+        "1k",
+        "2k"
+      ]
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.025,
+      "note": "output + each reference; Replicate $0.03\u20130.08 per image"
+    }
+  },
+  {
+    "id": "grok-imagine-image-2",
+    "added": "2026-10-23",
+    "name": "Grok Imagine Image 2.0",
+    "vendor": "xAI",
+    "family": "grok",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "xAI's image model \u2014 bold, fast, few refusals",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-image/v2.0/text-to-image",
+        "map": {
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "2:1",
+              "20:9",
+              "19.5:9",
+              "16:9",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "9:16",
+              "9:19.5",
+              "9:20",
+              "1:2"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1k",
+              "2k"
+            ]
+          },
+          "promptMax": 8000
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "xai/grok-imagine-image/v2.0/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "2:1",
+              "20:9",
+              "19.5:9",
+              "16:9",
+              "4:3",
+              "3:2",
+              "1:1",
+              "2:3",
+              "3:4",
+              "9:16",
+              "9:19.5",
+              "9:20",
+              "1:2"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "1k",
+              "2k"
+            ]
+          },
+          "promptMax": 8000,
+          "maxImages": 5
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "quality",
+          "label": "Quality",
+          "values": [
+            "low",
+            "medium"
+          ],
+          "default": "medium"
+        }
+      ],
+      "aspectRatios": [
+        "2:1",
+        "20:9",
+        "19.5:9",
+        "16:9",
+        "4:3",
+        "3:2",
+        "1:1",
+        "2:3",
+        "3:4",
+        "9:16",
+        "9:19.5",
+        "9:20",
+        "1:2",
+        "auto"
+      ],
+      "resolutions": [
+        "1k",
+        "2k"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 5
+    },
+    "defaults": {
+      "aspectRatio": "1:1",
+      "resolution": "1k"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.06,
+      "note": "1K medium on fal; low $0.04; 2K $0.06\u20130.08; +$0.01 per input image",
+      "byResolution": {
+        "1k": 0.06,
+        "2k": 0.08
+      }
+    }
+  },
+  {
+    "id": "bria-fibo-2",
+    "added": "2026-10-23",
+    "name": "Bria FIBO 2",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Structured prompts; Bria says it is trained on licensed data only",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "bria/fibo-2/generate",
+        "map": {
+          "image": "image_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio"
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "bria/fibo-2/edit",
+        "map": {
+          "prompt": "instruction",
+          "images": "image_urls",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio"
+        }
+      },
+      {
+        "op": "inpaint",
+        "provider": "fal",
+        "endpoint": "bria/fibo-2/edit",
+        "map": {
+          "prompt": "instruction",
+          "images": "image_urls",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "mask": "mask_url"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "1:2",
+        "1:3",
+        "1:4",
+        "1:5",
+        "2:1",
+        "2:3",
+        "3:1",
+        "3:2",
+        "3:4",
+        "4:1",
+        "4:3",
+        "4:5",
+        "5:1",
+        "5:4",
+        "9:16",
+        "9:21",
+        "10:16",
+        "16:9",
+        "16:10",
+        "21:9"
+      ],
+      "maxImages": 4,
+      "layout": "vgl"
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "ideogram-vector",
+    "added": "2026-10-23",
+    "name": "Ideogram Vector",
+    "vendor": "Ideogram",
+    "family": "ideogram",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Editable SVGs from a prompt, or any image traced to SVG",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "ideogram/vector/text-to-vector",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio",
+          "promptMax": 9500
+        }
+      },
+      {
+        "op": "vectorize",
+        "provider": "fal",
+        "endpoint": "ideogram/vector/image-to-vector",
+        "map": {
+          "prompt": false,
+          "image": "image_url",
+          "ignore": [
+            "quality"
+          ]
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "quality",
+          "label": "Quality",
+          "values": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium"
+        }
+      ],
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "1:1",
+        "1:4",
+        "1:3",
+        "1:2",
+        "9:16",
+        "10:16",
+        "2:3",
+        "3:4",
+        "4:5",
+        "5:4",
+        "4:3",
+        "3:2",
+        "16:10",
+        "16:9",
+        "2:1",
+        "3:1",
+        "4:1"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 5
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "1:1"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.16,
+      "note": "per SVG at medium quality (low $0.13, high $0.20); image to SVG $0.10"
+    }
+  },
+  {
+    "id": "bria-expand",
+    "added": "2026-10-23",
+    "name": "Bria Expand",
+    "vendor": "Bria",
+    "family": "bria",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Extend a picture to a new aspect ratio, edges filled to match",
+    "routes": [
+      {
+        "op": "outpaint",
+        "provider": "fal",
+        "endpoint": "bria/fibo-edit-1.5/expand",
+        "map": {
+          "omitEmptyPrompt": true,
+          "image": "image_url",
+          "seed": "seed",
+          "seedRange": [
+            0,
+            2147483647
+          ],
+          "aspectRatio": "aspect_ratio"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "2:3",
+        "3:2",
+        "3:4",
+        "4:3",
+        "4:5",
+        "5:4",
+        "9:16",
+        "16:9"
+      ],
+      "maxImages": 1,
+      "promptOptional": true
+    },
+    "pick": true,
+    "defaults": {
+      "aspectRatio": "16:9"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.04
+    }
+  },
+  {
+    "id": "heygen-voice-turbo",
+    "added": "2026-10-23",
+    "name": "HeyGen Voice Turbo",
+    "vendor": "HeyGen",
+    "family": "heygen",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "24 voices or an instant clone of yours, in 39 languages, for almost nothing",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "heygen/heygen-voice/turbo",
+        "map": {
+          "prompt": "text",
+          "voiceAudio": "reference_audio_url",
+          "voice": "voice",
+          "promptMax": 5000
+        }
+      }
+    ],
+    "options": {
+      "voiceClone": true,
+      "voices": [
+        {
+          "id": "Jonah",
+          "name": "Jonah"
+        },
+        {
+          "id": "Nadine",
+          "name": "Nadine"
+        },
+        {
+          "id": "Tabitha",
+          "name": "Tabitha"
+        },
+        {
+          "id": "Soren",
+          "name": "Soren"
+        },
+        {
+          "id": "Elowen",
+          "name": "Elowen"
+        },
+        {
+          "id": "Vincent",
+          "name": "Vincent"
+        },
+        {
+          "id": "Jocelyn",
+          "name": "Jocelyn"
+        },
+        {
+          "id": "Marielle",
+          "name": "Marielle"
+        },
+        {
+          "id": "Corinne",
+          "name": "Corinne"
+        },
+        {
+          "id": "Lucian",
+          "name": "Lucian"
+        },
+        {
+          "id": "Kieran",
+          "name": "Kieran"
+        },
+        {
+          "id": "Hugh",
+          "name": "Hugh"
+        },
+        {
+          "id": "Noelle",
+          "name": "Noelle"
+        },
+        {
+          "id": "Bram",
+          "name": "Bram"
+        },
+        {
+          "id": "Ewan",
+          "name": "Ewan"
+        },
+        {
+          "id": "Iona",
+          "name": "Iona"
+        },
+        {
+          "id": "Cecily",
+          "name": "Cecily"
+        },
+        {
+          "id": "Simon",
+          "name": "Simon"
+        },
+        {
+          "id": "Weston",
+          "name": "Weston"
+        },
+        {
+          "id": "Felicity",
+          "name": "Felicity"
+        },
+        {
+          "id": "Gareth",
+          "name": "Gareth"
+        },
+        {
+          "id": "Rory",
+          "name": "Rory"
+        },
+        {
+          "id": "Meredith",
+          "name": "Meredith"
+        },
+        {
+          "id": "Sabrina",
+          "name": "Sabrina"
+        }
+      ]
+    },
+    "pick": true,
+    "badges": [
+      "fast"
+    ],
+    "pricing": {
+      "unit": "request",
+      "usd": 0.004,
+      "note": "per 1k chars"
+    }
+  },
+  {
+    "id": "qwen-3-tts",
+    "added": "2026-11-02",
+    "name": "Qwen3-TTS (hosted)",
+    "vendor": "Alibaba Qwen",
+    "family": "qwen-tts",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "Design a voice from a description, or clone one, in 10 languages",
+    "routes": [
+      {
+        "op": "voice-design",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-3-tts/voice-design/1.7b",
+        "map": {
+          "prompt": "text",
+          "voiceDescription": "prompt",
+          "defaults": {
+            "max_new_tokens": 4096
+          }
+        }
+      },
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-3-tts/text-to-speech/1.7b",
+        "map": {
+          "prompt": "text",
+          "voice": "voice",
+          "voiceTranscript": "reference_text",
+          "voiceEmbedding": "speaker_voice_embedding_file_url",
+          "cloneFirst": {
+            "endpoint": "fal-ai/qwen-3-tts/clone-voice/1.7b",
+            "audio": "audio_url",
+            "text": "reference_text",
+            "output": "speaker_embedding"
+          },
+          "defaults": {
+            "max_new_tokens": 4096
+          }
+        }
+      }
+    ],
+    "options": {
+      "controls": [
+        {
+          "param": "language",
+          "label": "Language",
+          "values": [
+            "English",
+            "Chinese",
+            "Spanish",
+            "French",
+            "German",
+            "Italian",
+            "Japanese",
+            "Korean",
+            "Portuguese",
+            "Russian"
+          ]
+        }
+      ],
+      "voiceClone": true,
+      "voices": [
+        {
+          "id": "Vivian",
+          "name": "Vivian"
+        },
+        {
+          "id": "Serena",
+          "name": "Serena"
+        },
+        {
+          "id": "Uncle_Fu",
+          "name": "Uncle Fu"
+        },
+        {
+          "id": "Dylan",
+          "name": "Dylan"
+        },
+        {
+          "id": "Eric",
+          "name": "Eric"
+        },
+        {
+          "id": "Ryan",
+          "name": "Ryan"
+        },
+        {
+          "id": "Aiden",
+          "name": "Aiden"
+        },
+        {
+          "id": "Ono_Anna",
+          "name": "Ono Anna"
+        },
+        {
+          "id": "Sohee",
+          "name": "Sohee"
+        }
+      ]
+    },
+    "pick": true,
+    "defaults": {
+      "voice": "Vivian"
+    },
+    "pricing": {
+      "unit": "request",
+      "usd": 0.09,
+      "note": "per 1k chars; cloning a sample adds $0.0008 per minute of it"
+    }
+  },
+  {
+    "id": "gemini-3-8-flash-tts",
+    "added": "2026-10-23",
+    "name": "Gemini 3.8 Flash TTS",
+    "vendor": "Google",
+    "family": "gemini-tts",
+    "engine": "cloud",
+    "kind": "audio",
+    "tagline": "30 Gemini voices with inline <laugh> and <sigh>",
+    "routes": [
+      {
+        "op": "tts",
+        "provider": "fal",
+        "endpoint": "google/gemini-3.8-flash-tts",
+        "map": {
+          "voice": "voice"
+        }
+      }
+    ],
+    "options": {
+      "voices": [
+        {
+          "id": "Achernar",
+          "name": "Achernar"
+        },
+        {
+          "id": "Achird",
+          "name": "Achird"
+        },
+        {
+          "id": "Algenib",
+          "name": "Algenib"
+        },
+        {
+          "id": "Algieba",
+          "name": "Algieba"
+        },
+        {
+          "id": "Alnilam",
+          "name": "Alnilam"
+        },
+        {
+          "id": "Aoede",
+          "name": "Aoede"
+        },
+        {
+          "id": "Autonoe",
+          "name": "Autonoe"
+        },
+        {
+          "id": "Callirrhoe",
+          "name": "Callirrhoe"
+        },
+        {
+          "id": "Charon",
+          "name": "Charon"
+        },
+        {
+          "id": "Despina",
+          "name": "Despina"
+        },
+        {
+          "id": "Enceladus",
+          "name": "Enceladus"
+        },
+        {
+          "id": "Erinome",
+          "name": "Erinome"
+        },
+        {
+          "id": "Fenrir",
+          "name": "Fenrir"
+        },
+        {
+          "id": "Gacrux",
+          "name": "Gacrux"
+        },
+        {
+          "id": "Iapetus",
+          "name": "Iapetus"
+        },
+        {
+          "id": "Kore",
+          "name": "Kore"
+        },
+        {
+          "id": "Laomedeia",
+          "name": "Laomedeia"
+        },
+        {
+          "id": "Leda",
+          "name": "Leda"
+        },
+        {
+          "id": "Orus",
+          "name": "Orus"
+        },
+        {
+          "id": "Pulcherrima",
+          "name": "Pulcherrima"
+        },
+        {
+          "id": "Puck",
+          "name": "Puck"
+        },
+        {
+          "id": "Rasalgethi",
+          "name": "Rasalgethi"
+        },
+        {
+          "id": "Sadachbia",
+          "name": "Sadachbia"
+        },
+        {
+          "id": "Sadaltager",
+          "name": "Sadaltager"
+        },
+        {
+          "id": "Schedar",
+          "name": "Schedar"
+        },
+        {
+          "id": "Sulafat",
+          "name": "Sulafat"
+        },
+        {
+          "id": "Umbriel",
+          "name": "Umbriel"
+        },
+        {
+          "id": "Vindemiatrix",
+          "name": "Vindemiatrix"
+        },
+        {
+          "id": "Zephyr",
+          "name": "Zephyr"
+        },
+        {
+          "id": "Zubenelgenubi",
+          "name": "Zubenelgenubi"
+        }
+      ]
+    },
+    "pick": true,
+    "pricing": {
+      "unit": "request",
+      "usd": 0.045,
+      "note": "per 1k chars"
+    }
+  }
+];
+
+/** The Fuobe Originals' cloud halves (hosted open weights): models.ts joins each to its ComfyUI routes. */
+export const ORIGINAL_CLOUD: ModelDef[] = [
+  {
+    "id": "fuobe-soul",
+    "added": "2026-10-27",
+    "name": "OpenHiggsfield Portraits",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-soul",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "139 signature looks, ready to shoot",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "table": {
+              "720p": {
+                "1:1": [
+                  1024,
+                  1024
+                ],
+                "3:4": [
+                  896,
+                  1152
+                ],
+                "4:3": [
+                  1152,
+                  896
+                ],
+                "2:3": [
+                  832,
+                  1248
+                ],
+                "3:2": [
+                  1248,
+                  832
+                ],
+                "9:16": [
+                  768,
+                  1344
+                ],
+                "16:9": [
+                  1344,
+                  768
+                ]
+              },
+              "1080p": {
+                "1:1": [
+                  1440,
+                  1440
+                ],
+                "3:4": [
+                  1248,
+                  1664
+                ],
+                "4:3": [
+                  1664,
+                  1248
+                ],
+                "2:3": [
+                  1184,
+                  1776
+                ],
+                "3:2": [
+                  1776,
+                  1184
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "num_inference_steps": 8,
+            "enable_prompt_expansion": false,
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/z-image/turbo/lora"
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "prunaai/z-image-turbo-lora:29c866f1269ef45b736fbcdff00d6da2a555ecf5f4e575c93ab38c2a2f2693a1",
+        "map": {
+          "seed": "seed",
+          "size": {
+            "width": "width",
+            "height": "height",
+            "multiple": 16,
+            "max": 1440,
+            "base": 1024,
+            "table": {
+              "720p": {
+                "1:1": [
+                  1024,
+                  1024
+                ],
+                "3:4": [
+                  896,
+                  1152
+                ],
+                "4:3": [
+                  1152,
+                  896
+                ],
+                "2:3": [
+                  832,
+                  1248
+                ],
+                "3:2": [
+                  1248,
+                  832
+                ],
+                "9:16": [
+                  768,
+                  1344
+                ],
+                "16:9": [
+                  1344,
+                  768
+                ]
+              },
+              "1080p": {
+                "1:1": [
+                  1440,
+                  1440
+                ],
+                "3:4": [
+                  1248,
+                  1664
+                ],
+                "4:3": [
+                  1664,
+                  1248
+                ],
+                "2:3": [
+                  1184,
+                  1776
+                ],
+                "3:2": [
+                  1776,
+                  1184
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "num_inference_steps": 8,
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "arrays",
+            "weights": "lora_weights",
+            "scales": "lora_scales"
+          }
+        }
+      },
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo/image-to-image",
+        "map": {
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "fixed": {
+            "enable_prompt_expansion": false,
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/z-image/turbo/image-to-image/lora"
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "3:4",
+        "4:3",
+        "2:3",
+        "3:2",
+        "9:16",
+        "16:9",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Z-Image Turbo / base weights are Apache-2.0 (HF Tongyi-MAI/Z-Image-Turbo, Tongyi-MAI/Z-Image)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4",
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.005,
+      "withLoras": 0.0085
+    }
+  },
+  {
+    "id": "fuobe-soul-hd",
+    "added": "2026-10-27",
+    "name": "OpenHiggsfield Portraits HD",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-soul",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "OpenHiggsfield Portraits’ looks with clean lettering for posters and signs",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-2512",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "table": {
+              "720p": {
+                "1:1": [
+                  1024,
+                  1024
+                ],
+                "3:4": [
+                  896,
+                  1152
+                ],
+                "4:3": [
+                  1152,
+                  896
+                ],
+                "2:3": [
+                  832,
+                  1248
+                ],
+                "3:2": [
+                  1248,
+                  832
+                ],
+                "9:16": [
+                  768,
+                  1344
+                ],
+                "16:9": [
+                  1344,
+                  768
+                ]
+              },
+              "1080p": {
+                "1:1": [
+                  1440,
+                  1440
+                ],
+                "3:4": [
+                  1248,
+                  1664
+                ],
+                "4:3": [
+                  1664,
+                  1248
+                ],
+                "2:3": [
+                  1184,
+                  1776
+                ],
+                "3:2": [
+                  1776,
+                  1184
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/qwen-image-2512/lora"
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "3:4",
+        "4:3",
+        "2:3",
+        "3:2",
+        "9:16",
+        "16:9"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Qwen-Image / 2512 / Edit 2509 / 2511 / Layered are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4",
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.02,
+      "note": "rounded up to whole megapixels",
+      "roundUp": true,
+      "withLoras": 0.035
+    }
+  },
+  {
+    "id": "fuobe-soul-cinema",
+    "added": "2026-10-27",
+    "name": "OpenHiggsfield Film portrait",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-soul",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "One film look: wide cinematic stills with film grain",
+    "routes": [
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo",
+        "map": {
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "size": {
+            "key": "image_size",
+            "multiple": 16,
+            "table": {
+              "720p": {
+                "1:1": [
+                  1024,
+                  1024
+                ],
+                "3:4": [
+                  896,
+                  1152
+                ],
+                "4:3": [
+                  1152,
+                  896
+                ],
+                "2:3": [
+                  832,
+                  1248
+                ],
+                "3:2": [
+                  1248,
+                  832
+                ],
+                "9:16": [
+                  768,
+                  1344
+                ],
+                "16:9": [
+                  1344,
+                  768
+                ]
+              },
+              "1080p": {
+                "1:1": [
+                  1440,
+                  1440
+                ],
+                "3:4": [
+                  1248,
+                  1664
+                ],
+                "4:3": [
+                  1664,
+                  1248
+                ],
+                "2:3": [
+                  1184,
+                  1776
+                ],
+                "3:2": [
+                  1776,
+                  1184
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "num_inference_steps": 8,
+            "enable_prompt_expansion": false,
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/z-image/turbo/lora"
+      },
+      {
+        "op": "t2i",
+        "provider": "replicate",
+        "endpoint": "prunaai/z-image-turbo-lora:29c866f1269ef45b736fbcdff00d6da2a555ecf5f4e575c93ab38c2a2f2693a1",
+        "map": {
+          "seed": "seed",
+          "size": {
+            "width": "width",
+            "height": "height",
+            "multiple": 16,
+            "max": 1440,
+            "base": 1024,
+            "table": {
+              "720p": {
+                "1:1": [
+                  1024,
+                  1024
+                ],
+                "3:4": [
+                  896,
+                  1152
+                ],
+                "4:3": [
+                  1152,
+                  896
+                ],
+                "2:3": [
+                  832,
+                  1248
+                ],
+                "3:2": [
+                  1248,
+                  832
+                ],
+                "9:16": [
+                  768,
+                  1344
+                ],
+                "16:9": [
+                  1344,
+                  768
+                ]
+              },
+              "1080p": {
+                "1:1": [
+                  1440,
+                  1440
+                ],
+                "3:4": [
+                  1248,
+                  1664
+                ],
+                "4:3": [
+                  1664,
+                  1248
+                ],
+                "2:3": [
+                  1184,
+                  1776
+                ],
+                "3:2": [
+                  1776,
+                  1184
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "num_inference_steps": 8,
+            "output_format": "png"
+          },
+          "loras": {
+            "shape": "arrays",
+            "weights": "lora_weights",
+            "scales": "lora_scales"
+          }
+        }
+      }
+    ],
+    "options": {
+      "aspectRatios": [
+        "1:1",
+        "3:4",
+        "4:3",
+        "2:3",
+        "3:2",
+        "9:16",
+        "16:9",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "seed": true,
+      "maxOutputs": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Z-Image Turbo / base weights are Apache-2.0 (HF Tongyi-MAI/Z-Image-Turbo, Tongyi-MAI/Z-Image)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.005,
+      "withLoras": 0.0085
+    }
+  },
+  {
+    "id": "fuobe-marketing-image",
+    "added": "2026-10-30",
+    "name": "Marketing Image",
+    "vendor": "Originals",
+    "family": "fuobe-marketing",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Product shots, ads, posters and listings from your product photo: Qwen-Image-Edit 2511 with built-in templates",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-edit-2511",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/qwen-image-edit-2511/lora"
+      },
+      {
+        "op": "edit",
+        "provider": "replicate",
+        "endpoint": "qwen/qwen-image-edit-2511",
+        "map": {
+          "images": "image",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4"
+            ]
+          },
+          "loras": {
+            "shape": "single",
+            "weights": "lora_weights",
+            "scale": "lora_scale",
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      },
+      {
+        "op": "t2i",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-2512",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        },
+        "loraEndpoint": "fal-ai/qwen-image-2512/lora"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 10
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Qwen-Image / 2512 / Edit 2509 / 2511 / Layered are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "3:4"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.03,
+      "note": "an edit; $0.02 per MP for a picture made without a product photo",
+      "withLoras": 0.035
+    }
+  },
+  {
+    "id": "fuobe-tryon",
+    "added": "2026-10-30",
+    "name": "Try-On",
+    "vendor": "Originals",
+    "family": "fuobe-tryon",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "Dresses the person in image 1 in the garment in image 2 (a bottom in image 3): FLUX.2 [klein] 4B with a try-on LoRA",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/flux-2/klein/4b/edit",
+        "map": {
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "aspectRatio": {
+            "key": "image_size",
+            "values": {
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          },
+          "maxImages": 4
+        },
+        "loraEndpoint": "fal-ai/flux-2/klein/4b/edit/lora"
+      }
+    ],
+    "options": {
+      "seed": true,
+      "aspectRatios": [
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxOutputs": 4,
+      "maxImages": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "FLUX.2 [klein] 4B is Apache-2.0 (HF black-forest-labs/FLUX.2-klein-4B)",
+      "checked": "2026-10-23"
+    },
+    "pricing": {
+      "unit": "image",
+      "usd": 0.03,
+      "note": "about 3 MP at $0.01: the photos in (each about 1 MP) and the picture out"
+    }
+  },
+  {
+    "id": "fuobe-dop",
+    "added": "2026-10-27",
+    "name": "DoP",
+    "vendor": "Originals",
+    "family": "fuobe-dop",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Camera motions and effects with their LoRAs on Wan 2.2: 3 or 5 s at 16 fps",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "interpolate_output": false
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "interpolate_output": false
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        3,
+        5
+      ],
+      "seed": true,
+      "endFrame": true,
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.1 / 2.2 weights are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "auto",
+      "duration": 5,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.11,
+      "note": "per clip of 81 frames at 720p on Replicate ($0.10 from words); 480p $0.05",
+      "byResolution": {
+        "720p": 0.11,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "fuobe-dop-ltx",
+    "added": "2026-10-27",
+    "name": "DoP \u00b7 LTX",
+    "vendor": "Originals",
+    "family": "fuobe-dop",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Camera moves, FPV and transitions on LTX-2.3 with its camera LoRAs: 3 or 5 s at 24 fps",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "aspectRatio": {
+            "key": "video_size",
+            "values": {
+              "auto": "auto",
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "aspectRatio": {
+            "key": "video_size",
+            "values": {
+              "auto": "auto",
+              "1:1": "square_hd",
+              "4:3": "landscape_4_3",
+              "3:4": "portrait_4_3",
+              "16:9": "landscape_16_9",
+              "9:16": "portrait_16_9",
+              "3:2": "landscape_4_3",
+              "2:3": "portrait_4_3",
+              "21:9": "landscape_16_9",
+              "5:4": "landscape_4_3",
+              "4:5": "portrait_4_3"
+            }
+          },
+          "defaults": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+      }
+    ],
+    "options": {
+      "durations": [
+        3,
+        5
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "endFrame": true,
+      "audio": true,
+      "aspectRatios": [
+        "auto",
+        "1:1",
+        "4:3",
+        "3:4",
+        "16:9",
+        "9:16",
+        "3:2",
+        "2:3",
+        "21:9",
+        "5:4",
+        "4:5"
+      ],
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "LTX-2 / LTX-2.x Community License",
+      "commercial": true,
+      "note": "Free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "auto",
+      "duration": 5,
+      "generateAudio": false
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.036,
+      "note": "$0.001605 per megapixel of video: about $0.18 for 5 s at 720p ($0.20 with LoRAs)",
+      "withLoras": 0.04
+    }
+  },
+  {
+    "id": "fuobe-animation",
+    "added": "2026-11-02",
+    "name": "Animation",
+    "vendor": "Originals",
+    "family": "fuobe-animation",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Keyframes in, the in-betweens drawn, one finished animation, with timing per gap: Wan 2.2 + AniSora",
+    "routes": [
+      {
+        "op": "i2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "interpolate_output": false,
+            "frames_per_second": 16
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      },
+      {
+        "op": "flf2v",
+        "provider": "replicate",
+        "endpoint": "wan-video/wan-2.2-i2v-fast",
+        "map": {
+          "image": "image",
+          "endImage": "last_image",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 81,
+            "max": 121,
+            "step": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "interpolate_output": false,
+            "frames_per_second": 16
+          },
+          "loras": {
+            "shape": "experts",
+            "high": {
+              "weights": "lora_weights_transformer",
+              "scale": "lora_scale_transformer"
+            },
+            "low": {
+              "weights": "lora_weights_transformer_2",
+              "scale": "lora_scale_transformer_2"
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        6
+      ],
+      "seed": true,
+      "endFrame": true,
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.1 / 2.2 weights are Apache-2.0",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "auto",
+      "duration": 6,
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "video",
+      "usd": 0.11,
+      "note": "per gap's clip at 720p (81 frames on Replicate); 480p $0.05",
+      "byResolution": {
+        "720p": 0.11,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "fuobe-cinema",
+    "added": "2026-10-28",
+    "name": "Cinema Director",
+    "vendor": "Originals",
+    "family": "fuobe-cinema",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Cinema's Director on LTX-2.3 with its camera LoRAs and sound: up to 20 s at 24 fps",
+    "routes": [
+      {
+        "op": "t2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/text-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "size": {
+            "key": "video_size",
+            "multiple": 16,
+            "table": {
+              "480p": {
+                "21:9": [
+                  1120,
+                  480
+                ],
+                "16:9": [
+                  864,
+                  480
+                ],
+                "4:3": [
+                  640,
+                  480
+                ],
+                "1:1": [
+                  480,
+                  480
+                ],
+                "3:4": [
+                  480,
+                  640
+                ],
+                "9:16": [
+                  480,
+                  864
+                ]
+              },
+              "720p": {
+                "21:9": [
+                  1504,
+                  640
+                ],
+                "16:9": [
+                  1280,
+                  704
+                ],
+                "4:3": [
+                  1024,
+                  768
+                ],
+                "1:1": [
+                  960,
+                  960
+                ],
+                "3:4": [
+                  768,
+                  1024
+                ],
+                "9:16": [
+                  704,
+                  1280
+                ]
+              },
+              "1080p": {
+                "21:9": [
+                  2240,
+                  960
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ],
+                "4:3": [
+                  1440,
+                  1088
+                ],
+                "1:1": [
+                  1088,
+                  1088
+                ],
+                "3:4": [
+                  1088,
+                  1440
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/text-to-video/lora"
+      },
+      {
+        "op": "i2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "size": {
+            "key": "video_size",
+            "multiple": 16,
+            "table": {
+              "480p": {
+                "21:9": [
+                  1120,
+                  480
+                ],
+                "16:9": [
+                  864,
+                  480
+                ],
+                "4:3": [
+                  640,
+                  480
+                ],
+                "1:1": [
+                  480,
+                  480
+                ],
+                "3:4": [
+                  480,
+                  640
+                ],
+                "9:16": [
+                  480,
+                  864
+                ]
+              },
+              "720p": {
+                "21:9": [
+                  1504,
+                  640
+                ],
+                "16:9": [
+                  1280,
+                  704
+                ],
+                "4:3": [
+                  1024,
+                  768
+                ],
+                "1:1": [
+                  960,
+                  960
+                ],
+                "3:4": [
+                  768,
+                  1024
+                ],
+                "9:16": [
+                  704,
+                  1280
+                ]
+              },
+              "1080p": {
+                "21:9": [
+                  2240,
+                  960
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ],
+                "4:3": [
+                  1440,
+                  1088
+                ],
+                "1:1": [
+                  1088,
+                  1088
+                ],
+                "3:4": [
+                  1088,
+                  1440
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+      },
+      {
+        "op": "flf2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/image-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "endImage": "end_image_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "size": {
+            "key": "video_size",
+            "multiple": 16,
+            "table": {
+              "480p": {
+                "21:9": [
+                  1120,
+                  480
+                ],
+                "16:9": [
+                  864,
+                  480
+                ],
+                "4:3": [
+                  640,
+                  480
+                ],
+                "1:1": [
+                  480,
+                  480
+                ],
+                "3:4": [
+                  480,
+                  640
+                ],
+                "9:16": [
+                  480,
+                  864
+                ]
+              },
+              "720p": {
+                "21:9": [
+                  1504,
+                  640
+                ],
+                "16:9": [
+                  1280,
+                  704
+                ],
+                "4:3": [
+                  1024,
+                  768
+                ],
+                "1:1": [
+                  960,
+                  960
+                ],
+                "3:4": [
+                  768,
+                  1024
+                ],
+                "9:16": [
+                  704,
+                  1280
+                ]
+              },
+              "1080p": {
+                "21:9": [
+                  2240,
+                  960
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ],
+                "4:3": [
+                  1440,
+                  1088
+                ],
+                "1:1": [
+                  1088,
+                  1088
+                ],
+                "3:4": [
+                  1088,
+                  1440
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+      },
+      {
+        "op": "extend",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/extend-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "endImage": "end_image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8,
+            "fromDuration": true
+          },
+          "fixed": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/extend-video/lora"
+      },
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/video-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "fixed": {
+            "enable_prompt_expansion": false
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        },
+        "loraEndpoint": "fal-ai/ltx-2.3-22b/video-to-video/lora"
+      }
+    ],
+    "options": {
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p",
+        "720p",
+        "1080p"
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "endFrame": true,
+      "maxImages": 1
+    },
+    "badges": [
+      "audio"
+    ],
+    "licence": {
+      "licence": "LTX-2 / LTX-2.x Community License",
+      "commercial": true,
+      "note": "Free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "16:9",
+      "duration": 5,
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0347,
+      "note": "$0.001605 per megapixel of video (width \u00d7 height \u00d7 frames): about $0.17 for 5 s at 720p; $0.001805 with LoRAs",
+      "byResolution": {
+        "480p": 0.016,
+        "720p": 0.0347,
+        "1080p": 0.0805
+      },
+      "withLoras": 0.039,
+      "withLorasByResolution": {
+        "480p": 0.018,
+        "720p": 0.039,
+        "1080p": 0.0905
+      },
+      "videoMegapixel": {
+        "usd": 0.001605,
+        "withLoras": 0.001805
+      }
+    }
+  },
+  {
+    "id": "fuobe-genjutsu-motion",
+    "added": "2026-10-28",
+    "name": "OpenHiggsfield Video swap \u00b7 Motion",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-genjutsu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Your character takes over the clip's performance, in the clip's own setting with its sound: MiniMax H3 Max Recast",
+    "routes": [
+      {
+        "op": "motion-transfer",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/recast",
+        "map": {
+          "omitEmptyPrompt": true,
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "768P",
+              "1080P"
+            ]
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "768P",
+        "1080P"
+      ],
+      "maxImages": 4,
+      "promptOptional": true
+    },
+    "defaults": {
+      "resolution": "1080P"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.45,
+      "note": "1080p; 768p $0.30/s \u00b7 5\u201330 s, no shot over 15 s",
+      "byResolution": {
+        "768p": 0.3,
+        "1080p": 0.45
+      }
+    }
+  },
+  {
+    "id": "fuobe-genjutsu-motion-lite",
+    "added": "2026-10-28",
+    "name": "OpenHiggsfield Video swap Lite \u00b7 Motion",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-genjutsu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "The quick tier: MiniMax H3 Max Recast at 768p",
+    "routes": [
+      {
+        "op": "motion-transfer",
+        "provider": "fal",
+        "endpoint": "minimax/h3-max/recast",
+        "map": {
+          "omitEmptyPrompt": true,
+          "images": "reference_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "resolution": "resolution",
+          "fixed": {
+            "resolution": "768P"
+          },
+          "promptMax": 2000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "768p"
+      ],
+      "maxImages": 4,
+      "promptOptional": true
+    },
+    "defaults": {
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.3,
+      "note": "768p \u00b7 5\u201330 s, no shot over 15 s"
+    }
+  },
+  {
+    "id": "fuobe-genjutsu-swap",
+    "added": "2026-10-28",
+    "name": "OpenHiggsfield Video swap \u00b7 Swap",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-genjutsu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A thing, a person or an outfit becomes your reference: SAM 3.1 follows it, Wan VACE paints it in",
+    "routes": [
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-vace-14b/inpainting",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "ref_image_urls",
+          "mask": "mask_video_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "1:1",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "auto",
+              "240p",
+              "360p",
+              "480p",
+              "580p",
+              "720p"
+            ]
+          },
+          "ranges": {
+            "frames_per_second": {
+              "min": 5,
+              "max": 30,
+              "integer": true
+            }
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "resolutions": [
+        "auto",
+        "240p",
+        "360p",
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 4
+    },
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.08,
+      "note": "720p; 580p $0.06, 480p $0.04 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; SAM 3.1's mask $0.01 per 16 frames",
+      "byResolution": {
+        "720p": 0.08,
+        "580p": 0.06,
+        "480p": 0.04
+      }
+    }
+  },
+  {
+    "id": "fuobe-genjutsu-swap-lite",
+    "added": "2026-10-28",
+    "name": "OpenHiggsfield Video swap Lite \u00b7 Swap",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-genjutsu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "The quick tier: Wan VACE at 480p with fal's accelerated sampling",
+    "routes": [
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-vace-14b/inpainting",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "ref_image_urls",
+          "mask": "mask_video_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": "aspect_ratio",
+          "resolution": "resolution",
+          "ranges": {
+            "frames_per_second": {
+              "min": 5,
+              "max": 30,
+              "integer": true
+            }
+          },
+          "fixed": {
+            "resolution": "480p",
+            "acceleration": "regular"
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "resolutions": [
+        "480p"
+      ],
+      "maxImages": 4
+    },
+    "defaults": {
+      "resolution": "480p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.04,
+      "note": "480p \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length"
+    }
+  },
+  {
+    "id": "fuobe-genjutsu-restyle",
+    "added": "2026-10-28",
+    "name": "OpenHiggsfield Video swap \u00b7 Restyle",
+    "vendor": "OpenHiggsfield Original",
+    "family": "fuobe-genjutsu",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Every frame takes the look of a restyled first frame, motion kept by depth: Wan 2.2 Fun VACE",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "first_frame_url",
+          "images": "ref_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "aspectRatio": {
+            "key": "aspect_ratio",
+            "accepts": [
+              "auto",
+              "16:9",
+              "1:1",
+              "9:16"
+            ]
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "auto",
+              "240p",
+              "360p",
+              "480p",
+              "580p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "preprocess": true
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "aspectRatios": [
+        "auto",
+        "16:9",
+        "1:1",
+        "9:16"
+      ],
+      "resolutions": [
+        "auto",
+        "240p",
+        "360p",
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.2 Fun VACE A14B weights are Apache-2.0 (the first frame's model has its own licence)"
+    },
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; the first frame's restyle is priced on its own",
+      "byResolution": {
+        "720p": 0.1,
+        "580p": 0.075,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "fuobe-character-swap",
+    "added": "2026-10-28",
+    "name": "Character swap",
+    "vendor": "Originals",
+    "family": "fuobe-character-swap",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "The person in your clip becomes your character, same performance, scene and sound: MiniMax H3 with Akatz Labs' swap LoRA",
+    "routes": [
+      {
+        "op": "video-swap",
+        "provider": "fal",
+        "endpoint": "minimax/h3/reference-to-video/lora",
+        "map": {
+          "images": "reference_image_urls",
+          "videoArray": "reference_video_urls",
+          "seed": "seed",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480P",
+              "768P",
+              "2K",
+              "4K"
+            ]
+          },
+          "duration": {
+            "key": "duration",
+            "type": "number"
+          },
+          "ranges": {
+            "duration": {
+              "min": 5,
+              "max": 15,
+              "integer": true
+            }
+          },
+          "fixed": {
+            "prompt_expansion_mode": "disabled",
+            "aspect_ratio": "adaptive"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          },
+          "promptMax": 50000
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "768p"
+      ],
+      "maxImages": 9
+    },
+    "badges": [
+      "audio"
+    ],
+    "licence": {
+      "licence": "MiniMax H3 Community License: territory EXCLUDES the US, the EU, the UK and South Korea; commercial use above US$20M yearly revenue needs MiniMax's written authorization; show \"MiniMax H3\" on the product's interface",
+      "commercial": true,
+      "note": "Information for Settings \u2192 Models & licences, never a gate (the owner's decision of 2026-10-27). Hosted on fal under fal's terms and MiniMax's (docs/research/openjutsu-6.md \u00a77)",
+      "checked": "2026-10-27"
+    },
+    "defaults": {
+      "resolution": "768p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.075,
+      "note": "768p; 480p $0.0625/s; whole seconds, 5\u201315 per call; a re-render at 2K $0.1625/s, 4K $0.20/s",
+      "byResolution": {
+        "768p": 0.075,
+        "480p": 0.0625,
+        "2K": 0.1625,
+        "4K": 0.2
+      }
+    }
+  },
+  {
+    "id": "fuobe-mixed-media",
+    "added": "2026-10-30",
+    "name": "Mixed Media",
+    "vendor": "Originals",
+    "family": "fuobe-mixed-media",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Every frame drawn again in the look under its own outlines, one seed: Z-Image Turbo + ControlNet with the look's LoRA",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/z-image/turbo/controlnet/lora",
+        "map": {
+          "image": "image_url",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "fixed": {
+            "preprocess": "canny",
+            "output_format": "jpeg",
+            "enable_prompt_expansion": false
+          },
+          "defaults": {
+            "num_inference_steps": 8
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "max": 3,
+            "range": {
+              "min": 0,
+              "max": 4
+            }
+          }
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Z-Image Turbo / base weights are Apache-2.0 (HF Tongyi-MAI/Z-Image-Turbo, Tongyi-MAI/Z-Image)",
+      "checked": "2026-10-23"
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.01,
+      "note": "$0.01 per megapixel of each frame: a 1K frame (about 1 MP in the clip's shape) costs about $0.01, so 240 frames about $2.40; 2K (about 4 MP) about $0.04 a frame"
+    }
+  },
+  {
+    "id": "fuobe-shorts",
+    "added": "2026-10-30",
+    "name": "Shorts",
+    "vendor": "Originals",
+    "family": "fuobe-shorts",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Your footage in a new look, motion kept: a restyled first frame carried through every frame by depth (Wan 2.2 Fun VACE)",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "first_frame_url",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "auto",
+              "240p",
+              "360p",
+              "480p",
+              "580p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "preprocess": true
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "resolutions": [
+        "auto",
+        "240p",
+        "360p",
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.2 Fun VACE A14B (the restyle) and Qwen-Image-Edit 2511 (the first frame) are Apache-2.0; on the open engine Depth Anything 3 mono-large and lightx2v too"
+    },
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; the first frame's Qwen edit is priced on its own",
+      "byResolution": {
+        "720p": 0.1,
+        "580p": 0.075,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "fuobe-evolution",
+    "added": "2026-10-30",
+    "name": "Evolution",
+    "vendor": "Originals",
+    "family": "fuobe-evolution",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Takes your clip further in a direction an LLM writes from your references: a direction frame per piece carried through it by depth (Wan 2.2 Fun VACE)",
+    "routes": [
+      {
+        "op": "v2v",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "images": "ref_image_urls",
+          "video": "video_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "auto",
+              "240p",
+              "360p",
+              "480p",
+              "580p",
+              "720p"
+            ]
+          },
+          "fixed": {
+            "preprocess": true
+          },
+          "defaults": {
+            "match_input_num_frames": true,
+            "match_input_frames_per_second": true
+          }
+        },
+        "note": "Wan VACE runs on fal until 4 January 2027"
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 4
+    },
+    "licence": {
+      "licence": "Apache-2.0",
+      "commercial": true,
+      "note": "Wan 2.2 Fun VACE A14B and Qwen-Image-Edit 2511 (the direction frames) are Apache-2.0"
+    },
+    "defaults": {
+      "resolution": "720p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; each direction frame's Qwen edit is priced on its own",
+      "byResolution": {
+        "720p": 0.1,
+        "580p": 0.075,
+        "480p": 0.05
+      }
+    }
+  },
+  {
+    "id": "fuobe-restore",
+    "added": "2026-11-02",
+    "name": "Restore",
+    "vendor": "Originals",
+    "family": "fuobe-restore",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Restore and colourise archive footage: Lightricks' Restore IC-LoRA on LTX-2.3, one untiled pass a piece",
+    "routes": [
+      {
+        "op": "restore-video",
+        "provider": "fal",
+        "endpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video/lora",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "video": "video_url",
+          "seed": "seed",
+          "generateAudio": "generate_audio",
+          "fps": "fps",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 24,
+            "min": 9,
+            "max": 481,
+            "step": 8
+          },
+          "size": {
+            "key": "video_size",
+            "multiple": 16,
+            "table": {
+              "720p": {
+                "21:9": [
+                  1504,
+                  640
+                ],
+                "16:9": [
+                  1280,
+                  704
+                ],
+                "4:3": [
+                  1024,
+                  768
+                ],
+                "1:1": [
+                  960,
+                  960
+                ],
+                "3:4": [
+                  768,
+                  1024
+                ],
+                "9:16": [
+                  704,
+                  1280
+                ]
+              },
+              "1080p": {
+                "21:9": [
+                  2240,
+                  960
+                ],
+                "16:9": [
+                  1920,
+                  1088
+                ],
+                "4:3": [
+                  1440,
+                  1088
+                ],
+                "1:1": [
+                  1088,
+                  1088
+                ],
+                "3:4": [
+                  1088,
+                  1440
+                ],
+                "9:16": [
+                  1088,
+                  1920
+                ]
+              }
+            }
+          },
+          "fixed": {
+            "ic_lora_type": "none",
+            "preprocessor": "none",
+            "enable_prompt_expansion": false,
+            "generate_audio": false,
+            "match_video_length": true,
+            "match_input_fps": true
+          },
+          "defaults": {
+            "negative_prompt": "modern cars, modern buildings, shipping containers, mobile phones, logos, signage, lettering, graffiti, satellite dishes, plastic furniture, blocky compression, banding, mosquito noise, ringing, blurry, smeared, ghosting, low resolution"
+          },
+          "loras": {
+            "shape": "items",
+            "key": "loras",
+            "required": true,
+            "range": {
+              "min": 0,
+              "max": 4
+            },
+            "weightName": true
+          }
+        }
+      }
+    ],
+    "options": {
+      "durations": [
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20
+      ],
+      "aspectRatios": [
+        "21:9",
+        "16:9",
+        "4:3",
+        "1:1",
+        "3:4",
+        "9:16"
+      ],
+      "resolutions": [
+        "720p",
+        "1080p"
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "audio": true,
+      "maxImages": 1
+    },
+    "licence": {
+      "licence": "LTX-2 / LTX-2.x Community License",
+      "commercial": true,
+      "note": "Free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)",
+      "checked": "2026-10-23"
+    },
+    "defaults": {
+      "aspectRatio": "4:3",
+      "resolution": "720p",
+      "generateAudio": true
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.0341,
+      "note": "$0.001805 per megapixel of video (width \u00d7 height \u00d7 frames): about $0.14 for 4 s of a 4:3 clip at 720p",
+      "byResolution": {
+        "720p": 0.0341,
+        "1080p": 0.0679
+      },
+      "videoMegapixel": {
+        "usd": 0.001805
+      }
+    }
+  },
+  {
+    "id": "fuobe-angles",
+    "added": "2026-10-30",
+    "name": "Angles",
+    "vendor": "Originals",
+    "family": "fuobe-angles",
+    "engine": "cloud",
+    "kind": "image",
+    "tagline": "The same shot from another camera: rotate, tilt, move closer, go wide \u00b7 Qwen-Image-Edit 2509 + Multiple-angles LoRA",
+    "routes": [
+      {
+        "op": "edit",
+        "provider": "fal",
+        "endpoint": "fal-ai/qwen-image-edit-2509-lora-gallery/multiple-angles",
+        "map": {
+          "prompt": false,
+          "negativePrompt": "negative_prompt",
+          "images": "image_urls",
+          "numOutputs": "num_images",
+          "seed": "seed",
+          "defaults": {
+            "lora_scale": 1.25,
+            "num_inference_steps": 6
+          }
+        }
+      }
+    ],
+    "options": {
+      "sliders": [
+        {
+          "param": "rotate_right_left",
+          "label": "Rotate (\u00b0, + = left)",
+          "min": -90,
+          "max": 90,
+          "step": 1,
+          "default": 0
+        },
+        {
+          "param": "vertical_angle",
+          "label": "Tilt (\u22121 above, 1 below)",
+          "min": -1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0
+        },
+        {
+          "param": "move_forward",
+          "label": "Move forward",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "default": 0
+        }
+      ],
+      "negativePrompt": true,
+      "seed": true,
+      "maxOutputs": 4,
+      "maxImages": 10,
+      "promptless": true
+    },
+    "pricing": {
+      "unit": "megapixel",
+      "usd": 0.035,
+      "note": "per megapixel of the picture made (the input's size)"
+    }
+  },
+  {
+    "id": "fuobe-speak",
+    "added": "2026-10-30",
+    "name": "Speak",
+    "vendor": "Originals",
+    "family": "fuobe-speak",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "A portrait speaks your voice track, lips, face and head in sync, long takes: InfiniteTalk",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/infinitalk",
+        "map": {
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 25,
+            "min": 41,
+            "max": 721
+          },
+          "seedRange": [
+            0,
+            4294967295
+          ],
+          "resolution": "resolution"
+        }
+      }
+    ],
+    "options": {
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "resolution": "480p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.2,
+      "note": "480p or 720p, as long as the voice"
+    }
+  },
+  {
+    "id": "fuobe-speak-motion",
+    "added": "2026-10-30",
+    "name": "Speak \u00b7 Motion",
+    "vendor": "Originals",
+    "family": "fuobe-speak",
+    "engine": "cloud",
+    "kind": "video",
+    "tagline": "Speech with the body and the scene moving: Wan 2.2 S2V",
+    "routes": [
+      {
+        "op": "avatar",
+        "provider": "fal",
+        "endpoint": "fal-ai/wan/v2.2-14b/speech-to-video",
+        "map": {
+          "negativePrompt": "negative_prompt",
+          "image": "image_url",
+          "audio": "audio_url",
+          "seed": "seed",
+          "fps": "frames_per_second",
+          "numFrames": {
+            "key": "num_frames",
+            "fps": 16,
+            "min": 40,
+            "max": 120,
+            "multiple": 4
+          },
+          "resolution": {
+            "key": "resolution",
+            "accepts": [
+              "480p",
+              "580p",
+              "720p"
+            ]
+          }
+        }
+      }
+    ],
+    "options": {
+      "negativePrompt": true,
+      "seed": true,
+      "resolutions": [
+        "480p",
+        "580p",
+        "720p"
+      ],
+      "maxImages": 1
+    },
+    "defaults": {
+      "resolution": "480p"
+    },
+    "pricing": {
+      "unit": "second",
+      "usd": 0.1,
+      "note": "480p; 580p $0.15, 720p $0.20 a video second (frames \u00f7 16), up to 7.5 s a call",
+      "byResolution": {
+        "480p": 0.1,
+        "580p": 0.15,
+        "720p": 0.2
+      }
+    }
+  }
+];

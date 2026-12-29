@@ -1,0 +1,6878 @@
+{
+ "asOf": "2026-10-23",
+ "conventions": {},
+ "soul": {
+  "sampler": {
+   "steps": 8,
+   "cfg": 1.0,
+   "sampler": "res_multistep",
+   "scheduler": "simple",
+   "shift": 3.0
+  },
+  "sizes": {
+   "720p": {
+    "1:1": [
+     1024,
+     1024
+    ],
+    "3:4": [
+     896,
+     1152
+    ],
+    "4:3": [
+     1152,
+     896
+    ],
+    "2:3": [
+     832,
+     1248
+    ],
+    "3:2": [
+     1248,
+     832
+    ],
+    "9:16": [
+     768,
+     1344
+    ],
+    "16:9": [
+     1344,
+     768
+    ]
+   },
+   "1080p": {
+    "1:1": [
+     1440,
+     1440
+    ],
+    "3:4": [
+     1248,
+     1664
+    ],
+    "4:3": [
+     1664,
+     1248
+    ],
+    "2:3": [
+     1184,
+     1776
+    ],
+    "3:2": [
+     1776,
+     1184
+    ],
+    "9:16": [
+     1088,
+     1920
+    ],
+    "16:9": [
+     1920,
+     1088
+    ]
+   }
+  },
+  "tails": {
+   "photo": "Use realistic skin detail, restrained grain and gradual transitions from light to shade.",
+   "phone": "Leave the snapshot unfiltered with a trace of noise in the shadows.",
+   "flash": "Aim a small flash straight ahead to cast a crisp shadow on the wall.",
+   "cine": "Shoot on fine grain stock with a narrow focus plane and light from the set.",
+   "art": ""
+  },
+  "cinema": {
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.7
+    },
+    {
+     "key": "moviewide",
+     "strength": 0.5
+    }
+   ],
+   "tail": "cine",
+   "grades": [
+    "teal-orange",
+    "16mm"
+   ],
+   "defaultAspect": "16:9"
+  },
+  "categories": {
+   "v1": [
+    "New",
+    "Social video",
+    "Everyday photos",
+    "Cameras",
+    "Beauty",
+    "Mood",
+    "Surreal",
+    "Graphic Art"
+   ],
+   "v2": [
+    "Mood",
+    "Styles",
+    "Camera"
+   ]
+  },
+  "seed_range": [
+   1,
+   1000000
+  ],
+  "core_loras": [
+   "awportrait",
+   "lenovo",
+   "grainscape"
+  ]
+ },
+ "presets": [
+  {
+   "id": "v1-general",
+   "name": "General",
+   "family": "v1",
+   "categories": [],
+   "look": "Balance the exposure for a natural portrait in open shade.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "lenovo",
+     "strength": 0.35,
+     "file": "lenovo_z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-pocket-lens",
+   "name": "Pocket Lens",
+   "family": "v1",
+   "categories": [
+    "Everyday photos",
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Frame loosely at arm’s length with bright phone highlights.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "lenovo",
+     "strength": 0.8,
+     "file": "lenovo_z.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.4,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-realistic",
+   "name": "Realistic",
+   "family": "v1",
+   "categories": [
+    "Everyday photos"
+   ],
+   "look": "Resolve tiny creases in skin and individual threads in cloth.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "realism",
+     "strength": 0.6,
+     "file": "suayptalha-z-image-turbo-realism.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core"
+  },
+  {
+   "id": "v1-compact-flash",
+   "name": "Compact Flash",
+   "family": "v1",
+   "categories": [
+    "Social video",
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Use a pocket camera flash and crisp dark falloff.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "digicam",
+     "strength": 0.8,
+     "file": "digicam_v1.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.5,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "overlay": "date-stamp"
+  },
+  {
+   "id": "v1-cabin-window",
+   "name": "Cabin Window",
+   "family": "v1",
+   "categories": [
+    "New",
+    "Social video",
+    "Everyday photos"
+   ],
+   "look": "Let soft sky light in through an oval airplane window.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "moviewide",
+     "strength": 0.45,
+     "file": "civitai-2462010-moviewide.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-tide-at-dusk",
+   "name": "Tide at Dusk",
+   "family": "v1",
+   "categories": [
+    "New",
+    "Social video",
+    "Everyday photos",
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Set the subject beside amber reflections in the surf.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "goldenhour",
+     "strength": 0.7,
+     "file": "civitai-2969136-goldenhour.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-snow-peak",
+   "name": "Snow Peak",
+   "family": "v1",
+   "categories": [
+    "New",
+    "Mood",
+    "Surreal"
+   ],
+   "look": "Place a white volcanic summit behind the subject in clear air.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-corner-crossing",
+   "name": "Corner Crossing",
+   "family": "v1",
+   "categories": [
+    "New",
+    "Social video",
+    "Mood"
+   ],
+   "look": "Watch from across a lively intersection with a long lens.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.55,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-shibuya-walk",
+   "name": "Shibuya Walk",
+   "family": "v1",
+   "categories": [],
+   "look": "Catch a layered street outfit among Tokyo shop lights.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "fe85",
+     "strength": 0.35,
+     "file": "civitai-2465276-fe85.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-sugar-satin",
+   "name": "Sugar Satin",
+   "family": "v1",
+   "categories": [
+    "Social video"
+   ],
+   "look": "Pair pink satin with glossy lips and silver charms.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.5,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-cctv",
+   "name": "CCTV",
+   "family": "v1",
+   "categories": [
+    "Social video",
+    "Everyday photos",
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Look down from a security camera in the ceiling corner.",
+   "tail": "art",
+   "loras": [],
+   "base": "z-image",
+   "coverage": "prompt-only",
+   "grade": "blue-alloy",
+   "overlay": "cctv",
+   "train": true
+  },
+  {
+   "id": "v1-lift-reflection",
+   "name": "Lift Reflection",
+   "family": "v1",
+   "categories": [],
+   "look": "Frame the phone and its owner between brushed steel panels.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.6,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.4,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-y2k",
+   "name": "Y2K",
+   "family": "v1",
+   "categories": [
+    "Social video"
+   ],
+   "look": "Mix tinted glasses with shiny fabrics and a pop of flash.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "y2k",
+     "strength": 0.9,
+     "file": "civitai-3422541-y2k.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.35,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-halo-mirror",
+   "name": "Halo Mirror",
+   "family": "v1",
+   "categories": [],
+   "look": "Circle the reflection with a bright ring of white light.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.6,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "nailart",
+     "strength": 0.45,
+     "file": "civitai-2599748-nailart.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-solo-beam",
+   "name": "Solo Beam",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Isolate the face in a tight circle of stage light.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.7,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-club-flyer",
+   "name": "Club Flyer",
+   "family": "v1",
+   "categories": [
+    "Social video"
+   ],
+   "look": "Build a turn-of-the-century poster with bubbles and chrome lettering.",
+   "tail": "art",
+   "loras": [
+    {
+     "key": "airbrush80s",
+     "strength": 0.8,
+     "file": "80s_air_brush_style_v2_z_image_turbo.safetensors"
+    },
+    {
+     "key": "y2k",
+     "strength": 0.5,
+     "file": "civitai-3422541-y2k.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-fresh-lacquer",
+   "name": "Fresh Lacquer",
+   "family": "v1",
+   "categories": [
+    "Surreal"
+   ],
+   "look": "Focus close on polished nails posed near the cheek.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "nailart",
+     "strength": 0.8,
+     "file": "civitai-2599748-nailart.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-trail-layers",
+   "name": "Trail Layers",
+   "family": "v1",
+   "categories": [],
+   "look": "Show technical jackets and buckles in windswept terrain.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-lab-print",
+   "name": "Lab Print",
+   "family": "v1",
+   "categories": [
+    "Beauty"
+   ],
+   "look": "Add coarse grain and slightly yellow whites to a matte print.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "amateur90s",
+     "strength": 0.8,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.4,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "portra"
+  },
+  {
+   "id": "v1-wide-reach",
+   "name": "Wide Reach",
+   "family": "v1",
+   "categories": [],
+   "look": "Hold an ultrawide phone at full arm’s length above the face.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.6,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    },
+    {
+     "key": "moviewide",
+     "strength": 0.4,
+     "file": "civitai-2462010-moviewide.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v1-wide-wardrobe",
+   "name": "Wide Wardrobe",
+   "family": "v1",
+   "categories": [],
+   "look": "Fit the whole outfit in a steep wide angle shot.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.5,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-castle-yard",
+   "name": "Castle Yard",
+   "family": "v1",
+   "categories": [],
+   "look": "Set rough wool and leather against torchlit stone walls.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "old-lens"
+  },
+  {
+   "id": "v1-ash-and-linen",
+   "name": "Ash and Linen",
+   "family": "v1",
+   "categories": [],
+   "look": "Leave space around low pale furniture and folded linen.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "negspace",
+     "strength": 0.4,
+     "file": "civitai-2857606-negspace.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-rose-ribbon",
+   "name": "Rose Ribbon",
+   "family": "v1",
+   "categories": [],
+   "look": "Tie slim ribbons into a delicate lace outfit.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "dreamyglow",
+     "strength": 0.55,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-dune-edge",
+   "name": "Dune Edge",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Trace wind ripples in sand with low sideways sunlight.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-pocket-pixels",
+   "name": "Pocket Pixels",
+   "family": "v1",
+   "categories": [
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Capture small bright pixels and clipped highlights like a vintage compact.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "digicam",
+     "strength": 0.7,
+     "file": "digicam_v1.safetensors"
+    },
+    {
+     "key": "y2k",
+     "strength": 0.5,
+     "file": "civitai-3422541-y2k.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-cashmere",
+   "name": "Cashmere",
+   "family": "v1",
+   "categories": [],
+   "look": "Emphasize the cut of neutral clothing and the texture of natural fibers.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "tailored",
+     "strength": 0.8,
+     "file": "civitai-2763080-tailored.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-jumbo-charm",
+   "name": "Jumbo Charm",
+   "family": "v1",
+   "categories": [
+    "Surreal"
+   ],
+   "look": "Make one accessory improbably large next to its wearer.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-snap-clips",
+   "name": "Snap Clips",
+   "family": "v1",
+   "categories": [],
+   "look": "Pin bright barrettes along both sides of the hairline.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core"
+  },
+  {
+   "id": "v1-rental-room",
+   "name": "Rental Room",
+   "family": "v1",
+   "categories": [],
+   "look": "Stage a candid portrait among rumpled hotel linens.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "afterdark",
+     "strength": 0.6,
+     "file": "civitai-2470291-afterdark.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-first-bite",
+   "name": "First Bite",
+   "family": "v1",
+   "categories": [],
+   "look": "Catch the subject lifting a fork halfway to their mouth.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.7,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core"
+  },
+  {
+   "id": "v1-wet-pavement",
+   "name": "Wet Pavement",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Scatter shop reflections across the sidewalk in heavy rain.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "rain",
+     "strength": 0.7,
+     "file": "civitai-3132397-rain.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "blue-alloy"
+  },
+  {
+   "id": "v1-pale-mist",
+   "name": "Pale Mist",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Let morning mist soften all but the nearest details.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "grainscape",
+     "strength": 0.5,
+     "file": "grainscape_zimage.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-runway-study",
+   "name": "Runway Study",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Sculpt a sharply angled silhouette against an empty studio.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "fashion2030",
+     "strength": 0.6,
+     "file": "civitai-3388483-fashion2030.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-bedroom-feed",
+   "name": "Bedroom Feed",
+   "family": "v1",
+   "categories": [],
+   "look": "Fade a casual bedroom snapshot with cool shadows and grain.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "amateur90s",
+     "strength": 0.6,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.4,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-window-reflections",
+   "name": "Window Reflections",
+   "family": "v1",
+   "categories": [],
+   "look": "Overlay a faint reflected skyline on a portrait behind glass.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-booth-strip",
+   "name": "Booth Strip",
+   "family": "v1",
+   "categories": [],
+   "look": "Use a straight-on booth flash and a plain curtain.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "polaroid",
+     "strength": 0.5,
+     "file": "[ZImage.Turbo]Polaroid_Redmond.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.5,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "overlay": "photo-booth"
+  },
+  {
+   "id": "v1-fisheye",
+   "name": "Fisheye",
+   "family": "v1",
+   "categories": [
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Curve the outer edges of a close wide shot.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "fisheye",
+     "strength": 0.9,
+     "file": "[ZImage.Turbo]FishEye_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-spare-geometry",
+   "name": "Spare Geometry",
+   "family": "v1",
+   "categories": [],
+   "look": "Place the subject between simple planes of contrasting color.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "negspace",
+     "strength": 0.7,
+     "file": "civitai-2857606-negspace.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-seven-inch",
+   "name": "Seven Inch",
+   "family": "v1",
+   "categories": [],
+   "look": "Frame the subject for a small square record sleeve.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "glitch",
+     "strength": 0.7,
+     "file": "civitai-2517923-glitch.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-bath-ritual",
+   "name": "Bath Ritual",
+   "family": "v1",
+   "categories": [],
+   "look": "Arrange plush towels and steam around a relaxed face.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "dreamyglow",
+     "strength": 0.3,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-blush-brush",
+   "name": "Blush Brush",
+   "family": "v1",
+   "categories": [],
+   "look": "Brush peach blush in circles under wide eyes.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-fern-wings",
+   "name": "Fern Wings",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Catch tiny lights on gauzy wings among ferns.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "fairycore",
+     "strength": 0.7,
+     "file": "civitai-2473211-fairycore.safetensors"
+    },
+    {
+     "key": "dreamyglow",
+     "strength": 0.4,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-seaside-desk",
+   "name": "Seaside Desk",
+   "family": "v1",
+   "categories": [],
+   "look": "Place an office desk and swivel chair on the tideline.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "sunbleach",
+     "strength": 0.6,
+     "file": "zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_(recommended).safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-blades-at-dawn",
+   "name": "Blades at Dawn",
+   "family": "v1",
+   "categories": [],
+   "look": "Plant old blades along a ridge in the first sunlight.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v1-cliffside-lunch",
+   "name": "Cliffside Lunch",
+   "family": "v1",
+   "categories": [],
+   "look": "Show lemon trees and white terraces above blue water.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "goldenhour",
+     "strength": 0.6,
+     "file": "civitai-2969136-goldenhour.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-wild-companions",
+   "name": "Wild Companions",
+   "family": "v1",
+   "categories": [
+    "Surreal"
+   ],
+   "look": "Gather fantastical little animals around the subject.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "horroratmo",
+     "strength": 0.4,
+     "file": "civitai-3003767-horroratmo.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v1-garage-show",
+   "name": "Garage Show",
+   "family": "v1",
+   "categories": [],
+   "look": "Dress the subject in scuffed layers under bare bulbs.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "grunge",
+     "strength": 0.8,
+     "file": "Rebel_Essence_Grunge_Edition_000000800.safetensors"
+    },
+    {
+     "key": "amateur90s",
+     "strength": 0.3,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-porcelain-finish",
+   "name": "Porcelain Finish",
+   "family": "v1",
+   "categories": [],
+   "look": "Glaze the cheekbones with pinpoint highlights over powder.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.7,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-reversal-print",
+   "name": "Reversal Print",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Reverse the light and dark values for an eerie negative.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "invert"
+  },
+  {
+   "id": "v1-basement-gig",
+   "name": "Basement Gig",
+   "family": "v1",
+   "categories": [],
+   "look": "Catch messy dark hair and smudged eyeliner with direct flash.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.7,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "emo",
+     "strength": 0.4,
+     "file": "Rebel_Essence_EMO.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-paste-up",
+   "name": "Paste Up",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Interleave painted shapes and clipped photographic details.",
+   "tail": "art",
+   "loras": [
+    {
+     "key": "montage",
+     "strength": 0.8,
+     "file": "civitai-2549232-montage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-torn-mask",
+   "name": "Torn Mask",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Cover part of the face in torn printed paper.",
+   "tail": "art",
+   "loras": [
+    {
+     "key": "montage",
+     "strength": 0.6,
+     "file": "civitai-2549232-montage.safetensors"
+    },
+    {
+     "key": "paperdiorama",
+     "strength": 0.3,
+     "file": "civitai-2959128-paperdiorama.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v1-mall-couture",
+   "name": "Mall Couture",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Combine low-rise denim with a bright metallic bag.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "y2k",
+     "strength": 0.8,
+     "file": "civitai-3422541-y2k.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v1-screen-still",
+   "name": "Screen Still",
+   "family": "v1",
+   "categories": [],
+   "look": "Compose a widescreen frame with soft side light and shallow focus.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.7,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "moviewide",
+     "strength": 0.5,
+     "file": "civitai-2462010-moviewide.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v1-blown-whites",
+   "name": "Blown Whites",
+   "family": "v1",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Let highlights spill beyond the contours of the subject.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "sunbleach",
+     "strength": 0.5,
+     "file": "zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_(recommended).safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-long-stride",
+   "name": "Long Stride",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Frame from shoe height to extend the line of the legs.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-moonlit-surf",
+   "name": "Moonlit Surf",
+   "family": "v1",
+   "categories": [],
+   "look": "Place a small figure against dark waves under the moon.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "afterdark",
+     "strength": 0.6,
+     "file": "civitai-2470291-afterdark.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "blue-alloy"
+  },
+  {
+   "id": "v1-print-campaign",
+   "name": "Print Campaign",
+   "family": "v1",
+   "categories": [],
+   "look": "Stage a spare nineties fashion spread with matte colors.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "film90s",
+     "strength": 0.7,
+     "file": "civitai-2626911-film90s.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.4,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "portra"
+  },
+  {
+   "id": "v1-curb-seat",
+   "name": "Curb Seat",
+   "family": "v1",
+   "categories": [],
+   "look": "Pose on the curb with street traffic softly blurred behind.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "retrocine",
+     "strength": 0.4,
+     "file": "civitai-2464525-retrocine.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-signal-slip",
+   "name": "Signal Slip",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Offset horizontal strips of color around sharp edges.",
+   "tail": "art",
+   "loras": [
+    {
+     "key": "glitchcore",
+     "strength": 0.8,
+     "file": "civitai-2617681-glitchcore.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-final-walk",
+   "name": "Final Walk",
+   "family": "v1",
+   "categories": [],
+   "look": "Follow a model between rows of spectators and runway lights.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.6,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-painted-study",
+   "name": "Painted Study",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Model the face in layers of visible pigment.",
+   "tail": "art",
+   "loras": [
+    {
+     "key": "classicpainting",
+     "strength": 0.8,
+     "file": "Classic_Painting_Z_Image_Turbo_v1_renderartist_1750.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-graffiti",
+   "name": "Graffiti",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Spray bold lettering onto a weathered concrete wall.",
+   "tail": "art",
+   "loras": [],
+   "base": "qwen-2512",
+   "coverage": "prompt-only"
+  },
+  {
+   "id": "v1-feather-mantle",
+   "name": "Feather Mantle",
+   "family": "v1",
+   "categories": [],
+   "look": "Fan long white feathers behind the shoulders.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "angels",
+     "strength": 0.45,
+     "file": "civitai-2784831-angels.safetensors"
+    },
+    {
+     "key": "dreamyglow",
+     "strength": 0.4,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-mosaic-veil",
+   "name": "Mosaic Veil",
+   "family": "v1",
+   "categories": [],
+   "look": "Keep the face forward for a block mosaic across its features.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "post": "face-mosaic"
+  },
+  {
+   "id": "v1-gold-smile",
+   "name": "Gold Smile",
+   "family": "v1",
+   "categories": [],
+   "look": "Take a close selfie with light bouncing off gold teeth.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.6,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v1-laces-first",
+   "name": "Laces First",
+   "family": "v1",
+   "categories": [
+    "Surreal"
+   ],
+   "look": "Bring one sneaker close to the lens and show the stitching.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.5,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core"
+  },
+  {
+   "id": "v1-pale-arch",
+   "name": "Pale Arch",
+   "family": "v1",
+   "categories": [],
+   "look": "Lighten the brows almost to the skin tone.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-found-cosmetics",
+   "name": "Found Cosmetics",
+   "family": "v1",
+   "categories": [],
+   "look": "Arrange tiny everyday objects like makeup around the eyes.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "montage",
+     "strength": 0.5,
+     "file": "civitai-2549232-montage.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v1-sphere-lens",
+   "name": "Sphere Lens",
+   "family": "v1",
+   "categories": [
+    "Cameras",
+    "Beauty"
+   ],
+   "look": "Bend the horizon into a complete circle around the subject.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "view360",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]360viewer_Redmond.safetensors"
+    },
+    {
+     "key": "fisheye",
+     "strength": 0.5,
+     "file": "[ZImage.Turbo]FishEye_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-towering-figure",
+   "name": "Towering Figure",
+   "family": "v1",
+   "categories": [],
+   "look": "Raise the subject far above a familiar skyline.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-out-of-scale",
+   "name": "Out of Scale",
+   "family": "v1",
+   "categories": [],
+   "look": "Let an enormous prop crowd the subject out of the frame.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v1-second-self",
+   "name": "Second Self",
+   "family": "v1",
+   "categories": [
+    "Graphic Art"
+   ],
+   "look": "Place a second version of the subject just behind the first.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "twins",
+     "strength": 0.8,
+     "file": "civitai-2765751-twins.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-reading-room",
+   "name": "Reading Room",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Frame a quiet pose between tall shelves of books.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "fe85",
+     "strength": 0.4,
+     "file": "civitai-2465276-fe85.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "portra"
+  },
+  {
+   "id": "v1-moving-steps",
+   "name": "Moving Steps",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Lead parallel steel rails toward the subject on an escalator.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "retrocine",
+     "strength": 0.35,
+     "file": "civitai-2464525-retrocine.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "blue-alloy"
+  },
+  {
+   "id": "v1-white-cube",
+   "name": "White Cube",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Show the subject studying an oversized print on a white wall.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "negspace",
+     "strength": 0.6,
+     "file": "civitai-2857606-negspace.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-walk-signal",
+   "name": "Walk Signal",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Catch a long stride across painted crosswalk stripes.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "sunbleach",
+     "strength": 0.3,
+     "file": "zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_(recommended).safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-pool-towel",
+   "name": "Pool Towel",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Shoot a sunlit pose from above a striped beach towel.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "goldenhour",
+     "strength": 0.4,
+     "file": "civitai-2969136-goldenhour.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-last-train",
+   "name": "Last Train",
+   "family": "v1",
+   "categories": [
+    "New"
+   ],
+   "look": "Light the subject with passing tunnel lights in a subway car.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "snapshot",
+     "strength": 0.5,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    },
+    {
+     "key": "filmstill",
+     "strength": 0.4,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "blue-alloy"
+  },
+  {
+   "id": "v1-cake-crumbs",
+   "name": "Cake Crumbs",
+   "family": "v1",
+   "categories": [],
+   "look": "Scatter frosting and confetti around a half-eaten cake.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.7,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.4,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-screen-snow",
+   "name": "Screen Snow",
+   "family": "v1",
+   "categories": [],
+   "look": "Wrap the face in the flickering blue light of a noisy screen.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "vhs",
+     "strength": 0.6,
+     "file": "civitai-2449356-vhs.safetensors"
+    },
+    {
+     "key": "dreamyglow",
+     "strength": 0.4,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-cloud-loft",
+   "name": "Cloud Loft",
+   "family": "v1",
+   "categories": [],
+   "look": "Suspend the subject in a bright bank of clouds.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "dreamyglow",
+     "strength": 0.7,
+     "file": "civitai-3134605-dreamyglow.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "soft-skin"
+  },
+  {
+   "id": "v1-echo-frame",
+   "name": "Echo Frame",
+   "family": "v1",
+   "categories": [],
+   "look": "Repeat the profile with a slight horizontal offset.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "twins",
+     "strength": 0.8,
+     "file": "civitai-2765751-twins.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-scarlet-string",
+   "name": "Scarlet String",
+   "family": "v1",
+   "categories": [],
+   "look": "Float a single bright red balloon just above the subject.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "negspace",
+     "strength": 0.5,
+     "file": "civitai-2857606-negspace.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-street-slide",
+   "name": "Street Slide",
+   "family": "v1",
+   "categories": [],
+   "look": "Streak the lights of a tight city corner behind a sliding car.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "cyberpunk",
+     "strength": 0.5,
+     "file": "civitai-2978876-cyberpunk.safetensors"
+    },
+    {
+     "key": "filmstill",
+     "strength": 0.5,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v1-blue-session",
+   "name": "Blue Session",
+   "family": "v1",
+   "categories": [],
+   "look": "Stage a smoky record cover with indigo stage lights.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "albumcover",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]AlbumCover_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-spoke-club",
+   "name": "Spoke Club",
+   "family": "v1",
+   "categories": [],
+   "look": "Line up bicycles and riders against a sunlit wall.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "bikers",
+     "strength": 0.8,
+     "file": "Rebel Essence_Bikers_000001200.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v1-license-photo",
+   "name": "License Photo",
+   "family": "v1",
+   "categories": [],
+   "look": "Face the camera squarely against a pale flat backdrop.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.4,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-salt-wind",
+   "name": "Salt Wind",
+   "family": "v1",
+   "categories": [],
+   "look": "Lift loose hair in a strong wind off the ocean.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "goldenhour",
+     "strength": 0.3,
+     "file": "civitai-2969136-goldenhour.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-paris-table",
+   "name": "Paris Table",
+   "family": "v1",
+   "categories": [],
+   "look": "Catch a relaxed pose on a sidewalk café terrace.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "fe85",
+     "strength": 0.3,
+     "file": "civitai-2465276-fe85.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "portra"
+  },
+  {
+   "id": "v1-twin-globes",
+   "name": "Twin Globes",
+   "family": "v1",
+   "categories": [],
+   "look": "Bend two matching faces toward a fisheye lens.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "fisheye",
+     "strength": 0.7,
+     "file": "[ZImage.Turbo]FishEye_Redmond.safetensors"
+    },
+    {
+     "key": "twins",
+     "strength": 0.6,
+     "file": "civitai-2765751-twins.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-doorway-shade",
+   "name": "Doorway Shade",
+   "family": "v1",
+   "categories": [],
+   "look": "Let a narrow rectangle of light cross a dark hallway.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "darkroomnoir",
+     "strength": 0.8,
+     "file": "darkroom-noir.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "noir"
+  },
+  {
+   "id": "v1-merlot-tailoring",
+   "name": "Merlot Tailoring",
+   "family": "v1",
+   "categories": [],
+   "look": "Set a fitted wine-colored suit against a plain wall.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "tailored",
+     "strength": 0.6,
+     "file": "civitai-2763080-tailored.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-ember-light",
+   "name": "Ember Light",
+   "family": "v1",
+   "categories": [],
+   "look": "Warm the lower face with a tiny orange glow in dark air.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "afterdark",
+     "strength": 0.6,
+     "file": "civitai-2470291-afterdark.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-jade-cover",
+   "name": "Jade Cover",
+   "family": "v1",
+   "categories": [],
+   "look": "Compose a magazine portrait in layers of green fabric.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "fe85",
+     "strength": 0.4,
+     "file": "civitai-2465276-fe85.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-closing-time",
+   "name": "Closing Time",
+   "family": "v1",
+   "categories": [],
+   "look": "Use a bright compact flash on a crowded late dance floor.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.7,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "digicam",
+     "strength": 0.5,
+     "file": "digicam_v1.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-haze-district",
+   "name": "Haze District",
+   "family": "v1",
+   "categories": [],
+   "look": "Fill a future skyline with amber smog and electric signs.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "cyberpunk",
+     "strength": 0.4,
+     "file": "civitai-2978876-cyberpunk.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v1-fire-circle",
+   "name": "Fire Circle",
+   "family": "v1",
+   "categories": [],
+   "look": "Hold the subject steady inside a ring of bright flames.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.6,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-night-commute",
+   "name": "Night Commute",
+   "family": "v1",
+   "categories": [],
+   "look": "Streak passing headlights behind a rider in dark clothes.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "afterdark",
+     "strength": 0.5,
+     "file": "civitai-2470291-afterdark.safetensors"
+    },
+    {
+     "key": "filmstill",
+     "strength": 0.5,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-steel-door",
+   "name": "Steel Door",
+   "family": "v1",
+   "categories": [],
+   "look": "Reflect passing figures in a polished metal doorway.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "chrome",
+     "strength": 0.7,
+     "file": "civitai-2512220-chrome.safetensors"
+    },
+    {
+     "key": "cybery2k",
+     "strength": 0.4,
+     "file": "civitai-2611775-cybery2k.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-brick-alley",
+   "name": "Brick Alley",
+   "family": "v1",
+   "categories": [],
+   "look": "Cut sunlight diagonally across rough red masonry.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "grunge",
+     "strength": 0.3,
+     "file": "Rebel_Essence_Grunge_Edition_000000800.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v1-ink-layers",
+   "name": "Ink Layers",
+   "family": "v1",
+   "categories": [],
+   "look": "Separate black garments with a narrow rim light.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core"
+  },
+  {
+   "id": "v1-bar-glass",
+   "name": "Bar Glass",
+   "family": "v1",
+   "categories": [],
+   "look": "Catch reflections from a stemmed drink under low lamps.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "holdingglass",
+     "strength": 0.6,
+     "file": "civitai-2461767-holdingglass.safetensors"
+    },
+    {
+     "key": "afterdark",
+     "strength": 0.4,
+     "file": "civitai-2470291-afterdark.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v1-summit-air",
+   "name": "Summit Air",
+   "family": "v1",
+   "categories": [],
+   "look": "Set a small figure against receding ridges in clear sunlight.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "moviewide",
+     "strength": 0.4,
+     "file": "civitai-2462010-moviewide.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v1-beach-flush",
+   "name": "Beach Flush",
+   "family": "v1",
+   "categories": [],
+   "look": "Show flushed cheeks and bright summer glare.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "sunbleach",
+     "strength": 0.6,
+     "file": "zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_(recommended).safetensors"
+    },
+    {
+     "key": "goldenhour",
+     "strength": 0.4,
+     "file": "civitai-2969136-goldenhour.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v2-general",
+   "name": "General",
+   "family": "v2",
+   "categories": [],
+   "look": "Use an even exposure and lifelike colors under broad daylight.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.3,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v2-lamp-pool",
+   "name": "Lamp Pool",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Let a shaded lamp spread amber light across the room.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "afterdark",
+     "strength": 0.3,
+     "file": "civitai-2470291-afterdark.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "golden-hour"
+  },
+  {
+   "id": "v2-chrome-booth",
+   "name": "Chrome Booth",
+   "family": "v2",
+   "categories": [
+    "Camera"
+   ],
+   "look": "Place shiny turn-of-the-century props on a clean sweep.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "y2k",
+     "strength": 0.7,
+     "file": "civitai-3422541-y2k.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.4,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v2-cap-tilt",
+   "name": "Cap Tilt",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Pose in loose denim with a cap tipped toward the lens.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.6,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.4,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-stage-left",
+   "name": "Stage Left",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Shape the face with a dramatic theatrical side beam.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "filmstill",
+     "strength": 0.5,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-mall-steps",
+   "name": "Mall Steps",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Photograph early digital street fashion outside a shopping arcade.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "y2k",
+     "strength": 0.7,
+     "file": "civitai-3422541-y2k.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.4,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-flash-spread",
+   "name": "Flash Spread",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Fire a bare flash at a sharply styled outfit.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.7,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-early-handset",
+   "name": "Early Handset",
+   "family": "v2",
+   "categories": [
+    "Camera"
+   ],
+   "look": "Let bright areas clip and fill shadows with small color specks.",
+   "tail": "phone",
+   "loras": [
+    {
+     "key": "digicam",
+     "strength": 0.5,
+     "file": "digicam_v1.safetensors"
+    },
+    {
+     "key": "snapshot",
+     "strength": 0.5,
+     "file": "RealisticSnapshot-Zimage-Turbov5.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "train": true
+  },
+  {
+   "id": "v2-sidewalk-diary",
+   "name": "Sidewalk Diary",
+   "family": "v2",
+   "categories": [
+    "Camera"
+   ],
+   "look": "Catch an unposed gesture against a busy pavement.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "retrocine",
+     "strength": 0.5,
+     "file": "civitai-2464525-retrocine.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v2-silver-paper",
+   "name": "Silver Paper",
+   "family": "v2",
+   "categories": [
+    "Camera"
+   ],
+   "look": "Print in black and white with deep silver grain.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "bwphoto",
+     "strength": 0.7,
+     "file": "civitai-2535018-bwphoto.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.5,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "noir"
+  },
+  {
+   "id": "v2-summer-postcard",
+   "name": "Summer Postcard",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Fade the colors of a neighborhood storefront in humid air.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "softfuji",
+     "strength": 0.6,
+     "file": "civitai-2682572-softfuji.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.4,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "portra"
+  },
+  {
+   "id": "v2-sun-negative",
+   "name": "Sun Negative",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Reverse bright contours while retaining natural midtones.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "solarize"
+  },
+  {
+   "id": "v2-low-fill",
+   "name": "Low Fill",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Lift shadow detail with a faint burst of flash.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "hardflash",
+     "strength": 0.4,
+     "file": "civitai-2463391-hardflash.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "natural"
+  },
+  {
+   "id": "v2-point-and-shoot",
+   "name": "Point and Shoot",
+   "family": "v2",
+   "categories": [
+    "Camera"
+   ],
+   "look": "Use compact optics and a bright automatic exposure.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "digicam",
+     "strength": 0.8,
+     "file": "digicam_v1.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.4,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-reef-song",
+   "name": "Reef Song",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Give wet hair and iridescent fabric a sea green sheen.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "neonnoir",
+     "strength": 0.3,
+     "file": "civitai-2666905-neonnoir.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-city-veil",
+   "name": "City Veil",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Let fog diffuse the lights of a distant skyline.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "neonnoir",
+     "strength": 0.6,
+     "file": "civitai-2666905-neonnoir.safetensors"
+    },
+    {
+     "key": "rain",
+     "strength": 0.3,
+     "file": "civitai-3132397-rain.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v2-sherbet",
+   "name": "Sherbet",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Use blocks of tangerine and raspberry against white.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "pop"
+  },
+  {
+   "id": "v2-double-exposure",
+   "name": "Double Exposure",
+   "family": "v2",
+   "categories": [
+    "Mood"
+   ],
+   "look": "Blend a second landscape into the portrait silhouette.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "doubleexp",
+     "strength": 0.8,
+     "file": "[ZImage.Turbo]DoubleExposure_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-tour-poster",
+   "name": "Tour Poster",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Arrange the group in a grainy early digital band photo.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "digicam",
+     "strength": 0.5,
+     "file": "digicam_v1.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.5,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-glass-garden",
+   "name": "Glass Garden",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Layer transparent bubbles over glossy green hills.",
+   "tail": "art",
+   "loras": [],
+   "base": "z-image",
+   "coverage": "prompt-only",
+   "grade": "pop",
+   "train": true
+  },
+  {
+   "id": "v2-ice-chain",
+   "name": "Ice Chain",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Pair silver jewelry with pale icy blue light.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "emo",
+     "strength": 0.6,
+     "file": "Rebel_Essence_EMO.safetensors"
+    },
+    {
+     "key": "amateur90s",
+     "strength": 0.3,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v2-otherworld",
+   "name": "Otherworld",
+   "family": "v2",
+   "categories": [],
+   "look": "Give the figure translucent skin in an unfamiliar atmosphere.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "scifi80s",
+     "strength": 0.5,
+     "file": "80s_scifi_z_80.safetensors"
+    },
+    {
+     "key": "filmstill",
+     "strength": 0.4,
+     "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "teal-orange"
+  },
+  {
+   "id": "v2-pavement-press",
+   "name": "Pavement Press",
+   "family": "v2",
+   "categories": [
+    "Styles"
+   ],
+   "look": "Frame a styled outfit with strong street architecture.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.5,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "fe85",
+     "strength": 0.4,
+     "file": "civitai-2465276-fe85.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-open-sky",
+   "name": "Open Sky",
+   "family": "v2",
+   "categories": [],
+   "look": "Use only skylight reflected off nearby surfaces.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.6,
+     "file": "AWPortrait-Z.safetensors"
+    },
+    {
+     "key": "lenovo",
+     "strength": 0.3,
+     "file": "lenovo_z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "natural"
+  },
+  {
+   "id": "v2-tape-sleeve",
+   "name": "Tape Sleeve",
+   "family": "v2",
+   "categories": [],
+   "look": "Make a muted independent record cover with uneven grain.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "grainscape",
+     "strength": 0.5,
+     "file": "grainscape_zimage.safetensors"
+    },
+    {
+     "key": "amateur90s",
+     "strength": 0.4,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v2-underwater",
+   "name": "Underwater",
+   "family": "v2",
+   "categories": [],
+   "look": "Let sunlight ripple over submerged fabric.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "awportrait",
+     "strength": 0.4,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "train": true
+  },
+  {
+   "id": "v2-video-fright",
+   "name": "Video Fright",
+   "family": "v2",
+   "categories": [],
+   "look": "Backlight a smoky set with red gels and blue spill.",
+   "tail": "cine",
+   "loras": [
+    {
+     "key": "horror80s",
+     "strength": 0.8,
+     "file": "80s_horror_z_80.safetensors"
+    },
+    {
+     "key": "neonnoir",
+     "strength": 0.3,
+     "file": "civitai-2666905-neonnoir.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-lab-surprise",
+   "name": "Lab Surprise",
+   "family": "v2",
+   "categories": [],
+   "look": "Add a soft lens edge and warm leaks to a disposable print.",
+   "tail": "flash",
+   "loras": [
+    {
+     "key": "amateur90s",
+     "strength": 0.6,
+     "file": "civitai-2455887-amateur90s.safetensors"
+    },
+    {
+     "key": "hardflash",
+     "strength": 0.5,
+     "file": "civitai-2463391-hardflash.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora"
+  },
+  {
+   "id": "v2-chalk-tones",
+   "name": "Chalk Tones",
+   "family": "v2",
+   "categories": [],
+   "look": "Keep pastel colors close to gray in a fine grain print.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "softfuji",
+     "strength": 0.5,
+     "file": "civitai-2682572-softfuji.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.4,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "faded"
+  },
+  {
+   "id": "v2-amber-print",
+   "name": "Amber Print",
+   "family": "v2",
+   "categories": [],
+   "look": "Push reds and golds in a bright analog print.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "technicolor",
+     "strength": 0.6,
+     "file": "Technically_Color_Z_Image_Turbo_v1_renderartist_2000.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.3,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "pop"
+  },
+  {
+   "id": "v2-carbon-print",
+   "name": "Carbon Print",
+   "family": "v2",
+   "categories": [],
+   "look": "Render in monochrome with soft grain and strong blacks.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "bwphoto",
+     "strength": 0.6,
+     "file": "civitai-2535018-bwphoto.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.5,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "noir"
+  },
+  {
+   "id": "v2-dark-honey",
+   "name": "Dark Honey",
+   "family": "v2",
+   "categories": [],
+   "look": "Contrast copper highlights with dense brown shadows.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "reversal",
+     "strength": 0.5,
+     "file": "z_image_turbo_ReversalFilmGravure_v2.0.safetensors"
+    },
+    {
+     "key": "grainscape",
+     "strength": 0.3,
+     "file": "grainscape_zimage.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "lora",
+   "grade": "16mm"
+  },
+  {
+   "id": "v2-slate-print",
+   "name": "Slate Print",
+   "family": "v2",
+   "categories": [],
+   "look": "Mute warm colors and tint the shadows cool gray.",
+   "tail": "photo",
+   "loras": [
+    {
+     "key": "grainscape",
+     "strength": 0.5,
+     "file": "grainscape_zimage.safetensors"
+    },
+    {
+     "key": "awportrait",
+     "strength": 0.3,
+     "file": "AWPortrait-Z.safetensors"
+    }
+   ],
+   "base": "z-image",
+   "coverage": "prompt+core",
+   "grade": "blue-alloy"
+  }
+ ],
+ "loraLibrary": [
+  {
+   "key": "awportrait",
+   "name": "Shakker-Labs AWPortrait-Z",
+   "file": "AWPortrait-Z.safetensors",
+   "url": "https://huggingface.co/Shakker-Labs/AWPortrait-Z/resolve/main/AWPortrait-Z.safetensors",
+   "page": "https://huggingface.co/Shakker-Labs/AWPortrait-Z",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "sha256": "fde6d41cf184ed64a942447955cf0204102eeabfa1d220bb1ad542ecee7cbca3",
+   "sizeBytes": 680326944,
+   "released": "2025-12-14",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "9f264c4784cf3a9be4ba4769b9bb516d84905365"
+  },
+  {
+   "key": "lenovo",
+   "name": "Danrisi Lenovo UltraReal (phone realism)",
+   "file": "lenovo_z.safetensors",
+   "url": "https://huggingface.co/Danrisi/Lenovo_UltraReal_Z_Image/resolve/main/lenovo_z.safetensors",
+   "page": "https://huggingface.co/Danrisi/Lenovo_UltraReal_Z_Image",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "sha256": "b77465f098a65455364d1118a0c2465091f38fa3ced7cfb64be7ac123ec0e773",
+   "sizeBytes": 85094840,
+   "released": "2025-11-30",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "9708e1e10d666d60ca9b97bfdbf1d697fa4acb16"
+  },
+  {
+   "key": "grainscape",
+   "name": "Danrisi GrainScape UltraReal (film grain)",
+   "file": "grainscape_zimage.safetensors",
+   "url": "https://huggingface.co/Danrisi/GrainScape_UltraReal_ZImage/resolve/main/grainscape_zimage.safetensors",
+   "page": "https://huggingface.co/Danrisi/GrainScape_UltraReal_ZImage",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "sha256": "cd581ff44fbdac43515807e08cdb78e05eb8f9cafe0f25a96800467a77ed268b",
+   "sizeBytes": 85094848,
+   "released": "2025-12-02",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "999ac65bbefb2d67d23d76cd8a661c3cf38862fc"
+  },
+  {
+   "key": "realism",
+   "name": "suayptalha Z-Image-Turbo Realism",
+   "file": "suayptalha-z-image-turbo-realism.safetensors",
+   "url": "https://huggingface.co/suayptalha/Z-Image-Turbo-Realism-LoRA/resolve/main/pytorch_lora_weights.safetensors",
+   "page": "https://huggingface.co/suayptalha/Z-Image-Turbo-Realism-LoRA",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Realism",
+   "sha256": "b38b074964f1f6564c22fee42125accd7a218a916966b5d0f0b2f63d4939c2f7",
+   "sizeBytes": 85094800,
+   "released": "2025-12-09",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "8dc179cb56844d4ddc6e4527c30e98347eeae971"
+  },
+  {
+   "key": "snapshot",
+   "name": "Yuuuna Realistic Snapshot v5",
+   "file": "RealisticSnapshot-Zimage-Turbov5.safetensors",
+   "url": "https://huggingface.co/Yuuuna/RealisticSnapshotZImageTurbo/resolve/main/RealisticSnapshot-Zimage-Turbov5.safetensors",
+   "page": "https://huggingface.co/Yuuuna/RealisticSnapshotZImageTurbo",
+   "strength": 0.65,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "amateur digital snapshot, candid, smartphone capture",
+   "sha256": "182d7f92475b8d7f792203127738d31270403e86e007fdc7792d324a3406e556",
+   "sizeBytes": 170127768,
+   "released": "2026-06-27",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "295e2f2cecd753862d098201f30276eee4da8423"
+  },
+  {
+   "key": "amateur",
+   "name": "rkppvc Z-Image Amateur Photo",
+   "file": "amateur_photography_zimage_v1.safetensors",
+   "url": "https://huggingface.co/rkppvc/z-image_amateur_photo_v1/resolve/main/amateur_photography_zimage_v1.safetensors",
+   "page": "https://huggingface.co/rkppvc/z-image_amateur_photo_v1",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "sha256": "6a21a77a5c4aa679a1921c903e52ecb065a5833eff5cfae4078cd8fb8181e6b0",
+   "sizeBytes": 340194040,
+   "released": "2026-01-02",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "9c7e9276d11760f65f6cda50beee9dc88f6d31d4"
+  },
+  {
+   "key": "technicolor",
+   "name": "renderartist Technically Color Z",
+   "file": "Technically_Color_Z_Image_Turbo_v1_renderartist_2000.safetensors",
+   "url": "https://huggingface.co/renderartist/Technically-Color-Z-Image-Turbo/resolve/main/Technically_Color_Z_Image_Turbo_v1_renderartist_2000.safetensors",
+   "page": "https://huggingface.co/renderartist/Technically-Color-Z-Image-Turbo",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "t3chnic4lly",
+   "sha256": "650539cfed33adc2b611968c8cd2bb35c269bb8b1acfbfd58eed2c8978d1c55e",
+   "sizeBytes": 255161456,
+   "released": "2025-11-29",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "193838d6d10d552514d51105fa1c07e4a7bbd7e6"
+  },
+  {
+   "key": "reversal",
+   "name": "AIImageStudio Reversal Film Gravure v2.0",
+   "file": "z_image_turbo_ReversalFilmGravure_v2.0.safetensors",
+   "url": "https://huggingface.co/AIImageStudio/ReversalFilmGravure_z_Image_turbo_v2.0/resolve/main/z_image_turbo_ReversalFilmGravure_v2.0.safetensors",
+   "page": "https://huggingface.co/AIImageStudio/ReversalFilmGravure_z_Image_turbo_v2.0",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Reversal Film Gravure, analog film photography",
+   "sha256": "c25f253a0721a3ffef6af69199766daf92d69968d1a2cac8f8680e0e1df3851e",
+   "sizeBytes": 170128432,
+   "released": "2025-12-12",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "95e23867e5a31255e24ad040135bb55e241d5aef"
+  },
+  {
+   "key": "sunbleach",
+   "name": "Quorlen Sunbleached Photograph",
+   "file": "zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_(recommended).safetensors",
+   "url": "https://huggingface.co/Quorlen/z_image_turbo_Sunbleached_Protograph_Style_Lora/resolve/main/zimageturbo_Sunbleach_Photograph_Style_Lora_TAV2_000002500_%28recommended%29.safetensors",
+   "page": "https://huggingface.co/Quorlen/z_image_turbo_Sunbleached_Protograph_Style_Lora",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Act1vate!",
+   "sha256": "18d45a48d1cc0499c8d08afe2bdd62c4632467df5d0b6ade78b46fdc7fd1b78e",
+   "sizeBytes": 170128352,
+   "released": "2025-12-03",
+   "licence": "MIT",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "aa74c8731efe332ebfb3397f71d4329ac25a6249"
+  },
+  {
+   "key": "reededglass",
+   "name": "Quorlen Behind Reeded Glass",
+   "file": "Z_Image_Turbo_Behind_Reeded_Glass_Lora_TAV2_000000750.safetensors",
+   "url": "https://huggingface.co/Quorlen/Z-Image-Turbo-Behind-Reeded-Glass-Lora/resolve/main/Z_Image_Turbo_Behind_Reeded_Glass_Lora_TAV2_000000750.safetensors",
+   "page": "https://huggingface.co/Quorlen/Z-Image-Turbo-Behind-Reeded-Glass-Lora",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Act1vate!, Behind reeded glass",
+   "sha256": "14827670a3749da3fb3db8fa572e9db18b4544b2aaf97a6ff23311592f52f4b5",
+   "sizeBytes": 170128320,
+   "released": "2025-12-02",
+   "licence": "none declared",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-10-23",
+   "revision": "ca3f3700f48cfee8da42c47020d5850f7919ba18"
+  },
+  {
+   "key": "filmstill",
+   "name": "artificialguybr Cinematic Film Still Redmond",
+   "file": "[ZImage.Turbo]FilmStill_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/CINEMATIC-FILMSTILL-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DFilmStill_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/CINEMATIC-FILMSTILL-REDMOND-ZIMAGE",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "CINEMATIC, FILM STILL",
+   "sha256": "d9759f9e5ffca6a8cb77af848aaa40e2409dbc9078ee79c5797cf3c0a0361a79",
+   "sizeBytes": 85094896,
+   "released": "2026-02-20",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "805caa6a1da5f76860491b91d6c643d4032e7db0"
+  },
+  {
+   "key": "analog",
+   "name": "artificialguybr Analog Redmond",
+   "file": "[ZImage.Turbo]Analog_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/ANALOG-REDMOND-ZIMAGETURBO/resolve/main/%5BZImage.Turbo%5DAnalog_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/ANALOG-REDMOND-ZIMAGETURBO",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "AnalogRedmAF, ANALOG",
+   "sha256": "d1d0a7baa41dfb6bbb8871d1a19168201fb74ff2f454e2b305e313b3d73020fc",
+   "sizeBytes": 85094896,
+   "released": "2026-02-19",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "cd209dd5ac729e3226556ef8abfc7753fe793dc6"
+  },
+  {
+   "key": "filmgrain",
+   "name": "artificialguybr Film Grain Redmond",
+   "file": "[ZImage.Turbo]FilmGrain_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/FILMGRAIN-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DFilmGrain_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/FILMGRAIN-REDMOND-ZIMAGE",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "FILMGRAIN, FilmGrainAF",
+   "sha256": "9e76948abf9163e9d31bd86a5c12a2ef2e0161589f25dc6b2fa11ca2f620502c",
+   "sizeBytes": 85094896,
+   "released": "2026-02-25",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "01550b20ee54d1a16c3d0709b7ccc9b50285b89e"
+  },
+  {
+   "key": "fisheye",
+   "name": "artificialguybr Fish Eye Redmond",
+   "file": "[ZImage.Turbo]FishEye_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/FISHEYE-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DFishEye_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/FISHEYE-REDMOND-ZIMAGE",
+   "strength": 0.9,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Fish Eye Lens, Fish eye camera",
+   "sha256": "5e8b63feb27f7a22cff75b05330a2932eb85336b2b7536b2f95aacf217276ab1",
+   "sizeBytes": 85094912,
+   "released": "2026-02-26",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "b2bc8600772c04c48d5e4f6ad996c179143bc79e"
+  },
+  {
+   "key": "doubleexp",
+   "name": "artificialguybr Double Exposure Redmond",
+   "file": "[ZImage.Turbo]DoubleExposure_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/DOUBLEEXPOSURE-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DDoubleExposure_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/DOUBLEEXPOSURE-REDMOND-ZIMAGE",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Double Exposure, DoubleExposureREDAF",
+   "sha256": "fc48e726ae5391713a6bc33c57d6b5de16378a83f64eb3518ea25ccf9c0e96a7",
+   "sizeBytes": 85094936,
+   "released": "2026-02-26",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "e7de2823d589b12bff607e0e7712112b6b3adf76"
+  },
+  {
+   "key": "polaroid",
+   "name": "artificialguybr Polaroid Redmond",
+   "file": "[ZImage.Turbo]Polaroid_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/POLAROID-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DPolaroid_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/POLAROID-REDMOND-ZIMAGE",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Polaroid Photo, PolaroidRedAF",
+   "sha256": "65206caaac633e4aa2cac9be4330648e4487ba341ad00f77727eab1ef31f3d5a",
+   "sizeBytes": 85094912,
+   "released": "2026-02-26",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "10b7a6ccbba198d76711284775d43e8b109f6c51"
+  },
+  {
+   "key": "snapchat",
+   "name": "artificialguybr Snapchat Selfie Redmond",
+   "file": "[ZImage.Turbo]SnapchatSelfie_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/SNAPCHATSELFIE-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DSnapchatSelfie_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/SNAPCHATSELFIE-REDMOND-ZIMAGE",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Snapchat Selfie, Snapchat pic",
+   "sha256": "885d865b47b3887da69b3bcc2eb58d4cc27f479913e04ae29bde7b019f3582a2",
+   "sizeBytes": 85094920,
+   "released": "2026-02-26",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "f651e57033ce7a891834a5aedd46980eb9251790"
+  },
+  {
+   "key": "pixelart",
+   "name": "artificialguybr Pixel Art Redmond",
+   "file": "[ZImage.Turbo]PixelArt_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/PIXELART-REDMOND-ZIMAGETURBO/resolve/main/%5BZImage.Turbo%5DPixelArt_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/PIXELART-REDMOND-ZIMAGETURBO",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Pixel Art, PixArFK",
+   "sha256": "767c914d816f8f4f0862eb8aa63c2b629595303d724546864671811c01461b84",
+   "sizeBytes": 85094896,
+   "released": "2026-02-17",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "22dbe26dfc82c03035d313ab55e740d09571d982"
+  },
+  {
+   "key": "view360",
+   "name": "artificialguybr 360 View Redmond",
+   "file": "[ZImage.Turbo]360viewer_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/360VIEW-REDMOND-ZIMAGETURBO/resolve/main/%5BZImage.Turbo%5D360viewer_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/360VIEW-REDMOND-ZIMAGETURBO",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "360, 360 VIEW",
+   "sha256": "3a23b53eae4d19507ec2cc40806591cc371077c43162a42e3570349ac07585be",
+   "sizeBytes": 85094888,
+   "released": "2026-02-19",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "be58a19df92098e731c0cb3062b5b7c1f6eae477"
+  },
+  {
+   "key": "poster",
+   "name": "artificialguybr Poster Redmond",
+   "file": "[ZImage.Turbo]Poster_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/POSTER-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DPoster_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/POSTER-REDMOND-ZIMAGE",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "Poster",
+   "sha256": "1f78a1121ae9f22fdf1094a7b396d3fb98dbaca516e430611d776078ce984b80",
+   "sizeBytes": 85094864,
+   "released": "2026-03-02",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "11777e1fb0f721966a656007ca3479c85bae1572"
+  },
+  {
+   "key": "albumcover",
+   "name": "artificialguybr Album Cover Redmond",
+   "file": "[ZImage.Turbo]AlbumCover_Redmond.safetensors",
+   "url": "https://huggingface.co/artificialguybr/ALBUMCOVER-REDMOND-ZIMAGE/resolve/main/%5BZImage.Turbo%5DAlbumCover_Redmond.safetensors",
+   "page": "https://huggingface.co/artificialguybr/ALBUMCOVER-REDMOND-ZIMAGE",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "ALBUM COVER",
+   "sha256": "ad5408751f1b17f7762019bd4da0e16f3faf410ae2d64e3b9bfc2905ed5cb672",
+   "sizeBytes": 85094880,
+   "released": "2026-03-01",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "e048d7f556cd90c41685d16f1911a02e66d9edd2"
+  },
+  {
+   "key": "digicam",
+   "name": "AlamandaCathartica Digicam",
+   "file": "digicam_v1.safetensors",
+   "url": "https://huggingface.co/AlamandaCathartica/Digicam-LoRA/resolve/main/digicam_v1.safetensors",
+   "page": "https://huggingface.co/AlamandaCathartica/Digicam-LoRA",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "retrodigicam",
+   "sha256": "f30d7cf02fe7d8c2131603898b92bcd12e4f3afface266767275462093a51996",
+   "sizeBytes": 368696116,
+   "released": "2026-03-25",
+   "licence": "BigScience OpenRAIL-M",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "d270abe1f1b91dcf9ccf136c6ea0c57b29953c49"
+  },
+  {
+   "key": "darkroomnoir",
+   "name": "frankbarbs DARKROOM Noir",
+   "file": "darkroom-noir.safetensors",
+   "url": "https://huggingface.co/frankbarbs/darkroom-noir-zimage/resolve/main/darkroom-noir.safetensors",
+   "page": "https://huggingface.co/frankbarbs/darkroom-noir-zimage",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "drkrm style",
+   "sha256": "f979f41a552013bae0ed693bc1a8185a80b79a43111bb63779f7058bc2df91aa",
+   "sizeBytes": 170128224,
+   "released": "2026-08-08",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "e3368981b5c0107c91000e9ba164da53b1d928d4"
+  },
+  {
+   "key": "airbrush80s",
+   "name": "tarn59 80s Air Brush",
+   "file": "80s_air_brush_style_v2_z_image_turbo.safetensors",
+   "url": "https://huggingface.co/tarn59/80s_air_brush_style_z_image_turbo/resolve/main/80s_air_brush_style_v2_z_image_turbo.safetensors",
+   "page": "https://huggingface.co/tarn59/80s_air_brush_style_z_image_turbo",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "80s Air Brush style",
+   "sha256": "6ae1c2354154743fc7112e70e8c557f06d48b6629f5d1258ec47146494e00a3a",
+   "sizeBytes": 170128352,
+   "released": "2025-12-06",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "bc729db3dfe84abd8a35fd50144b3b1ef0101ab3"
+  },
+  {
+   "key": "classicpainting",
+   "name": "renderartist Classic Painting Z",
+   "file": "Classic_Painting_Z_Image_Turbo_v1_renderartist_1750.safetensors",
+   "url": "https://huggingface.co/renderartist/Classic-Painting-Z-Image-Turbo-LoRA/resolve/main/Classic_Painting_Z_Image_Turbo_v1_renderartist_1750.safetensors",
+   "page": "https://huggingface.co/renderartist/Classic-Painting-Z-Image-Turbo-LoRA",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "class1cpa1nt",
+   "sha256": "8beebb73725ec10ad21155d91c1d7667cb9a05544e8b2dfa0cbd72f5fa64a27b",
+   "sizeBytes": 170128288,
+   "released": "2025-12-02",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "e873cc474ce517d49d09ed1f64358ff43660b276"
+  },
+  {
+   "key": "grunge",
+   "name": "jarod2212 Rebel Essence Grunge",
+   "file": "Rebel_Essence_Grunge_Edition_000000800.safetensors",
+   "url": "https://huggingface.co/jarod2212/RebelEssence_Grunge_Edition/resolve/main/Rebel_Essence_Grunge_Edition_000000800.safetensors",
+   "page": "https://huggingface.co/jarod2212/RebelEssence_Grunge_Edition",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "rebelessence",
+   "sha256": "64ed7767116013f38e556f864d644202183c11f5078addfab271ae38e2ff64c4",
+   "sizeBytes": 85094896,
+   "released": "2026-06-02",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "5f9a59a413caf806f84366a10bb82b486324c4e9"
+  },
+  {
+   "key": "bikers",
+   "name": "jarod2212 Rebel Essence Bikers",
+   "file": "Rebel Essence_Bikers_000001200.safetensors",
+   "url": "https://huggingface.co/jarod2212/Rebel_Essence_Bikers/resolve/main/Rebel%20Essence_Bikers_000001200.safetensors",
+   "page": "https://huggingface.co/jarod2212/Rebel_Essence_Bikers",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "rebelessence",
+   "sha256": "c8a31befba42639cd732b814aa7c1316cbc8ba880b111b47b4ee86cd96678589",
+   "sizeBytes": 85094880,
+   "released": "2026-06-14",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "95ead9ec38410d84dd366c740b7e14ddf909aa13"
+  },
+  {
+   "key": "emo",
+   "name": "jarod2212 Rebel Essence Emo",
+   "file": "Rebel_Essence_EMO.safetensors",
+   "url": "https://huggingface.co/jarod2212/Rebel_Essence_Emo_Version/resolve/main/Rebel_Essence_EMO.safetensors",
+   "page": "https://huggingface.co/jarod2212/Rebel_Essence_Emo_Version",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "emoessence",
+   "sha256": "5c1e438a0357ed21a5626d3312117f69d673e908d5c53a22c17369471f6408ed",
+   "sizeBytes": 85094872,
+   "released": "2026-06-13",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "048722b40212925105cc5490967aa4dea644aa39"
+  },
+  {
+   "key": "horror80s",
+   "name": "neph1 1980s Horror Movies",
+   "file": "80s_horror_z_80.safetensors",
+   "url": "https://huggingface.co/neph1/80s_horror_movies_lora_zit/resolve/main/80s_horror_z_80.safetensors",
+   "page": "https://civitai.com/models/1592586",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "80s_horror",
+   "sha256": "9ce50aefc502221b29b83ad06fde31710044e6300c6372f8b419ee5902d1f853",
+   "sizeBytes": 174083128,
+   "released": "2025-12-07",
+   "licence": "civitai permissions: Image, Rent, Sell (no credit needed)",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "2af43e7b57687c638be23514eed0f6f2d7e3e155"
+  },
+  {
+   "key": "scifi80s",
+   "name": "neph1 1980s SciFi Movies",
+   "file": "80s_scifi_z_80.safetensors",
+   "url": "https://huggingface.co/neph1/80s_scifi_lora_zit/resolve/main/80s_scifi_z_80.safetensors",
+   "page": "https://civitai.com/models/1802714",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "trigger": "80s_scifi",
+   "sha256": "677aecdacbd16773f2a023b43483868a16b7253cee6c81ab1b9359df1d7bbca0",
+   "sizeBytes": 348114224,
+   "released": "2026-01-01",
+   "licence": "civitai permissions: Image, Rent, Sell",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "5f9025494132a66055c1353fd3d781bba8c7d29e"
+  },
+  {
+   "key": "pencil",
+   "name": "Ttio2 Pencil Sketch",
+   "file": "Zimage_pencil_sketch.safetensors",
+   "url": "https://huggingface.co/Ttio2/Z-Image-Turbo-pencil-sketch/resolve/main/Zimage_pencil_sketch.safetensors",
+   "page": "https://huggingface.co/Ttio2/Z-Image-Turbo-pencil-sketch",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "direct",
+   "sha256": "cb7a5bc7a4ab723f78d9a32020fe8cdda659eaa9ce3215a5c4b03af7094380c3",
+   "sizeBytes": 170128296,
+   "released": "2025-12-08",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23",
+   "revision": "a840a0b18bbe544d25cbfff27c71e0f4c0c3bcfe"
+  },
+  {
+   "key": "y2k",
+   "name": "V67 Y2K Style",
+   "file": "civitai-3422541-y2k.safetensors",
+   "url": "https://civitai.com/api/download/models/3422541",
+   "page": "https://civitai.com/models/2979601",
+   "strength": 0.9,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "y2k style, early 2000s aesthetic, digicam flash photography, ccd grain",
+   "sha256": "2364b31fe25539e7d6874b9d9dfc1156dc778709f70662a231715378a4b0b63a",
+   "sizeBytes": 170131024,
+   "released": "2026-10-22",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "doubleexp67",
+   "name": "V67 Double Exposure",
+   "file": "civitai-3404326-doubleexp67.safetensors",
+   "url": "https://civitai.com/api/download/models/3404326",
+   "page": "https://civitai.com/models/2505283",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "double exposure, overlapping, analog film aesthetic",
+   "sha256": "ec6bf85a4f9c2b6c000af1a06d70b0cfb36efbabfde62681ae9781e271ac19d7",
+   "sizeBytes": 170130232,
+   "released": "2026-10-14",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "bokeh67",
+   "name": "V67 Bokeh",
+   "file": "civitai-3402299-bokeh67.safetensors",
+   "url": "https://civitai.com/api/download/models/3402299",
+   "page": "https://civitai.com/models/2560499",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "bokeh, soft background blur, creamy defocus circles",
+   "sha256": "e33dafcef04f77e9356aa1ad4fe520440cf538a69dff3c1a13948a81c08903d9",
+   "sizeBytes": 170130472,
+   "released": "2026-10-13",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "dreamyglow",
+   "name": "V67 Dreamy Glow",
+   "file": "civitai-3134605-dreamyglow.safetensors",
+   "url": "https://civitai.com/api/download/models/3134605",
+   "page": "https://civitai.com/models/2783061",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "dreamy glow, soft bloom, ethereal mist, pastel wash",
+   "sha256": "8721baa43d917563bada1d9df709a171d2da8c9c29cbb6ec785cfac6eefb7841",
+   "sizeBytes": 170129904,
+   "released": "2026-07-16",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "negspace",
+   "name": "V67 Negative Space",
+   "file": "civitai-2857606-negspace.safetensors",
+   "url": "https://civitai.com/api/download/models/2857606",
+   "page": "https://civitai.com/models/2428121",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "negative space, minimalist frame, empty background",
+   "sha256": "bb91f198cf821f5744c241efd06a9efb1666e6d2fd30d352905b75876570f911",
+   "sizeBytes": 170129824,
+   "released": "2026-04-14",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "twins",
+   "name": "V67 Twins and Mirror",
+   "file": "civitai-2765751-twins.safetensors",
+   "url": "https://civitai.com/api/download/models/2765751",
+   "page": "https://civitai.com/models/2432659",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "twins, identical twins, doppelganger effect, mirror reflection",
+   "sha256": "e2d98403244e18a3aa285d76b06b37bed2394380e44009da03f26ca27567872f",
+   "sizeBytes": 170130080,
+   "released": "2026-03-12",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "goldenhour",
+   "name": "V67 Golden Hour",
+   "file": "civitai-2969136-goldenhour.safetensors",
+   "url": "https://civitai.com/api/download/models/2969136",
+   "page": "https://civitai.com/models/2455960",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "golden hour, sunset, warm tones, soft light",
+   "sha256": "5aade213c0f136124fad75f0260e62d920daf3e65a9661540b2a45a49a90a4aa",
+   "sizeBytes": 170129800,
+   "released": "2026-05-23",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "rain",
+   "name": "V67 Rain effect",
+   "file": "civitai-3132397-rain.safetensors",
+   "url": "https://civitai.com/api/download/models/3132397",
+   "page": "https://civitai.com/models/2781264",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "rain effect, steady rain, wet asphalt, puddle reflections, foggy window",
+   "sha256": "217882b60967f67012d295a18bac5cfc58986526a737d7828e32083414fa0c16",
+   "sizeBytes": 170130336,
+   "released": "2026-07-15",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "horroratmo",
+   "name": "V67 Dark horror atmosphere",
+   "file": "civitai-3003767-horroratmo.safetensors",
+   "url": "https://civitai.com/api/download/models/3003767",
+   "page": "https://civitai.com/models/2537838",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "5b6ab46738378b5db14ea2bdcf653012a8f37c1276ca9301c1cc0bfbf2cf38e6",
+   "sizeBytes": 170129952,
+   "released": "2026-06-04",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "cyberpunk",
+   "name": "V67 Cyberpunk",
+   "file": "civitai-2978876-cyberpunk.safetensors",
+   "url": "https://civitai.com/api/download/models/2978876",
+   "page": "https://civitai.com/models/2475476",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "cyberpunk, retro-futuristic, neon-lit, rainy street",
+   "sha256": "c21f9aae43149d4673c82afb4cda14c02cad4c2a69b041c6a6a895e99e1bfb09",
+   "sizeBytes": 170129992,
+   "released": "2026-05-26",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "tailored",
+   "name": "V67 Fashionable, modest, well-tailored",
+   "file": "civitai-2763080-tailored.safetensors",
+   "url": "https://civitai.com/api/download/models/2763080",
+   "page": "https://civitai.com/models/2433914",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "fashionable, modest, well-tailored, elegant, refined",
+   "sha256": "fbc43167da1044e291de9ee06576e1c303497be98049a4e46deb3510adc3c3f7",
+   "sizeBytes": 170130136,
+   "released": "2026-03-11",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "angels",
+   "name": "V67 Angels and Demons",
+   "file": "civitai-2784831-angels.safetensors",
+   "url": "https://civitai.com/api/download/models/2784831",
+   "page": "https://civitai.com/models/2476940",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "angel_twin, duality",
+   "sha256": "e61a1b98f99ae2a961aab103d1596f18140d9e54f008e92813f0272f63bcbd16",
+   "sizeBytes": 170129968,
+   "released": "2026-03-19",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "symbolic",
+   "name": "V67 Symbolic Surrealism",
+   "file": "civitai-2903381-symbolic.safetensors",
+   "url": "https://civitai.com/api/download/models/2903381",
+   "page": "https://civitai.com/models/2584401",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "symbolic surrealism",
+   "sha256": "09568128273e2c60df321ed869ff46cc53c5546619a2c3cf6bef83dda0eb5bc8",
+   "sizeBytes": 170130144,
+   "released": "2026-04-29",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "paperdiorama",
+   "name": "V67 Layered paper diorama",
+   "file": "civitai-2959128-paperdiorama.safetensors",
+   "url": "https://civitai.com/api/download/models/2959128",
+   "page": "https://civitai.com/models/2635570",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "layered paper diorama, cut paper art",
+   "sha256": "b9ba08ac545ea4d403a93f60bfb2c6ed80add6150063596625fd8700f10c2b15",
+   "sizeBytes": 170130048,
+   "released": "2026-05-19",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "moviewide",
+   "name": "Movie Wide Angle Z-image",
+   "file": "civitai-2462010-moviewide.safetensors",
+   "url": "https://civitai.com/api/download/models/2462010",
+   "page": "https://civitai.com/models/2186574",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "3cabfc6d6024ebb778d409b3e0e18dc4e914090a76ac0b912418efc5a446602c",
+   "sizeBytes": 170128240,
+   "released": "2025-12-02",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "amateur90s",
+   "name": "Amateur Photos 90s 77",
+   "file": "civitai-2455887-amateur90s.safetensors",
+   "url": "https://civitai.com/api/download/models/2455887",
+   "page": "https://civitai.com/models/1713178",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "AmateurPhotos90s-77",
+   "sha256": "fe67ed724747e1f47a2dad425058eef15b6464d96f81a61cadff6d3a7df3f2e9",
+   "sizeBytes": 170127808,
+   "released": "2025-11-30",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "film90s",
+   "name": "Last Days of Film - Early 1990s",
+   "file": "civitai-2626911-film90s.safetensors",
+   "url": "https://civitai.com/api/download/models/2626911",
+   "page": "https://civitai.com/models/2335283",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "1cf894594d4644abf08dcc9f8aab49ec32432d32ef9de86adc18251011e32737",
+   "sizeBytes": 170128288,
+   "released": "2026-01-24",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "vhs",
+   "name": "vhsCommercial",
+   "file": "civitai-2449356-vhs.safetensors",
+   "url": "https://civitai.com/api/download/models/2449356",
+   "page": "https://civitai.com/models/2175050",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "vhsCommercial1",
+   "sha256": "4b7b164a2b4ee9aa77c43565872f2f1a8c0c300fe311b19f92cbea5b2e9da3ff",
+   "sizeBytes": 170128296,
+   "released": "2025-11-29",
+   "licence": "civitai permissions: Image, RentCivit, Rent",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "softfuji",
+   "name": "Soft Fuji Film Lighting",
+   "file": "civitai-2682572-softfuji.safetensors",
+   "url": "https://civitai.com/api/download/models/2682572",
+   "page": "https://civitai.com/models/2385614",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "sec_filter",
+   "sha256": "0c83f63919c57e9ad61eedd0a480eedef0654da3d306c8c261c69e0dc1c82ad1",
+   "sizeBytes": 170128296,
+   "released": "2026-02-12",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "retrocine",
+   "name": "Cinematic Retro Photography",
+   "file": "civitai-2464525-retrocine.safetensors",
+   "url": "https://civitai.com/api/download/models/2464525",
+   "page": "https://civitai.com/models/2188839",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "ff-crp",
+   "sha256": "d51580ae5c74c2548511c066f7ff81063d0e54a1b75f2c93ba351748f494783d",
+   "sizeBytes": 170128304,
+   "released": "2025-12-03",
+   "licence": "civitai permissions: Image, RentCivit, Rent",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "prophoto",
+   "name": "Z-Image Professional Photographer",
+   "file": "civitai-2501671-prophoto.safetensors",
+   "url": "https://civitai.com/api/download/models/2501671",
+   "page": "https://civitai.com/models/2222143",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "5bc2259a37119bf007fbd0822e0c59e3e585644c4667875aae63e9923addc65b",
+   "sizeBytes": 680327016,
+   "released": "2025-12-14",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "fe85",
+   "name": "Portrait Prime FE85F14",
+   "file": "civitai-2465276-fe85.safetensors",
+   "url": "https://civitai.com/api/download/models/2465276",
+   "page": "https://civitai.com/models/2189507",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "fe85f14",
+   "sha256": "5c6688675bacdf0c7b0119cda58d64cfc2f79435c57e73ce4cda02f7a3bb4ebe",
+   "sizeBytes": 170127768,
+   "released": "2025-12-03",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "helios",
+   "name": "Helios 44-2",
+   "file": "civitai-2472573-helios.safetensors",
+   "url": "https://civitai.com/api/download/models/2472573",
+   "page": "https://civitai.com/models/2195959",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "h442x",
+   "sha256": "55eacd95eaaf6c73eb307a6fbea8f2c80640558f6a9d212c216c0246a9a9a570",
+   "sizeBytes": 170127768,
+   "released": "2025-12-05",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "afterdark",
+   "name": "AfterDark (lomo night film)",
+   "file": "civitai-2470291-afterdark.safetensors",
+   "url": "https://civitai.com/api/download/models/2470291",
+   "page": "https://civitai.com/models/2176378",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "4ft3rd4rk",
+   "sha256": "5deef505bfc085113b391ed00828fa53081ba092534759ecae98d5faf88993f4",
+   "sizeBytes": 170128312,
+   "released": "2025-12-04",
+   "licence": "civitai permissions: Image, RentCivit, Rent",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "neonnoir",
+   "name": "Neon Noir Style",
+   "file": "civitai-2666905-neonnoir.safetensors",
+   "url": "https://civitai.com/api/download/models/2666905",
+   "page": "https://civitai.com/models/1152256",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "neon_horror_noir_style",
+   "sha256": "fc608edfbdcc7e89d9a3f1ae12f810d84fea701d68bd135c571e427bb337435e",
+   "sizeBytes": 170128256,
+   "released": "2026-02-07",
+   "licence": "civitai permissions: Image, Rent, RentCivit",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "hardflash",
+   "name": "Hard Flash",
+   "file": "civitai-2463391-hardflash.safetensors",
+   "url": "https://civitai.com/api/download/models/2463391",
+   "page": "https://civitai.com/models/2187803",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "hardflashy",
+   "sha256": "1a7111ba80589de6c7e501b54f63a06c5a7dc362f04b9417e4f3f2a63636fb25",
+   "sizeBytes": 170128288,
+   "released": "2025-12-02",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "glitch",
+   "name": "Glitch Effect",
+   "file": "civitai-2517923-glitch.safetensors",
+   "url": "https://civitai.com/api/download/models/2517923",
+   "page": "https://civitai.com/models/2236698",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "gl1tch",
+   "sha256": "8a38a29b7c2703dac19a245406788604d29e3c1b6ceab961a8e5cb387356866b",
+   "sizeBytes": 340194504,
+   "released": "2025-12-19",
+   "licence": "civitai permissions: Image, RentCivit, Rent",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "glitchcore",
+   "name": "Glitchcore",
+   "file": "civitai-2617681-glitchcore.safetensors",
+   "url": "https://civitai.com/api/download/models/2617681",
+   "page": "https://civitai.com/models/2326983",
+   "strength": 0.8,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "Glitchcore",
+   "sha256": "1b5b810a038122e03783af858cb403956743743483a8ad39a5adbb79d6a59ff5",
+   "sizeBytes": 170128280,
+   "released": "2026-01-21",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "bwphoto",
+   "name": "artsyblackandwhitephoto",
+   "file": "civitai-2535018-bwphoto.safetensors",
+   "url": "https://civitai.com/api/download/models/2535018",
+   "page": "https://civitai.com/models/2251929",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "ade3e6aa9e4f456b2502c0c2a9dec66b61cee04f41a6ec83f8f1b36b1dcb09f8",
+   "sizeBytes": 170127768,
+   "released": "2025-12-25",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "cybery2k",
+   "name": "Cyber-Y2K",
+   "file": "civitai-2611775-cybery2k.safetensors",
+   "url": "https://civitai.com/api/download/models/2611775",
+   "page": "https://civitai.com/models/2321628",
+   "strength": 0.5,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "c2cd98ce345c2b30260ac33b45a42ba410585f6b43a38440522c5c61390450e8",
+   "sizeBytes": 170128216,
+   "released": "2026-01-19",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "fairycore",
+   "name": "Fairycore (World Morph)",
+   "file": "civitai-2473211-fairycore.safetensors",
+   "url": "https://civitai.com/api/download/models/2473211",
+   "page": "https://civitai.com/models/1840174",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "d9a8127ae7bfbce1062688b6e0c9e09f44cee880c917017dfd76fa740eb6029d",
+   "sizeBytes": 170127768,
+   "released": "2025-12-05",
+   "licence": "civitai permissions: Image, RentCivit, Rent",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "chrome",
+   "name": "Chrome Enhancer",
+   "file": "civitai-2512220-chrome.safetensors",
+   "url": "https://civitai.com/api/download/models/2512220",
+   "page": "https://civitai.com/models/2206027",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "7684f2bbc96d521e6a8c9342cbfa8e1135974a6cf67cb13ef4b8de3a83ad049c",
+   "sizeBytes": 170128240,
+   "released": "2025-12-17",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "nailart",
+   "name": "Bingguo Nail Art",
+   "file": "civitai-2599748-nailart.safetensors",
+   "url": "https://civitai.com/api/download/models/2599748",
+   "page": "https://civitai.com/models/2310703",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "52729fb0d7e6463e2017061011558e12abd634366f058f561414c73585d276ca",
+   "sizeBytes": 170128296,
+   "released": "2026-01-15",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "holdingglass",
+   "name": "Holding glass / woman with a drink",
+   "file": "civitai-2461767-holdingglass.safetensors",
+   "url": "https://civitai.com/api/download/models/2461767",
+   "page": "https://civitai.com/models/2186352",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "Holding glass",
+   "sha256": "f4ebf078faeedb2d84ba48dc7b77f299e896dabfdf67291bec012a0af8109835",
+   "sizeBytes": 170127768,
+   "released": "2025-12-02",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "montage",
+   "name": "XUPLX Unusual Photo Montage",
+   "file": "civitai-2549232-montage.safetensors",
+   "url": "https://civitai.com/api/download/models/2549232",
+   "page": "https://civitai.com/models/2264765",
+   "strength": 0.7,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "trigger": "xuplx",
+   "sha256": "32dc6d7a103cfcedb0d390f5366428f0e7b8204900260b100391756c5f924957",
+   "sizeBytes": 170127816,
+   "released": "2025-12-30",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  },
+  {
+   "key": "fashion2030",
+   "name": "2030s fashion",
+   "file": "civitai-3388483-fashion2030.safetensors",
+   "url": "https://civitai.com/api/download/models/3388483",
+   "page": "https://civitai.com/models/2460753",
+   "strength": 0.6,
+   "base": "z-image-turbo",
+   "download": "civitai-token",
+   "sha256": "a9aae43c02464e56d3bfc97c636715d77d1568da979b5a903981727f06266903",
+   "sizeBytes": 170128264,
+   "released": "2026-10-06",
+   "licence": "civitai permissions: Image, RentCivit, Rent, Sell, SellMerge",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-23"
+  }
+ ],
+ "motionsEffects": [
+  {
+   "kind": "motion",
+   "presets": [
+    "Overhead"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2126493-camera-tilt-up-overhead",
+     "name": "Camera Tilt-up Overhead",
+     "file": "civitai-2126493-camera-tilt-up-overhead.safetensors",
+     "url": "https://civitai.com/api/download/models/2126493",
+     "page": "https://civitai.com/models/1878750",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "(过顶升摇).",
+     "target": "high",
+     "sha256": "5e073237fd7d77c5c5422f9a467760300e34d2a3ca526ed3bcafb7fac149d1b4",
+     "sizeBytes": 613516752,
+     "released": "2025-08-18",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2126538-camera-tilt-up-overhead",
+     "name": "Camera Tilt-up Overhead",
+     "file": "civitai-2126538-camera-tilt-up-overhead.safetensors",
+     "url": "https://civitai.com/api/download/models/2126538",
+     "page": "https://civitai.com/models/1878750",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "(过顶升摇).",
+     "target": "low",
+     "sha256": "c1d7a183d9edfa3021e19cc2bc2cca1377b60142de21e81a2521a1061d640045",
+     "sizeBytes": 613516752,
+     "released": "2025-08-18",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Incline"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2151623-camera-tilt-down-undershot-v2",
+     "name": "Camera Tilt-down Undershot V2",
+     "file": "civitai-2151623-camera-tilt-down-undershot-v2.safetensors",
+     "url": "https://civitai.com/api/download/models/2151623",
+     "page": "https://civitai.com/models/1889070",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "弧降仰底.",
+     "target": "high",
+     "sha256": "ceb1110531f2e8d3474bd4ac6a73fe8e6aa472cd289beeb296b310f8ca5cbf9b",
+     "sizeBytes": 306807976,
+     "released": "2025-08-26",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2151680-camera-tilt-down-undershot-v2",
+     "name": "Camera Tilt-down Undershot V2",
+     "file": "civitai-2151680-camera-tilt-down-undershot-v2.safetensors",
+     "url": "https://civitai.com/api/download/models/2151680",
+     "page": "https://civitai.com/models/1889070",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "弧降仰底.",
+     "target": "low",
+     "sha256": "f90158fd4b249e961db7efb38ce8fa92228d048f4b68fb19ffdfbc6f3665702e",
+     "sizeBytes": 306807976,
+     "released": "2025-08-26",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Handheld",
+    "Field Camera",
+    "Quiet Closeup"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2912574-shaky-handheld-camera",
+     "name": "Shaky, handheld camera",
+     "file": "civitai-2912574-shaky-handheld-camera.safetensors",
+     "url": "https://civitai.com/api/download/models/2912574",
+     "page": "https://civitai.com/models/2592748",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "shaky, handheld",
+     "target": "high",
+     "sha256": "741430eb0ddaca124e5d0ce35c21dce9df1cb22ff4d06d0fbb7faccad1f8f133",
+     "sizeBytes": 153453160,
+     "released": "2026-05-02",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Loose Pursuit"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2379256-luisap-extreme-handheld-camera",
+     "name": "LuisaP Extreme Handheld Camera",
+     "file": "civitai-2379256-luisap-extreme-handheld-camera.safetensors",
+     "url": "https://civitai.com/api/download/models/2379256",
+     "page": "https://civitai.com/models/2103025",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "The camera follows her with a handheld perspective, the viewer shakes",
+     "target": "high",
+     "sha256": "fb333b32158c4d40893653f6084f07bf22d27284732a2c9001f8447617902277",
+     "sizeBytes": 38436184,
+     "released": "2025-11-05",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Snorricam",
+    "Head Tracking"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-3203908-headmounted-camera-headbob",
+     "name": "Headmounted camera / Headbob",
+     "file": "civitai-3203908-headmounted-camera-headbob.safetensors",
+     "url": "https://civitai.com/api/download/models/3203908",
+     "page": "https://civitai.com/models/2838538",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "high",
+     "sha256": "bf1f24fac983e5548acb7eba8ad7dc76855e7d4c99da655686fdafe6fd0c88dd",
+     "sizeBytes": 306807976,
+     "released": "2026-08-06",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "POV",
+    "Object POV"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2382055-luisap-extreme-bodycam",
+     "name": "LuisaP Extreme Bodycam",
+     "file": "civitai-2382055-luisap-extreme-bodycam.safetensors",
+     "url": "https://civitai.com/api/download/models/2382055",
+     "page": "https://civitai.com/models/2105542",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "the viewer runs through, the hand shows through camera",
+     "target": "high",
+     "sha256": "78626458c71d2c98e63a1871f0db43b5e48e3e7a23814dc921cae0a486178bdd",
+     "sizeBytes": 38436176,
+     "released": "2025-11-06",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2382131-luisap-extreme-bodycam",
+     "name": "LuisaP Extreme Bodycam",
+     "file": "civitai-2382131-luisap-extreme-bodycam.safetensors",
+     "url": "https://civitai.com/api/download/models/2382131",
+     "page": "https://civitai.com/models/2105542",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "the viewer runs through, the hand shows through camera",
+     "target": "low",
+     "sha256": "12816e92d1aa09c9cdaf5c53dc3e7ccd26a40cedd62f5a32f83e5d5a4a8f28f5",
+     "sizeBytes": 38436176,
+     "released": "2025-11-06",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Downhill POV"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2425167-first-person-pov-parkour",
+     "name": "First Person POV Parkour",
+     "file": "civitai-2425167-first-person-pov-parkour.safetensors",
+     "url": "https://civitai.com/api/download/models/2425167",
+     "page": "https://civitai.com/models/2144086",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "POV Parkour",
+     "target": "high",
+     "sha256": "328daa2bf852c9e19d5d643b89ac4d976fd1885a6b14e782d828291bd653f3f8",
+     "sizeBytes": 306808360,
+     "released": "2025-11-21",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2425177-first-person-pov-parkour",
+     "name": "First Person POV Parkour",
+     "file": "civitai-2425177-first-person-pov-parkour.safetensors",
+     "url": "https://civitai.com/api/download/models/2425177",
+     "page": "https://civitai.com/models/2144086",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "POV Parkour",
+     "target": "low",
+     "sha256": "96d2fa38a3b8189a561bc2fc9ce75d0baa7a8143357521ac8906813e1d75e542",
+     "sizeBytes": 306808360,
+     "released": "2025-11-21",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Highway Sprint",
+    "Chassis Mount"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2338590-luisap-driving-crazy",
+     "name": "LuisaP Driving Crazy",
+     "file": "civitai-2338590-luisap-driving-crazy.safetensors",
+     "url": "https://civitai.com/api/download/models/2338590",
+     "page": "https://civitai.com/models/2066681",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "POVCAR",
+     "target": "high",
+     "sha256": "ba9472feed5c2c2204a64d7c3bdfcc3a41efa27354b4f6c048e0e1af21518a0f",
+     "sizeBytes": 38435744,
+     "released": "2025-10-22",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Tracking",
+    "Floating Glide",
+    "Catwalk"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2155019-flow-camera",
+     "name": "Flow Camera",
+     "file": "civitai-2155019-flow-camera.safetensors",
+     "url": "https://civitai.com/api/download/models/2155019",
+     "page": "https://civitai.com/models/1903906",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "high",
+     "sha256": "c9130b313f2dd858b189ab5220bc7d8add67c5ecb205354f3a1356d520db5196",
+     "sizeBytes": 306807976,
+     "released": "2025-08-27",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Precision Swing",
+    "Robot Arm"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2180985-circular-shooting",
+     "name": "Circular shooting",
+     "file": "civitai-2180985-circular-shooting.safetensors",
+     "url": "https://civitai.com/api/download/models/2180985",
+     "page": "https://civitai.com/models/1926984",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "high",
+     "sha256": "a484529c66ebf08fc70c7e84f9a2a67813eda64763e25cd3f3f5adf180a4b106",
+     "sizeBytes": 306807976,
+     "released": "2025-09-04",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Beauty Orbit",
+    "Lazy Orbit"
+   ],
+   "status": "alias",
+   "loras": [
+    {
+     "key": "wan22-14b-i2v-orbit-high-noise",
+     "name": "ostris Wan2.2 I2V orbit (already in the map)",
+     "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+     "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+     "page": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora",
+     "strength": 0.7,
+     "base": "wan2.2-i2v-a14b",
+     "download": "direct",
+     "trigger": "orbit 360",
+     "target": "high",
+     "sha256": "29577153141ca7f6405e34259d52bd32c673be7fd647dd607ba57db11c73cf14",
+     "sizeBytes": 153453568,
+     "released": "2025-08-20",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "Apache-2.0",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "7b637fe0079bbf4ac0f977ff2c58971b8835b9c7"
+    },
+    {
+     "key": "wan22-14b-i2v-orbit-low-noise",
+     "name": "ostris Wan2.2 I2V orbit (low)",
+     "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+     "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+     "page": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora",
+     "strength": 0.7,
+     "base": "wan2.2-i2v-a14b",
+     "download": "direct",
+     "trigger": "orbit 360",
+     "target": "low",
+     "sha256": "6eed20e70161f97d209fca83fd5f1a37119885590a25db1ce3231b122c6ecf95",
+     "sizeBytes": 153453568,
+     "released": "2025-08-20",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "Apache-2.0",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "7b637fe0079bbf4ac0f977ff2c58971b8835b9c7"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Jib Up",
+    "Jib Down",
+    "Grand Vista"
+   ],
+   "status": "alias",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "cameraLora": {
+    "Jib Up": "jib_up",
+    "Jib Down": "jib_down",
+    "Grand Vista": "jib_up"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Dolly Left",
+    "Dolly Right",
+    "Truck Left",
+    "Truck Right"
+   ],
+   "status": "fun-camera",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "funCamera": {
+    "Dolly Left": "Pan Left",
+    "Dolly Right": "Pan Right",
+    "Truck Left": "Pan Left",
+    "Truck Right": "Pan Right"
+   },
+   "cameraLora": {
+    "Dolly Left": "dolly_left",
+    "Dolly Right": "dolly_right",
+    "Truck Left": "dolly_left",
+    "Truck Right": "dolly_right"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Fast Track Out"
+   ],
+   "status": "fun-camera",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "funCamera": {
+    "Fast Track Out": "Zoom Out"
+   },
+   "cameraLora": {
+    "Fast Track Out": "dolly_out"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Zoom",
+    "Pan",
+    "Pedestal Down",
+    "Tripod Hold",
+    "Roll Transition",
+    "Aerial Pullback"
+   ],
+   "status": "fun-camera",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "funCamera": {
+    "Zoom": "Zoom In",
+    "Pan": "Pan Right",
+    "Pedestal Down": "Pan Down",
+    "Tripod Hold": "Static",
+    "Roll Transition": "ClockWise (CW)",
+    "Aerial Pullback": "Zoom Out"
+   },
+   "cameraLora": {
+    "Zoom": "dolly_in",
+    "Pedestal Down": "jib_down",
+    "Tripod Hold": "static",
+    "Aerial Pullback": "dolly_out"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Dolly Out",
+    "Static"
+   ],
+   "status": "fun-camera",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "funCamera": {
+    "Dolly Out": "Zoom Out",
+    "Static": "Static"
+   },
+   "cameraLora": {
+    "Dolly Out": "dolly_out",
+    "Static": "static"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "FPV Drone"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "ltx2-3-fpv-motion",
+     "name": "chsengni LTX-2.3 FPV motion",
+     "file": "ltx2.3_fpv_motion.safetensors",
+     "url": "https://huggingface.co/chsengni/ltx2.3-fpv-motion/resolve/main/ltx2.3_fpv_motion.safetensors",
+     "page": "https://huggingface.co/chsengni/ltx2.3-fpv-motion",
+     "strength": 1.0,
+     "base": "ltx-2.3-22b",
+     "download": "direct",
+     "trigger": "fpv",
+     "target": "both",
+     "sha256": "816a801fb08d049fde158d578901873c99e0a0a1b25f53d37cc0c23b9787938d",
+     "sizeBytes": 308666208,
+     "released": "2026-06-08",
+     "hostedEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora (IC-LoRAs: fal-ai/ltx-2.3-22b/reference-video-to-video/lora)",
+     "licence": "Apache-2.0 (LoRA) on the LTX-2 Community base",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "ecfa46a6e992e62d3afcd5d4af3432ac5e652519"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Earth Zoom Out"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "theburgstall-earthzoomout-ltx2-19b",
+     "name": "TheBurgstall EarthZoomOut (LTX-2)",
+     "file": "theburgstall-earthzoomout-ltx2-19b.safetensors",
+     "url": "https://huggingface.co/TheBurgstall/EarthZoomOut-LoRA-LTX-2-19b/resolve/main/lora_weights_step_02000.safetensors",
+     "page": "https://huggingface.co/TheBurgstall/EarthZoomOut-LoRA-LTX-2-19b",
+     "strength": 1.0,
+     "base": "ltx-2-19b",
+     "download": "direct",
+     "trigger": "EARTHZO",
+     "target": "both",
+     "sha256": "372864bfdd5265bd70470da3c4eea031cd30a4c416fc8f3188bd235e30538186",
+     "sizeBytes": 855967976,
+     "released": "2026-01-11",
+     "hostedEndpoint": "unverified: fal's LoRA endpoints are LTX-2.3; an LTX-2 19B LoRA may not load",
+     "licence": "LTX-2 Community License (free under US$10M annual revenue)",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "e9f65f70cb3e0192e2a69a5e44ddc46f441f9ab8"
+    }
+   ],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "LTX-2 19B LoRA host needed (fal's LoRA endpoints are LTX-2.3; an LTX-2 19B LoRA may not load there, unverified)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Focus Change"
+   ],
+   "status": "hosted-native",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "lightricks/ltx-2.5/image-to-video/fast"
+   },
+   "cameraMotion": {
+    "Focus Change": "focus_shift"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Slow Motion"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "ltx-2-5-22b-lora-slow-motion-control-1-0",
+     "name": "Lightricks LTX-2.5 Slow-Motion-Control",
+     "file": "ltx-2.5-22b-lora-slow-motion-control-1.0.safetensors",
+     "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-LoRA-Slow-Motion-Control/resolve/main/ltx-2.5-22b-lora-slow-motion-control-1.0.safetensors",
+     "page": "https://huggingface.co/Lightricks/LTX-2.5-22b-LoRA-Slow-Motion-Control",
+     "strength": 1.0,
+     "base": "ltx-2.5-22b",
+     "download": "hf-gated",
+     "target": "both",
+     "sha256": "59d2b02bec69cdaf7d06ae297b9408c6a210919de0020938fa455e8df49cfad3",
+     "sizeBytes": 654474448,
+     "released": "2026-09-15",
+     "hostedEndpoint": "none: fal has no LTX-2.5 LoRA endpoint (ComfyUI only)",
+     "licence": "LTX-2.x Community License",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "5a5465f02d2a8f3a72d437cca60f159dd4a00ccb"
+    }
+   ],
+   "bothEnginesToday": false,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "no hosted LTX-2.5 LoRA endpoint on fal (lightricks/ltx-2.5 takes no loras)"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Flight Bridge"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "ltx2-3-transition",
+     "name": "joyfox LTX-2.3 Transition",
+     "file": "ltx2.3-transition.safetensors",
+     "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+     "page": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA",
+     "strength": 1.0,
+     "base": "ltx-2.3-22b",
+     "download": "direct",
+     "trigger": "zhuanchang",
+     "target": "both",
+     "sha256": "ba420d6fefafced8e317e2d6ff951b312b52f534377d016b491877a00b830d33",
+     "sizeBytes": 390229424,
+     "released": "2026-03-20",
+     "hostedEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora (IC-LoRAs: fal-ai/ltx-2.3-22b/reference-video-to-video/lora)",
+     "licence": "Apache-2.0 (LoRA) on the LTX-2 Community base",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "685118b10fdc2aea63b47bbc6c395fe8c602db53"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "BTS"
+   ],
+   "status": "licence-hold",
+   "loras": [
+    {
+     "key": "btsmovieset-ltx25-v1",
+     "name": "SOLRICKS LTX-2.5 BTS Movie Set",
+     "file": "BTSMovieSet_LTX25_v1.safetensors",
+     "url": "https://huggingface.co/SOLRICKS/LTX-2.5-BTS-Movie-Set/resolve/main/BTSMovieSet_LTX25_v1.safetensors",
+     "page": "https://huggingface.co/SOLRICKS/LTX-2.5-BTS-Movie-Set",
+     "strength": 0.8,
+     "base": "ltx-2.5-22b",
+     "download": "direct",
+     "trigger": "btssetstyle",
+     "target": "both",
+     "sha256": "cd47db6658aab61db0b608db10ebc67099e8ca2b99beaf31f5418c598059ab94",
+     "sizeBytes": 337360776,
+     "released": "2026-09-18",
+     "hostedEndpoint": "none: fal has no LTX-2.5 LoRA endpoint (ComfyUI only)",
+     "licence": "HF card: LTX-2.x Community; civitai 2941912 lists RentCivit only",
+     "commercial": false,
+     "hostedOk": false,
+     "checked": "2026-10-23",
+     "revision": "e27322c2994f93f0fea5c8bd3836e30dfcb752ca"
+    }
+   ],
+   "bothEnginesToday": false,
+   "newSinceMid2026": true
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Iris Dive",
+    "Smile Dive",
+    "First Taste"
+   ],
+   "status": "train-own",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   },
+   "cameraLora": {
+    "Iris Dive": "dolly_in",
+    "Smile Dive": "dolly_in",
+    "First Taste": "dolly_in"
+   }
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Timelapse",
+    "Timelapse Human",
+    "Timelapse Landscape",
+    "Beauty Lapse",
+    "Hyperlapse"
+   ],
+   "status": "train-own",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Wiggle"
+   ],
+   "status": "local-only",
+   "loras": [
+    {
+     "key": "civitai-2490836-wiggle-redmond",
+     "name": "Wiggle Redmond",
+     "file": "civitai-2490836-wiggle-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2490836",
+     "page": "https://civitai.com/models/2212361",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Wiggle",
+     "target": "high",
+     "sha256": "bd9756358f15be21cc1e727a7316bf32ddcc84b6b3c7772e6f98fc9a77f79d4f",
+     "sizeBytes": 153453592,
+     "released": "2025-12-10",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, RentCivit (no third-party hosting)",
+     "commercial": true,
+     "hostedOk": false,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2490837-wiggle-redmond",
+     "name": "Wiggle Redmond",
+     "file": "civitai-2490837-wiggle-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2490837",
+     "page": "https://civitai.com/models/2212361",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Wiggle",
+     "target": "low",
+     "sha256": "0d9949737865b3d42f2b9582468007901b51fcae67b02575c897fbb408353207",
+     "sizeBytes": 153453592,
+     "released": "2025-12-10",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, RentCivit (no third-party hosting)",
+     "commercial": true,
+     "hostedOk": false,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Fisheye"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Drone Reveal",
+    "Helicopter Shot",
+    "Flying"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Zoom Rebound",
+    "Through Object In",
+    "Through Object Out",
+    "Belt Cam",
+    "Double Dolly",
+    "Whip Pan",
+    "Low Hero Angle",
+    "Verse Pose",
+    "Low Shutter",
+    "General",
+    "Free Flight",
+    "One Take"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "motion",
+   "presets": [
+    "Diamond Kick",
+    "Basketball Dunks",
+    "Boxing",
+    "Face Punch",
+    "Moonwalk Left",
+    "Moonwalk Right",
+    "Skate Cruise",
+    "Skateboard Glide",
+    "Skateboard Ollie",
+    "Ski Carving",
+    "Ski Powder",
+    "Snowboard Carving",
+    "Snowboard Powder"
+   ],
+   "status": "motion-library",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "minimax/h3-max/recast or fal-ai/scail-2 (mode=animation)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Building Explosion",
+    "Car Explosion"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2376012-explosion-redmond",
+     "name": "EXPLOSION Redmond",
+     "file": "civitai-2376012-explosion-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2376012",
+     "page": "https://civitai.com/models/2100058",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "explosion",
+     "target": "high",
+     "sha256": "51b20f2b4f713d1021c1da78c5bdcebc273efa9a2c7c18992d93e3cebabba604",
+     "sizeBytes": 76775008,
+     "released": "2025-11-04",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2376017-explosion-redmond",
+     "name": "EXPLOSION Redmond",
+     "file": "civitai-2376017-explosion-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2376017",
+     "page": "https://civitai.com/models/2100058",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "explosion",
+     "target": "low",
+     "sha256": "9630953d9830ea072f7698e6fc13d943f7f8da7f2d75edf5266a784255152774",
+     "sizeBytes": 76775008,
+     "released": "2025-11-04",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Blast Radius"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2350486-luisap-nuke",
+     "name": "LuisaP NUKE",
+     "file": "civitai-2350486-luisap-nuke.safetensors",
+     "url": "https://civitai.com/api/download/models/2350486",
+     "page": "https://civitai.com/models/2077300",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "NUKE, a nuke explode on the horizon",
+     "target": "high",
+     "sha256": "02925bffb8f55eb4ed0951b714148fe0a7db32127e11c74589a6fdd77e4636df",
+     "sizeBytes": 38436152,
+     "released": "2025-10-26",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Powder Explosion",
+    "Plasma Explosion"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2269611-wan-video-burst-effect",
+     "name": "Wan Video Burst Effect",
+     "file": "civitai-2269611-wan-video-burst-effect.safetensors",
+     "url": "https://civitai.com/api/download/models/2269611",
+     "page": "https://civitai.com/models/1996675",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "high",
+     "sha256": "15bcd489001ba520665f140ad7be2e77d72e370831b4bf5e13da0c0a9681f780",
+     "sizeBytes": 153453576,
+     "released": "2025-10-01",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2269626-wan-video-burst-effect",
+     "name": "Wan Video Burst Effect",
+     "file": "civitai-2269626-wan-video-burst-effect.safetensors",
+     "url": "https://civitai.com/api/download/models/2269626",
+     "page": "https://civitai.com/models/1996675",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "low",
+     "sha256": "2746b1ea91b28eb7cd03d176db5bbcb0f8b51e83acc4acfa09e767588d510631",
+     "sizeBytes": 153453576,
+     "released": "2025-10-01",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Freezing"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2124764-wan-2-2-low-frozen-effects",
+     "name": "Wan 2.2 Low Frozen effects",
+     "file": "civitai-2124764-wan-2-2-low-frozen-effects.safetensors",
+     "url": "https://civitai.com/api/download/models/2124764",
+     "page": "https://civitai.com/models/1877231",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "target": "low",
+     "sha256": "af3a0ce15667756ca8c7348612833ad98be31dc68563df84b190935bad110692",
+     "sizeBytes": 210961312,
+     "released": "2025-08-18",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Chrome Body"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2481353-metalcification-redmond",
+     "name": "Metalcification Redmond",
+     "file": "civitai-2481353-metalcification-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2481353",
+     "page": "https://civitai.com/models/2203812",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Metalcification",
+     "target": "high",
+     "sha256": "3cc5fcf17722c0e709a432c05b2041e54109651d50766e44a4083388b8766971",
+     "sizeBytes": 153453648,
+     "released": "2025-12-07",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2481351-metalcification-redmond",
+     "name": "Metalcification Redmond",
+     "file": "civitai-2481351-metalcification-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2481351",
+     "page": "https://civitai.com/models/2203812",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Metalcification",
+     "target": "low",
+     "sha256": "9956951204e347a4c5636189eed2961d686c2a8665bb0ef4847c881dc5520128",
+     "sizeBytes": 153453648,
+     "released": "2025-12-07",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Glitch",
+    "Datamosh"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2341106-luisap-glitch-and-argue-soft",
+     "name": "LuisaP Glitch and Argue (soft)",
+     "file": "civitai-2341106-luisap-glitch-and-argue-soft.safetensors",
+     "url": "https://civitai.com/api/download/models/2341106",
+     "page": "https://civitai.com/models/2068897",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Glitch",
+     "target": "high",
+     "sha256": "4de8a930abf070169cfb1bbce6cdd08e9522fc146f9a532d1a026ba993c78227",
+     "sizeBytes": 38435744,
+     "released": "2025-10-23",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2341111-luisap-glitch-and-argue-soft",
+     "name": "LuisaP Glitch and Argue (soft)",
+     "file": "civitai-2341111-luisap-glitch-and-argue-soft.safetensors",
+     "url": "https://civitai.com/api/download/models/2341111",
+     "page": "https://civitai.com/models/2068897",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Glitch",
+     "target": "low",
+     "sha256": "c0241e21b9ffb837f23f8c76a8093e654074d4c6c7c706430343c3fa68b09d7b",
+     "sizeBytes": 38435744,
+     "released": "2025-10-23",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Cape Flight",
+    "Lift Off",
+    "Levitation"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2368440-luisap-fly-away",
+     "name": "LuisaP Fly Away",
+     "file": "civitai-2368440-luisap-fly-away.safetensors",
+     "url": "https://civitai.com/api/download/models/2368440",
+     "page": "https://civitai.com/models/2093345",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "FLYAWAY, the person is standing then fly away",
+     "target": "high",
+     "sha256": "079e63513774128b2810d725b779e2b068884898b650ba33688fc6e8f00248f3",
+     "sizeBytes": 38435368,
+     "released": "2025-11-02",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2368441-luisap-fly-away",
+     "name": "LuisaP Fly Away",
+     "file": "civitai-2368441-luisap-fly-away.safetensors",
+     "url": "https://civitai.com/api/download/models/2368441",
+     "page": "https://civitai.com/models/2093345",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "FLYAWAY, the person is standing then fly away",
+     "target": "low",
+     "sha256": "142a3439d7cd2da3644677ea10dc976d2e9351d754c559ec499c58a3553b177e",
+     "sizeBytes": 38435368,
+     "released": "2025-11-02",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Exploded View"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2154508-item-decomposition",
+     "name": "Item decomposition",
+     "file": "civitai-2154508-item-decomposition.safetensors",
+     "url": "https://civitai.com/api/download/models/2154508",
+     "page": "https://civitai.com/models/1903456",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "FJ",
+     "target": "high",
+     "sha256": "7baebd02aa72aa12fa5258a264171f1540de1516549e423c3bb24f475d418ed8",
+     "sizeBytes": 306847504,
+     "released": "2025-08-27",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "ltx-2-5-xpldv-v5-lora",
+     "name": "DigitalByte XPLDV Exploded View (LTX-2.5)",
+     "file": "ltx-2.5-xpldv_v5-lora.safetensors",
+     "url": "https://huggingface.co/DigitalByte/LTX-2.5-Exploded-View-XPLDV/resolve/main/ltx-2.5-xpldv_v5-lora.safetensors",
+     "page": "https://huggingface.co/DigitalByte/LTX-2.5-Exploded-View-XPLDV",
+     "strength": 0.5,
+     "base": "ltx-2.5-22b",
+     "download": "direct",
+     "target": "both",
+     "sha256": "37b9609b1fb25a6c39542e195779648218829d03bed0d1fa8a612ed6a3b140bf",
+     "sizeBytes": 402758608,
+     "released": "2026-09-08",
+     "hostedEndpoint": "none: fal has no LTX-2.5 LoRA endpoint (ComfyUI only)",
+     "licence": "LTX-2.x Community License",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "87ba4805a7518e662438416e7943da382648ca25"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Money Rain"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2421124-wan2-2-coin-fountain",
+     "name": "Wan2.2 coin fountain (金币喷泉)",
+     "file": "civitai-2421124-wan2-2-coin-fountain.safetensors",
+     "url": "https://civitai.com/api/download/models/2421124",
+     "page": "https://civitai.com/models/2140472",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "coinfirework",
+     "target": "high",
+     "sha256": "9deb1380b38ea67ed8386e440797692868e5c828747386e0632fb8ee2db66c23",
+     "sizeBytes": 153452464,
+     "released": "2025-11-19",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2421166-wan2-2-coin-fountain",
+     "name": "Wan2.2 coin fountain (金币喷泉)",
+     "file": "civitai-2421166-wan2-2-coin-fountain.safetensors",
+     "url": "https://civitai.com/api/download/models/2421166",
+     "page": "https://civitai.com/models/2140472",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "coinfirework",
+     "target": "low",
+     "sha256": "9deb1380b38ea67ed8386e440797692868e5c828747386e0632fb8ee2db66c23",
+     "sizeBytes": 153452464,
+     "released": "2025-11-19",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Headwind"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-3156988-lana-wind-motion-ltx-2-3",
+     "name": "Lana Wind Motion (LTX-2.3)",
+     "file": "civitai-3156988-lana-wind-motion-ltx-2-3.safetensors",
+     "url": "https://civitai.com/api/download/models/3156988",
+     "page": "https://civitai.com/models/2800393",
+     "strength": 1.0,
+     "base": "ltx-2.3-22b",
+     "download": "civitai-token",
+     "target": "both",
+     "sha256": "89be05cc01b1c3d7e26cc665b25bd9b4d9e5300721acdd9dc9a51c1d7b85389d",
+     "sizeBytes": 674250776,
+     "released": "2026-07-25",
+     "hostedEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora (IC-LoRAs: fal-ai/ltx-2.3-22b/reference-video-to-video/lora)",
+     "licence": "civitai permissions: Image, Rent, Sell on the LTX-2 Community base",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Rough Transit",
+    "Car Drive"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-3374037-car-jump-motion-ltx-2-5-distilled",
+     "name": "Car Jump Motion (LTX-2.5 distilled)",
+     "file": "civitai-3374037-car-jump-motion-ltx-2-5-distilled.safetensors",
+     "url": "https://civitai.com/api/download/models/3374037",
+     "page": "https://civitai.com/models/2976868",
+     "strength": 1.0,
+     "base": "ltx-2.5-22b",
+     "download": "civitai-token",
+     "target": "both",
+     "sha256": "fe1a0a160e10e93fbceb9f117e61e1c3a73fcfe554df2dc9a2879933bd87fc18",
+     "sizeBytes": 485448400,
+     "released": "2026-10-01",
+     "hostedEndpoint": "none: fal has no LTX-2.5 LoRA endpoint (ComfyUI only)",
+     "licence": "civitai permissions: Image, Rent, Sell on the LTX-2.x Community base",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": false,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "no hosted LTX-2.5 LoRA endpoint on fal"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Seamless Transition",
+    "Melt Transition",
+    "Smoke Transition",
+    "Splash Transition",
+    "Flame Transition",
+    "Hand Transition",
+    "Hole Transition",
+    "Jump Transition",
+    "Column Wipe",
+    "Display Transition",
+    "Truck Wipe",
+    "Blackbird Wipe",
+    "Lidar Transition"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "ltx2-3-transition",
+     "name": "joyfox LTX-2.3 Transition",
+     "file": "ltx2.3-transition.safetensors",
+     "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+     "page": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA",
+     "strength": 1.0,
+     "base": "ltx-2.3-22b",
+     "download": "direct",
+     "trigger": "zhuanchang",
+     "target": "both",
+     "sha256": "ba420d6fefafced8e317e2d6ff951b312b52f534377d016b491877a00b830d33",
+     "sizeBytes": 390229424,
+     "released": "2026-03-20",
+     "hostedEndpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora (IC-LoRAs: fal-ai/ltx-2.3-22b/reference-video-to-video/lora)",
+     "licence": "Apache-2.0 (LoRA) on the LTX-2 Community base",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "685118b10fdc2aea63b47bbc6c395fe8c602db53"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "fal-ai/ltx-2.3-22b/image-to-video/lora"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Flashback"
+   ],
+   "status": "add-lora",
+   "loras": [
+    {
+     "key": "civitai-2404934-cinematic-smash-cut",
+     "name": "Cinematic Smash Cut",
+     "file": "civitai-2404934-cinematic-smash-cut.safetensors",
+     "url": "https://civitai.com/api/download/models/2404934",
+     "page": "https://civitai.com/models/2126015",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "smash cut to",
+     "target": "high",
+     "sha256": "a94b5f1034196262f9dba50cbfd29bd96ff145d5c50b132b60cc934974eeca13",
+     "sizeBytes": 306807976,
+     "released": "2025-11-14",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent, Sell",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Muscle Up"
+   ],
+   "status": "alias",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Vanish"
+   ],
+   "status": "alias",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Storm Charge"
+   ],
+   "status": "replace",
+   "loras": [
+    {
+     "key": "civitai-2483698-thunderhero-redmond",
+     "name": "ThunderHero Redmond",
+     "file": "civitai-2483698-thunderhero-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2483698",
+     "page": "https://civitai.com/models/2205918",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Thunder Hero",
+     "target": "high",
+     "sha256": "8a7066ecdec71e3639596fd7adbffdfe1d19519c564601b730f834658b7ce458",
+     "sizeBytes": 153453640,
+     "released": "2025-12-08",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, the high-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    },
+    {
+     "key": "civitai-2483693-thunderhero-redmond",
+     "name": "ThunderHero Redmond",
+     "file": "civitai-2483693-thunderhero-redmond.safetensors",
+     "url": "https://civitai.com/api/download/models/2483693",
+     "page": "https://civitai.com/models/2205918",
+     "strength": 1.0,
+     "base": "wan2.2-i2v-a14b",
+     "download": "civitai-token",
+     "trigger": "Thunder Hero",
+     "target": "low",
+     "sha256": "f7c6b47ae93f1f4c2722345c47d9cafa3a69ff3ca442982ecdd0a767e6843b45",
+     "sizeBytes": 153453640,
+     "released": "2025-12-08",
+     "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer_2, the low-noise expert)",
+     "licence": "civitai permissions: Image, Rent",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Set On Fire",
+    "Fire Breath",
+    "Fire Element",
+    "Flame Coat",
+    "Fire Walker",
+    "Magma Flow"
+   ],
+   "status": "weak-candidate",
+   "loras": [
+    {
+     "key": "fire-12-epochs",
+     "name": "Remade-AI Fire (Wan 2.1 T2V)",
+     "file": "fire_12_epochs.safetensors",
+     "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+     "page": "https://huggingface.co/Remade-AI/Fire",
+     "strength": 1.0,
+     "base": "wan2.1-t2v-14b",
+     "download": "direct",
+     "trigger": "r3al_f1re",
+     "target": "both",
+     "sha256": "c58a28316af75f7f87d8808a21cd547eea445dda37872964e655c91f461ed003",
+     "sizeBytes": 306807976,
+     "released": "2025",
+     "hostedEndpoint": "none: your GPU runs it (fal's Wan 2.1 LoRA route leaves with the line)",
+     "licence": "Apache-2.0",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "f3a00d5ff02888ab7a7461066670ffdcba06ca8d"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Superstar",
+    "Giant",
+    "Giant People",
+    "Skyline Stride",
+    "Lens Flare"
+   ],
+   "status": "local-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Silhouette",
+    "Practicals",
+    "Window",
+    "Crown Light",
+    "Contre-jour",
+    "Feathered Pair"
+   ],
+   "status": "relight-route",
+   "loras": [
+    {
+     "key": "qwen-image-edit-2509-relight",
+     "name": "Qwen-Image-Edit-2509 Relight (start frame)",
+     "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+     "page": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI",
+     "strength": 1.0,
+     "base": "qwen-image-edit-2509",
+     "download": "direct",
+     "trigger": "重新照明 + lighting description",
+     "target": "both",
+     "sha256": "2a11c2b74ce0965abf35a8c8db52305072e970a689ca904b5a5b5a94d0aab86c",
+     "sizeBytes": 236117032,
+     "released": "2025",
+     "hostedEndpoint": "fal-ai/qwen-image-edit-plus-lora",
+     "licence": "Apache-2.0",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "f68ace85e60b4a02a323e394253731947657b7d2"
+    },
+    {
+     "key": "ltx-2-3-22b-ic-lora-relight-1-0",
+     "name": "Lightricks LTX-2.3 IC-LoRA Relight (video)",
+     "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+     "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+     "page": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight",
+     "strength": 1.0,
+     "base": "ltx-2.3-22b",
+     "download": "hf-gated",
+     "target": "both",
+     "sha256": "c0d519f83681395d160e115829a9044d7d2ec013be6a2655834d235a2e866ebd",
+     "sizeBytes": 327309305,
+     "released": "2026-07-27",
+     "hostedEndpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video/lora (unverified for this IC-LoRA)",
+     "licence": "LTX-2 Community License (free under US$10M annual revenue)",
+     "commercial": true,
+     "hostedOk": true,
+     "checked": "2026-10-23",
+     "revision": "aa64fa30f382cc507bfe40ece59d37c1fc9d2d92"
+    }
+   ],
+   "bothEnginesToday": true,
+   "newSinceMid2026": true,
+   "hosted": {
+    "endpoint": "fal-ai/qwen-image-edit-plus-lora (relight the start frame) then Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Film Colors",
+    "Obsidian Shine",
+    "Rose Sorbet",
+    "Citrus Punch",
+    "Faded Denim",
+    "Cream Haze",
+    "Night Shift",
+    "Red Watch",
+    "Bleach Bypass",
+    "Dry Heat",
+    "Silver Tones",
+    "Blue Alloy",
+    "Electric Signs",
+    "Daylight Balance",
+    "Streetlamp Fade"
+   ],
+   "status": "post-grade",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "none (grade in the browser or oss-palette-video on ComfyUI)"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Neon Melt",
+    "Acrylic",
+    "Split Reflection",
+    "Bubbles",
+    "Smoke Haze",
+    "Ice Sensor",
+    "Comic",
+    "Strobe Panels",
+    "Fragments",
+    "Bristle Marks",
+    "Kaleido",
+    "Lava",
+    "Paper Stack",
+    "Magazine",
+    "Marble",
+    "Modern",
+    "Parallel Frames",
+    "Noir",
+    "Ocean",
+    "Origami",
+    "Overexposed",
+    "Palette",
+    "Paper",
+    "Particles",
+    "Light Scatter",
+    "Sketch",
+    "Neon Slime",
+    "Tracking",
+    "Ink Pair",
+    "Ultraviolet",
+    "Vintage",
+    "Windows"
+   ],
+   "status": "mixed-media-route",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false,
+   "hosted": {
+    "endpoint": "per-frame fal-ai/z-image/turbo/controlnet/lora, or fal-ai/wan-22-vace-fun-a14b/depth with a restyled first frame"
+   }
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Lens Crack",
+    "Floating Head",
+    "Water Splash",
+    "Flood",
+    "Sand Storm",
+    "Earth Element",
+    "Ground Ripple",
+    "Water Element",
+    "Water Bending",
+    "Frozen Petals",
+    "Burst Copies",
+    "Duplicate",
+    "Portal",
+    "Angel Wings",
+    "Light Change",
+    "Invisible",
+    "Spirit Leap",
+    "Eye Beams",
+    "Orbiting Props",
+    "Ink Vapor",
+    "Turn Into Statue",
+    "Melting",
+    "Serpent Hair",
+    "Diamond",
+    "Werewolf",
+    "Ape Form",
+    "Polygon",
+    "Wireframe",
+    "Point Cloud",
+    "Gas Transformation",
+    "Petal Breath",
+    "Petal Lids",
+    "Garden Rush",
+    "Cherry Shower",
+    "Airborne Shoal",
+    "Lantern Shoal",
+    "Jellyfish Tide",
+    "Black Tears",
+    "Tentacles",
+    "Spider Breath",
+    "Paint Splash",
+    "Dirty Lens",
+    "Paparazzi",
+    "X-Ray",
+    "Pixelated Face",
+    "Censorship",
+    "Light Trails",
+    "Future Visor",
+    "Pressed Flat",
+    "Speed Streak",
+    "Space Patrol",
+    "Fantasy Gate",
+    "Earth Zoom Out",
+    "Tiny Planet"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Aquarium",
+    "Copy Crowd",
+    "Coast Cruise",
+    "Boil Over",
+    "Wardrobe Shower",
+    "Pigment Storm",
+    "Soft Cloud",
+    "Romantic Encounter",
+    "Tipsy Fighter",
+    "Fairy Swarm",
+    "Firework",
+    "Huge Hand",
+    "Group Photo",
+    "Air Rescue",
+    "Live Concert",
+    "Blast Behind",
+    "Mystic Fog",
+    "Northern Lights",
+    "Oni Mask",
+    "Slice Shower",
+    "Pool Jump",
+    "Spirit Animal",
+    "Tattoo Animation",
+    "Express Pass",
+    "Primate Shift"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Ballet",
+    "Eating",
+    "Fix and Pose",
+    "Hair Style",
+    "Handheld Run",
+    "Happy",
+    "Morning Routine",
+    "Motor Ride",
+    "Style Turn",
+    "Freeze Highlight",
+    "Dish Reveal",
+    "Dune Wipe",
+    "Selfie",
+    "Mirror Check",
+    "Selfie Posing",
+    "Static Posing",
+    "Sunglasses",
+    "Yacht"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  },
+  {
+   "kind": "effect",
+   "presets": [
+    "Backdrop Glide",
+    "Window Heist",
+    "Summit Flip",
+    "Cutout",
+    "Candid Take",
+    "Changing Worlds",
+    "Lace Steps",
+    "Jet Departure",
+    "Creature Pose",
+    "Slow Descent",
+    "Building Ripple",
+    "Clones",
+    "Infinite Clones",
+    "Scrapbook Collage",
+    "Pause Reality",
+    "Bronze Warrior",
+    "Dark Wings",
+    "Single Eye",
+    "Held Instant",
+    "Pigeons",
+    "Fairytale Castle",
+    "Board Pup",
+    "Blue Depth",
+    "Moonwalk",
+    "Dolphin Ride"
+   ],
+   "status": "prompt-only",
+   "loras": [],
+   "bothEnginesToday": false,
+   "newSinceMid2026": false
+  }
+ ],
+ "adapterLoras": [
+  {
+   "key": "tryon-klein-4b",
+   "name": "Virtual Try-On for FLUX.2 [klein] 4B (xocialize)",
+   "file": "tryon-klein-4b.safetensors",
+   "url": "https://huggingface.co/xocialize/tryon-FLUX.2-klein-4B-lora/resolve/main/tryon-klein-4b.safetensors",
+   "page": "https://huggingface.co/xocialize/tryon-FLUX.2-klein-4B-lora",
+   "strength": 1.0,
+   "base": "flux2-klein-4b",
+   "download": "direct",
+   "trigger": "TRYON",
+   "sha256": "e251c836b4792910cb322317f58a91063f73bef7255031912886af840dc7dd43",
+   "sizeBytes": 92426760,
+   "released": "2026-07-15",
+   "hostedEndpoint": "fal-ai/flux-2/klein/4b/edit/lora",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-28",
+   "revision": "5e590220c687190a3d8dc66d173570f9de097984"
+  },
+  {
+   "key": "next-scene-qwen-edit-2509",
+   "name": "Next Scene for Qwen-Image-Edit 2509 (lovis93)",
+   "file": "next-scene_lora-v2-3000.safetensors",
+   "url": "https://huggingface.co/lovis93/next-scene-qwen-image-lora-2509/resolve/main/next-scene_lora-v2-3000.safetensors",
+   "page": "https://huggingface.co/lovis93/next-scene-qwen-image-lora-2509",
+   "strength": 0.75,
+   "base": "qwen-image-edit-2509",
+   "download": "direct",
+   "trigger": "Next Scene:",
+   "sha256": "8abf2306649a62282f89968515097650acaf7b040687c9b6c56e37558e6df9e1",
+   "sizeBytes": 295146176,
+   "released": "2025-10-21",
+   "hostedEndpoint": "fal-ai/qwen-image-edit-plus-lora",
+   "licence": "MIT",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-29",
+   "revision": "9b9da698b8a5370efd875f18b1727cc1119f3863"
+  },
+  {
+   "key": "qwen-edit-2509-multiple-angles",
+   "name": "Multiple-angles for Qwen-Image-Edit 2509 (dx8152)",
+   "file": "qwen-edit-2509-multiple-angles-dx8152.safetensors",
+   "url": "https://huggingface.co/dx8152/Qwen-Edit-2509-Multiple-angles/resolve/main/%E9%95%9C%E5%A4%B4%E8%BD%AC%E6%8D%A2.safetensors",
+   "page": "https://huggingface.co/dx8152/Qwen-Edit-2509-Multiple-angles",
+   "strength": 1.25,
+   "base": "qwen-image-edit-2509",
+   "download": "direct",
+   "sha256": "e0cea9508025a39e41f50da0e7d10fbd9db182d057c745136a42ef8829914c8f",
+   "sizeBytes": 236117032,
+   "released": "2025-10-31",
+   "hostedEndpoint": "fal-ai/qwen-image-edit-2509-lora-gallery/multiple-angles",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-29",
+   "revision": "c342b0e746c3a3275af1a4a0c6ae78e0e4802531"
+  },
+  {
+   "key": "qwen-image-21-any-angle",
+   "name": "AnyAngle for Qwen-Image 2.1 (lilylilith)",
+   "file": "QI2.1_AnyAngle.safetensors",
+   "url": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle/resolve/main/QI2.1_AnyAngle.safetensors",
+   "page": "https://huggingface.co/lilylilith/QI_2.1_AnyAngle",
+   "strength": 1.0,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "sha256": "e4d7a0d44a45ed62daabd0f2484a1a59046618a4c47e76b1eab5e386a7a35d8a",
+   "sizeBytes": 119590312,
+   "released": "2026-09-28",
+   "licence": "Apache-2.0",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-11-02",
+   "revision": "5c8b4c8e05ba6328d54bf8d34ec724fef5a414ae"
+  },
+  {
+   "key": "fusionix-i2v-14b",
+   "name": "FusioniX for Wan 2.1 I2V 14B (vrgamedevgirl84)",
+   "file": "Wan2.1_I2V_14B_FusionX_LoRA.safetensors",
+   "url": "https://huggingface.co/vrgamedevgirl84/Wan14BT2VFusioniX/resolve/main/FusionX_LoRa/Wan2.1_I2V_14B_FusionX_LoRA.safetensors",
+   "page": "https://huggingface.co/vrgamedevgirl84/Wan14BT2VFusioniX",
+   "strength": 1.0,
+   "base": "wan2.1-i2v-14b-480p",
+   "download": "direct",
+   "target": "both",
+   "sha256": "0eb5df85d5bc5fba32966de8b357c7643413219479605cc933412b60305c01f8",
+   "sizeBytes": 371128616,
+   "released": "2025-06-10",
+   "licence": "Apache-2.0 (the repository's card); FusioniX merges other LoRAs (CausVid, AccVideo, MoviiGen, MPS reward…) whose own licences were not checked",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-29",
+   "revision": "b9793a1f84727f2f69bdffecc2f50f0abfa746a6"
+  },
+  {
+   "key": "ltx-2-5-22b-ic-lora-restore-1-0",
+   "name": "Lightricks LTX Restore IC-LoRA (archive restoration and colourisation)",
+   "file": "ltx-2.5-22b-ic-lora-restore-1.0.safetensors",
+   "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Restore/resolve/main/ltx-2.5-22b-ic-lora-restore-1.0.safetensors",
+   "page": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Restore",
+   "strength": 1.0,
+   "base": "ltx-2.3-22b",
+   "download": "hf-gated",
+   "sha256": "357728bc704b3f56e59c5f09cf0540ef3b3fb88a93bbd0b050dbfacd5e05c8b0",
+   "sizeBytes": 1711643914,
+   "released": "2026-09-27",
+   "hostedEndpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video/lora",
+   "licence": "LTX-2.x Community License (free under US$10M annual revenue)",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-30",
+   "revision": "79245e197a6cd3251e77d178dc380b0e9f2d6563"
+  },
+  {
+   "key": "ltx-2-5-22b-ic-lora-refine-details-1-0",
+   "name": "Lightricks LTX-2.5 Detail Refine IC-LoRA (restore to 4K, second pass)",
+   "file": "ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+   "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details/resolve/main/ltx-2.5-22b-ic-lora-refine-details-1.0.safetensors",
+   "page": "https://huggingface.co/Lightricks/LTX-2.5-22b-IC-LoRA-Refine-Details",
+   "strength": 1.0,
+   "base": "ltx-2.5-22b",
+   "download": "hf-gated",
+   "sha256": "771a84f70e143af89867fc714ebbf7bd6edcaa4974c0360cba4a2d292a99f0e6",
+   "sizeBytes": 1308787534,
+   "released": "2026-09-27",
+   "licence": "LTX-2.x Community License (free under US$10M annual revenue)",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-10-30",
+   "revision": "4912c478b35dd96b6cdcc5f7c7ff9d72c2c57929"
+  },
+  {
+   "key": "qwen21-dmd2-2step",
+   "name": "DMD2 2-step for Qwen-Image 2.1, v1.5 (linoyts)",
+   "file": "Qwen-Image-2.1-DMD2-2steps-v1.5.safetensors",
+   "url": "https://huggingface.co/linoyts/Qwen-Image-2.1-DMD2-2steps/resolve/main/pytorch_lora_weights_v1_5.safetensors",
+   "page": "https://huggingface.co/linoyts/Qwen-Image-2.1-DMD2-2steps",
+   "strength": 1.0,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "sha256": "0cfee5d5fbb9c5f6262c82db4f59dd4e872dfaac9fb7c82c9f7191e0d31406c4",
+   "sizeBytes": 67144520,
+   "released": "2026-10-30",
+   "licence": "Qwen Research License (a derivative of Qwen-Image 2.1: card and NOTICE)",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-11-01",
+   "revision": "5bae28369ecea3232405c17a53c04d35d15796b8"
+  },
+  {
+   "key": "qwen21-lightning-4step",
+   "name": "Lightning 4-step for Qwen-Image 2.1 (LightX2V)",
+   "file": "Qwen-Image-2.1-Lightning-4steps.safetensors",
+   "url": "https://huggingface.co/lightx2v/Qwen-Image-2.1-Lightning/resolve/main/pytorch_lora_weights.safetensors",
+   "page": "https://huggingface.co/lightx2v/Qwen-Image-2.1-Lightning",
+   "strength": 1.0,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "sha256": "53c69320d4163da51032f90275074028cb098556039c72b45f8dce9f0f9e34a3",
+   "sizeBytes": 67144280,
+   "released": "2026-10-13",
+   "licence": "Not stated in the repository (no LICENSE file, no licence tag; comfyui-wiki says Apache-2.0); it runs on Qwen-Image 2.1 (Qwen Research License)",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-11-01",
+   "revision": "6b0a1176327c01522a44276c5da67331a025b6fc"
+  },
+  {
+   "key": "qwen21-pq-image-6step-upsampled",
+   "name": "P-Q-Image 6-step upsampled for Qwen-Image 2.1, v0.2 (PrunaAI)",
+   "file": "p_q_image_2.1_6_steps_upsampled_v0.2_comfyui_bf16.safetensors",
+   "url": "https://huggingface.co/PrunaAI/P-Q-Image-2.1-Comfy/resolve/main/p_q_image_2.1_6_steps_upsampled_v0.2_comfyui_bf16.safetensors",
+   "page": "https://huggingface.co/PrunaAI/P-Q-Image-2.1",
+   "strength": 1.0,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "sha256": "b10e6231bebc4852d921f168366fdb0f495ff867bcabd592a0626ca11dba7561",
+   "sizeBytes": 344061264,
+   "released": "2026-10-27",
+   "licence": "Qwen Research License (a derivative of Qwen-Image 2.1: LICENSE and NOTICE)",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-11-01",
+   "revision": "aa7dcecb1767e220e31a55706e33fd057c9a3fca"
+  },
+  {
+   "key": "qwen21-next-scene",
+   "name": "Next Scene for Qwen-Image 2.1 (akhaliq)",
+   "file": "Qwen-Image-2.1-Next-Scene-step2500.safetensors",
+   "url": "https://huggingface.co/akhaliq/Qwen-Image-2.1-Next-Scene-LoRA/resolve/main/next_scene_step2500.safetensors",
+   "page": "https://huggingface.co/akhaliq/Qwen-Image-2.1-Next-Scene-LoRA",
+   "strength": 0.7,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "trigger": "Next Scene:",
+   "sha256": "55482093e8b8a80183810037df12f804196cee58e9e85311dc4f3bacf27a60b0",
+   "sizeBytes": 335605648,
+   "released": "2026-10-07",
+   "licence": "Apache-2.0 as a tag on its card only, without a LICENSE file in the repository; an adapter of Qwen-Image 2.1 (Qwen Research License), so non-commercial through its base",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-11-01",
+   "revision": "67ce88cd413fe177758af5d91e25eb3a334aa06f"
+  },
+  {
+   "key": "qwen21-qma-angles",
+   "name": "QMA Camera Angles for Qwen-Image 2.1 (gribbliest)",
+   "file": "qwen-image-2.1-qma-camera-angles.safetensors",
+   "url": "https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles/resolve/main/qwen-image-2.1-qma-camera-angles.safetensors",
+   "page": "https://huggingface.co/gribbliest/qwen-image-2.1-qma-camera-angles",
+   "strength": 1,
+   "base": "qwen-image-2.1",
+   "download": "direct",
+   "trigger": "<qma>",
+   "sha256": "ad2c20e0e103b6ad3ffffc56ab4e89c0822263c488aa4dd70e7e03091ff37b8d",
+   "sizeBytes": 318820224,
+   "released": "2026-10-13",
+   "licence": "Apache-2.0 as the licence on its card (no LICENSE file in the repository); an adapter of Qwen-Image 2.1 (Qwen Research License), so non-commercial through its base",
+   "commercial": false,
+   "hostedOk": false,
+   "checked": "2026-11-02",
+   "revision": "13007eec2648c09529e930164c2ccc9c8c12428c"
+  },
+  {
+   "key": "anisora-3-2-i2v-high",
+   "name": "AniSora 3.2 for Wan 2.2 I2V A14B, high-noise expert (bilibili Index-AniSora, extracted by Kijai)",
+   "file": "Wan2_2_I2V_AniSora_3_2_HIGH_rank_64_fp16.safetensors",
+   "url": "https://huggingface.co/Kijai/WanVideo_comfy/resolve/main/LoRAs/AniSora/Wan2_2_I2V_AniSora_3_2_HIGH_rank_64_fp16.safetensors",
+   "page": "https://huggingface.co/Kijai/WanVideo_comfy/tree/main/LoRAs/AniSora",
+   "strength": 1.0,
+   "base": "wan2.2-i2v-a14b",
+   "download": "direct",
+   "target": "high",
+   "sha256": "bdc68451d6bccd6efb70f6eb916ede7cc470e3b6dacd0273da528246334095da",
+   "sizeBytes": 630695648,
+   "released": "2025-09-27",
+   "hostedEndpoint": "Replicate wan-video/wan-2.2-i2v-fast (lora_weights_transformer, last_image; 81 frames brought to each gap's length)",
+   "licence": "Apache-2.0 (bilibili's Index-AniSora weights: GitHub bilibili/Index-anisora LICENSE and the HF card IndexTeam/Index-anisora, V3.2 released 2025-09-23); Kijai's rank-64 extraction repository states no licence of its own",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-11-02",
+   "revision": "8260d429d19fd7a72304cad059160b95d843913f"
+  },
+  {
+   "key": "wan22-i2v-lightx2v-4step-low",
+   "name": "Lightx2v 4-step for Wan 2.2 I2V A14B, low-noise expert (Comfy-Org repack)",
+   "file": "wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "url": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged/resolve/main/split_files/loras/wan2.2_i2v_lightx2v_4steps_lora_v1_low_noise.safetensors",
+   "page": "https://huggingface.co/Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
+   "strength": 1.0,
+   "base": "wan2.2-i2v-a14b",
+   "download": "direct",
+   "target": "low",
+   "sha256": "024f21de095bc8fad9809ded3e9e49a2e170dcf27075da8145ba7d60d8aab7f9",
+   "sizeBytes": 1226977424,
+   "released": "2025-08-07",
+   "licence": "Apache-2.0 (the Comfy-Org repack's card; LightX2V's Wan2.2-Lightning is Apache-2.0)",
+   "commercial": true,
+   "hostedOk": true,
+   "checked": "2026-11-02",
+   "revision": "ee6f4a40737a995bf5818954cfce6d59443b0f04"
+  }
+ ],
+ "fuobeTrainedLoras": [
+  {
+   "id": "fuobe-soul-core",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-trainer training_type=style (Z-Image base, $2.26 per 1,000 steps), or AI-Toolkit on Z-Image base / Turbo + ostris training adapter v2",
+   "presets": "every photographic preset"
+  },
+  {
+   "id": "fuobe-cctv",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2 ($0.85 per 1,000 steps) or AI-Toolkit",
+   "presets": "CCTV"
+  },
+  {
+   "id": "fuobe-ultrawide-05",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2 or AI-Toolkit",
+   "presets": "Wide Reach, Wide Wardrobe"
+  },
+  {
+   "id": "fuobe-scale-surreal",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "concept",
+   "trainer": "fal-ai/z-image-trainer training_type=content",
+   "presets": "Jumbo Charm, Towering Figure, Out of Scale"
+  },
+  {
+   "id": "fuobe-through-glass",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2",
+   "presets": "Window Reflections"
+  },
+  {
+   "id": "fuobe-old-phone",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2",
+   "presets": "Early Handset"
+  },
+  {
+   "id": "fuobe-frutiger-aero",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-trainer training_type=style",
+   "presets": "Glass Garden"
+  },
+  {
+   "id": "fuobe-underwater",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2",
+   "presets": "Underwater"
+  },
+  {
+   "id": "fuobe-paper-collage",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "style",
+   "trainer": "fal-ai/z-image-trainer training_type=style",
+   "presets": "Torn Mask, Found Cosmetics"
+  },
+  {
+   "id": "fuobe-beauty-details",
+   "base": "z-image-turbo",
+   "group": "look",
+   "kind": "concept",
+   "trainer": "fal-ai/z-image-turbo-trainer-v2, one LoRA per concept",
+   "presets": "Gold Smile, Pale Arch, Long Stride, Wild Companions"
+  },
+  {
+   "id": "fuobe-push-in",
+   "base": "wan2.2-i2v-a14b",
+   "group": "motion",
+   "kind": "motion",
+   "trainer": "fal-ai/wan-22-trainer/i2v-a14b, or AI-Toolkit (wan22_14b_i2v)",
+   "presets": "Iris Dive, Smile Dive, First Taste"
+  },
+  {
+   "id": "fuobe-timelapse",
+   "base": "wan2.2-i2v-a14b",
+   "group": "motion",
+   "kind": "motion",
+   "trainer": "fal-ai/wan-22-trainer/i2v-a14b, or AI-Toolkit (wan22_14b_i2v)",
+   "presets": "Timelapse, Timelapse Human, Timelapse Landscape, Beauty Lapse, Hyperlapse"
+  },
+  {
+   "id": "fuobe-drone-reveal",
+   "base": "wan2.2-i2v-a14b",
+   "group": "motion",
+   "kind": "motion",
+   "trainer": "fal-ai/wan-22-trainer/i2v-a14b, or AI-Toolkit (wan22_14b_i2v)",
+   "presets": "Drone Reveal, Helicopter Shot, Flying"
+  }
+ ],
+ "mixed": {
+  "mixed-paper-stack": [
+   {
+    "key": "paperdiorama",
+    "strength": 0.5
+   }
+  ],
+  "mixed-sketch": [
+   {
+    "key": "pencil",
+    "strength": 0.8
+   }
+  ],
+  "mixed-canvas": [
+   {
+    "key": "classicpainting",
+    "strength": 0.7
+   }
+  ],
+  "mixed-overexposed": [
+   {
+    "key": "sunbleach",
+    "strength": 0.6
+   }
+  ],
+  "mixed-paper": [
+   {
+    "key": "paperdiorama",
+    "strength": 0.6
+   }
+  ],
+  "mixed-noir": [
+   {
+    "key": "darkroomnoir",
+    "strength": 0.8
+   }
+  ],
+  "mixed-bristle-marks": [
+   {
+    "key": "classicpainting",
+    "strength": 0.6
+   }
+  ],
+  "mixed-origami": [
+   {
+    "key": "paperdiorama",
+    "strength": 0.6
+   }
+  ],
+  "mixed-light-scatter": [
+   {
+    "key": "dreamyglow",
+    "strength": 0.6
+   }
+  ],
+  "mixed-vintage": [
+   {
+    "key": "pencil",
+    "strength": 0.5
+   }
+  ],
+  "mixed-smoke-haze": [
+   {
+    "key": "poster",
+    "strength": 0.5
+   }
+  ],
+  "mixed-bubbles": [
+   {
+    "key": "dreamyglow",
+    "strength": 0.5
+   }
+  ],
+  "mixed-magazine": [
+   {
+    "key": "poster",
+    "strength": 0.6
+   }
+  ],
+  "mixed-modern": [
+   {
+    "key": "negspace",
+    "strength": 0.5
+   }
+  ]
+ }
+}

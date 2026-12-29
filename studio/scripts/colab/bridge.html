@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>OpenHiggsfield · Colab</title>
+<button id="launch">Open local studio</button>
+<span id="state">Paste your code in the tab this button opens.</span>
+<script>
+const studio = STUDIO_ORIGIN;
+let peer, challenge, channel, token;
+const state = document.getElementById("state");
+document.getElementById("launch").onclick = () => {
+  if (!channel) {
+    challenge = undefined;
+    peer = window.open(studio + STUDIO_PATH, "_blank");
+    if (!peer) state.textContent = "Allow this tab to open your studio.";
+  }
+};
+window.onmessage = (event) => {
+  if (!peer || event.source !== peer || event.origin !== studio || channel) return;
+  if (!challenge && typeof event.data?.hello === "string") {
+    challenge = event.data.hello;
+    peer.postMessage({ ready: challenge }, studio);
+  } else if (challenge && event.data?.connect === challenge && event.ports.length === 1) {
+    channel = event.ports[0];
+    channel.onmessage = async ({ data }) => {
+      const { id, path, body } = data;
+      if (!["/pair", "/run", "/status", "/stop"].includes(path)) return;
+      try {
+        const response = await fetch(path, {
+          method: "POST", mode: "same-origin", redirect: "error", cache: "no-store",
+          headers: { "Content-Type": "application/json", "X-Colab-Token": token || "" },
+          body: JSON.stringify(body),
+        });
+        if (path === "/pair" && response.ok) {
+          const info = await response.json();
+          token = info.token;
+          state.textContent = "Connected. Keep this notebook open.";
+          delete info.token;
+          channel.postMessage({ id, status: 200, info });
+        } else {
+          const bytes = await response.arrayBuffer();
+          const sha256 = response.headers.get("X-Result-SHA256");
+          channel.postMessage({ id, status: response.status, bytes, sha256 }, [bytes]);
+        }
+        if (path === "/stop") state.textContent = "Stopped. Run the cell again for a new code.";
+      } catch {
+        channel.postMessage({ id, status: 0 });
+      }
+    };
+  }
+};
+window.onpagehide = () => {
+  if (token) fetch("/stop", { method: "POST", headers: { "X-Colab-Token": token }, keepalive: true, redirect: "error" }).catch(() => {});
+};
+</script>

@@ -1,0 +1,48 @@
+import { connection } from "next/server";
+import { z } from "zod";
+import { MAX_ELEMENT_PHOTOS } from "@/lib/catalog/elements";
+import { identityKey } from "@/lib/catalog/training";
+import { deleteElement, getElement, StaleElement, updateElement } from "@/server/elements";
+
+const Patch = z.object({
+  permission: z.literal(true).optional(),
+  baseVersion: z.number().int().positive().optional(),
+  name: z.string().trim().min(1).max(60).optional(),
+  description: z.string().max(500).nullable().optional(),
+  references: z.array(z.string().startsWith("/api/files/")).max(MAX_ELEMENT_PHOTOS).optional(),
+  // Only removal is allowed from the client: the identities kept must already be on the element (by identityKey).
+  removeIdentities: z.array(z.string()).optional(),
+});
+
+export async function GET(_req: Request, ctx: RouteContext<"/api/elements/[id]">) {
+  await connection();
+  const { id } = await ctx.params;
+  const el = getElement(id);
+  return el ? Response.json(el) : Response.json({ error: "Not found" }, { status: 404 });
+}
+
+export async function PATCH(request: Request, ctx: RouteContext<"/api/elements/[id]">) {
+  const { id } = await ctx.params;
+  const parsed = Patch.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return Response.json({ error: "Invalid element" }, { status: 400 });
+  const { removeIdentities, ...patch } = parsed.data;
+  const current = getElement(id);
+  const loras = removeIdentities && current ? current.loras.filter((l) => !removeIdentities.includes(identityKey(l))) : undefined;
+  if (current && !(patch.references ?? current.references).length && !(patch.description === undefined ? current.description : patch.description)?.trim()
+      && (patch.description !== undefined || patch.references !== undefined)) {
+    return Response.json({ error: "Add at least one photo or a description" }, { status: 400 });
+  }
+  try {
+    const el = updateElement(id, { ...patch, ...(loras ? { loras } : {}) });
+    return el ? Response.json(el) : Response.json({ error: "Not found" }, { status: 404 });
+  } catch (error) {
+    if (error instanceof StaleElement) return Response.json({ error: error.message }, { status: 409 });
+    throw error;
+  }
+}
+
+export async function DELETE(_req: Request, ctx: RouteContext<"/api/elements/[id]">) {
+  const { id } = await ctx.params;
+  deleteElement(id);
+  return new Response(null, { status: 204 });
+}

@@ -1,0 +1,29 @@
+{
+  "note": "The recorded answers of /api/v1/ (tests/link-v1-contract.test.ts). Add only: a new field is a new optional line (its name ends in ?). A line that is here is never changed or removed.",
+  "from": [
+    "GET /api/v1/site 200"
+  ],
+  "shape": {
+    "api": [
+      "string"
+    ],
+    "linking": "boolean",
+    "signIn": [
+      "string"
+    ],
+    "placeName?": "string",
+    "appVersion?": "string",
+    "newest?": {
+      "release": "string",
+      "signature": "string",
+      "keys?": [
+        {
+          "keys": [
+            "string"
+          ],
+          "signature": "string"
+        }
+      ]
+    }
+  }
+}

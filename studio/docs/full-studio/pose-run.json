@@ -1,0 +1,22 @@
+{
+  "model": "59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a",
+  "input": "0ee84271b765d4928a8a3c6a0f12e6ae8c30a1f09d3194c8385c2e841204c14b",
+  "recording": "c2ce0c9ca110ba0839cfd335c108fcb52759cc8ee738d79131b5656019cd6f4b",
+  "frames": {
+    "width": 480,
+    "height": 640,
+    "duration": 1.866,
+    "count": 57
+  },
+  "checks": [
+    "missing private weights",
+    "wrong checksum",
+    "cancel",
+    "disconnect",
+    "reconnect"
+  ],
+  "sources": [
+    "generated test clip",
+    "simulated camera"
+  ]
+}

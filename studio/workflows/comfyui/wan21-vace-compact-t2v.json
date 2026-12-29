@@ -1,0 +1,127 @@
+{
+  "68": {
+    "inputs": {
+      "fps": 16,
+      "images": [
+        "119",
+        0
+      ]
+    },
+    "class_type": "CreateVideo"
+  },
+  "69": {
+    "inputs": {
+      "filename_prefix": "fuobe/wan21-vace-compact-t2v",
+      "format": "mp4",
+      "codec": "auto",
+      "video": [
+        "68",
+        0
+      ],
+      "format.codec": "auto"
+    },
+    "class_type": "SaveVideo"
+  },
+  "105": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "127",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "107": {
+    "inputs": {
+      "text": "still frame, camera shake, flicker, watermark, unreadable signs",
+      "clip": [
+        "127",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode"
+  },
+  "108": {
+    "inputs": {
+      "seed": 42,
+      "steps": 22,
+      "cfg": 5,
+      "sampler_name": "uni_pc",
+      "scheduler": "simple",
+      "denoise": 1,
+      "model": [
+        "110",
+        0
+      ],
+      "positive": [
+        "105",
+        0
+      ],
+      "negative": [
+        "107",
+        0
+      ],
+      "latent_image": [
+        "109",
+        0
+      ]
+    },
+    "class_type": "KSampler"
+  },
+  "109": {
+    "inputs": {
+      "width": 512,
+      "height": 288,
+      "length": 49,
+      "batch_size": 1
+    },
+    "class_type": "EmptyHunyuanLatentVideo"
+  },
+  "110": {
+    "inputs": {
+      "shift": 5,
+      "model": [
+        "113",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingSD3"
+  },
+  "113": {
+    "class_type": "UnetLoaderGGUF",
+    "inputs": {
+      "unet_name": "Wan2.1-VACE-1.3B-Q4_K_S.gguf"
+    }
+  },
+  "114": {
+    "inputs": {
+      "vae_name": "wan_2.1_vae.safetensors"
+    },
+    "class_type": "VAELoader"
+  },
+  "119": {
+    "inputs": {
+      "samples": [
+        "108",
+        0
+      ],
+      "vae": [
+        "114",
+        0
+      ],
+      "tile_size": 512,
+      "overlap": 64,
+      "temporal_size": 16,
+      "temporal_overlap": 4
+    },
+    "class_type": "VAEDecodeTiled"
+  },
+  "127": {
+    "class_type": "CLIPLoaderGGUF",
+    "inputs": {
+      "clip_name": "umt5-xxl-encoder-Q3_K_S.gguf",
+      "type": "wan"
+    }
+  }
+}

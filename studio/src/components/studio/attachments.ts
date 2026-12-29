@@ -1,0 +1,253 @@
+"use client";
+
+import { nanoid } from "nanoid";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { toast } from "sonner";
+import { useAskBeforeUpload } from "@/lib/api";
+import { dropHeld } from "@/lib/held-files";
+import { MAX_KEYFRAMES } from "@/lib/catalog/keyframes";
+import { acceptedKinds, addFrame, fitAttachments, noRoomMessage, onImageChange, placeAttachment, removeFrame, replaceAttachment } from "@/lib/composer";
+import type { InputSlot, MediaKind } from "@/lib/catalog/types";
+import { fileToSlot, heldSlot, kindOfFile, type SlotValue } from "./media-slot";
+import { useStudio, type Draft, type SlotKey } from "./studio-context";
+
+/**
+ * In-flight uploads by attachment id. When a seen attachment leaves its own
+ * draft, abort its upload. A late result finds nothing to replace.
+ */
+const inflight = new Map<string, { ac: AbortController; owner: object }>();
+
+/**
+ * The kept files (src/lib/held-files.ts) one draft held and no longer holds, to forget: `seen` is that draft's own
+ * list (updated here), so a file another studio's draft holds is never dropped by this one.
+ */
+export function heldToDrop(seen: Set<string>, held: ReadonlySet<string>): string[] {
+  for (const id of held) seen.add(id);
+  const gone = [...seen].filter((id) => !held.has(id));
+  for (const id of gone) seen.delete(id);
+  return gone;
+}
+
+/** Abort uploads whose attachment is gone from the draft. Mount once, where the draft is read. */
+export function useUploadReaper(draft: Pick<Draft, "slots" | "refs" | "frames" | "refClips" | "refAudios">) {
+  // A guest's kept files this draft has held: one it takes out is forgotten too (each studio page has its own draft).
+  const heldSeen = useRef(new Set<string>());
+  const uploading = useRef(new Set<string>());
+  useEffect(() => {
+    const values = [...Object.values(draft.slots), ...draft.refs, ...(draft.refClips ?? []), ...(draft.refAudios ?? []), ...(draft.frames ?? []).map((f) => f.value)];
+    const held = new Set(values.map((v) => v?.held).filter((x): x is string => !!x));
+    for (const id of heldToDrop(heldSeen.current, held)) void dropHeld(id);
+    const ids = new Set(values.flatMap((v) => v?.id && v.uploading ? [v.id] : []));
+    for (const id of heldToDrop(uploading.current, ids)) {
+      inflight.get(id)?.ac.abort();
+      inflight.delete(id);
+    }
+  }, [draft.slots, draft.refs, draft.refClips, draft.refAudios, draft.frames]);
+}
+
+/** Frames mode is full. */
+const FRAMES_FULL = `Frames mode takes up to ${MAX_KEYFRAMES} frames — remove one to add another`;
+
+/** Paste / drop / "+" take at most this many files in one go. */
+const MAX_AT_ONCE = 8;
+
+/**
+ * Attach files to the studio draft: paste, drop, the "+" menu and the slot tiles all go through
+ * here. Each file is placed once with its local preview, then swapped for the uploaded asset by
+ * id (never re-added if it was removed meanwhile). A file with no room (references full, or a
+ * model that takes none) is never uploaded: the person is told why instead. Someone whose upload
+ * would be refused (a guest, an account with neither its own GPU nor its own key) gets that card
+ * at once, before any preview is placed. With `hold` (a guest, hosted runs on), a file is kept in this browser
+ * instead of uploaded, until the guest signs up (src/lib/held-files.ts). With `route`, a paste or drop the caller takes itself
+ * (a song tool's song, fitted first: src/components/av/fit-upload.tsx) goes there instead.
+ */
+export function useAttach(slots: InputSlot[], refMax: number, { hold = false, route }: { hold?: boolean; route?: (f: File) => boolean } = {}) {
+  const { config, draft, setDraft } = useStudio();
+  const owner = useRef({});
+  useEffect(() => {
+    const scope = owner.current;
+    return () => {
+      for (const [id, entry] of inflight) {
+        if (entry.owner !== scope) continue;
+        entry.ac.abort();
+        inflight.delete(id);
+      }
+    };
+  }, []);
+  // The latest draft, to check for room before an upload starts (callbacks outlive renders).
+  const latest = useRef(draft);
+  useEffect(() => {
+    latest.current = draft;
+  });
+  const askFirst = useAskBeforeUpload();
+
+  /** Upload a file: `place` runs once with the local preview, the result replaces it by id. */
+  const start = useCallback(
+    (file: File, place: (v: SlotValue) => void, kind?: MediaKind) => {
+      if (hold) {
+        const v = heldSlot(file, nanoid(8), kind);
+        if (v) place(v);
+        return;
+      }
+      if (askFirst()) return;
+      const id = nanoid(8);
+      const entry = { ac: new AbortController(), owner: owner.current };
+      inflight.set(id, entry);
+      let placed = false;
+      // A visible tile can offer Try again after a temporary failure. A retry
+      // replaces the old preview under the same draft id and abort signal.
+      void fileToSlot(
+        file,
+        (v) => {
+          if (!placed) {
+            placed = true;
+            if (v) place({ ...v, id });
+            else inflight.delete(id);
+            return;
+          }
+          if (!v?.uploading) inflight.delete(id);
+          setDraft((d) => {
+            const r = replaceAttachment(d, id, v);
+            // An image whose upload failed takes its drawing with it.
+            return r?.slots ? { ...r, ...onImageChange(d, r.slots) } : (r ?? {});
+          });
+        },
+        kind,
+        { signal: entry.ac.signal, keep: true },
+      ).finally(() => {
+        // A rejected file (for example one over the size limit) never placed a tile.
+        if (!placed) inflight.delete(id);
+      });
+    },
+    [setDraft, askFirst, hold],
+  );
+
+  const kinds = useMemo(() => new Set<MediaKind>(acceptedKinds(slots, config.multiRef)), [slots, config.multiRef]);
+
+  const noRoom = useCallback(() => toast(noRoomMessage(refMax, config.multiRef?.kind)), [refMax, config.multiRef]);
+
+  /** Put it wherever it fits best: the first empty slot of its kind, else the references (in Frames mode: the next frame). */
+  const place = useCallback(
+    (v: SlotValue) =>
+      setDraft((d) => {
+        if (d.frames) return d.frames.length < MAX_KEYFRAMES && v.kind === "image" ? { frames: addFrame(d.frames, v) } : {};
+        const r = placeAttachment(d, slots, config.multiRef, refMax, v);
+        if (!r) return {};
+        // Pasting over a full image slot drops the drawing made on the old image.
+        return r.slots ? { ...r, ...onImageChange(d, r.slots) } : r;
+      }),
+    [setDraft, slots, config.multiRef, refMax],
+  );
+
+  /** A library pick (an attachment that needs no upload). */
+  const attach = useCallback(
+    (v: SlotValue) => {
+      const frames = latest.current.frames;
+      if (frames) {
+        if (v.kind !== "image") return void toast("Frames are images — add a still");
+        if (frames.length >= MAX_KEYFRAMES) return void toast(FRAMES_FULL);
+      } else if (!placeAttachment(latest.current, slots, config.multiRef, refMax, v)) return noRoom();
+      place(v);
+    },
+    [place, noRoom, slots, config.multiRef, refMax],
+  );
+
+  const attachFiles = useCallback(
+    (files: File[]) => {
+      // A paste, a drop on the page or the "+" menu: one card for the lot, and no toast about kinds or room on top.
+      if (!hold && askFirst()) return;
+      if (route) files = files.filter((f) => !route(f));
+      if (!files.length) return;
+      const frames = latest.current.frames;
+      // Frames mode: each still becomes the next frame, up to ten.
+      const usable = files.filter((f) => (frames ? kindOfFile(f) === "image" : kinds.has(kindOfFile(f))));
+      if (usable.length < files.length) toast(frames ? "Frames are images — the other files were left out" : files.length - usable.length > 1 ? "This studio doesn't take those files" : "This studio doesn't take that kind of file");
+      if (frames) {
+        const room = MAX_KEYFRAMES - frames.length;
+        if (usable.length > room) toast(FRAMES_FULL);
+        for (const f of usable.slice(0, Math.max(0, room))) start(f, place, "image");
+        return;
+      }
+      if (usable.length > MAX_AT_ONCE) toast(`Added the first ${MAX_AT_ONCE} — that's the most at once`);
+      const batch = usable.slice(0, MAX_AT_ONCE);
+      // Room first: a file with nowhere to go never uploads.
+      const { placed, rejected } = fitAttachments(latest.current, slots, config.multiRef, refMax, batch.map(kindOfFile));
+      if (rejected.length) noRoom();
+      for (const i of placed) start(batch[i], place);
+    },
+    [askFirst, hold, route, kinds, start, place, noRoom, slots, config.multiRef, refMax],
+  );
+
+  /** A slot tile: replace its value (an upload it held is cancelled by the reaper). A drawing belongs to the image it was made on. */
+  const setSlotValue = useCallback((key: SlotKey, v: SlotValue | null) => setDraft((d) => onImageChange(d, { ...d.slots, [key]: v })), [setDraft]);
+
+  const uploadToSlot = useCallback((key: SlotKey, file: File, kind: MediaKind) => start(file, (v) => setSlotValue(key, v), kind), [start, setSlotValue]);
+
+  const removeRef = useCallback((r: SlotValue) => setDraft((d) => ({ refs: d.refs.filter((x) => (r.id ? x.id !== r.id : x !== r)) })), [setDraft]);
+
+  const addRefFile = useCallback(
+    (file: File) => {
+      if (latest.current.refs.length >= refMax) return noRoom();
+      start(file, (v) => setDraft((d) => ({ refs: [...d.refs, v] })), config.multiRef?.kind);
+    },
+    [start, setDraft, config.multiRef, refMax, noRoom],
+  );
+
+  /** References mode's clips and voice or music clips (Pika H3 Flex): appended in order, up to `max`. */
+  const addListFile = useCallback(
+    (list: "refClips" | "refAudios", file: File, max: number) => {
+      if ((latest.current[list]?.length ?? 0) >= max) return void toast(list === "refClips" ? `Up to ${max} reference clips` : `Up to ${max} voice or music clips`);
+      start(file, (v) => setDraft((d) => ({ [list]: [...(d[list] ?? []), v] })), list === "refClips" ? "video" : "audio");
+    },
+    [start, setDraft],
+  );
+
+  /** A clip or voice picked from the library: appended the same way, up to `max`. */
+  const addToList = useCallback(
+    (list: "refClips" | "refAudios", v: SlotValue, max: number) => {
+      if ((latest.current[list]?.length ?? 0) >= max) return void toast(list === "refClips" ? `Up to ${max} reference clips` : `Up to ${max} voice or music clips`);
+      setDraft((d) => ({ [list]: [...(d[list] ?? []), v] }));
+    },
+    [setDraft],
+  );
+
+  const removeFromList = useCallback(
+    (list: "refClips" | "refAudios", r: SlotValue) => setDraft((d) => ({ [list]: (d[list] ?? []).filter((x) => (r.id ? x.id !== r.id : x !== r)) })),
+    [setDraft],
+  );
+
+  /** A frame's tile: a new still in its place (its time stays), or null to take the frame out. */
+  const setFrameValue = useCallback(
+    (i: number, v: SlotValue | null) =>
+      setDraft((d) => {
+        if (!d.frames?.[i]) return {};
+        return { frames: v ? d.frames.map((f, j) => (j === i ? { ...f, value: v } : f)) : removeFrame(d.frames, i) };
+      }),
+    [setDraft],
+  );
+
+  const uploadToFrame = useCallback((i: number, file: File) => start(file, (v) => setFrameValue(i, v), "image"), [start, setFrameValue]);
+
+  return useMemo(
+    () => ({ kinds, attach, attachFiles, setSlotValue, uploadToSlot, removeRef, addRefFile, addListFile, addToList, removeFromList, setFrameValue, uploadToFrame }),
+    [kinds, attach, attachFiles, setSlotValue, uploadToSlot, removeRef, addRefFile, addListFile, addToList, removeFromList, setFrameValue, uploadToFrame],
+  );
+}
+
+/**
+ * The page's drop zone hands files to the composer, which knows the current slots (they change
+ * with the model and preset). The composer registers its `attachFiles` here, and its camera
+ * motion and effect picker as `pick` (the studio's example tiles pick through it).
+ */
+export interface ComposerBridge {
+  current: ((files: File[]) => void) | null;
+  pick?: ((id: string) => void) | null;
+  /** A file the server already has (a result dragged from the feed): placed as a library pick is, with no upload. */
+  attachValue?: ((v: SlotValue) => void) | null;
+}
+
+export const ComposerBridgeCtx = createContext<ComposerBridge | null>(null);
+
+export function useComposerBridge(): ComposerBridge | null {
+  return useContext(ComposerBridgeCtx);
+}

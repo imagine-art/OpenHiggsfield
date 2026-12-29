@@ -1,0 +1,55 @@
+.main {text-align:center;overflow:clip;--edge:#ffffff24}
+.hero {min-height:948px;padding:72px 0 32px;position:relative}
+.hero h1,.prepare :is(h2,h3) {font-weight:565;letter-spacing:-.043em;text-wrap:balance;margin:auto}
+.hero h1 {font-size:64px;line-height:72px;width:min(var(--wide),100% - 32px)}
+.ctas {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:32px}
+.ctas :is(a,button),.guide {cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:150px;height:48px;padding:0 15px;background:#282b30;border-radius:12px;font-size:16px;font-weight:540;gap:8px}
+.ctas .choose,.ctas>a:last-child,.ctas button:last-child {background:var(--mint);color:#09261c}
+.main button:disabled {opacity:.55;cursor:default}
+.ctas :is(a,button):hover,.main .guide:hover {filter:brightness(1.16)}
+.main :is(a,button,summary,select):focus-visible {outline:2px solid var(--mint);outline-offset:2px}
+.hosts {display:flex;position:relative;overflow-x:auto;gap:4px;margin:44px auto 0;width:min(666px,100% - 8px);border-radius:28px;font-size:12px;background:#212327;scrollbar-width:none}
+.hosts a {flex:auto;white-space:nowrap;display:flex;justify-content:center;align-items:center;padding:0 12px;height:32px;border-radius:28px}
+.hosts [aria-current],.hosts a:hover {background:#363a41;color:var(--mint)}
+.art {position:relative;isolation:isolate;display:grid;place-items:center;margin:28px auto 0;width:min(1080px,100% - 32px);height:466px;border-radius:24px;overflow:hidden}
+.strip {background:#111319c9;border:1px solid var(--edge);backdrop-filter:blur(20px);width:min(608px,100% - 24px);border-radius:24px;display:flex;align-items:center;justify-content:center;padding:32px 18px;gap:16px;font-size:clamp(14px,3vw,22px);font-weight:550}
+.strip::before {content:"";width:20%;height:2px;background:linear-gradient(to right,#ffffff49,var(--mint));order:1}
+.strip span:last-child {order:2}
+.guide {margin-top:22px;font-size:14px;min-width:158px;height:36px}
+.prepare {width:min(820px,100% - 32px);margin:auto;outline:0;scroll-margin-top:60px;padding:60px 0 100px}
+.prepare h2 {font-size:clamp(28px,4vw,48px);line-height:1.13}
+.prepare h3 {font-size:24px;margin-top:36px}
+.prepare p {margin:16px auto;color:#c9cdd6;font-size:16px;line-height:24px;max-width:620px;overflow-wrap:anywhere}
+.prepare :is(details,.form) {border:1px solid var(--edge);background:#1a1d20;border-radius:22px;margin:24px auto;padding:18px}
+.prepare details {text-align:left}
+.prepare summary {cursor:pointer}
+.prepare pre {font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px 0 0}
+.prepare .form {padding:18px 12px 28px}
+.prepare :is(select,label) {cursor:pointer}
+.prepare select {background:#282d32;padding:10px;border-radius:12px;margin-left:12px}
+.prepare [role=alert] {color:#ffc4a1}
+.main[data-blocks] .hero {padding-top:88px;min-height:1249px}
+.main[data-blocks] .hero h1 {font-size:122px;line-height:140px;letter-spacing:-.065em}
+.main[data-blocks] .hero .ctas {margin-top:24px}
+.main[data-blocks] .hero a {background:#2c3137;color:white}
+.main[data-blocks] .art {margin-top:190px;width:min(975px,100% - 32px);height:auto;aspect-ratio:975/555}
+.main[data-blocks] .art::before {content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,#0002 0 1px,transparent 1px 8%),repeating-linear-gradient(90deg,#1112 0 1px,transparent 1px 5%)}
+@media(max-width:890px) {
+  .hero h1 {font-size:clamp(24px,7vw,58px);line-height:1.15}
+  .main[data-blocks] .hero h1 {font-size:13vw;line-height:1.15}
+  .main[data-blocks] .hero {min-height:auto}
+}
+@media(max-width:640px) {
+  .hero {min-height:800px;padding:84px 0 32px}
+  .hero h1 {font-size:24px;line-height:30px;width:min(var(--small),100% - 32px)}
+  .hosts {margin-top:96px}
+  .art {height:330px;margin-top:26px}
+  .guide {margin-top:24px}
+  .strip {padding:24px 16px;gap:9px}
+  .main[data-blocks] .hero {padding:96px 0 17px}
+  .main[data-blocks] .hero h1 {font-size:min(13vw,53px);line-height:59.5px}
+  .main[data-blocks] .art {width:264px;margin-top:52px;border-radius:14px}
+  .prepare .ctas {gap:8px}
+  .prepare .ctas>* {min-width:132px;font-size:14px}
+  .prepare .hosts {margin-top:48px}
+}

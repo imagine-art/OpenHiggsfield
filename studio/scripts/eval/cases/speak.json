@@ -1,0 +1,29 @@
+{
+  "$schema": "./case.schema.json",
+  "suite": "speak",
+  "title": "Fuobe Speak · talking portraits",
+  "description": "A portrait and a voice track you supply (local/speak/portrait.png of a consenting person, local/speak/voice.wav, 5–15 s of clear speech). Measures lip-sync (a mouth-motion / audio-envelope proxy; SyncNet when you install it, see the README), temporal consistency and identity against the portrait. Fuobe Speak (O11) is InfiniteTalk with the parity studio's Infinite Talk settings on the GPU (FusioniX, 15 motion frames, 25 steps, shift 10, guidance 5 / 5) and fal's InfiniteTalk in the cloud; the s2v variant is Fuobe Speak · Motion (Wan 2.2 S2V, a Speak v1-like route). The fast InfiniteTalk graphs stay the baseline until this suite promotes the recipe.",
+  "original": "fuobe-speak",
+  "kind": "video",
+  "targets": {
+    "open": { "models": ["fuobe-speak", "oss-infinitetalk"] },
+    "cloud": { "models": ["fuobe-speak", "infinitetalk-cloud"] },
+    "demo": { "models": ["oss-infinitetalk"] }
+  },
+  "defaults": { "seeds": [1001], "metrics": ["lipsync", "temporal", "identity"], "timeoutSeconds": 3600 },
+  "variants": {
+    "infinitetalk": { "description": "Fuobe Speak: InfiniteTalk (open: kijai's wrapper with the FusioniX recipe; cloud: fal-ai/infinitalk), against the fast native graph and fal's own" },
+    "s2v": { "description": "Fuobe Speak · Motion: Wan 2.2 Speech-to-Video (a Speak v1-like route) on both engines", "models": { "open": ["fuobe-speak-motion", "oss-wan22-s2v"], "cloud": ["fuobe-speak-motion"], "demo": ["oss-wan22-s2v"] } }
+  },
+  "cases": [
+    {
+      "id": "speak/portrait",
+      "title": "A portrait speaks your voice track",
+      "op": "avatar",
+      "inputs": { "images": ["local/speak/portrait.png"], "audio": "local/speak/voice.wav" },
+      "demoInputs": { "images": ["fixtures/character/drawn-face-1.png"], "audio": "fixtures/voice.wav" },
+      "prompts": [{ "id": "talk", "text": "the person talks to the camera, natural head movement, subtle expressions" }],
+      "references": "local/speak/portrait.png"
+    }
+  ]
+}

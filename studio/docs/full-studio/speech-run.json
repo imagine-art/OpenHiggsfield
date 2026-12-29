@@ -1,0 +1,115 @@
+{
+  "created": "2026-12-29T02:31:30.946Z",
+  "prompt": "A little blue boat sailed past the lighthouse at sunset.",
+  "files": [
+    {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/onnx/model_quantized.onnx",
+      "size": 92361116,
+      "sha256": "fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478"
+    },
+    {
+      "url": "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231/voices/af_heart.bin",
+      "size": 522240,
+      "sha256": "d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/cmusphinx/cmudict@74790861f652b15e4ac49015a90074ad62a27690/cmudict.dict",
+      "size": 3618488,
+      "sha256": "81917843c7f44ce2b094ac63873c2c7a4cf802040792c455ba3ca406891c3d22"
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort.webgpu.bundle.min.mjs",
+      "sha256": "0730816731ce2cdfb06f273da065d4a1c7091eb9d1756a83b2916c8a89d015e2",
+      "size": 117732
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.30.0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+      "sha256": "39f9f0894d478800487ed9f7dbe92618498db320cf55c8e3d89adff8dce658da",
+      "size": 26781914
+    }
+  ],
+  "real": {
+    "model": "Kokoro-82M v1.0 quantized",
+    "licence": "Apache-2.0",
+    "kind": "video-or-audio",
+    "seconds": 8
+  },
+  "played": 3.5,
+  "audio": {
+    "sha256": "86199035fbbd94efcd9964e68c884c812c7347a73f5281f56112b9a530a989e9",
+    "bytes": 168044,
+    "duration": 3.5,
+    "rms": 0.0641578225153717
+  },
+  "librarySha256": "86199035fbbd94efcd9964e68c884c812c7347a73f5281f56112b9a530a989e9",
+  "auditions": {
+    "af_heart": {
+      "audio": {
+        "sha256": "86199035fbbd94efcd9964e68c884c812c7347a73f5281f56112b9a530a989e9",
+        "bytes": 168044,
+        "duration": 3.5,
+        "rms": 0.0641578225153717
+      },
+      "played": 3.5,
+      "librarySha256": "86199035fbbd94efcd9964e68c884c812c7347a73f5281f56112b9a530a989e9",
+      "seconds": 8,
+      "editor": {
+        "start": 0,
+        "length": 3.5,
+        "from": 0,
+        "full": 3.5
+      }
+    },
+    "af_bella": {
+      "audio": {
+        "sha256": "8b244fd0a73746290ce61838a165c159fbdc769393597b2c7f700e3da971a555",
+        "bytes": 181244,
+        "duration": 3.775,
+        "rms": 0.06833865204849693
+      },
+      "played": 3.775,
+      "librarySha256": "8b244fd0a73746290ce61838a165c159fbdc769393597b2c7f700e3da971a555",
+      "seconds": 10,
+      "editor": {
+        "start": 0,
+        "length": 3.775,
+        "from": 0,
+        "full": 3.775
+      }
+    },
+    "am_michael": {
+      "audio": {
+        "sha256": "553eb72969766912459e085b5fb9c61afcfb7d814dd59e79362ffab75ae88aaa",
+        "bytes": 194444,
+        "duration": 4.05,
+        "rms": 0.052951958046041185
+      },
+      "played": 4.05,
+      "librarySha256": "553eb72969766912459e085b5fb9c61afcfb7d814dd59e79362ffab75ae88aaa",
+      "seconds": 10,
+      "editor": {
+        "start": 0,
+        "length": 4.05,
+        "from": 0,
+        "full": 4.05
+      }
+    },
+    "am_adam": {
+      "audio": {
+        "sha256": "bf4c13c2b8b07749b084c18c8f38c1358ee31ad0f771aa516c65a58d8bfa12fe",
+        "bytes": 174044,
+        "duration": 3.625,
+        "rms": 0.11064845921976768
+      },
+      "played": 3.625,
+      "librarySha256": "bf4c13c2b8b07749b084c18c8f38c1358ee31ad0f771aa516c65a58d8bfa12fe",
+      "seconds": 8,
+      "editor": {
+        "start": 0,
+        "length": 3.625,
+        "from": 0,
+        "full": 3.625
+      }
+    }
+  }
+}

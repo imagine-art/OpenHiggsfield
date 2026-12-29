@@ -1,0 +1,23 @@
+[project]
+name = "fuobe-connect"
+description = "Use this ComfyUI from OpenHiggsfield with one install: no start flag, no extra file. Trusts only the OpenHiggsfield studios you name, checks every workflow they send against the node list it ships, keeps ComfyUI's own check for every other website, and can pair with your OpenHiggsfield account for Safari, phones and PCs with no screen."
+version = "1.0.2"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+# aiohttp comes with ComfyUI: naming it here could make ComfyUI-Manager change ComfyUI's own copy.
+dependencies = []
+classifiers = ["Operating System :: OS Independent"]
+
+[project.urls]
+Homepage = "https://github.com/imagine-art/OpenHiggsfield"
+Repository = "https://github.com/imagine-art/OpenHiggsfield"
+Documentation = "https://github.com/imagine-art/OpenHiggsfield/tree/main/integrations/fuobe-connect#readme"
+Issues = "https://github.com/imagine-art/OpenHiggsfield/issues"
+
+# Read by the Comfy Registry (https://registry.comfy.org), which ComfyUI-Manager searches.
+[tool.comfy]
+DisplayName = "Connect"
+# 400 x 400 PNG in this repository; .comfyignore keeps it out of the published pack.
+Icon = "https://raw.githubusercontent.com/imagine-art/OpenHiggsfield/main/integrations/fuobe-connect/assets/icon.png"
+requires-comfyui = ">=0.3.0"
+includes = []

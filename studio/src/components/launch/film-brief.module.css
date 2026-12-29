@@ -1,0 +1,47 @@
+.main {background:#0d0e10;padding:0 clamp(24px,4.16vw,84px) 108px}
+.hero {min-height:clamp(580px,calc(100svh - 112px),1100px);isolation:isolate;overflow:hidden;background:#171c33;position:relative;display:grid;align-content:end;justify-items:center;border-radius:20px;text-align:center;color:white}
+.hero>svg,.hero:before,.cards button>svg,.cards button:after {position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.hero:before,.cards button:after {content:"";z-index:-1;background:linear-gradient(#0908184d,transparent 18%,#0b08151c 34%,#070610ba 66%,#05050b92),repeating-linear-gradient(#ffffff03 0 1px,transparent 1px 3px)}
+.mark {position:absolute;inset:8% auto auto 50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;text-transform:uppercase;font-size:15px;font-weight:600;letter-spacing:.03em;white-space:nowrap}
+.caption {padding:172px 24px clamp(44px,8svh,100px)}
+.main h1,.main h2 {font-weight:600;letter-spacing:-.035em;text-transform:uppercase;line-height:1}
+.main h1 {font-size:clamp(46px,4.45vw,84px)}
+.caption p {max-width:660px;text-wrap:balance;font-size:clamp(17px,1.39vw,24px);line-height:1.18;margin:19px auto 32px}
+.caption button,.brief button[type=submit] {display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:0 25px;background:white;color:#111216;border-radius:13px;font-weight:600}
+.caption button {margin:auto}
+.caption button:hover,.brief button[type=submit]:hover {background:#a0f9e0}
+.rail {margin:84px auto 0;max-width:1780px}
+.main h2 {font-size:clamp(26px,3vw,60px);margin:0 0 36px}
+.cards,.links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.cards button {position:relative;isolation:isolate;overflow:hidden;display:flex;text-align:left;align-items:end;border-radius:20px;padding:24px;aspect-ratio:1.25}
+.cards button:after {background:linear-gradient(transparent 28%,#000b)}
+.cards button:hover,.links a:hover {outline:1px solid var(--mint);outline-offset:-1px}
+.cards span {width:100%;font-size:14px}
+.main strong {display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;font-size:clamp(19px,1.58vw,32px);line-height:1.15;letter-spacing:-.02em;color:white}
+.rail p,.links a {font-size:15px;line-height:1.3;color:#b6b6c2}
+.rail p {margin:16px 0}
+.links a {padding:26px;border-radius:18px;background:#1b1c20}
+.links strong {margin-bottom:12px}
+.input {display:flex;gap:14px;align-items:center}
+.input p,.brief fieldset p {font-size:14px;line-height:1.35;color:var(--muted-foreground)}
+.brief {display:grid;gap:16px;font-size:15px;min-width:0}
+.brief textarea {resize:vertical;display:block;margin-top:8px;width:100%;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:16px}
+.brief button:disabled {opacity:.6}
+.shapes {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0}
+.shapes button {border:1px solid var(--border);border-radius:9px;min-height:40px}
+.shapes button[aria-pressed=true] {background:#79efd1;color:#14201d}
+@media(max-width:800px) {
+  .main {padding:0 0 68px}
+  .hero {min-height:clamp(475px,63svh,625px);border-radius:0}
+  .main h1 {font-size:28px}
+  .mark {display:none}
+  .caption {padding:130px 12px 24px}
+  .caption p {font-size:14px;line-height:1.15;margin:10px auto 16px;max-width:360px}
+  .caption button {font-size:13px;gap:6px;border-radius:10px;min-height:40px;padding:0 15px}
+  .rail {margin-top:44px;padding:0 16px}
+  .main h2 {font-size:26px;margin-bottom:36px}
+  .cards {margin:0 -16px;padding:5px 16px;grid-template-columns:none;grid-auto-columns:min(90%,380px);grid-auto-flow:column;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:16px;gap:14px}
+  .cards button {scroll-snap-align:start}
+  .links {grid-template-columns:none;gap:8px}
+  .links a {padding:18px}
+}

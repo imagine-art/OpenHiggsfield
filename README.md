@@ -36,6 +36,7 @@
 | --- | --- |
 | [In your browser](docs/getting-started.md) | Cut a video, retouch a photo, draw pixel art or generate a voiceover with Kokoro. |
 | [With a local model](docs/local-model.md) | Pair ComfyUI to generate images with Z-Image Turbo or run a video workflow on your GPU. |
+| [Full studio on your own server](studio/README.md) | Run the complete Next.js studio with your own library, database, ComfyUI workflows and teams. Developer preview. |
 | [With a provider key](docs/provider.md) | Send a prompt or reference image to a supported model. The provider charges your account. |
 
 ## Quick start
@@ -53,6 +54,8 @@ git clone https://github.com/imagine-art/OpenHiggsfield.git
 cd OpenHiggsfield/browser-studio
 npm ci --ignore-scripts && npm start
 ```
+
+For the full studio, follow [its own quick start](studio/README.md#quick-start). It needs pnpm and more setup.
 
 **With Docker** · Run `docker compose up --build` from the repository root and open `http://127.0.0.1:8080/`. See [self-hosting](docs/self-hosting.md) for port settings and static hosting.
 

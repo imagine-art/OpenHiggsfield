@@ -1,0 +1,498 @@
+"use client";
+
+import { ILLUSTRATED } from "@/lib/illustrated";
+import { ArrowRight, Play, Copy, Film, Frame, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Disclosure, useOpenState } from "@/components/ui/disclosure";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { LearnMore } from "@/components/ui/learn-more";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EngineSwitch } from "@/components/studio/engine-switch";
+import { ColabProjectButton } from "@/components/gpu/colab-studio";
+import { PageShell } from "@/components/page-shell";
+import { useQueryClient } from "@tanstack/react-query";
+import { useDeleteWithUndo } from "@/components/use-delete-with-undo";
+import { CoverArt, CoverImg, useCoverPlayback } from "@/components/template-cover";
+import { useEngine, useHydrated, useIsAccount, useIsOwner, useLikelyVisitor, useModelAccess } from "@/lib/api";
+// Types only: the catalog (models, templates) stays on the server; the page passes slim template cards.
+import type { CanvasSummary } from "@/lib/catalog/canvas";
+import { firstTemplates, moreTemplates, templateSections, type CanvasIntro, type TemplateCardData, type Viewing } from "@/lib/canvas-sections";
+import { timeAgo } from "@/lib/format";
+import { templateCover } from "@/lib/template-covers";
+import { HOVER_REVEAL, REVEAL_GROUP } from "@/lib/ui-classes";
+import { cn } from "@/lib/utils";
+import { toastError } from "@/lib/refusals";
+import { CanvasArt, CanvasBackdrop } from "./canvas-art";
+import { SkillCanvases } from "./skill-canvases";
+import { Schematic, TemplateCard } from "./template-card";
+import { useCanvasActions, useCanvases } from "./use-canvas";
+import { VisitorBoards } from "./visitor-boards";
+
+export type { TemplateCardData } from "@/lib/canvas-sections";
+
+function CanvasCard({ c, onRename, onDelete }: { c: CanvasSummary; onRename: () => void; onDelete: () => void }) {
+  const router = useRouter();
+  const { duplicate } = useCanvasActions();
+  return (
+    <article className={cn(REVEAL_GROUP, "group/card relative min-w-0")}>
+      <Link href={`/canvas/${c.id}`} className="block rounded-xl outline-none focus-visible:ring-4 focus-visible:ring-brand-faint">
+        <div className="aspect-[16/10] overflow-hidden rounded-xl border bg-muted/50 transition-shadow group-hover/card:shadow-normal">
+          {c.preview ? (
+            c.preview.kind === "video" ? (
+              <video src={`${c.preview.url}#t=0.1`} poster={c.preview.poster} muted playsInline preload="metadata" className="size-full object-cover" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={c.preview.url} alt="" loading="lazy" className="size-full object-cover" />
+            )
+          ) : (
+            <Schematic outline={c.outline} className="p-3" />
+          )}
+        </div>
+        <h3 className="mt-2 truncate pr-9 text-[14px] font-medium">{c.name}</h3>
+        <p className="text-[12px] text-muted-foreground">
+          {c.editedAt ? `Edited ${timeAgo(c.editedAt)}` : "Never edited"} · {c.nodeCount} node{c.nodeCount === 1 ? "" : "s"}
+          {c.pageCount > 1 && ` · ${c.pageCount} pages`}
+        </p>
+      </Link>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button
+            className={cn(
+              HOVER_REVEAL,
+              "absolute right-0 bottom-5 grid size-8 place-items-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:opacity-100 pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5",
+            )}
+            aria-label={`Actions for ${c.name}`}
+          >
+            <MoreHorizontal className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuItem onSelect={onRename}>
+            <Pencil /> Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            onSelect={() =>
+              void duplicate(c.id).then(
+                (copy) => toast.success("Duplicated", { action: { label: "Open", onClick: () => router.push(`/canvas/${copy.id}`) } }),
+                (e) => toastError(e),
+              )
+            }
+          >
+            <Copy /> Duplicate
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem variant="destructive" onSelect={onDelete}>
+            <Trash2 /> Delete
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </article>
+  );
+}
+
+/** "What's a canvas?": two plain sentences, then one real effect film as three tiles, the photo, the scene, the shot. */
+function WhatsACanvas({ intro }: { intro?: CanvasIntro }) {
+  const { ref, playing, asked, handlers } = useCoverPlayback<HTMLLIElement>("canvas-intro", intro?.film);
+  const tile = "relative aspect-[4/3] overflow-hidden rounded-lg border bg-muted";
+  const caption = "mt-1 text-center text-[12px] font-medium text-muted-foreground sm:text-[13px]";
+  const arrow = <ArrowRight className="mt-[calc(12%-8px)] size-4 shrink-0 self-start text-subtle-foreground" aria-hidden />;
+  const sizes = "(max-width: 1024px) 30vw, 240px";
+  return (
+    <section aria-labelledby="whats-a-canvas" className="mt-4 grid gap-3 rounded-2xl border bg-card p-4 sm:p-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center lg:gap-8">
+      <div>
+        <h2 id="whats-a-canvas" className="font-heading text-[22px] leading-tight">
+          What&apos;s a canvas?
+        </h2>
+        <LearnMore
+          id="canvas.whats-a-canvas"
+          className="mt-1 text-[15px] leading-normal text-pretty"
+          text="A board of connected steps: a photo goes in, an edit sets the scene, and the last step turns it into a moving shot. Change any step and run it again."
+        />
+      </div>
+      {intro && (
+        <ol className="flex items-start gap-1.5 sm:gap-3" aria-label="One canvas, step by step">
+          <li className="min-w-0 flex-1">
+            <div className={tile}>
+              <CoverImg frame={intro.photo} sizes={sizes} />
+            </div>
+            <p className={caption}>Your photo</p>
+          </li>
+          {arrow}
+          <li className="min-w-0 flex-1">
+            <div className={tile}>
+              <CoverImg frame={intro.film.frames[0]} sizes={sizes} />
+            </div>
+            <p className={caption}>A new scene</p>
+          </li>
+          {arrow}
+          <li ref={ref} {...handlers} className="min-w-0 flex-1">
+            <div className={tile}>
+              <CoverArt cover={intro.film} sizes={sizes} playing={playing} asked={asked} />
+              <Play className="pointer-events-none absolute right-1.5 bottom-1.5 size-5 rounded-full bg-background/85 p-1 text-foreground shadow-soft" aria-hidden />
+            </div>
+            <p className={caption}>A moving shot</p>
+          </li>
+        </ol>
+      )}
+    </section>
+  );
+}
+
+/** The owner's boards while they load. */
+function MineSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn("mt-6 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4", className)}>
+      {Array.from({ length: 4 }, (_, i) => (
+        <div key={i}>
+          <Skeleton className="aspect-[16/10] rounded-xl" />
+          <Skeleton className="mt-2 h-4 w-2/3" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Under a person's own boards: every template, one tap past the first row (remembered open or closed). */
+const ALL_TEMPLATES = "canvas.templates";
+
+/** A grid of template cards; `row`: one short row, a snap scroller on a phone. */
+function CardGrid({ items, row, card }: { items: TemplateCardData[]; row?: boolean; card: (t: TemplateCardData) => React.ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3",
+        row && "-mx-4 flex snap-x snap-mandatory overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:w-[78%] [&>*]:shrink-0 [&>*]:snap-start sm:[&>*]:w-auto",
+      )}
+    >
+      {items.map(card)}
+    </div>
+  );
+}
+
+function ListInner({ templates, intro }: { templates: TemplateCardData[]; intro?: CanvasIntro }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const askedTemplates = params.get("tab") === "templates";
+  const askedSkills = params.get("tab") === "skills";
+  // The owner's canvases are the studio's. A guest or an account opens ready boards (and blank ones) in the same editor:
+  // a guest keeps them in this browser, an account saves them to its account (visitor-canvas.tsx).
+  // Until the viewer is known to be the owner, the page is a visitor's: only ready boards with their real cover show.
+  const owner = useIsOwner();
+  const account = useIsAccount();
+  // In a browser the owner used last, their boards are on the way: a skeleton until they come, not the visitor's page.
+  const likelyOwner = !useLikelyVisitor();
+  const hydrated = useHydrated();
+  const canvases = useCanvases({ enabled: owner });
+  const { create, rename, remove } = useCanvasActions();
+  const [engine, setEngine, mode] = useEngine();
+  const [q, setQ] = useState("");
+  const [searching, setSearching] = useState(false);
+  const searchTrigger = useRef<HTMLButtonElement>(null);
+  const query = q.trim().toLowerCase();
+  const closeSearch = () => {
+    setSearching(false);
+    setQ("");
+    searchTrigger.current?.focus();
+  };
+  const [creating, setCreating] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<CanvasSummary | null>(null);
+  const [draft, setDraft] = useState("");
+  const [allOpen] = useOpenState(ALL_TEMPLATES);
+  const gallery = useRef<HTMLElement>(null);
+  const skillsRef = useRef<HTMLElement>(null);
+  const access = useModelAccess();
+  const viewing: Viewing = { visitor: !owner, hasCover: (id) => !!templateCover("canvas", id) };
+
+  // A deleted board leaves the list at once; the delete is sent once its Undo has passed (or the page is left).
+  const refetchMine = canvases.refetch;
+  const qc = useQueryClient();
+  const sendDelete = useCallback(
+    (ids: string[], { leaving }: { leaving: boolean }) => {
+      // Sent while leaving (the tab hidden, say): out of the list for good, so coming back doesn't show it again.
+      if (leaving) qc.setQueryData<CanvasSummary[]>(["canvases"], (old) => old?.filter((c) => !ids.includes(c.id)));
+      for (const id of ids) {
+        if (leaving) void fetch(`/api/canvases/${id}`, { method: "DELETE", keepalive: true }).catch(() => {});
+        else
+          void remove(id).catch((e) => {
+            toastError(e);
+            void refetchMine();
+          });
+      }
+    },
+    [remove, refetchMine, qc],
+  );
+  // One wait list for the page: a delete still waiting stays out of the list after going elsewhere and back.
+  const del = useDeleteWithUndo(sendDelete, {
+    key: "canvases",
+    toastId: "canvas-delete",
+    pendingText: (n) => (n === 1 ? "Canvas deleted" : `${n} canvases deleted`),
+    keptText: (n) => (n === 1 ? "Canvas kept" : `Kept all ${n}`),
+  });
+
+  const mine = owner ? (canvases.data ?? []).filter((c) => !del.waiting.has(c.id)) : [];
+  const loadingMine = likelyOwner && (!owner || canvases.isPending);
+  const hasBoards = mine.length > 0;
+  const items = mine.filter((c) => !query || c.name.toLowerCase().includes(query));
+
+  // ?tab=templates (a board's "Browse templates"): the full gallery, open and scrolled to.
+  useEffect(() => {
+    if (!askedTemplates) return;
+    gallery.current?.scrollIntoView({ block: "start" });
+  }, [askedTemplates]);
+
+  // ?tab=skills: the skills that run by themselves, scrolled to.
+  useEffect(() => {
+    if (askedSkills && owner && !loadingMine) skillsRef.current?.scrollIntoView({ block: "start" });
+  }, [askedSkills, owner, loadingMine]);
+
+  const start = async (key: string, body: Parameters<typeof create>[0]) => {
+    setCreating(key);
+    try {
+      const c = await create(body);
+      router.push(`/canvas/${c.id}`);
+    } catch (e) {
+      toastError(e);
+      setCreating(null);
+    }
+  };
+
+  const card = (t: TemplateCardData) => (
+    <TemplateCard key={t.id} t={t} engine={engine} access={access} owner={owner} busy={creating === t.id} onUse={owner ? () => void start(t.id, { templateId: t.id, engine }) : undefined} tryHref={owner ? undefined : `/canvas/try/${t.id}`} />
+  );
+  const filtered = query ? templates.filter(t => [t.name, t.description, ...t.flow].join(" ").toLowerCase().includes(query)) : templates;
+  const sections = templateSections(filtered, viewing);
+  const more = moreTemplates(filtered, viewing);
+
+  const fullGallery = (
+    <div className="space-y-10">
+      {!sections.length && !more.length && (
+        <p role="status" className="rounded-xl border p-5 text-sm text-muted-foreground">
+          {query ? "No matching templates. Try a different word." : "No public templates are available yet. Start with a blank canvas."}
+        </p>
+      )}
+      {sections.map((s) => (
+        <section key={s.key || "films"} aria-labelledby={`tpl-${s.key || "films"}`}>
+          <div className="mb-3">
+            <h3 id={`tpl-${s.key || "films"}`} className="font-heading text-[20px] leading-tight">
+              {s.title}
+            </h3>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{s.note}</p>
+          </div>
+          <CardGrid items={s.items} card={card} />
+        </section>
+      ))}
+      {owner && (!query || more.length > 0) && (
+        <section aria-labelledby="tpl-more">
+          <div className="mb-3">
+            <h3 id="tpl-more" className="font-heading text-[20px] leading-tight">
+              More templates
+            </h3>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">Boards to build on, and a blank one.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map(card)}
+            <button
+              onClick={() => void start("new", {})}
+              disabled={!!creating}
+              className="flex min-h-40 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-[14px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+            >
+              {creating === "new" ? <Loader2 className="size-5 animate-spin" /> : <Plus className="size-5" />} Start blank
+            </button>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+
+  const galleryHeading = (title: string, note?: string) => (
+    <div className="mb-4 flex flex-col items-start sm:flex-row sm:items-end gap-3">
+      <div className="min-w-0 flex-1">
+        <h2 id="templates-title" className="font-heading text-[26px] leading-tight">
+          {title}
+        </h2>
+        {note && <p className="mt-0.5 text-[14px] text-muted-foreground">{note}</p>}
+      </div>
+      {owner && <EngineSwitch value={engine} onChange={setEngine} size="sm" />}
+    </div>
+  );
+
+  return (
+    <PageShell wide>
+      <section aria-label="Canvas" className="relative isolate -mx-4 -mt-4 flex h-[326px] flex-col items-center justify-center gap-5 sm:-mx-6 md:-mt-12 md:h-[297px]">
+        <CanvasBackdrop />
+        <div className="relative flex w-[calc(100%-48px)] max-w-[426px] translate-y-2 flex-col items-center gap-2.5 border border-sky-300/50 py-4 text-center text-white md:-translate-y-[19px]">
+          {["-top-1 -left-1", "-top-1 -right-1", "-bottom-1 -right-1", "-bottom-1 -left-1"].map(pos => (
+            <span aria-hidden key={pos} className={cn("absolute size-2 rounded-full border border-sky-500 bg-white", pos)} />
+          ))}
+          <span className="font-mono text-xs font-medium tracking-[0.16em] text-sky-100 uppercase">Canvas</span>
+          <h1 aria-label="Canvas" className="font-heading text-[clamp(23px,8.2vw,32px)] leading-[1.06] font-semibold tracking-tight uppercase sm:text-[40px] md:leading-10">Make a film<br />step by step</h1>
+        </div>
+        <div className="flex items-center gap-2 [&_button]:h-10">
+          {owner ? (
+            <Button className="rounded-full px-4" onClick={() => void start("new", {})} disabled={!!creating}>
+              {creating === "new" ? <Loader2 className="animate-spin" /> : <Plus />} New canvas
+            </Button>
+          ) : (
+            <Button asChild className="h-10 rounded-full px-4">
+              <Link href="/canvas/try/blank">
+                <Plus /> New canvas
+              </Link>
+            </Button>
+          )}
+          <ColabProjectButton project="canvas" />
+        </div>
+        <div className="flex justify-center gap-2 max-md:-mt-3">
+          {owner && (
+            <Link href="/canvas/start/pixel-film" aria-label="Try a pixel art film" className="group flex items-center gap-1.5 rounded-full border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-accent md:absolute md:top-11 md:right-[calc(50%+239px)] md:-rotate-6 md:flex-col md:rounded-xl md:bg-card/90 md:p-1.5 md:pb-2 md:shadow-xl md:transition-transform md:hover:rotate-0 lg:right-[calc(50%+325px)]">
+              <CanvasArt sprite className="hidden rounded-lg md:block md:size-[104px] lg:size-[136px]" />
+              <span className="flex items-center gap-1.5"><Frame className="size-3.5" /> Pixel art film</span>
+            </Link>
+          )}
+          {owner && mode !== "cloud" && (
+            <Link href="/canvas/start/motion-postcard" aria-label="Try a motion postcard" className="group flex items-center gap-1.5 rounded-full border bg-card px-3 py-2 text-xs font-medium text-foreground hover:bg-accent md:absolute md:top-16 md:left-[calc(50%+226px)] md:rotate-3 md:flex-col md:rounded-xl md:bg-card/90 md:p-1.5 md:pb-2 md:shadow-xl md:transition-transform md:hover:rotate-0 lg:left-[calc(50%+310px)]">
+              <CanvasArt className="hidden rounded-lg md:block md:h-[86px] md:w-[118px] lg:h-[113px] lg:w-[174px]" />
+              <span className="flex items-center gap-1.5"><Film className="size-3.5" /> Motion postcard</span>
+            </Link>
+          )}
+        </div>
+      </section>
+      <div className="mx-auto max-w-[1184px]">
+        <nav aria-label="Canvas views" className="flex h-10 items-center gap-1 text-[13px] font-medium sm:gap-4">
+          <Link href="/canvas" aria-current={!askedTemplates ? "page" : undefined} className="rounded-full px-3 py-2 text-muted-foreground hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground">My boards</Link>
+          <span className="mx-1 h-4 border-l" aria-hidden />
+          <Link href="/canvas?tab=templates" aria-current={askedTemplates ? "page" : undefined} className="flex items-center gap-1.5 rounded-full px-3 py-2 text-muted-foreground hover:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground">
+            Templates <span aria-hidden className="rounded bg-brand-faint px-1.5 py-0.5 text-[10px] text-brand-text max-[370px]:hidden">Ready</span>
+          </Link>
+          <Link href="/canvas-intro" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground">Guide</Link>
+          <Button ref={searchTrigger} aria-label={searching ? "Close search" : "Find a board or template"} aria-expanded={searching} aria-controls="canvas-search" size="icon" variant="secondary" className="ml-auto rounded-full" onClick={() => searching ? closeSearch() : setSearching(true)}>
+            {searching ? <X /> : <Search />}
+          </Button>
+        </nav>
+        <div id="canvas-search">
+          {searching && (
+            <Input autoFocus type="search" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Escape") closeSearch(); }} placeholder={askedTemplates ? "Search templates" : "Search canvases and templates"} aria-label={askedTemplates ? "Search templates" : "Search canvases"} className="mt-3 h-11 rounded-xl" />
+          )}
+        </div>
+        {askedTemplates ? (
+          <section id="templates" ref={gallery} aria-labelledby="templates-title" className="mt-5 scroll-mt-[126px] md:scroll-mt-[70px]">
+            {galleryHeading("Start from a template")}
+            {fullGallery}
+          </section>
+        ) : loadingMine ? (
+          <MineSkeleton />
+        ) : hasBoards ? (
+          <>
+            <section aria-labelledby="mine-title" className="mt-6">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 id="mine-title" className="font-heading text-[22px] leading-tight">
+                  Your canvases
+                </h2>
+              </div>
+              {items.length ? (
+                <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {items.map((c) => (
+                    <CanvasCard
+                      key={c.id}
+                      c={c}
+                      onRename={() => {
+                        setDraft(c.name);
+                        setRenaming(c);
+                      }}
+                      onDelete={() => del.remove([c.id])}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <p className="py-16 text-center text-[15px] text-muted-foreground">No canvas called “{q}”.</p>
+              )}
+            </section>
+            <section id="templates" ref={gallery} aria-labelledby="templates-title" className="mt-12 scroll-mt-20">
+              {galleryHeading("Start from a template")}
+              {/* The first row, until every template shows below (where it is too). */}
+              {!allOpen && !query && <CardGrid items={firstTemplates(templates, viewing)} row card={card} />}
+              {query ? fullGallery : <Disclosure
+                id={ALL_TEMPLATES}
+                label="See all templates"
+                className={cn(!allOpen && "mt-4")}
+                triggerClassName="h-9 w-fit gap-2 rounded-full bg-secondary px-4 text-[13px] text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] hover:text-secondary-foreground pointer-coarse:min-h-11"
+                contentClassName="pt-6"
+              >
+                {fullGallery}
+              </Disclosure>}
+            </section>
+          </>
+        ) : (
+          <>
+            {/* Before hydration, a browser the owner used last shows the skeleton (html[data-viewer]), not the visitor's page. */}
+            {!hydrated && <MineSkeleton className="hidden [html[data-viewer='owner']_&]:grid" />}
+            <div className={cn(!hydrated && "[html[data-viewer='owner']_&]:hidden")}>
+              {hydrated && !owner && <VisitorBoards account={account} query={query} />}
+              {!query && <WhatsACanvas intro={intro} />}
+              <section id="templates" ref={gallery} aria-labelledby="templates-title" className="mt-8 scroll-mt-20">
+                {galleryHeading(
+                  "Start from a ready board",
+                  ILLUSTRATED ? "Open a board, add your own files and adjust the steps before running." :
+                  owner ? "Every step, word and file is already in place. Press Run all, or change anything first." : "Every step, word and photo is already in place. Open one in the editor and change anything.",
+                )}
+                {fullGallery}
+              </section>
+            </div>
+          </>
+        )}
+
+        {/* The studio's skills are its owner's: each one that runs by itself opens as a canvas to change visually. */}
+        {owner && !loadingMine && (
+          <section id="skills" ref={skillsRef} aria-labelledby="skills-title" className="mt-12 scroll-mt-20">
+            <h2 id="skills-title" className="font-heading text-[22px] leading-tight">
+              Skills as canvases
+            </h2>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">Open a skill that runs by itself as a canvas, change a model or a link, then save it back as a skill.</p>
+            <SkillCanvases visitor={false} />
+          </section>
+        )}
+
+      </div>
+      <Dialog open={!!renaming} onOpenChange={(o) => !o && setRenaming(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Rename canvas</DialogTitle>
+            <DialogDescription className="sr-only">Give this canvas a new name</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const c = renaming!;
+              const name = draft.trim();
+              setRenaming(null);
+              if (name && name !== c.name) void rename(c.id, name).then(() => toast.success("Renamed", { duration: 1500 }), (err) => toastError(err));
+            }}
+          >
+            <Input autoFocus value={draft} maxLength={80} onChange={(e) => setDraft(e.target.value)} aria-label="Name" />
+            <DialogFooter className="mt-4">
+              <Button type="button" variant="ghost" onClick={() => setRenaming(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" disabled={!draft.trim()}>
+                Save
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </PageShell>
+  );
+}
+
+export function CanvasList({ templates, intro }: { templates: TemplateCardData[]; intro?: CanvasIntro }) {
+  return (
+    <Suspense fallback={null}>
+      <ListInner templates={templates} intro={intro} />
+    </Suspense>
+  );
+}

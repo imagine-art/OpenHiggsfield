@@ -1,0 +1,4683 @@
+// Maintained locally.
+import type { LoraLicence, LoraRef } from "./types";
+
+/**
+ * A LoRA a camera motion or effect uses: its base (wan2.2-i2v-a14b high / low expert, wan2.1 on both experts,
+ * ltx-2.3-22b, ltx-2-19b, ltx-2.5-22b, qwen-image-edit-2509) and its licence flags.
+ */
+export type OssLora = LoraRef & { target: "high" | "low" | "both"; base: string; licence: LoraLicence };
+
+/** How Fuobe DoP runs a preset the map v2 names (research §7.2–7.4). */
+export interface DopRecipe {
+  kind: "motion" | "effect";
+  /** add-lora, replace, relight-route, weak-candidate, local-only, alias, fun-camera, hosted-native, post-grade, mixed-media-route, prompt-only, train-own, motion-library, licence-hold. */
+  status: string;
+  /** Wan 2.2 Fun Camera's pose on the open engine. */
+  funCamera?: string;
+  /** LTX-2.3's built-in camera LoRA in the cloud (fal camera_lora). */
+  cameraLora?: string;
+  /** LTX-2.5's camera_motion (hosted, no LoRAs). */
+  cameraMotion?: string;
+  /** The round-1 key whose LoRAs it reuses. */
+  aliasOf?: string;
+}
+
+/** Preset id ("motion-overhead") for the map v2, else the bare slug of a round-1 match ("crash-zoom-in"). */
+export const OSS_LORAS: Record<string, OssLora[]> = {
+  "motion-overhead": [
+    {
+      "file": "civitai-2126493-camera-tilt-up-overhead.safetensors",
+      "url": "https://civitai.com/api/download/models/2126493",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "(过顶升摇).",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2126493",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2126538-camera-tilt-up-overhead.safetensors",
+      "url": "https://civitai.com/api/download/models/2126538",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "(过顶升摇).",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2126538",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-incline": [
+    {
+      "file": "civitai-2151623-camera-tilt-down-undershot-v2.safetensors",
+      "url": "https://civitai.com/api/download/models/2151623",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "弧降仰底.",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2151623",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2151680-camera-tilt-down-undershot-v2.safetensors",
+      "url": "https://civitai.com/api/download/models/2151680",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "弧降仰底.",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2151680",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-handheld": [
+    {
+      "file": "civitai-2912574-shaky-handheld-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2912574",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "shaky, handheld",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2912574",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-field-camera": [
+    {
+      "file": "civitai-2912574-shaky-handheld-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2912574",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "shaky, handheld",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2912574",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-quiet-closeup": [
+    {
+      "file": "civitai-2912574-shaky-handheld-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2912574",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "shaky, handheld",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2912574",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-loose-pursuit": [
+    {
+      "file": "civitai-2379256-luisap-extreme-handheld-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2379256",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "The camera follows her with a handheld perspective, the viewer shakes",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2379256",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-snorricam": [
+    {
+      "file": "civitai-3203908-headmounted-camera-headbob.safetensors",
+      "url": "https://civitai.com/api/download/models/3203908",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "3203908",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-head-tracking": [
+    {
+      "file": "civitai-3203908-headmounted-camera-headbob.safetensors",
+      "url": "https://civitai.com/api/download/models/3203908",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "3203908",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-pov": [
+    {
+      "file": "civitai-2382055-luisap-extreme-bodycam.safetensors",
+      "url": "https://civitai.com/api/download/models/2382055",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "the viewer runs through, the hand shows through camera",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2382055",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2382131-luisap-extreme-bodycam.safetensors",
+      "url": "https://civitai.com/api/download/models/2382131",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "the viewer runs through, the hand shows through camera",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2382131",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-object-pov": [
+    {
+      "file": "civitai-2382055-luisap-extreme-bodycam.safetensors",
+      "url": "https://civitai.com/api/download/models/2382055",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "the viewer runs through, the hand shows through camera",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2382055",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2382131-luisap-extreme-bodycam.safetensors",
+      "url": "https://civitai.com/api/download/models/2382131",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "the viewer runs through, the hand shows through camera",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2382131",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-downhill-pov": [
+    {
+      "file": "civitai-2425167-first-person-pov-parkour.safetensors",
+      "url": "https://civitai.com/api/download/models/2425167",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "POV Parkour",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2425167",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2425177-first-person-pov-parkour.safetensors",
+      "url": "https://civitai.com/api/download/models/2425177",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "POV Parkour",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2425177",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "motion-highway-sprint": [
+    {
+      "file": "civitai-2338590-luisap-driving-crazy.safetensors",
+      "url": "https://civitai.com/api/download/models/2338590",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "POVCAR",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2338590",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-chassis-mount": [
+    {
+      "file": "civitai-2338590-luisap-driving-crazy.safetensors",
+      "url": "https://civitai.com/api/download/models/2338590",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "POVCAR",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2338590",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-tracking": [
+    {
+      "file": "civitai-2155019-flow-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2155019",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2155019",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-floating-glide": [
+    {
+      "file": "civitai-2155019-flow-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2155019",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2155019",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-catwalk": [
+    {
+      "file": "civitai-2155019-flow-camera.safetensors",
+      "url": "https://civitai.com/api/download/models/2155019",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2155019",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-precision-swing": [
+    {
+      "file": "civitai-2180985-circular-shooting.safetensors",
+      "url": "https://civitai.com/api/download/models/2180985",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2180985",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-robot-arm": [
+    {
+      "file": "civitai-2180985-circular-shooting.safetensors",
+      "url": "https://civitai.com/api/download/models/2180985",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2180985",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "motion-beauty-orbit": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 0.7,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 0.7,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-lazy-orbit": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 0.7,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14B_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 0.7,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-jib-up": [
+    {
+      "file": "crane_up.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane_up/resolve/main/crane_up.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane up effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-jib-down": [
+    {
+      "file": "crane_down.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane-down/resolve/main/crane_down.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane down camera motion",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-grand-vista": [
+    {
+      "file": "crane_up.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane_up/resolve/main/crane_up.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane up effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-fpv-drone": [
+    {
+      "file": "ltx2.3_fpv_motion.safetensors",
+      "url": "https://huggingface.co/chsengni/ltx2.3-fpv-motion/resolve/main/ltx2.3_fpv_motion.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "fpv",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "motion-earth-zoom-out": [
+    {
+      "file": "theburgstall-earthzoomout-ltx2-19b.safetensors",
+      "url": "https://huggingface.co/TheBurgstall/EarthZoomOut-LoRA-LTX-2-19b/resolve/main/lora_weights_step_02000.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "EARTHZO",
+      "base": "ltx-2-19b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "motion-slow-motion": [
+    {
+      "file": "ltx-2.5-22b-lora-slow-motion-control-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.5-22b-LoRA-Slow-Motion-Control/resolve/main/ltx-2.5-22b-lora-slow-motion-control-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.5-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2.x Community License"
+      }
+    }
+  ],
+  "motion-flight-bridge": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "motion-bts": [
+    {
+      "file": "BTSMovieSet_LTX25_v1.safetensors",
+      "url": "https://huggingface.co/SOLRICKS/LTX-2.5-BTS-Movie-Set/resolve/main/BTSMovieSet_LTX25_v1.safetensors",
+      "strength": 0.8,
+      "target": "both",
+      "trigger": "btssetstyle",
+      "base": "ltx-2.5-22b",
+      "licence": {
+        "commercial": false,
+        "hostedOk": false,
+        "snapshotDate": "2026-10-23",
+        "name": "HF card: LTX-2.x Community; civitai 2941912 lists RentCivit only"
+      }
+    }
+  ],
+  "motion-wiggle": [
+    {
+      "file": "civitai-2490836-wiggle-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2490836",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Wiggle",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2490836",
+      "licence": {
+        "commercial": true,
+        "hostedOk": false,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, RentCivit (no third-party hosting)",
+        "permissions": [
+          "Image",
+          "RentCivit"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2490837-wiggle-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2490837",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "Wiggle",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2490837",
+      "licence": {
+        "commercial": true,
+        "hostedOk": false,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, RentCivit (no third-party hosting)",
+        "permissions": [
+          "Image",
+          "RentCivit"
+        ]
+      }
+    }
+  ],
+  "effect-building-explosion": [
+    {
+      "file": "civitai-2376012-explosion-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2376012",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "explosion",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2376012",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2376017-explosion-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2376017",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "explosion",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2376017",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-car-explosion": [
+    {
+      "file": "civitai-2376012-explosion-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2376012",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "explosion",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2376012",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2376017-explosion-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2376017",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "explosion",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2376017",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-blast-radius": [
+    {
+      "file": "civitai-2350486-luisap-nuke.safetensors",
+      "url": "https://civitai.com/api/download/models/2350486",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "NUKE, a nuke explode on the horizon",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2350486",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-powder-explosion": [
+    {
+      "file": "civitai-2269611-wan-video-burst-effect.safetensors",
+      "url": "https://civitai.com/api/download/models/2269611",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2269611",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2269626-wan-video-burst-effect.safetensors",
+      "url": "https://civitai.com/api/download/models/2269626",
+      "strength": 1.0,
+      "target": "low",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2269626",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-plasma-explosion": [
+    {
+      "file": "civitai-2269611-wan-video-burst-effect.safetensors",
+      "url": "https://civitai.com/api/download/models/2269611",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2269611",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2269626-wan-video-burst-effect.safetensors",
+      "url": "https://civitai.com/api/download/models/2269626",
+      "strength": 1.0,
+      "target": "low",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2269626",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-freezing": [
+    {
+      "file": "civitai-2124764-wan-2-2-low-frozen-effects.safetensors",
+      "url": "https://civitai.com/api/download/models/2124764",
+      "strength": 1.0,
+      "target": "low",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2124764",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-chrome-body": [
+    {
+      "file": "civitai-2481353-metalcification-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2481353",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Metalcification",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2481353",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2481351-metalcification-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2481351",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "Metalcification",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2481351",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-glitch": [
+    {
+      "file": "civitai-2341106-luisap-glitch-and-argue-soft.safetensors",
+      "url": "https://civitai.com/api/download/models/2341106",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Glitch",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2341106",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2341111-luisap-glitch-and-argue-soft.safetensors",
+      "url": "https://civitai.com/api/download/models/2341111",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "Glitch",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2341111",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-datamosh": [
+    {
+      "file": "civitai-2341106-luisap-glitch-and-argue-soft.safetensors",
+      "url": "https://civitai.com/api/download/models/2341106",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Glitch",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2341106",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2341111-luisap-glitch-and-argue-soft.safetensors",
+      "url": "https://civitai.com/api/download/models/2341111",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "Glitch",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2341111",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-cape-flight": [
+    {
+      "file": "civitai-2368440-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368440",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368440",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2368441-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368441",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368441",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-lift-off": [
+    {
+      "file": "civitai-2368440-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368440",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368440",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2368441-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368441",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368441",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-levitation": [
+    {
+      "file": "civitai-2368440-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368440",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368440",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2368441-luisap-fly-away.safetensors",
+      "url": "https://civitai.com/api/download/models/2368441",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "FLYAWAY, the person is standing then fly away",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2368441",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-exploded-view": [
+    {
+      "file": "civitai-2154508-item-decomposition.safetensors",
+      "url": "https://civitai.com/api/download/models/2154508",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "FJ",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2154508",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "ltx-2.5-xpldv_v5-lora.safetensors",
+      "url": "https://huggingface.co/DigitalByte/LTX-2.5-Exploded-View-XPLDV/resolve/main/ltx-2.5-xpldv_v5-lora.safetensors",
+      "strength": 0.5,
+      "target": "both",
+      "base": "ltx-2.5-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2.x Community License"
+      }
+    }
+  ],
+  "effect-money-rain": [
+    {
+      "file": "civitai-2421124-wan2-2-coin-fountain.safetensors",
+      "url": "https://civitai.com/api/download/models/2421124",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "coinfirework",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2421124",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2421166-wan2-2-coin-fountain.safetensors",
+      "url": "https://civitai.com/api/download/models/2421166",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "coinfirework",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2421166",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-headwind": [
+    {
+      "file": "civitai-3156988-lana-wind-motion-ltx-2-3.safetensors",
+      "url": "https://civitai.com/api/download/models/3156988",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "version": "3156988",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell on the LTX-2 Community base",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell on the LTX-2 Community base"
+        ]
+      }
+    }
+  ],
+  "effect-rough-transit": [
+    {
+      "file": "civitai-3374037-car-jump-motion-ltx-2-5-distilled.safetensors",
+      "url": "https://civitai.com/api/download/models/3374037",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.5-22b",
+      "version": "3374037",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell on the LTX-2.x Community base",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell on the LTX-2.x Community base"
+        ]
+      }
+    }
+  ],
+  "effect-car-drive": [
+    {
+      "file": "civitai-3374037-car-jump-motion-ltx-2-5-distilled.safetensors",
+      "url": "https://civitai.com/api/download/models/3374037",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.5-22b",
+      "version": "3374037",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell on the LTX-2.x Community base",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell on the LTX-2.x Community base"
+        ]
+      }
+    }
+  ],
+  "effect-seamless-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-melt-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-smoke-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-splash-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-flame-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-hand-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-hole-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-jump-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-column-wipe": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-display-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-truck-wipe": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-blackbird-wipe": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-lidar-transition": [
+    {
+      "file": "ltx2.3-transition.safetensors",
+      "url": "https://huggingface.co/joyfox/LTX-2.3-Transition-LORA/resolve/main/ltx2.3-transition.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "zhuanchang",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0 (LoRA) on the LTX-2 Community base"
+      }
+    }
+  ],
+  "effect-flashback": [
+    {
+      "file": "civitai-2404934-cinematic-smash-cut.safetensors",
+      "url": "https://civitai.com/api/download/models/2404934",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "smash cut to",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2404934",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent, Sell",
+        "permissions": [
+          "Image",
+          "Rent",
+          "Sell"
+        ]
+      }
+    }
+  ],
+  "effect-muscle-up": [
+    {
+      "file": "muscle_18_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Muscle/resolve/main/muscle_18_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "t2k1s takes off clothes revealing a lean muscular body and shows off muscles",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-vanish": [
+    {
+      "file": "[Wan2.2]Disintegration_Redmond_high_noise.safetensors",
+      "url": "https://huggingface.co/artificialguybr/Disintegration-Redmond-WAN2-I2V-14B/resolve/main/%5BWan2.2%5DDisintegration_Redmond_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Disintegration",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "CC0-1.0"
+      }
+    }
+  ],
+  "effect-storm-charge": [
+    {
+      "file": "civitai-2483698-thunderhero-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2483698",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Thunder Hero",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2483698",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    },
+    {
+      "file": "civitai-2483693-thunderhero-redmond.safetensors",
+      "url": "https://civitai.com/api/download/models/2483693",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "Thunder Hero",
+      "base": "wan2.2-i2v-a14b",
+      "version": "2483693",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "civitai permissions: Image, Rent",
+        "permissions": [
+          "Image",
+          "Rent"
+        ]
+      }
+    }
+  ],
+  "effect-set-on-fire": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-fire-breath": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-fire-element": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-flame-coat": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-fire-walker": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-magma-flow": [
+    {
+      "file": "fire_12_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fire/resolve/main/fire_12_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r3al_f1re",
+      "base": "wan2.1-t2v-14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "effect-silhouette": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "effect-practicals": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "effect-window": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "effect-crown-light": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "effect-contre-jour": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "effect-feathered-pair": [
+    {
+      "file": "Qwen-Image-Edit-2509-Relight.safetensors",
+      "url": "https://huggingface.co/Comfy-Org/Qwen-Image-Edit_ComfyUI/resolve/main/split_files/loras/Qwen-Image-Edit-2509-Relight.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "重新照明 + lighting description",
+      "base": "qwen-image-edit-2509",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "url": "https://huggingface.co/Lightricks/LTX-2.3-22b-IC-LoRA-Relight/resolve/main/ltx-2.3-22b-ic-lora-relight-1.0.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "base": "ltx-2.3-22b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-23",
+        "name": "LTX-2 Community License (free under US$10M annual revenue)"
+      }
+    }
+  ],
+  "squish": [
+    {
+      "file": "squish_18.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Squish/resolve/main/squish_18.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "sq41sh squish effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "cakeify": [
+    {
+      "file": "cakeify_16_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Cakeify/resolve/main/cakeify_16_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "c4k3 cakeify it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "balloon": [
+    {
+      "file": "inflate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Inflate/resolve/main/inflate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "infl4t3 inflates it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "inflate": [
+    {
+      "file": "inflate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Inflate/resolve/main/inflate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "infl4t3 inflates it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "deflate": [
+    {
+      "file": "deflate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Deflate/resolve/main/deflate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "d3d1at3 deflate it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crush": [
+    {
+      "file": "crush_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crush/resolve/main/crush_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "c5us4 crushes it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "3d-rotation": [
+    {
+      "file": "rotate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Rotate/resolve/main/rotate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r0t4tion 360 degrees rotation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "lazy-susan": [
+    {
+      "file": "rotate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Rotate/resolve/main/rotate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r0t4tion 360 degrees rotation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "rotate": [
+    {
+      "file": "rotate_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Rotate/resolve/main/rotate_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r0t4tion 360 degrees rotation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "gun-shooting": [
+    {
+      "file": "gun_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Gun-Shooting/resolve/main/gun_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "p5lls g4un pulls a gun and starts shooting.",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "muscle": [
+    {
+      "file": "muscle_18_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Muscle/resolve/main/muscle_18_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "t2k1s takes off clothes revealing a lean muscular body and shows off muscles",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "outfit-switch": [
+    {
+      "file": "bride_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Bride/resolve/main/bride_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "8r1d3 bride effect.",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "bride": [
+    {
+      "file": "bride_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Bride/resolve/main/bride_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "8r1d3 bride effect.",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "baby": [
+    {
+      "file": "baby_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Baby/resolve/main/baby_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "848y baby effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "wild-form": [
+    {
+      "file": "puppy_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Puppy/resolve/main/puppy_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "pu11y puppy effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "puppy": [
+    {
+      "file": "puppy_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Puppy/resolve/main/puppy_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "pu11y puppy effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "classy": [
+    {
+      "file": "classy_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Classy/resolve/main/classy_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "c1455y classy transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "snow-white": [
+    {
+      "file": "snow_white_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Snow-White/resolve/main/snow_white_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "sn0w_wh1t3 Snow White transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "disney-princess": [
+    {
+      "file": "disney_princess_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Disney-Princess/resolve/main/disney_princess_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "d15n3y Disney princess transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "red-carpet": [
+    {
+      "file": "vip_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/VIP/resolve/main/vip_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "v1p red carpet transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "vip": [
+    {
+      "file": "vip_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/VIP/resolve/main/vip_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "v1p red carpet transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "pearl-earring": [
+    {
+      "file": "mona_lisa_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Mona-Lisa/resolve/main/mona_lisa_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "m0n4 Mona Lisa transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "impressionist-light": [
+    {
+      "file": "mona_lisa_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Mona-Lisa/resolve/main/mona_lisa_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "m0n4 Mona Lisa transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "mona-lisa": [
+    {
+      "file": "mona_lisa_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Mona-Lisa/resolve/main/mona_lisa_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "m0n4 Mona Lisa transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "princess": [
+    {
+      "file": "princess_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Princess/resolve/main/princess_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "pr1nc355 princess transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "vine-growth": [
+    {
+      "file": "jungle_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Jungle/resolve/main/jungle_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "1ung13 jungle transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "jungle": [
+    {
+      "file": "jungle_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Jungle/resolve/main/jungle_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "1ung13 jungle transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "pirate-captain": [
+    {
+      "file": "pirate_captain_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Pirate-Captain/resolve/main/pirate_captain_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "p1r4t3 pirate captain transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "samurai": [
+    {
+      "file": "samurai_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Samurai/resolve/main/samurai_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "54mur41 samurai transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "tea-break": [
+    {
+      "file": "zen_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Zen/resolve/main/zen_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "z3n1fy zen transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "undercover": [
+    {
+      "file": "assassin_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Assassin/resolve/main/assassin_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "3p1c epic transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "assassin": [
+    {
+      "file": "assassin_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Assassin/resolve/main/assassin_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "3p1c epic transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "arena-champion": [
+    {
+      "file": "warrior_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Warrior/resolve/main/warrior_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "warr10r warrior it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "warrior": [
+    {
+      "file": "warrior_45_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Warrior/resolve/main/warrior_45_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "warr10r warrior it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "canvas": [
+    {
+      "file": "painting_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Painting/resolve/main/painting_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "p41nt1ng painting frame it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "painting": [
+    {
+      "file": "painting_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Painting/resolve/main/painting_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "p41nt1ng painting frame it",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "air-bending": [
+    {
+      "file": "fus_ro_dah_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fus-Ro-Dah/resolve/main/fus_ro_dah_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "fus_r0_d4h force push effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "fus-ro-dah": [
+    {
+      "file": "fus_ro_dah_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Fus-Ro-Dah/resolve/main/fus_ro_dah_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "fus_r0_d4h force push effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "buddy": [
+    {
+      "file": "hug_jesus_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hug-Jesus/resolve/main/hug_jesus_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "h54g hugs jesus",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "hug-jesus": [
+    {
+      "file": "hug_jesus_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hug-Jesus/resolve/main/hug_jesus_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "h54g hugs jesus",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "radiant-core": [
+    {
+      "file": "super_saiyan_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Super-Saiyan/resolve/main/super_saiyan_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "5up3r super saiyan transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "golden-halo": [
+    {
+      "file": "super_saiyan_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Super-Saiyan/resolve/main/super_saiyan_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "5up3r super saiyan transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "super-saiyan": [
+    {
+      "file": "super_saiyan_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Super-Saiyan/resolve/main/super_saiyan_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "5up3r super saiyan transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "cyborg": [
+    {
+      "file": "robot_face_reveal_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Robot-Face-Reveal/resolve/main/robot_face_reveal_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r8b8t1c robotic face reveal",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "robot-face-reveal": [
+    {
+      "file": "robot_face_reveal_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Robot-Face-Reveal/resolve/main/robot_face_reveal_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "r8b8t1c robotic face reveal",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "explosion": [
+    {
+      "file": "explode_30_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Explode/resolve/main/explode_30_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "3xp105ion huge explosion",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "head-explosion": [
+    {
+      "file": "explode_30_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Explode/resolve/main/explode_30_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "3xp105ion huge explosion",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "explode": [
+    {
+      "file": "explode_30_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Explode/resolve/main/explode_30_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "3xp105ion huge explosion",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "storm-charge": [
+    {
+      "file": "electrify_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Electrify/resolve/main/electrify_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "e13c7r1c electricity effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "electrify": [
+    {
+      "file": "electrify_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Electrify/resolve/main/electrify_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "e13c7r1c electricity effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "dolly-zoom-in": [
+    {
+      "file": "dolly_25_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Dolly-Effect/resolve/main/dolly_25_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "d011Ye33ect dolly effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "dolly-zoom-out": [
+    {
+      "file": "dolly_25_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Dolly-Effect/resolve/main/dolly_25_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "d011Ye33ect dolly effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "dolly-effect": [
+    {
+      "file": "dolly_25_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Dolly-Effect/resolve/main/dolly_25_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "d011Ye33ect dolly effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "wild-arrival": [
+    {
+      "file": "hulk_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hulk-Transformation/resolve/main/hulk_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "h01k green hulk transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "monster-shift": [
+    {
+      "file": "hulk_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hulk-Transformation/resolve/main/hulk_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "h01k green hulk transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "hulk-transformation": [
+    {
+      "file": "hulk_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hulk-Transformation/resolve/main/hulk_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "h01k green hulk transformation",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "screen-recursion": [
+    {
+      "file": "selfie_younger_self_15_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Selfie-With-Younger-Self/resolve/main/selfie_younger_self_15_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "s31lf13 taking a selfie with their younger self",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "selfie-with-younger-self": [
+    {
+      "file": "selfie_younger_self_15_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Selfie-With-Younger-Self/resolve/main/selfie_younger_self_15_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "s31lf13 taking a selfie with their younger self",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "furious-look": [
+    {
+      "file": "angry_face_5_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/angry-face/resolve/main/angry_face_5_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "4ngr23 angry face",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "angry-face": [
+    {
+      "file": "angry_face_5_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/angry-face/resolve/main/angry_face_5_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "4ngr23 angry face",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "kiss": [
+    {
+      "file": "kissing_30_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/kissing/resolve/main/kissing_30_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "k144ing kissing",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "kissing": [
+    {
+      "file": "kissing_30_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/kissing/resolve/main/kissing_30_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "k144ing kissing",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crying": [
+    {
+      "file": "crying_20_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/crying/resolve/main/crying_20_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr471ng crying",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "big-grin": [
+    {
+      "file": "laughing_15_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Laughing/resolve/main/laughing_15_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "l4a6ing laughing",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "laughing": [
+    {
+      "file": "laughing_15_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Laughing/resolve/main/laughing_15_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "l4a6ing laughing",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "shocked": [
+    {
+      "file": "cartoon_jaw_drop_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Cartoon_Jaw_Drop/resolve/main/cartoon_jaw_drop_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "dr0p_j88 comical jaw drop",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "cartoon-jaw-drop": [
+    {
+      "file": "cartoon_jaw_drop_50_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Cartoon_Jaw_Drop/resolve/main/cartoon_jaw_drop_50_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "dr0p_j88 comical jaw drop",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "horror-face": [
+    {
+      "file": "jumpscare_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Jumpscare/resolve/main/jumpscare_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "j432mpscare jumpscare",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "jumpscare": [
+    {
+      "file": "jumpscare_35_epochs.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Jumpscare/resolve/main/jumpscare_35_epochs.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "j432mpscare jumpscare",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "action-run": [
+    {
+      "file": "Hero_run.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hero-run/resolve/main/Hero_run.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "4ct3ion Action Run",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "hero-run": [
+    {
+      "file": "Hero_run.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Hero-run/resolve/main/Hero_run.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "4ct3ion Action Run",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "360-orbit": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "arc-left": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "arc-right": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "arc-shot": [
+    {
+      "file": "Arc_shot.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Arc_shot/resolve/main/Arc_shot.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "34Ar2c arc the camera moves in a smooth curve around",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crane-up": [
+    {
+      "file": "crane_up.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane_up/resolve/main/crane_up.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane up effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crane-over-the-head": [
+    {
+      "file": "crane_overhead.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane_over_the_head/resolve/main/crane_overhead.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane over the head movement",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crane-down": [
+    {
+      "file": "crane_down.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crane-down/resolve/main/crane_down.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr4n3 crane down camera motion",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "bullet-time": [
+    {
+      "file": "matrix_shot.safetensors",
+      "url": "https://huggingface.co/Remade-AI/matrix-shot/resolve/main/matrix_shot.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "b4ll3t t1m3 bullet time shot",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "matrix-shot": [
+    {
+      "file": "matrix_shot.safetensors",
+      "url": "https://huggingface.co/Remade-AI/matrix-shot/resolve/main/matrix_shot.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "b4ll3t t1m3 bullet time shot",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "car-chasing": [
+    {
+      "file": "car_chase.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Car-chase/resolve/main/car_chase.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "c4r ch4s3 car chase",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "car-chase": [
+    {
+      "file": "car_chase.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Car-chase/resolve/main/car_chase.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "c4r ch4s3 car chase",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crash-zoom-in": [
+    {
+      "file": "crash_zoom_in.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crash-zoom-in/resolve/main/crash_zoom_in.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr34sh crash zoom in effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "crash-zoom-out": [
+    {
+      "file": "crash_zoom_out.safetensors",
+      "url": "https://huggingface.co/Remade-AI/Crash-zoom-out/resolve/main/crash_zoom_out.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "cr34sh crash zoom out effect",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "orbit-shot": [
+    {
+      "file": "wan22_14b_i2v_orbit_high_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    },
+    {
+      "file": "wan22_14b_i2v_orbit_low_noise.safetensors",
+      "url": "https://huggingface.co/ostris/wan22_i2v_14b_orbit_shot_lora/resolve/main/wan22_14b_i2v_orbit_low_noise.safetensors",
+      "strength": 1.0,
+      "target": "low",
+      "trigger": "orbit 360",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "dolly-zoom": [
+    {
+      "file": "wan_21_i2v_dolly_zoom.safetensors",
+      "url": "https://huggingface.co/ostris/wan21_i2v_dolly_zoom_lora/resolve/main/wan_21_i2v_dolly_zoom.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "dolly zoom",
+      "base": "wan2.1-i2v-14b-480p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "dolly-in": [
+    {
+      "file": "motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "url": "https://huggingface.co/lovis93/Motion-Lora-Camera-Push-In-Wan-14B-720p-I2V/resolve/main/motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "Push-in camera",
+      "base": "wan2.1-i2v-14b-720p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "fast-track-in": [
+    {
+      "file": "motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "url": "https://huggingface.co/lovis93/Motion-Lora-Camera-Push-In-Wan-14B-720p-I2V/resolve/main/motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "Push-in camera",
+      "base": "wan2.1-i2v-14b-720p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "motion-push-in-camera": [
+    {
+      "file": "motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "url": "https://huggingface.co/lovis93/Motion-Lora-Camera-Push-In-Wan-14B-720p-I2V/resolve/main/motionpushin-v5-wan-i2v-14b-720p-400.safetensors",
+      "strength": 1.0,
+      "target": "both",
+      "trigger": "Push-in camera",
+      "base": "wan2.1-i2v-14b-720p",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "Apache-2.0"
+      }
+    }
+  ],
+  "disintegration": [
+    {
+      "file": "[Wan2.2]Disintegration_Redmond_high_noise.safetensors",
+      "url": "https://huggingface.co/artificialguybr/Disintegration-Redmond-WAN2-I2V-14B/resolve/main/%5BWan2.2%5DDisintegration_Redmond_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "trigger": "Disintegration",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "CC0-1.0"
+      }
+    }
+  ],
+  "shifting-surface": [
+    {
+      "file": "[WAN2.2]SkinMorph_Redmond_high_noise.safetensors",
+      "url": "https://huggingface.co/artificialguybr/SkinMorph-Redmond-WAN2-I2V-14B/resolve/main/%5BWAN2.2%5DSkinMorph_Redmond_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "CC0-1.0"
+      }
+    }
+  ],
+  "surface-pulse": [
+    {
+      "file": "[WAN2.2]SkinMorph_Redmond_high_noise.safetensors",
+      "url": "https://huggingface.co/artificialguybr/SkinMorph-Redmond-WAN2-I2V-14B/resolve/main/%5BWAN2.2%5DSkinMorph_Redmond_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "CC0-1.0"
+      }
+    }
+  ],
+  "skinmorph": [
+    {
+      "file": "[WAN2.2]SkinMorph_Redmond_high_noise.safetensors",
+      "url": "https://huggingface.co/artificialguybr/SkinMorph-Redmond-WAN2-I2V-14B/resolve/main/%5BWAN2.2%5DSkinMorph_Redmond_high_noise.safetensors",
+      "strength": 1.0,
+      "target": "high",
+      "base": "wan2.2-i2v-a14b",
+      "licence": {
+        "commercial": true,
+        "hostedOk": true,
+        "snapshotDate": "2026-10-16",
+        "name": "CC0-1.0"
+      }
+    }
+  ]
+};
+
+/** Every preset the map v2 names, by preset id. */
+export const DOP_RECIPES: Record<string, DopRecipe> = {
+  "motion-overhead": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-incline": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-handheld": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-field-camera": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-quiet-closeup": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-loose-pursuit": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-snorricam": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-head-tracking": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-pov": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-object-pov": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-downhill-pov": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-highway-sprint": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-chassis-mount": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-tracking": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-floating-glide": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-catwalk": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-precision-swing": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-robot-arm": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-beauty-orbit": {
+    "kind": "motion",
+    "status": "alias"
+  },
+  "motion-lazy-orbit": {
+    "kind": "motion",
+    "status": "alias"
+  },
+  "motion-jib-up": {
+    "kind": "motion",
+    "status": "alias",
+    "cameraLora": "jib_up",
+    "aliasOf": "crane-up"
+  },
+  "motion-jib-down": {
+    "kind": "motion",
+    "status": "alias",
+    "cameraLora": "jib_down",
+    "aliasOf": "crane-down"
+  },
+  "motion-grand-vista": {
+    "kind": "motion",
+    "status": "alias",
+    "cameraLora": "jib_up",
+    "aliasOf": "crane-up"
+  },
+  "motion-dolly-left": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Left",
+    "cameraLora": "dolly_left"
+  },
+  "motion-dolly-right": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Right",
+    "cameraLora": "dolly_right"
+  },
+  "motion-truck-left": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Left",
+    "cameraLora": "dolly_left"
+  },
+  "motion-truck-right": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Right",
+    "cameraLora": "dolly_right"
+  },
+  "motion-fast-track-out": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Zoom Out",
+    "cameraLora": "dolly_out"
+  },
+  "motion-zoom": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Zoom In",
+    "cameraLora": "dolly_in"
+  },
+  "motion-pan": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Right"
+  },
+  "motion-pedestal-down": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Pan Down",
+    "cameraLora": "jib_down"
+  },
+  "motion-tripod-hold": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Static",
+    "cameraLora": "static"
+  },
+  "motion-roll-transition": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "ClockWise (CW)"
+  },
+  "motion-aerial-pullback": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Zoom Out",
+    "cameraLora": "dolly_out"
+  },
+  "motion-dolly-out": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Zoom Out",
+    "cameraLora": "dolly_out"
+  },
+  "motion-static": {
+    "kind": "motion",
+    "status": "fun-camera",
+    "funCamera": "Static",
+    "cameraLora": "static"
+  },
+  "motion-fpv-drone": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-earth-zoom-out": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-focus-change": {
+    "kind": "motion",
+    "status": "hosted-native",
+    "cameraMotion": "focus_shift"
+  },
+  "motion-slow-motion": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-flight-bridge": {
+    "kind": "motion",
+    "status": "add-lora"
+  },
+  "motion-bts": {
+    "kind": "motion",
+    "status": "licence-hold"
+  },
+  "motion-iris-dive": {
+    "kind": "motion",
+    "status": "train-own",
+    "cameraLora": "dolly_in"
+  },
+  "motion-smile-dive": {
+    "kind": "motion",
+    "status": "train-own",
+    "cameraLora": "dolly_in"
+  },
+  "motion-first-taste": {
+    "kind": "motion",
+    "status": "train-own",
+    "cameraLora": "dolly_in"
+  },
+  "motion-timelapse": {
+    "kind": "motion",
+    "status": "train-own"
+  },
+  "motion-timelapse-human": {
+    "kind": "motion",
+    "status": "train-own"
+  },
+  "motion-timelapse-landscape": {
+    "kind": "motion",
+    "status": "train-own"
+  },
+  "motion-beauty-lapse": {
+    "kind": "motion",
+    "status": "train-own"
+  },
+  "motion-hyperlapse": {
+    "kind": "motion",
+    "status": "train-own"
+  },
+  "motion-wiggle": {
+    "kind": "motion",
+    "status": "local-only"
+  },
+  "motion-fisheye": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-drone-reveal": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-helicopter-shot": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-flying": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-zoom-rebound": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-through-object-in": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-through-object-out": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-belt-cam": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-double-dolly": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-whip-pan": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-low-hero-angle": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-verse-pose": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-low-shutter": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-general": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-free-flight": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-one-take": {
+    "kind": "motion",
+    "status": "prompt-only"
+  },
+  "motion-diamond-kick": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-basketball-dunks": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-boxing": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-face-punch": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-moonwalk-left": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-moonwalk-right": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-skate-cruise": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-skateboard-glide": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-skateboard-ollie": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-ski-carving": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-ski-powder": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-snowboard-carving": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "motion-snowboard-powder": {
+    "kind": "motion",
+    "status": "motion-library"
+  },
+  "effect-building-explosion": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-car-explosion": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-blast-radius": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-powder-explosion": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-plasma-explosion": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-freezing": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-chrome-body": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-glitch": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-datamosh": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-cape-flight": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-lift-off": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-levitation": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-exploded-view": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-money-rain": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-headwind": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-rough-transit": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-car-drive": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-seamless-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-melt-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-smoke-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-splash-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-flame-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-hand-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-hole-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-jump-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-column-wipe": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-display-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-truck-wipe": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-blackbird-wipe": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-lidar-transition": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-flashback": {
+    "kind": "effect",
+    "status": "add-lora"
+  },
+  "effect-muscle-up": {
+    "kind": "effect",
+    "status": "alias",
+    "aliasOf": "muscle"
+  },
+  "effect-vanish": {
+    "kind": "effect",
+    "status": "alias",
+    "aliasOf": "disintegration"
+  },
+  "effect-storm-charge": {
+    "kind": "effect",
+    "status": "replace"
+  },
+  "effect-set-on-fire": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-fire-breath": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-fire-element": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-flame-coat": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-fire-walker": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-magma-flow": {
+    "kind": "effect",
+    "status": "weak-candidate"
+  },
+  "effect-superstar": {
+    "kind": "effect",
+    "status": "local-only"
+  },
+  "effect-giant": {
+    "kind": "effect",
+    "status": "local-only"
+  },
+  "effect-giant-people": {
+    "kind": "effect",
+    "status": "local-only"
+  },
+  "effect-skyline-stride": {
+    "kind": "effect",
+    "status": "local-only"
+  },
+  "effect-lens-flare": {
+    "kind": "effect",
+    "status": "local-only"
+  },
+  "effect-silhouette": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-practicals": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-window": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-crown-light": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-contre-jour": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-feathered-pair": {
+    "kind": "effect",
+    "status": "relight-route"
+  },
+  "effect-film-colors": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-obsidian-shine": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-rose-sorbet": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-citrus-punch": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-faded-denim": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-cream-haze": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-night-shift": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-red-watch": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-bleach-bypass": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-dry-heat": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-silver-tones": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-blue-alloy": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-electric-signs": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-daylight-balance": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-streetlamp-fade": {
+    "kind": "effect",
+    "status": "post-grade"
+  },
+  "effect-neon-melt": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-acrylic": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-split-reflection": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-bubbles": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-smoke-haze": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-ice-sensor": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-comic": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-strobe-panels": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-fragments": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-bristle-marks": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-kaleido": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-lava": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-paper-stack": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-magazine": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-marble": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-modern": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-parallel-frames": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-noir": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-ocean": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-origami": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-overexposed": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-palette": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-paper": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-particles": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-light-scatter": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-sketch": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-neon-slime": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-tracking": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-ink-pair": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-ultraviolet": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-vintage": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-windows": {
+    "kind": "effect",
+    "status": "mixed-media-route"
+  },
+  "effect-lens-crack": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-floating-head": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-water-splash": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-flood": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-sand-storm": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-earth-element": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-ground-ripple": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-water-element": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-water-bending": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-frozen-petals": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-burst-copies": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-duplicate": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-portal": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-angel-wings": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-light-change": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-invisible": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-spirit-leap": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-eye-beams": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-orbiting-props": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-ink-vapor": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-turn-into-statue": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-melting": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-serpent-hair": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-diamond": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-werewolf": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-ape-form": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-polygon": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-wireframe": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-point-cloud": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-gas-transformation": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-petal-breath": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-petal-lids": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-garden-rush": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-cherry-shower": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-airborne-shoal": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-lantern-shoal": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-jellyfish-tide": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-black-tears": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-tentacles": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-spider-breath": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-paint-splash": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-dirty-lens": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-paparazzi": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-x-ray": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pixelated-face": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-censorship": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-light-trails": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-future-visor": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pressed-flat": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-speed-streak": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-space-patrol": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-fantasy-gate": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-earth-zoom-out": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-tiny-planet": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-aquarium": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-copy-crowd": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-coast-cruise": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-boil-over": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-wardrobe-shower": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pigment-storm": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-soft-cloud": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-romantic-encounter": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-tipsy-fighter": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-fairy-swarm": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-firework": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-huge-hand": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-group-photo": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-air-rescue": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-live-concert": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-blast-behind": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-mystic-fog": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-northern-lights": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-oni-mask": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-slice-shower": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pool-jump": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-spirit-animal": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-tattoo-animation": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-express-pass": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-primate-shift": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-ballet": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-eating": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-fix-and-pose": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-hair-style": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-handheld-run": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-happy": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-morning-routine": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-motor-ride": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-style-turn": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-freeze-highlight": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-dish-reveal": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-dune-wipe": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-selfie": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-mirror-check": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-selfie-posing": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-static-posing": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-sunglasses": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-yacht": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-backdrop-glide": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-window-heist": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-summit-flip": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-cutout": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-candid-take": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-changing-worlds": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-lace-steps": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-jet-departure": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-creature-pose": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-slow-descent": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-building-ripple": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-clones": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-infinite-clones": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-scrapbook-collage": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pause-reality": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-bronze-warrior": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-dark-wings": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-single-eye": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-held-instant": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-pigeons": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-fairytale-castle": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-board-pup": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-blue-depth": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-moonwalk": {
+    "kind": "effect",
+    "status": "prompt-only"
+  },
+  "effect-dolphin-ride": {
+    "kind": "effect",
+    "status": "prompt-only"
+  }
+};

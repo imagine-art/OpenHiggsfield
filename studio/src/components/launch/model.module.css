@@ -1,0 +1,102 @@
+.hero {
+  position:relative;
+  margin-top:-52px;
+  min-height:100svh;
+  padding-top:clamp(58px,calc(var(--top) + 50svh - 450px),calc(var(--top) + 180px));
+  padding-bottom:30px;
+  isolation:isolate;
+}
+.hero>svg {z-index:-2;filter:hue-rotate(var(--tone))}
+.hero::after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(#080c15b0,#080c1557 45%,#101112f2),radial-gradient(ellipse at 50% 48%,#04081366,transparent);
+}
+.hero h1 {
+  --actual:min(calc(100% - 32px),var(--tx));
+  display:grid;
+  align-items:center;
+  text-align:var(--align);
+  width:var(--actual);
+  margin:0 0 0 calc((100% - var(--actual))*var(--x));
+  font-weight:540;
+  letter-spacing:-.046em;
+  line-height:1;
+  text-wrap:balance;
+  min-height:var(--title);
+  font-size:var(--font);
+  text-shadow:0 3px 28px #080c163d;
+}
+.form {max-width:760px;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;border-radius:16px;color:#f4fafa;background:#171a1eef;border:1px solid #ffffff2a;scroll-margin-top:100px}
+.hero>.primary,.hero>.form {
+  --space:min(calc(100% - 32px),var(--width));
+  width:var(--space);
+  margin:var(--gap) 0 0 calc((100% - var(--space))*var(--offset));
+  min-height:var(--height);
+  border-radius:var(--radius);
+}
+.primary,.row button[type="submit"],.row a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:var(--fs,14px);
+  gap:6px;
+  background:var(--mint);
+  color:#082122;
+  font-weight:600;
+}
+.primary:hover,.row button[type="submit"]:hover {background:#aaf5e3}
+.form textarea {resize:vertical;width:100%;font-size:16px;line-height:21px;padding:0 2px 6px}
+.form textarea::placeholder {color:#b3b8bb}
+.form p {font-size:14px;color:#d6d8dd}
+.row {display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.row select,.row button,.row a {min-width:0;cursor:pointer;min-height:36px;border-radius:11px;padding:0 12px}
+.row select {max-width:100%;background:#32353a;color:inherit}
+.row button[type="submit"],.row a {margin-left:auto}
+.row button:disabled {cursor:progress;opacity:.6}
+.info {margin:auto;max-width:800px;padding:64px 20px}
+.info h2 {font-size:clamp(30px,4vw,46px);letter-spacing:-.04em;line-height:1.13}
+.info p {margin:20px 0;color:#c6c8cc;font-size:17px;line-height:1.6}
+.links {display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 60px}
+.links a {display:flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:14px;background:#22252a}
+.links a:hover {background:#31373b;color:var(--mint)}
+:global([data-model-intro="claude-ai-image-generator"]) .primary {position:relative;line-height:17px;background:transparent;color:var(--mint);justify-content:start}
+:global([data-model-intro="claude-ai-image-generator"]) .primary::before {position:absolute;content:"";inset:-14px 0}
+@media(max-width:740px) {
+  .hero {
+    --top:var(--m-top) !important;
+    --x:var(--m-x) !important;
+    --tx:var(--m-tx) !important;
+    --font:var(--m-font) !important;
+    --title:var(--m-title) !important;
+    --align:var(--m-align) !important;
+    --offset:var(--m-offset) !important;
+    --width:var(--m-width) !important;
+    --height:var(--m-height) !important;
+    --fs:var(--m-fs) !important;
+    --radius:var(--m-radius) !important;
+    --gap:var(--m-gap) !important;
+    padding-top:clamp(58px,calc(var(--top) + 50svh - 422px),calc(var(--top) + 120px));
+  }
+  .hero h1 {font-size:min(10.26vw,var(--font))}
+  .row select {width:100%}
+  .form textarea {min-height:58px}
+  .row button,.row a {min-height:42px}
+}
+.ideas {
+  width:min(100% - 32px,784px);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  position:absolute;
+  left:50%;
+  transform:translateX(-50%);
+  top:85svh;
+}
+.ideas button {flex:none;width:50px;height:50px;display:grid;place-items:center;border-radius:50%;background:#101112aa;border:1px solid #ffffff55}
+.ideas a {font-size:18px;line-height:1.35;text-wrap:balance;text-align:center}
+.ideas a:hover {text-decoration:underline}
+@media(max-height:670px),(max-width:740px) {
+  .ideas {position:relative;top:auto;left:auto;transform:none;margin:55px auto 0}
+  .ideas a {font-size:15px}
+}

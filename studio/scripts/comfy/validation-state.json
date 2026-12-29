@@ -1,0 +1,1616 @@
+{
+  "any-angle-3d": {
+    "sha256": "ded5abee5cefe7b9ed8924eb72499f25d0940c548ed06faf73da17e446850452",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T03:22:00.489Z"
+  },
+  "any-angle-shot": {
+    "sha256": "9cb1e588631eca3ec945a8c6da6a97301ea0b21531e5aaab19f5dbce9ecdefc9",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T03:33:21.938Z"
+  },
+  "audio-join-crossfade": {
+    "sha256": "f18c08cd22f37ccadb81cf557c4624e894c71dd718685e7b3030c92c9893be6a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-24T05:04:51.883Z"
+  },
+  "audio-loop-crossfade": {
+    "sha256": "97a181dd41506ca676dd88cb238da5e7871ce7101b74186991e4be33a0a2654c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.235Z"
+  },
+  "audio-timeline": {
+    "sha256": "b483019231d6add28874dc3c835a85726eaccdaf0c1d60c0d2f0431159a7711a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T19:21:14.746Z"
+  },
+  "bg-remove-birefnet": {
+    "sha256": "8d12248b956c8cd91d207b5ec9a8585c681259aff216ac38745fa4bffdaae988",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:20.633Z"
+  },
+  "bg-remove-rmbg": {
+    "sha256": "d99b9123ef37bc9eace53838577091c6c2fa2cf3e66c10d7a3c643fe31a9d00f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:20.767Z"
+  },
+  "body-double-clip-instanthmr": {
+    "sha256": "c667d941f6f16fa36ef6852e0efaeab1cc800d92e3d626b864de09d5d4177577",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T05:09:17.670Z"
+  },
+  "body-double-photo-instanthmr": {
+    "sha256": "6599cdef44aab4cccd932bb01b6443143e1f1c8baea7208c4670a8de3563d6c2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T05:09:17.485Z"
+  },
+  "captions-burnin": {
+    "sha256": "8bb4d7bca5145d94ee1d509e50e23ef40e4cd21cb7c152bbba32751eca4ea013",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:16.404Z"
+  },
+  "captions-qwen3-asr": {
+    "sha256": "75286c2efad353c7285df2eea90782db99e7b7e994adeeaaf242a2e70c790bf7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-18T06:58:45.186Z"
+  },
+  "captions-whisper-burnin": {
+    "sha256": "31b33c6ce7f5d15b97fec8367f5ad005f15162f6b76530e5ff8feca633bf3c56",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:03.475Z"
+  },
+  "character-describe-qwen3vl": {
+    "sha256": "6a86fddcfb1b757f828b99e681f93b5e5fe6b09db010552a3bbba6aab9dd1e70",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:31:23.012Z"
+  },
+  "draw-to-video-wan-move": {
+    "sha256": "6c75d5e1b69774db6dea6e8879f61c3701ea60384e85e1e0291118cc77c1795e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:15.735Z"
+  },
+  "dub-prepare-dbs-transcribe": {
+    "sha256": "bbb7b31a35cb858c1f92835b73b13f5dd93de06441637ca57bd40253ab8c7a7d",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T14:15:07.842Z"
+  },
+  "dub-prepare-separate-transcribe": {
+    "sha256": "9e19d9c940f8e38941e2581fbd8619ccf48ff9dad07edc69941acd7d262aa60f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:03.222Z"
+  },
+  "face-swap-reactor": {
+    "sha256": "3bff3a7975736ff83aef7e2040c1af8b7dc18ac4e273bcd5dce73ab7eecf4a8a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.016Z"
+  },
+  "fibo2-dev-edit": {
+    "sha256": "992017c59febfc88b98f5b3e2e038402ad0e6dfc27e48cf7dbc8196a0fc9bd5d",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.096Z"
+  },
+  "fibo2-dev-t2i": {
+    "sha256": "527b61a8081295df35331aa3481708cc1c424bcb8afbc1029b9b5cebfdc431fb",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.095Z"
+  },
+  "fibo2-edit-turbo-edit": {
+    "sha256": "6f81f2f97a4d5c63730486478b47f1c9c07ff168bc65b016987ffa3ac595f920",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.097Z"
+  },
+  "flux1-dev-t2i": {
+    "sha256": "62de41ccfa9c0fcce1599c8f5f712b983e767800af5b73a4e06cb71a1aa649ea",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:12.541Z"
+  },
+  "flux1-fill-inpaint": {
+    "sha256": "1805c40665be21f24ac3f48c9bb5f3a8a901ac4e8ac3f75578d1f66bd83a5bbb",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:19.961Z"
+  },
+  "flux1-fill-outpaint": {
+    "sha256": "83531688ff4442569167378a926d5717aa127d8033d911d14b8019105e8187b3",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:20.148Z"
+  },
+  "flux1-kontext-dev-edit": {
+    "sha256": "0d773bcf08371c1e1a4ef7ef47e0fa1ab09a9db5e436fe34be940c8f84eaa406",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:19.626Z"
+  },
+  "flux1-krea-dev-t2i": {
+    "sha256": "cd842fe535de7f2acd628d2876cd63f6b3354a68ec19e6c5357a388c732d6734",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:15.618Z"
+  },
+  "flux1-schnell-t2i": {
+    "sha256": "9460e1647625617192391f220770130f00ac63fbe1179358911a7d07a0d855b3",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:15.655Z"
+  },
+  "flux2-dev-edit": {
+    "sha256": "a0321f7b9170cfdee7b9e5e0c10522b025bcbed8586aff502d7de746db703bc2",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:15.913Z"
+  },
+  "flux2-dev-multiref": {
+    "sha256": "2126a7b68f0bed51316b553cd3fb6a5dbb4177e576078aa9a22dc4472c4783df",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.045Z"
+  },
+  "flux2-dev-t2i": {
+    "sha256": "0c33ab5c0c8a6360180d15d62acdda80263363a715b19817e846cc492756e075",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:15.692Z"
+  },
+  "flux2-dev-t2i-turbo": {
+    "sha256": "0e5d31ee7a4cf40d74353c854292d8cc76b120d1ec927d03091e0074f620f257",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:15.735Z"
+  },
+  "flux3-klein-base-t2i-lora": {
+    "sha256": "f5efb062048cb0f88b9c2a8313db4c23b8d52166619c2007ea02fa27843e378c",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T13:51:37.715Z"
+  },
+  "flux3-klein-edit": {
+    "sha256": "dc58d70c1432a916fdb55124e82e757fc0b72b1575d0dc85a44981a4c837bd20",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T13:51:49.612Z"
+  },
+  "flux3-klein-t2i": {
+    "sha256": "35bb355680ed0b6ac49231ad7efe2ae17c3a9786b77de26a4b3ea7789970b917",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T13:51:34.372Z"
+  },
+  "fps-rtx-framegen": {
+    "sha256": "cabe1f235a447892a526dec506c0018fc9c094bb8de43ee164032cadc46ac18c",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'RTX Video Frame Generation: (N - 1) x m + 1 frames, cuts detected' not found. The custom node may not be installed. (Node ID '#7')",
+    "at": "2026-11-02T10:52:33.580Z"
+  },
+  "frame-extract": {
+    "sha256": "0f695a5ddf779a1d7b57f1c817e14c36e53534c81148449055f39c55cf9952ab",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:18.609Z"
+  },
+  "grid-zimage-contact-sheet": {
+    "sha256": "68bc71594b404d9cc14c7eb75817b4b0d3661ebb1bef2c6f17b6bc3fbe67646e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:06.175Z"
+  },
+  "head-swap-qwen-image-21": {
+    "sha256": "1bc874f1ec9af58e44784bbcf2c49c4f5616f746dd909baa76419c04fadd78ac",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T09:40:16.333Z"
+  },
+  "hidream-i1-dev-t2i": {
+    "sha256": "19c70e814c0c92a3a503bad43fe5cd2db46bc25551651cb181952d033a801d11",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.851Z"
+  },
+  "hunyuan15-i2v-720p": {
+    "sha256": "a0dc8d56182ff28d23a74916717c151ebbb30e960f88ca45b220fe2501579c58",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.077Z"
+  },
+  "hunyuan15-t2v-720p": {
+    "sha256": "be26868d5b5576036d6c2628eac139ea5cd12268e4a09ee011b701de898e1fd5",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:25.685Z"
+  },
+  "ideogram4-t2i": {
+    "sha256": "b0847a7c624c75668f301dfc7a9a01673f95c50a6397d9381b722622e8972cd5",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.094Z"
+  },
+  "image-face-mosaic-sam3": {
+    "sha256": "4493ff975bbb3d81188837a2f7de3e20d8c485fcc92a96b4b9fc3401cb6fa03b",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T10:46:02.938Z"
+  },
+  "image-matte-feynobg": {
+    "sha256": "1b466b50169056e40c59c629f9c74f041d57fc1da9f45d8bf7b2dacee8e6b296",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'FeyNoBg fine-hair matte (foreground refine on)' not found. The custom node may not be installed. (Node ID '#2')",
+    "at": "2026-11-02T11:07:46.548Z"
+  },
+  "image-person-mask-sam3": {
+    "sha256": "81f9b96a74bb2dfe09589e87c53ecb843f08d57b08a4e8b2418ae138f539a659",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T21:03:03.876Z"
+  },
+  "image-to-3d-hunyuan3d-21": {
+    "sha256": "275a30c4184a8728e919166e72d88913abcf61a85b051a897ecb7249db849a08",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:04.747Z"
+  },
+  "image-to-3d-idol": {
+    "sha256": "6acf330600f067bd2a218ff1fc7013328afb66c3eaf653e813cdb66a8e64ef3d",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T12:30:52.275Z"
+  },
+  "image-to-3d-pixal3d": {
+    "sha256": "581d29c7322dbb089db04cef398428c1ec3ba13208f020a39eaadb8d23ce5a6f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:54:45.150Z"
+  },
+  "image-to-3d-trellis2": {
+    "sha256": "71818818d7bec8ee685bcb5e3e6a81aa9abb9f60104c46900d2ce429a693dbb1",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:54:45.150Z"
+  },
+  "image-to-3d-trellis2-multiview": {
+    "sha256": "06ac47b57c4007ed0bb6f96ecde799de1e24285baf590f14357ffde87081b118",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-26T00:46:07.467Z"
+  },
+  "image-to-mesh-idol": {
+    "sha256": "5bf97b5d462812261fbd47230e1ec291582787914bc77f8622843e07dde14350",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T01:59:09.652Z"
+  },
+  "image-to-splat-idol": {
+    "sha256": "f5230e116764047049fd2b7f7dde07372c3c64b2967219e719ea5114599ba228",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:03:11.136Z"
+  },
+  "image-to-splat-idol-clean": {
+    "sha256": "8d472befae7b602f6d6f0dee0c88152076de912a623eeacd227a83e73394658a",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T17:14:05.042Z"
+  },
+  "image-to-splat-triposplat": {
+    "sha256": "cb65f4660b4d5fef3c0544146ed51b7d3acf059f3190a102dccf8166908f5413",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.310Z"
+  },
+  "image-vectorize-vtracer": {
+    "sha256": "3e85b34e1383cde00a7c6024f8cead7f6585ab712cf655be3c78ecd22339a333",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T18:38:56.968Z"
+  },
+  "image-watermark-remove-qwen21": {
+    "sha256": "8a3903e075ff7fa3904d357fa7cf39c9c95b1497fe65e5ff18948713a4d8d15b",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T17:49:58.936Z"
+  },
+  "image-watermark-remove-qwen21-brush": {
+    "sha256": "24dfd9abc40c254d49d89325074855757c7ec0c55b5a8757f57e0ab92196e689",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T17:50:00.189Z"
+  },
+  "image-watermark-scan-qwen3vl": {
+    "sha256": "ae2e680d64db0ee820bad7280a7556d5b419307eab37c70cffef4f644c924815",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T17:49:58.301Z"
+  },
+  "infinitetalk-native": {
+    "sha256": "816327852679ebc006a3842668c35a0c9127f724690abc4d58d7e820d2cf0de5",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.803Z"
+  },
+  "infinitetalk-wanwrapper": {
+    "sha256": "9c6d9405cde952f4ae1cc0833969959685d7f8b19a39d24aed5da3428d2ee4ff",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T10:45:57.091Z"
+  },
+  "interpolate-film": {
+    "sha256": "457d686f8e58bc08982a0f881c90a5402c9ee888960de935b139be253e1d5fc2",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.845Z"
+  },
+  "interpolate-rife": {
+    "sha256": "83a7470b9574b0e297e0fc2c8e1eb3e280f0bf77784f397b4f01516f8f18604e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:15.716Z"
+  },
+  "interpolate-rife-fps": {
+    "sha256": "ae2495e1eacc960f6d6b95beae519e4ba1c8017a3143c835cdd77613a365721e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:21.986Z"
+  },
+  "interpolate-rife-vfi": {
+    "sha256": "bec30ae2655d256ad465f02fb5249b7a6ec08c57cd3d6ca2f5425428f1f6f95c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.862Z"
+  },
+  "kandinsky6-i2av": {
+    "sha256": "2ba5f947197fdb84a241373b7a8bb4985d022aaac54bd1d6e704d8703f88fc44",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Audio VAE (MMAudio 44 kHz) + BigVGAN vocoder' not found. The custom node may not be installed. (Node ID '#4')",
+    "at": "2026-11-02T11:05:12.479Z"
+  },
+  "kandinsky6-t2av": {
+    "sha256": "db4b91fec291482b63dd051c95410cf0d213695ca8c68bb577e99a0137a43230",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Audio VAE (MMAudio 44 kHz) + BigVGAN vocoder' not found. The custom node may not be installed. (Node ID '#4')",
+    "at": "2026-11-02T11:05:12.444Z"
+  },
+  "kenburns-still": {
+    "sha256": "34c5bdc4b0a425d82b5971ca31eae697da6b7363ea48b30dfe055d7a8573976d",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.225Z"
+  },
+  "krea2-edit-general": {
+    "sha256": "76bc87a9ad55717a2c94f63418e7c094fbf8988a8b5e248d0d594d14a4d39dcf",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.096Z"
+  },
+  "krea2-edit-identity": {
+    "sha256": "3a5ed1a9b2010f3114a2f4750118d3a24213b977c0c03f37c18ecd7f98f18d26",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.097Z"
+  },
+  "krea2-inpaint": {
+    "sha256": "855f6fbb9f4fc02c861cd4385b0140546a941c3765623bf3b398ab20f802338b",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T17:14:05.040Z"
+  },
+  "krea2-realism-t2i": {
+    "sha256": "93b01aeb5d584a78d26271c8a42ad9e7c82c3d38e26f02437dfe2c03d90afded",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.094Z"
+  },
+  "krea2-turbo-i2i": {
+    "sha256": "fab03e77b8a82f83404e6c9e069a157221e08acc1e5aa8abe04c075ad53046eb",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.096Z"
+  },
+  "krea2-turbo-t2i": {
+    "sha256": "3a39cd2708654be5a4ddeb85445d73fdca23ef8c5c96d7a1ab06a3eaaac40734",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.094Z"
+  },
+  "layers-qwen-image-layered": {
+    "sha256": "7e8aae04b028f3e0000ca59ab953c4af5be0a1a65f734481d8162179d6cc9e77",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-18T06:58:43.946Z"
+  },
+  "layers-qwen-image-layered-control": {
+    "sha256": "cf214475197005342e0966857d6817c15aec2eafb3d28727bfd07e956e53bfd7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:01:59.555Z"
+  },
+  "lipsync-latentsync16": {
+    "sha256": "b63f1be0da288b3144d0e0ea7f0585bbd30c547897d601a9823c672895cad07f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:50.385Z"
+  },
+  "lipsync-v2v-infinitetalk": {
+    "sha256": "42e30f1bec920686a7b7bb1c41cbf336e97fd696c790526cf0e7c1b9457fb98b",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-18T06:58:47.182Z"
+  },
+  "ltx2-i2v": {
+    "sha256": "db32b2b64be6be2ec2a9e64cae5e74c042d2eada6131eee52f6a6c2866e2dab9",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.485Z"
+  },
+  "ltx2-t2v": {
+    "sha256": "954ab8cef567a7c7daf4fdb267fc3f896a93596e005b34ebd466d4d0018f1c9a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.268Z"
+  },
+  "ltx23-flf2v-lora": {
+    "sha256": "7cdc4e07f2560d71f104a40aff59b99577e8d86691d3daaca4e2ce12f227d91c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-26T08:23:53.847Z"
+  },
+  "ltx23-i2v-lora": {
+    "sha256": "34dcdf439d9f5fccfc48d5376bae9ec8abf1abd69a21ec426442ab52e71c4070",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-26T08:23:50.752Z"
+  },
+  "ltx23-t2v-lora": {
+    "sha256": "1ea883fdcbd76611ab7da834e1d9cf19ef4e3eb940d44f4c0203ef485ee371d4",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-26T08:23:53.900Z"
+  },
+  "ltx25-i2v": {
+    "sha256": "7a9a34d0b7571d6a44cfd7b7cdb98a2896023700b7a0beba452f15f45d91130a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.788Z"
+  },
+  "ltx25-t2v": {
+    "sha256": "1ccb9e71b8c7b0855b92ca27f48157e9c79cfdde5d1ef94fbb1827c20041cbeb",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.738Z"
+  },
+  "mesh-refine-hi3d": {
+    "sha256": "e0c498e66fc81e427e624fa4ca1e7101819cf0a69a87b1680d225470e2ce75b9",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Hi3D Model Loader' not found. The custom node may not be installed. (Node ID '#1')",
+    "at": "2026-11-02T15:11:18.633Z"
+  },
+  "minimax-h3-fast-flf2v": {
+    "sha256": "14443d1182167b2d69d5ed0d0952592dfcd7adc2d911e4c0d33b9f2225d4317b",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T00:31:32.634Z"
+  },
+  "minimax-h3-fast-i2v": {
+    "sha256": "b5808ec208ba7d99a8ee25b103f1aade3aeec524c975ea831c30141ee29c6e48",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T00:31:32.634Z"
+  },
+  "minimax-h3-fast-t2v": {
+    "sha256": "5236321955d3b5cb16c5daa2a8c1154b57b0032c22864a0d417b94560dd60c2e",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T00:31:32.631Z"
+  },
+  "minimax-h3-flash-flf2v": {
+    "sha256": "bedc8d1f675523be63c8a0602499defb31559da81c4e0838f8a584bef90bc7ae",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:37:21.609Z"
+  },
+  "minimax-h3-flash-i2v": {
+    "sha256": "7c412d00c2a08c793efe2d65f6b21443ee13d9f87eb6c4530f67fe6e0fe25fde",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:37:18.930Z"
+  },
+  "minimax-h3-flash-t2v": {
+    "sha256": "a8c0331ec35ce3501885b26fbe89c9ab325fb9d5d01f142fe61a9f5e10608169",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:37:15.595Z"
+  },
+  "minimax-h3-flex-flf2v": {
+    "sha256": "a76ec6135a539210a9589118f1859746864ba13dded68f5f5fb1ab585a3995c3",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T10:49:21.229Z"
+  },
+  "minimax-h3-flex-i2v": {
+    "sha256": "17a0af634b6e376bd7962b31425328d513fe5994cafd2fffd2bc7791a9cb2ab9",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T10:49:20.882Z"
+  },
+  "minimax-h3-flex-ref2va": {
+    "sha256": "5e23b463861266c45b5d47c74d07a24498ef91e305488b94797eb761c1154766",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T10:49:22.296Z"
+  },
+  "minimax-h3-flex-t2v": {
+    "sha256": "ac3aba6022c2642eb895cb2e8572a4507d242f3b1962be4603a90656a95cfe28",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T10:49:20.705Z"
+  },
+  "minimax-h3-flf2v": {
+    "sha256": "4cbb1187267bea3bb18b5f14f720e809bde7b4adffec38676cf1f03a72990786",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.257Z"
+  },
+  "minimax-h3-flf2v-hq": {
+    "sha256": "1ca09a5b3aeea81bfbf84548df3ae6165e4a9f33f895f956727683f7c4e1c8b2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.259Z"
+  },
+  "minimax-h3-i2v": {
+    "sha256": "ed486a7556225d0df5467ecf45e0f90319dbd9945803b0c383c3e70e34e6f466",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.256Z"
+  },
+  "minimax-h3-i2v-hq": {
+    "sha256": "dac7df5c4790bf39c6524f75c6fcfe926beb6ca879d82fb246dbab94873f1248",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.258Z"
+  },
+  "minimax-h3-image-edit": {
+    "sha256": "d918c407b4468b32d9c0dff49c78d217548a65cac8b75a7c1de07cdecdf6265a",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-10T18:19:04.452Z"
+  },
+  "minimax-h3-image-t2i": {
+    "sha256": "09a980e1f10a5d6dc87b1f6774897d47858cca8262bb87904d84db62c3850715",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-10T18:18:59.355Z"
+  },
+  "minimax-h3-orbit": {
+    "sha256": "108d0cbf2c0e8dc1c26faa21569af805f3059d90fa3d915ff482577db6fb06f2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.259Z"
+  },
+  "minimax-h3-t2v": {
+    "sha256": "b39d0a696b51e30e5e8ed0150f5cdba1725abc6044dccbf4537647dc28333ea7",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.254Z"
+  },
+  "minimax-h3-t2v-hq": {
+    "sha256": "570f349ea8b33b1dbd0f07dda3f1bdc4591b8b0e1dfe6dfa7b0deeb4bfa2fc14",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:09:31.257Z"
+  },
+  "mixed-media-zimage-frames": {
+    "sha256": "0e78a2602566f88e12a48711caa67d604a6d4455031e71b08f9b3cd030778387",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.881Z"
+  },
+  "moss-image-t2i": {
+    "sha256": "b31217edfbc0d7f88fe89867afc5c7f34d32290bdfc8f5f202263cfd6af37fe6",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.095Z"
+  },
+  "music-ace-step-15": {
+    "sha256": "ddfe9b5459aab53ddd05a8a767fcd75d48c572574e4898198200067a3e53a5d8",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T10:31:18.795Z"
+  },
+  "music-minimax-3": {
+    "sha256": "c3f2541a0d072413bca9e17a32b08bd7a984174b08cc0a5839d2570e904876ea",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T23:40:28.816Z"
+  },
+  "music-yue2-cover": {
+    "sha256": "3f16ba0d5a1c318fffe8716310586275082468492fb501d8bc37083dca7cf7d6",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T23:40:28.886Z"
+  },
+  "music-yue2-song": {
+    "sha256": "4311ddb267a42f406956c3f81e9080aee7a85f4b6de470727fb0574e57424607",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T23:40:28.854Z"
+  },
+  "ocr-lines-qwen35": {
+    "sha256": "2cc591a75dbc160f91475e1f0e06c4a6a321adf6ad3a90b92648eea456322705",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:19.538Z"
+  },
+  "outfit-swap-qwen-image-21": {
+    "sha256": "a26aa4ce786c3eadf9df1f43143fcfaeeda26dafd76f466b316bab1b4d43c8ee",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T09:52:23.581Z"
+  },
+  "outfit-swap-qwen-image-21-text": {
+    "sha256": "2bd851cceee37da404539dac44da7a0bc5f220777e8bafc12e97de01235bd9ad",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T09:52:24.551Z"
+  },
+  "palette-transfer-image": {
+    "sha256": "3287bd729386b870c9797679512d46526e17e66b09736029ca55867c6670e43f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:35.753Z"
+  },
+  "palette-transfer-video": {
+    "sha256": "84f4875277baf7ff18e5984d9dc2880f5d244b0eb0083e6332aab78c35563d0f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:22.947Z"
+  },
+  "palette-zimage-hex": {
+    "sha256": "ef5fae49753c2f108d25ed5ab3fa60854885b209505f5fd7b21e6c968d85e8ae",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.173Z"
+  },
+  "product-shot-qwen-edit-2509": {
+    "sha256": "4cf09c72001f97c6ebdec621c2bd4116cf699a310329104a5fde9bac81b5c7fb",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:18.796Z"
+  },
+  "qwen-image-21-edit": {
+    "sha256": "552cb279fe235af2d9db1445e206b4fe4acfb399d0a51b16af18af811060776b",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.090Z"
+  },
+  "qwen-image-21-edit-details": {
+    "sha256": "6f9bfd2edc58067b890191b3621d34eea9fae68041fa38a48c5fe426b899f046",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.689Z"
+  },
+  "qwen-image-21-edit-draft": {
+    "sha256": "3e58c31b3464559f727b22ee46ea54b5594c86c3a7563d3c3c29ed1cd368d205",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.091Z"
+  },
+  "qwen-image-21-edit-fast": {
+    "sha256": "22deb2c57a3a3402d33bad1e46cf95a251fc42d54017c455e232af6f3ed69819",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.688Z"
+  },
+  "qwen-image-21-inpaint": {
+    "sha256": "b2b2464bf5fd9ec2d7652f7d2119031c89ba675eb34b03cd4a26ceb87cede2c2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.092Z"
+  },
+  "qwen-image-21-inpaint-draft": {
+    "sha256": "c47152b10dbab94d33f98de81309eb8400f5466bc817b54896893b961e76ddd4",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.092Z"
+  },
+  "qwen-image-21-inpaint-fast": {
+    "sha256": "1c83c911a529f51d0545f1a204fdf1360941abff107ff4d7373a90da9c8e08ca",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.689Z"
+  },
+  "qwen-image-21-live-edit": {
+    "sha256": "d98a43506ad484d5036f5a9052733d2330d2aebbfb8acc4be86e400386a5f056",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.691Z"
+  },
+  "qwen-image-21-next-scene": {
+    "sha256": "4746af6e956861071b2e4341546390c150f987ecf758041391cd1d2327bcae7e",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.690Z"
+  },
+  "qwen-image-21-outpaint": {
+    "sha256": "f2a6229690848015d00dc81c718d2ea79ed14e271363d7eb3aed25bde6357331",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.093Z"
+  },
+  "qwen-image-21-outpaint-draft": {
+    "sha256": "e97298f69484412ce1e7c15d21b285ad47b6e1eba01592972cb7c4c93103ec6e",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.093Z"
+  },
+  "qwen-image-21-outpaint-fast": {
+    "sha256": "91ebc8e23c5587f38a2a30ad8e5c2e048566289e308589887f6d972edc6abedd",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.690Z"
+  },
+  "qwen-image-21-qma": {
+    "sha256": "dfafe7192f5f94796a4d9c3b6cfd9b2e42b4971dca91c0811fd5412fd6481e53",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:11:11.304Z"
+  },
+  "qwen-image-21-recolor": {
+    "sha256": "c774489d3215d047d47e065b375c506c98ef9593f1c57953b67b86a8e3afdccd",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T08:03:14.171Z"
+  },
+  "qwen-image-21-relight": {
+    "sha256": "06d2a199f03cd83e50b525d4bb8fc689ee3ab1268e3ef5da76865f614e9cdbe2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T03:21:58.891Z"
+  },
+  "qwen-image-21-t2i": {
+    "sha256": "4cb5c638906665a1d1d50ae1b271eb6b4f8a13330c65ad05abc07609926633ce",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.089Z"
+  },
+  "qwen-image-21-t2i-details": {
+    "sha256": "b94ffdeb8d884a55e98c823f0f60080bb2f3e13f3df6709c3c889c127325591e",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.688Z"
+  },
+  "qwen-image-21-t2i-draft": {
+    "sha256": "70237732a98d072e569dd7fb9588a91a0e285b7088e9664276d01ec1fbb25079",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.090Z"
+  },
+  "qwen-image-21-t2i-fast": {
+    "sha256": "4869518eaa2fbbd4add385feddfaf0c853d0acb6172fc0f6b528d7d1c3cad65b",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.687Z"
+  },
+  "qwen-image-21-turbo-edit": {
+    "sha256": "2e5032ac5a831fa251a10bed9a9ed3c377ce211aa9dbb3809616555f925c1a44",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T19:55:00.091Z"
+  },
+  "qwen-image-2512-t2i": {
+    "sha256": "c18da4a3488120bdcee722e4ae7d187385544ec4805753e7dae6946ddb6f6ba5",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.251Z"
+  },
+  "qwen-image-2512-t2i-lightning": {
+    "sha256": "1b20e8b0bb3a61a643a694bed1af0d9120a7c2d3300a07721ca378e5f1c2c26d",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.441Z"
+  },
+  "qwen-image-edit-2509": {
+    "sha256": "6dc2a41dd884d6b878826877017e845fdb1729620ee92118d66c9507fdd25fc0",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.936Z"
+  },
+  "qwen-image-edit-2509-angles": {
+    "sha256": "3df30ed4ed4bc677eb8ba8ad82e6cf4ec93c98a139e7e0067b8750a118d272b1",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T10:45:58.508Z"
+  },
+  "qwen-image-edit-2511": {
+    "sha256": "5144ebd05728ffc9dd9ceb8b685351e9be1e6002322e080e4a6b1bb3e9d9d2db",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T19:21:14.050Z"
+  },
+  "qwen-image-edit-2511-multi": {
+    "sha256": "7ee8737c9db92ba1b4648d590ace0b153e7ff3cee4e16179061248e63063a3ad",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:17.108Z"
+  },
+  "reference-brief-gemma4": {
+    "sha256": "4c941f187a7278ba7996e2d30c3ac65b295472b05b746958d1e87294f18ec1ef",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.322Z"
+  },
+  "relight-qwen-edit-2509": {
+    "sha256": "06aa8787ebbc6fd40a4e95b3040a748c4544598ee7b795530c0e90e841a96ac8",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:14.660Z"
+  },
+  "relight-qwen-edit-2509-reference": {
+    "sha256": "45bb7c00ddb772a49156189708cbd831555046c7867155244c7bb3edf30839ce",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:15.071Z"
+  },
+  "relight-scene-read": {
+    "sha256": "62ca8f04bbb6f9cbbe8a19e44c90da39f92c3485ecb26520dc922cfc0badfe20",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T03:21:59.684Z"
+  },
+  "restore-qwen-image-21": {
+    "sha256": "70a711896b815722bee4e62dfda71b7eec7cbb7203dd411f4e169ff407a13705",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T09:09:43.531Z"
+  },
+  "scene-mesh-moge": {
+    "sha256": "5557989f94b8b498adbfc576b7b85a54be71892de14180a8aa7e607e90137c8e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.301Z"
+  },
+  "sdr-to-hdr-rtx": {
+    "sha256": "f7ba6d2b932efd5f4479fafb4e7e17a02657dcb994f680ebf8bf88a7fb64d4c5",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'RTX Video HDR (peak nits; HDR = BT.2020 HLG, HDR PQ = BT.2020 PQ)' not found. The custom node may not be installed. (Node ID '#3')",
+    "at": "2026-11-02T10:52:33.596Z"
+  },
+  "sdxl-t2i": {
+    "sha256": "ae16cc9b74193179da08136571719871c3e31e2abacf5297985657c2fe5e9fbf",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.889Z"
+  },
+  "selftest-meta-batch": {
+    "sha256": "15894296f99cdd4919b88b3a67159bbe2cac97f4c19b3f7bf669e023156fb76c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:22:10.139Z"
+  },
+  "separate-soundtrack-dbs": {
+    "sha256": "446a72103ae501fe15e3f8a196a9321d378990e8a4eddef268f7b1defb5aed35",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T17:59:49.683Z"
+  },
+  "sfx-hunyuan-foley": {
+    "sha256": "54a10b4f9586f3e65c0f9cd1bcedf02d1842e3bf73df9dd98304eef0f07b212a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:02.997Z"
+  },
+  "sfx-mmaudio-t2a": {
+    "sha256": "2049f867f07f731989e8061a7051878501b6392c613d2c56a317d843623db754",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:03.111Z"
+  },
+  "sfx-stable-audio-3-small": {
+    "sha256": "22c6a8186e3cebf70aae3bbc221b774d48c3222e0c0a963db288e4283a5785ee",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.979Z"
+  },
+  "sfx-stable-audio-open": {
+    "sha256": "dc2999015dc76d17c80768c5029d689c61afd817b2233a242fa5856c79a9d6c5",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:02.056Z"
+  },
+  "sfx-thinksound": {
+    "sha256": "62ddfdeb6c6a357e2e5a0a21358d48ab0ebf0ca19880eaae6c79d314d513cd15",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:49.480Z"
+  },
+  "soul-cast-sheet-zimage": {
+    "sha256": "477cae400598303a08fa8b944f362b31ccd93d884ccbe4cdb4a52a25f69ae678",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:06.266Z"
+  },
+  "soundtrack-remix-dbs": {
+    "sha256": "8803a5ae3775ded826060cc936e43ff9634a5346f2cb74d807a7cb5e4036dd6f",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:03:50.001Z"
+  },
+  "speech-edit-auk": {
+    "sha256": "e38704387a1473e0e72ca81b4b2e586849e69425ec57a53820574323d595baf1",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'AuK Model Loader (AuK-Flash; paths under the AuK checkout)' not found. The custom node may not be installed. (Node ID '#4')",
+    "at": "2026-11-02T15:31:23.430Z"
+  },
+  "speech-translate-gemma4": {
+    "sha256": "baf609432b57514c43d2f91630b9ae3cb916e9fe8dab47ac02c6c9b64ded643a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T23:27:26.367Z"
+  },
+  "speech-tts-auk": {
+    "sha256": "7dc1ef8affcbcfaf5670ebc9cf2a16755dd7ae5c7acf696e8b1c84a7ea226ab4",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'AuK Model Loader (AuK-Flash)' not found. The custom node may not be installed. (Node ID '#2')",
+    "at": "2026-11-02T15:31:23.452Z"
+  },
+  "steam-it-qwen-image-21": {
+    "sha256": "e2b94b6cf0105022ee0b93d25e9072eaef8892cf0581d6b296ff14d2aa8ec3e2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T08:52:10.530Z"
+  },
+  "still-to-clip": {
+    "sha256": "cd21914faa22195c7cf3fd4346c20ba1306d434bf565456ac6bfaa24743d08e3",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.280Z"
+  },
+  "storyboard-qwen-edit-2509-next-scene": {
+    "sha256": "779d2a53bb5d45cfad1fe9da71e9258b4cf04af0036ae4708d74cc3788938106",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:21.091Z"
+  },
+  "style-ref-flux2-klein-4b": {
+    "sha256": "ee964fa6e4647d4ed99ff0f185c4b871629e1178628e33320133b1d6dec43da8",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T23:27:26.170Z"
+  },
+  "style-ref-krea2": {
+    "sha256": "6c556b269e758fa0133a84a20d39818ab7cdedf4640775d905c37d70ab0e5504",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.029Z"
+  },
+  "style-ref-qwen-edit-2511": {
+    "sha256": "a486a84c720bfa8dfd1b565a5900f40b581559ff8b9ca296eec99070bfdcd4b7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:00.462Z"
+  },
+  "style-ref-uso-flux1": {
+    "sha256": "001cd050926a8a4af40c76c1c400eecb216c6d8cab1e34332072da61e72a314e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.082Z"
+  },
+  "translate-qwen35-textgen": {
+    "sha256": "0cbdf80883b7249dda9128050fc9c4f3c3df414b3cb3283bc057f389251fa010",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:16.529Z"
+  },
+  "tryon-flux2-klein-4b": {
+    "sha256": "3e697e48a436c9340b26524a1303c1c13a300d116ecab604e3981dbebd9195ef",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:05.105Z"
+  },
+  "tts-chatterbox-multilingual": {
+    "sha256": "087e75d50567a17128d2bc728589eab2c3d97c7353f95946f21f5a60a58cd798",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T19:21:14.237Z"
+  },
+  "tts-dialogue-chatterbox": {
+    "sha256": "64d5a090c039ecadf7961864287c5ffdcaa2b7a52cde9d6d8f181baa6fcda8ce",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:13.296Z"
+  },
+  "tts-indextts2": {
+    "sha256": "649777b51ce3ad2b6528d45b9b81269ee0f4b27be858d50de4f25cc7d533b732",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:13.039Z"
+  },
+  "tts-qwen3-clone": {
+    "sha256": "9613c595d07d199f313dcb2f062de2536b1632c213c9935e33d0095aefe31b74",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Qwen3-TTS voice clone' not found. The custom node may not be installed. (Node ID '#2')",
+    "at": "2026-11-02T01:16:37.000Z"
+  },
+  "tts-qwen3-design": {
+    "sha256": "5c70e3e4903dd5706aed8017ffdf87f202f3fb540630a33bc52709c6ac04f68c",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Qwen3-TTS voice design' not found. The custom node may not be installed. (Node ID '#1')",
+    "at": "2026-11-02T01:16:36.988Z"
+  },
+  "tts-voxcpm2": {
+    "sha256": "ae059a0a1545f70fc206a7b2d4b1c92b6af3f9c512e3f2af22827dc554267189",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'VoxCPM2 TTS (voice design)' not found. The custom node may not be installed. (Node ID '#1')",
+    "at": "2026-11-02T01:16:37.016Z"
+  },
+  "tts-voxcpm2-clone": {
+    "sha256": "4bc6acef46ce4db396ab36471a94971126bab73cc3fda4d5cf99ce0339c0d4c9",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'VoxCPM2 voice clone' not found. The custom node may not be installed. (Node ID '#2')",
+    "at": "2026-11-02T01:16:37.030Z"
+  },
+  "upscale-image-esrgan": {
+    "sha256": "e26aac88303d6b46d78b1adbf43d1b3d6b07c88650c94e6309ec4971e6e22ef9",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:20.245Z"
+  },
+  "upscale-image-seedvr2": {
+    "sha256": "a28b3dc95f8b3d9a0d67fb06cff7db09b058ffac1dd375b33e77596a481768ad",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:20.394Z"
+  },
+  "upscale-video-esrgan": {
+    "sha256": "b0459a0959fbd7b7658c59a53293e085ae705e92b27b200fe9735b87e0bfc200",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.837Z"
+  },
+  "upscale-video-esrgan-chunked": {
+    "sha256": "23ca663fd29770482d2c018f97f02966f4540e279e87c2ddf44647f345628cc3",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:22.275Z"
+  },
+  "upscale-video-rtx": {
+    "sha256": "c850e3910096031d865de8d4b8206e39b8a7f7fa960e17ecb7d6d282755a66ac",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'RTX Video Super Resolution (quality: rtxQuality)' not found. The custom node may not be installed. (Node ID '#6')",
+    "at": "2026-11-02T10:52:33.559Z"
+  },
+  "upscale-video-seedvr2": {
+    "sha256": "42f7ef1d6ab68d53f96a704037fc443fd207b790562da473c747f9f6e14c34fc",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.825Z"
+  },
+  "upscale-video-seedvr2-chunked": {
+    "sha256": "c24dd08377b79410406355b72b5b11945f0c1e419ab1bd49228ee31e6b4ac3af",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:25.649Z"
+  },
+  "v2a-hunyuan-foley": {
+    "sha256": "2b6f39b10c3d7bfdef30257682a207b7b89af5f246c38c5aa782de7b3b496359",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:18.719Z"
+  },
+  "v2a-mmaudio": {
+    "sha256": "3f8f0c2713a0e46202546db49a0228601d987a10577c96f248211259c7483608",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:26.882Z"
+  },
+  "video-append-endcard": {
+    "sha256": "2b3f625be7e9c9356384f601edaca89f582bc4c1315e9f8d449b3cf2d7e08c8c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.293Z"
+  },
+  "video-bg-remove-birefnet": {
+    "sha256": "08da8d310a04add6eb729fb67f3a82b63b0a806368ce49fc498dfe6aeb58c83e",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:47:53.381Z"
+  },
+  "video-bg-remove-sam3": {
+    "sha256": "0d8eb4714dee686b9c5b63a74ff2edd7feccf8eae825e3c6843e00efe1bac1b9",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:47:53.446Z"
+  },
+  "video-blockout-wan22-fun-vace": {
+    "sha256": "d7e914508ebebd63d524fea3b954618455d314cf4204ce9d4b737f2c02ca5ff7",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T18:05:49.653Z"
+  },
+  "video-character-swap-h3": {
+    "sha256": "37496982555a84ada4ccb22a155639d6ed8817b0cf0a868aa1497bd05c1c9de2",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T00:31:32.635Z"
+  },
+  "video-character-swap-h3-relay": {
+    "sha256": "7ff9fd0074152ee5bd15e187b04faec8d876164ea77b0df07224f2c41e677ee6",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'H3RelayAppendWindow' not found. The custom node may not be installed. (Node ID '#append')",
+    "at": "2026-10-27T04:10:39.895Z"
+  },
+  "video-character-swap-h3-segment": {
+    "sha256": "876118b7908f3f831f4232a4cdad10235d15b736af835c84b60234a384226f4e",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T17:14:05.044Z"
+  },
+  "video-composite-mask": {
+    "sha256": "c86a6a0dcd25f45e566cbaff79574bc03d5aaf7cdbd3d976d72bc850a3c85de5",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-01T23:57:37.751Z"
+  },
+  "video-concat-2": {
+    "sha256": "3d08966f5a3c2da662dc112df537ad4245bcd5dbb90e0451a0beb5c54d8db581",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:19.651Z"
+  },
+  "video-concat-3": {
+    "sha256": "5fbca8e0d8728ba74f5f2dfe52c5f992f6f77de62ead81e4e93668755c9c13a7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T19:21:14.274Z"
+  },
+  "video-concat-4": {
+    "sha256": "baac8cfe6fb58ca137e0f75d154ec357fd5283614b602e43dae5635beead5faf",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:20.703Z"
+  },
+  "video-concat-encoded": {
+    "sha256": "0d99102a6a9bbbc2150ee23ae8d2ac3bbcd5f30903bb374082da2b7a04c51988",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-24T05:04:50.642Z"
+  },
+  "video-concat-sound1-2": {
+    "sha256": "70ed1a9d7d25e3022e0289e8c1c4db3a6471e616201e3c1575150ce68cfef108",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:15.938Z"
+  },
+  "video-concat-sound1-3": {
+    "sha256": "fde35477afe1883be1078a91cb0d1fda6548d9aefec2a78c74fc63c3a9a7dec0",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:17.510Z"
+  },
+  "video-concat-sound1-4": {
+    "sha256": "a8814d8c6216b7ffe1246dbedc8c6aeb8d83cc63070080514658083c4c87b11a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:17.832Z"
+  },
+  "video-concat-sound2-2": {
+    "sha256": "0f63f456724039301c48e7fab8b99091c72fb2ddf5d5a2e89cb5c6c7f273cfc4",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:17.976Z"
+  },
+  "video-concat-sound2-3": {
+    "sha256": "aea8566b9e7b79a5b767502aa9bcc834e7f61ac75d804e0c412247e35d1b7679",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:18.368Z"
+  },
+  "video-concat-sound2-4": {
+    "sha256": "999fab48090cf6ec85d0d94d151169c2bbd522e152cf36ee57c8e6baf02bd09b",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-21T16:25:18.439Z"
+  },
+  "video-depth-da3": {
+    "sha256": "732796f61d7404fe06f9e1132262778692c7e51ebca7316841ed14b91493e4f7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:47:54.176Z"
+  },
+  "video-depth-vda-large": {
+    "sha256": "384221d37f4b75435455bf46e66a5ec1a5cae9d410a02f0edeb848c81e808525",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T10:46:00.530Z"
+  },
+  "video-depth-vda-small": {
+    "sha256": "dc83a7795e72cde121a462cc9b3cc684e9619711521d3935fee015209f932dfe",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:47:54.852Z"
+  },
+  "video-erase-void": {
+    "sha256": "667f8b59d931311b5081e2407ef53aee0b39a36007cf838ba18b64d5d2681bdc",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T04:45:42.666Z"
+  },
+  "video-evolution-wan22-fun-vace": {
+    "sha256": "76e8fc309eb111c08658fd04fa99e36d61608ec62d1ab535e80cba57db1e08ae",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T02:04:05.351Z"
+  },
+  "video-export-exr": {
+    "sha256": "76efcb75b5995707dc326254ae73cdc806f12714c7543f70511f74f62fd8ca49",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:20.813Z"
+  },
+  "video-export-pro": {
+    "sha256": "94b6ad366376bad9348ddd79e137b012bed54184e7d269cb66952cee5c1d6ca4",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.253Z"
+  },
+  "video-export-pro-chunked": {
+    "sha256": "dce6e5904a85f48e12c30aa0750934f017bb09237026bd4698c29da2126ab562",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:26.054Z"
+  },
+  "video-extend-wan22-fun-vace": {
+    "sha256": "c6e30d4d5acf5d3d97c59fe02194e4b80fc21278ea0e946547060b80efd70ae0",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:13.889Z"
+  },
+  "video-fit-clip": {
+    "sha256": "d4bd70d43937888d2061c4cee6efe95c519abdc2458065f0b127f0a9f2603836",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T18:55:07.728Z"
+  },
+  "video-fix-colours": {
+    "sha256": "9769aa084711b03d614b88cc54f1bb8e94631844757e9f7bac3e86a153132dc1",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-03T18:55:14.135Z"
+  },
+  "video-fix-faces-h3": {
+    "sha256": "f2614478685aea6b16452084b2eeadf211b30494c897be2401c6bc39aa42e10d",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:27:28.762Z"
+  },
+  "video-from-picture-h3": {
+    "sha256": "19564313c384952d35a88fcc9026b89150391a6f7f13b832ec755489f82ff809",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:27:28.210Z"
+  },
+  "video-from-picture-solar": {
+    "sha256": "dcb8ca8b4918c4a4e9a488eb02eff30e4f77767a553f3f22d5a4e4511e606271",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T22:58:35.056Z"
+  },
+  "video-group-swap-h3": {
+    "sha256": "f877cceb1702f887e3f939f7060984c5fbc3ea69cc4a2b4671e11043a4310115",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:27:25.481Z"
+  },
+  "video-group-swap-h3-one-by-one": {
+    "sha256": "6a5fbe1c076887799e88a9bd1b4dcc78b0dba6084bccbdae2a0d3a35d968f347",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:27:27.653Z"
+  },
+  "video-h3-t2v-2k": {
+    "sha256": "2193606d5114870328d785cd55f4138da105c563ca8e2dc9db37a21457d1253d",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T17:14:05.046Z"
+  },
+  "video-inpaint-wan-vace": {
+    "sha256": "71aaa43c8ac4bb0a764a9a835d96d1c47b33244f741611c7036ebea8ffcef3a7",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T04:45:37.134Z"
+  },
+  "video-inpaint-wan-vace-painted": {
+    "sha256": "97d00c52d4c177c408528604cf20116bebf7128fba216021fefe5560f9a8d3fb",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T16:47:59.267Z"
+  },
+  "video-insert-wan-vace": {
+    "sha256": "5f57a143e6b2357badf59ebaa3d6d5c834c03330dee79f8af96d9b2307b5be24",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:21.209Z"
+  },
+  "video-key-corridorkey": {
+    "sha256": "05971ce7115c793259dc1e6d88bee9a5815c50f7f6d2ba98132433a9dad5a20d",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'CorridorKey 2.0 (weights downloaded on first run): matte, despilled foreground over black, straight RGBA' not found. The custom node may not be installed. (Node ID '#6')",
+    "at": "2026-11-02T21:14:06.467Z"
+  },
+  "video-mask-h3-relay": {
+    "sha256": "d5a3fc7046010b54ea070f45acc325602ed5ab5dbe403040e4d6591949084c84",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T17:14:05.043Z"
+  },
+  "video-matte-vrmbg3": {
+    "sha256": "bc8e7b99a0f2e29af5355f6fc2823966f18a0012acf2dac1f6c65fdf90b6591a",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'VRMBG 3.0: each frame conditioned on the one before' not found. The custom node may not be installed. (Node ID '#3')",
+    "at": "2026-11-02T11:08:13.090Z"
+  },
+  "video-motion-transfer-h3": {
+    "sha256": "5968d25aa34e29478d41f88a812e4ec183ea64d2e7a44663c7bad9b1669bb9f8",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-11T10:48:42.399Z"
+  },
+  "video-mux-audio": {
+    "sha256": "68af795bae0c0e89749819173916044e4024a6ce3035f830b48c80e0b6899181",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-18T07:29:29.151Z"
+  },
+  "video-mux-audio-replace": {
+    "sha256": "612d36e755d90f5d62e4a8ea92dc825019b42d0882ad469d0597e6f7b9bc36dc",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-18T07:29:29.488Z"
+  },
+  "video-person-remove-h3-mask": {
+    "sha256": "c8ce77df965d4b14506a3e2f437ffb2d540a4c83d0725483d814c183fcd7704c",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:07:56.582Z"
+  },
+  "video-person-remove-h3-relay": {
+    "sha256": "5ba6ab867836433b4af7b00e507c1bc031483afebb8680e10a9d41903c6de2f0",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:07:56.475Z"
+  },
+  "video-reframe-wan22-fun-vace": {
+    "sha256": "3d97f02a5da7badd11df1f1334de2924b4fc930c8976597b25c231d342b629de",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:14.272Z"
+  },
+  "video-regenerate-h3": {
+    "sha256": "d14cfe87c39865b088e1977989375da3f3e2a0f640b8bb24b70a7591b561362b",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Open-H3 Regenerate LoRA (curve branches off)' not found. The custom node may not be installed. (Node ID '#3')",
+    "at": "2026-11-01T16:34:43.069Z"
+  },
+  "video-regenerate-h3-latent": {
+    "sha256": "c5b3c29ab22871a33819819585c2a28505606526fe7e424d6c77d7f549dcc470",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'The draft's saved 768p latent' not found. The custom node may not be installed. (Node ID '#1')",
+    "at": "2026-11-02T15:34:50.077Z"
+  },
+  "video-relight-bernini-r": {
+    "sha256": "218ca68fa4c552a6e5f986973f33f122ad43f27b6808ef493a2d9f9733b8a72d",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:15.433Z"
+  },
+  "video-reshoot-edit-h3": {
+    "sha256": "6bd2bac1d5a18e93afe8802288082ba1e38f5464709d53f32dc9e1020546a3a8",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-07T15:43:34.647Z"
+  },
+  "video-reshoot-swap-h3": {
+    "sha256": "c09f97985be985c8dfee656d5f39c9e5417b5dd81cd0bb51730415db2ba599bb",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-07T15:43:34.636Z"
+  },
+  "video-restore-ltx25-tiled": {
+    "sha256": "5da276f2353f7394c408dee24bf62110f74061efde401a9ba5741f85aa6d7c85",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'the archive clip as the frame-aligned IC-LoRA reference (downscale 1, untiled encode); use_streaming only for a whole clip past 97 frames' not found. The custom node may not be installed. (Node ID '#guide')",
+    "at": "2026-10-30T14:25:45.648Z"
+  },
+  "video-restyle-wan22-fun-vace": {
+    "sha256": "e11ef47ba766cc4ce8bda70c6e16b6c4736a683b88f8cf86e6c569e56eaed1c6",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T23:27:26.214Z"
+  },
+  "video-scene-describe": {
+    "sha256": "25c751c292a93f349ef09c4022b2bff8d515c74bfc32686a08ec57c5f33b7113",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:42:15.692Z"
+  },
+  "video-scene-edit-h3": {
+    "sha256": "9ccb0dd856036f1f9fdc9eb2ca45b09deec4758c874d0beedc5b9bce3f4d1536",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-08T08:27:27.939Z"
+  },
+  "video-sdr-to-hdr": {
+    "sha256": "f51f27af77dd2f61d51553241b15f6b5af14e6c06ff3342b24e810dff3e87f93",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:17.397Z"
+  },
+  "video-sdr-to-hdr-exr": {
+    "sha256": "76b2183fbe97e482526797aa054dae20fc6ca4ee793c245e6957476dc9fa9572",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T22:48:27.080Z"
+  },
+  "video-segment-resample": {
+    "sha256": "957899bf0bd99a4bf9e2407a6149392eccc2ee6d8338088809992025e4d4b45d",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-17T21:02:01.523Z"
+  },
+  "video-swap-wan-vace": {
+    "sha256": "717e31d787cd715e09c343d321c4106277fa41e76c896c54453fe0d49dbe050c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:20.787Z"
+  },
+  "video-trim": {
+    "sha256": "7c611e027051c751670b1716031b6bbe61e21d5db990410fde4d7a54994815e8",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:16.143Z"
+  },
+  "video-upscale-kandinsky6-vsr": {
+    "sha256": "2ed6d22b03034fb762043da81e7ed6489973d9e56e45fa921a268c4b780dafe3",
+    "validated": false,
+    "error": "HTTP 400: missing_node_type: Node 'Kandinsky VSR VAE' not found. The custom node may not be installed. (Node ID '#4')",
+    "at": "2026-11-02T11:05:12.503Z"
+  },
+  "voice-change-chatterbox": {
+    "sha256": "ad8b9d59f8cb4632f2859db6a0ee2e8b6114263a9507f144554cd827ceea3f0c",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T23:33:13.548Z"
+  },
+  "voice-clean-bed-reuse": {
+    "sha256": "8ddc340d4e521cd1a8783cd42a263a22ccfbec43fddb85732c28a62466501500",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-05T00:57:32.807Z"
+  },
+  "voice-clean-reuse": {
+    "sha256": "22458293e2c786bca91d1b7ef85b82422b6652594c18c7bb2e7577b6b4eafcbd",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-04T21:14:36.472Z"
+  },
+  "wan-animate2": {
+    "sha256": "efee2e4874102ff8a7f075993e406e05b355a843762220ad38278209de05c63a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:25.481Z"
+  },
+  "wan21-i2v-uni3c-path": {
+    "sha256": "ef09d7fcaec315ccaf13684135468490153921abc680a4dc12e4748781afd998",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-29T20:11:15.958Z"
+  },
+  "wan21-vace-14b-ref2v": {
+    "sha256": "c78c05dc0d19131b8ccbc40aebff19323d0c7de70f6d93a4aeb2e76773637e27",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:15.574Z"
+  },
+  "wan22-flf2v-14b": {
+    "sha256": "8fe5dfa9f3705bdc640960bc8fdb7d4fe28a2cf21e9c942a28c90d1dcc8c4e11",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:22.038Z"
+  },
+  "wan22-fun-camera-14b": {
+    "sha256": "df3ef7ac0f10e06d1a317010b5667c85bbb6ba0ae68a0a3ace95aa3ee4432bfc",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:22.218Z"
+  },
+  "wan22-fun-control-14b": {
+    "sha256": "160d6c0b2755218a1b267f5520e6f435857aeca390b763e7b7197570e711f767",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:24.702Z"
+  },
+  "wan22-i2v-14b": {
+    "sha256": "aacf225b2fe0d83be4489888039e98a14ebba49e4b9adf4bf25192250b182352",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.272Z"
+  },
+  "wan22-i2v-14b-lightx2v": {
+    "sha256": "344df9a302da8ec9afe0bcd6606e241f7e4f301bb337d78987d7030edf6b68ba",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-23T00:12:12.945Z"
+  },
+  "wan22-i2v-14b-lora": {
+    "sha256": "95908d67a56cb8eb7db7e7fc36047b5480b416e9a1a6a5712da691daf9cfe000",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.514Z"
+  },
+  "wan22-inbetween-anisora": {
+    "sha256": "d39f4f7dd0eb49cf3369724ce11edc7c2b94f96342ea9b604d12625328f20d61",
+    "validated": true,
+    "error": null,
+    "at": "2026-11-02T01:08:20.854Z"
+  },
+  "wan22-s2v-14b": {
+    "sha256": "1b554529206f27dd9ebddf4a6ef60ad666e550fc64ed72c222f57bb1dacf7720",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:25.122Z"
+  },
+  "wan22-t2v-14b": {
+    "sha256": "5ed0d42ea93ca8242c22d66b76f1705ce95c339c8673f0db496048cf854262ec",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.056Z"
+  },
+  "wan22-t2v-14b-lightx2v": {
+    "sha256": "29d59bb02665b0aa85442a098965e178e235ea1d5b95d346fd478d9a6520262f",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.114Z"
+  },
+  "wan22-ti2v-5b": {
+    "sha256": "8937d1317a4df79ab983b2630b17e65e2c30789d694db18e9dc08dc2a7a42268",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-22T19:21:14.100Z"
+  },
+  "wan22-ti2v-5b-i2v": {
+    "sha256": "6dc57b1184547542488964ec52f77a8cd5a1d1ad0f25326d972a22e65e65c46a",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:21.746Z"
+  },
+  "z-image-turbo-i2i": {
+    "sha256": "bc702da5141ab4941d1fa0af9eb6cdc94c789f69c2f53c82a4335e1f1df763ea",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-26T00:27:46.842Z"
+  },
+  "z-image-turbo-t2i": {
+    "sha256": "dda8f9b795709c31220a732c2db134e130cda20d0672c0cca64905b1f8397a70",
+    "validated": true,
+    "error": null,
+    "at": "2026-10-16T20:57:16.610Z"
+  }
+}

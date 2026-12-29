@@ -1,0 +1,72 @@
+name: Full studio checks
+
+on:
+  push:
+    branches: [main, 'next*']
+    paths: ['studio/**', '.github/workflows/studio.yml']
+  pull_request:
+    paths: ['studio/**', '.github/workflows/studio.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: full-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: studio
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: Type check
+        run: pnpm typecheck
+      - name: Build
+        run: pnpm build
+      - name: Start the server and open the main pages
+        run: |
+          pnpm start > /tmp/studio.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:3000/ && break; sleep 1; done
+          for page in / /image /video /editor /canvas /library /connect /settings; do
+            code=$(curl -s -L -o /tmp/page.html -w '%{http_code}' "http://127.0.0.1:3000$page")
+            echo "$code $(wc -c < /tmp/page.html) bytes $page"
+            [ "$code" = 200 ] || { tail -40 /tmp/studio.log; exit 1; }
+          done
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install
+        run: corepack enable && pnpm install --frozen-lockfile
+      - name: Unit tests, part ${{ matrix.part }} of 6
+        run: pnpm test --shard=${{ matrix.part }}/6 --reporter=dot

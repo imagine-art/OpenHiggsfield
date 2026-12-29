@@ -1,0 +1,194 @@
+// Check both galleries and the whole mix -> video -> change mix -> reload path.
+// Browser writes and all off-machine requests are refused.
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright-core";
+import { disposableStudio } from "./disposable-studio.mjs";
+import { evidence, widths } from "./studio-route-evidence.mjs";
+
+const out = "coverage/studio-motions";
+const scenes = ["area", "effects", "moves", "gallery", "saved", "empty", "single", "pair", "video", "changed", "reopened", "removed", "retired", "missing", "restored"];
+const proof = await evidence(out, (f, width) => {
+  assert.deepEqual(f.errors, []);
+  assert.deepEqual(f.scenes, scenes);
+  assert.equal(f.driving, "/motion-control");
+  assert.ok(f.moveCount > 20 && f.effectCount > 20);
+  assert.equal(f.effects, "/effects");
+  assert.ok(f.category && f.category === f.restoredCategory);
+  assert.ok(f.reset && f.heart && f.cleared);
+  assert.match(f.motion, /^motion-[a-z0-9-]+$/);
+  assert.equal(f.entered, f.motion);
+  assert.equal(f.pair.move, "motion-dolly-in");
+  assert.equal(f.pair.effect, "effect-sand-storm");
+  assert.equal(f.pair.blend, "45");
+  assert.ok(f.retained && f.changed === "50" && f.reopened === "0.5");
+  assert.ok(f.removed && f.retired && f.missing && f.recovered);
+  assert.ok(f.panel.width >= width * 0.65 && f.panel.width <= width && f.panel.left >= 0);
+  return f.scenes.map(name => width + "-" + name);
+});
+const { origin } = await disposableStudio();
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ["--disable-background-networking"] });
+try {
+  for (const [width, height] of widths) {
+    const page = await browser.newPage({ viewport: { width, height }, hasTouch: width === 390, reducedMotion: "reduce", serviceWorkers: "block" });
+    page.setDefaultTimeout(8000);
+    const f = { scenes: [], errors: [] };
+    const button = name => page.getByRole("button", { name, exact: true });
+    const url = () => new URL(page.url());
+    const visit = path => page.goto(origin + path, { waitUntil: "domcontentloaded" });
+    const section = id => page.locator('[data-section="' + id + '"]');
+    const selected = id => page.locator('[data-section="' + id + '"][aria-current="true"]');
+    const first = page.locator("[data-grid-card]").first();
+    const search = page.getByRole("searchbox", { name: "Search moves" });
+    const settings = page.getByRole("button", { name: /^Settings:/ }).first();
+    const prompt = page.locator('textarea[aria-label="Prompt"]');
+    const showMix = async () => {
+      await settings.waitFor();
+      // Wait for URL handoff to replace the prerendered composer before opening its sheet.
+      await page.locator('button[aria-label^="Clear "]:visible').first().waitFor();
+      if (width === 390) {
+        await settings.click();
+        await page.getByRole("dialog").filter({ hasText: /Settings/ }).first().waitFor();
+      }
+    };
+    const mixer = page.locator("#mix");
+    const move = mixer.locator("select").first();
+    const effect = mixer.locator("select").last();
+    const strength = mixer.getByRole("slider");
+    const dialog = page.getByRole("dialog", { name: "Mix" });
+    const slider = dialog.getByRole("slider").last();
+    const capture = async name => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      await page.screenshot({ path: out + "/" + width + "-" + name + ".png", animations: "disabled" });
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, name);
+      f.scenes.push(name);
+      console.log(width, name);
+    };
+    page.on("pageerror", err => f.errors.push(err.name));
+    await page.route("**/*", route => {
+      const req = route.request(), target = new URL(req.url());
+      if (target.origin !== origin) return route.abort();
+      if (["HEAD", "GET"].includes(req.method())) return route.continue();
+      if (/generations|uploads|assist|chat/.test(target.pathname)) f.errors.push("Unexpected write");
+      return route.fulfill({ status: 403, json: { error: "No writes" } });
+    });
+    try {
+      await visit("/motions-and-effects");
+      await move.waitFor();
+      await capture("area");
+      f.driving = await page.getByRole("link", { name: "Use a driving video" }).getAttribute("href");
+      f.panel = await mixer.evaluate(el => {
+        const r = el.getBoundingClientRect();
+        return { width: r.width, left: r.left, top: r.top };
+      });
+      f.moveCount = await move.locator("option").count();
+      f.effectCount = await effect.locator("option").count();
+      await section("effects").click();
+      await selected("effects").waitFor();
+      await capture("effects");
+      const effects = page.locator('#effects a[href^="/effects?category="]').first();
+      f.effects = new URL(await effects.getAttribute("href"), origin).pathname;
+      await section("camera-motions").click();
+      await selected("camera-motions").waitFor();
+      await capture("moves");
+      const category = page.locator('#camera-motions a[href^="/motions?category="]').first();
+      f.category = new URL(await category.getAttribute("href"), origin).searchParams.get("category");
+      await category.click();
+      await page.waitForURL(u => u.pathname === "/motions");
+      const chosen = page.locator('[data-cat="' + f.category + '"][aria-pressed=true]');
+      await chosen.waitFor();
+      await capture("gallery");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await chosen.waitFor();
+      f.restoredCategory = await chosen.getAttribute("data-cat");
+      const heart = page.locator("[data-fav]").first();
+      f.motion = new URL(await first.getAttribute("href"), origin).searchParams.get("preset");
+      await heart.click();
+      await page.locator('[data-cat="Favourites"]').click();
+      await page.waitForURL(u => u.searchParams.get("category") === "Favourites");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.locator('[data-cat="Favourites"][aria-pressed=true]').waitFor();
+      f.heart = (await heart.getAttribute("aria-pressed")) === "true" && await page.locator("[data-grid-card]").count() === 1;
+      await capture("saved");
+      await heart.click();
+      await page.waitForURL(u => u.search === "");
+      await search.fill("zzzz_unused_motion_".repeat(7));
+      await page.getByRole("status").filter({ hasText: /No matches for/ }).waitFor();
+      await capture("empty");
+      await button("Clear filters").click();
+      await first.waitFor();
+      f.reset = !(await search.inputValue());
+      await page.locator('[data-cat="' + f.category + '"]').click();
+      await page.waitForURL(u => u.searchParams.get("category") === f.category);
+      await first.click();
+      await page.waitForURL(u => u.pathname === "/video");
+      f.entered = url().searchParams.get("preset");
+      f.cleared = !url().searchParams.has("mix");
+      await showMix();
+      await button("Mix").waitFor();
+      await capture("single");
+      await visit("/motions");
+      await page.getByRole("link", { name: "Mix with an effect" }).click();
+      await page.waitForURL(u => u.pathname === "/motions-and-effects" && u.hash === "#mix");
+      await move.selectOption("motion-dolly-in");
+      await effect.selectOption("effect-sand-storm");
+      await strength.press("Home");
+      for (let i = 0; i < 7; i++) await strength.press("ArrowRight");
+      await page.waitForURL(u => u.searchParams.get("blend") === "45");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await page.waitForFunction(() => document.querySelector("#mix input")?.value === "45");
+      f.pair = { move: await move.inputValue(), effect: await effect.inputValue(), blend: await strength.inputValue() };
+      await capture("pair");
+      await mixer.getByRole("link", { name: "Open in Video" }).click();
+      await page.waitForURL(u => u.pathname === "/video" && u.searchParams.get("preset") === f.pair.move && u.searchParams.get("mix") === f.pair.effect);
+      const message = "A sphere tilts toward the window";
+      await prompt.fill(message);
+      await showMix();
+      const secondary = button("+ Sand Storm");
+      await secondary.waitFor();
+      await capture("video");
+      await secondary.click();
+      await slider.waitFor();
+      assert.equal(await slider.getAttribute("aria-valuenow"), "0.45");
+      await slider.press("ArrowRight");
+      await page.waitForURL(u => u.searchParams.get("mixStrength") === "50");
+      f.changed = url().searchParams.get("mixStrength");
+      f.retained = await prompt.inputValue() === message;
+      await capture("changed");
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await showMix();
+      await secondary.click();
+      f.reopened = await slider.getAttribute("aria-valuenow");
+      await capture("reopened");
+      await dialog.getByRole("button", { name: "No mix" }).click();
+      await page.waitForURL(u => !u.searchParams.has("mix"));
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await showMix();
+      await button("Mix").waitFor();
+      f.removed = !url().searchParams.has("mixStrength") && url().searchParams.get("preset") === f.pair.move;
+      await capture("removed");
+      await visit("/video?preset=motion-dolly-in&mix=effect-no-such-preset&prompt=Paper+boat");
+      await page.getByText(/That second preset is unavailable/).first().waitFor();
+      await page.waitForURL(u => !u.searchParams.has("mix"));
+      f.retired = await prompt.inputValue() === "Paper boat" && url().searchParams.get("preset") === "motion-dolly-in";
+      await capture("retired");
+      await visit("/motions-and-effects?move=retired&effect=missing&blend=999#mix");
+      const warning = mixer.getByRole("status");
+      await warning.waitFor();
+      f.missing = !!(await warning.innerText());
+      await capture("missing");
+      await button("Reset mix").click();
+      await page.waitForURL(u => !u.search);
+      f.recovered = !(await warning.isVisible()) && await strength.inputValue() === "60";
+      await capture("restored");
+      await proof.record(width, f);
+    } catch (error) {
+      await page.screenshot({ path: out + "/failure.png", animations: "disabled" }).catch(() => {});
+      console.warn("Failed", width, url().pathname, url().searchParams.get("mix"), url().searchParams.get("mixStrength"), f);
+      throw error;
+    } finally { await page.close(); }
+  }
+  await proof.save();
+} finally { await browser.close(); }

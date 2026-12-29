@@ -1,0 +1,61 @@
+.studio { background:#101112; color:#f7f7f7; min-height:100vh; padding-bottom:64px; }
+.hero { text-align:center; padding:56px 16px 24px; min-height:453px;
+  background:radial-gradient(ellipse 44% 70% at 26% -8%,#67375499,transparent),radial-gradient(ellipse 78% 88% at 72% -8%,#176657,#18333990 54%,transparent); }
+.hero h1 { font-size:64px; line-height:80px; letter-spacing:-.055em; font-weight:650; }
+.hero > p { font-size:16px; color:#dddde2; margin:4px auto 0; }
+.brief { display:grid; gap:16px; max-width:716px; margin:28px auto 20px; padding:16px; text-align:left; border:1px solid #ffffff24; border-radius:24px; background:#161b1dea; box-shadow:0 20px 48px #0004; }
+.prompt { display:flex; gap:16px; }
+.prompt textarea { width:100%; flex:1; min-width:0; height:64px; resize:none; background:none; padding:6px 2px; line-height:1.45; font-size:16px; }
+.controls,.nav,.campaign,.guestLink { display:flex; gap:6px; align-items:center; }
+.controls button,.guestLink,.nav > *, .more,.none button { display:flex; align-items:center; justify-content:center; gap:6px; border-radius:100px; padding:0 15px; height:34px; font-size:13px; font-weight:500; }
+.controls button { background:#ffffff0b; }
+.controls button[aria-pressed=true],.nav > [aria-pressed=true],.categories button[aria-pressed=true] { background:#fff; color:#121214; }
+.controls button[type=submit],.guestLink { margin-left:auto; background:var(--mint); color:#101112; }
+.controls button:disabled { opacity:.5; }
+.campaign { margin:auto; width:fit-content; font-size:13px; }
+.campaign:hover { text-decoration:underline; }
+.hero .error { max-width:600px; color:#ffdebd; }
+.nav { justify-content:center; gap:4px; }
+.nav > * { width:130px; height:32px; font-size:12px; color:#cacfcb; }
+.nav > select { width:155px; color:#151716; background:#fff; }
+.nav > a:hover,.nav > button:hover { background:#424242; color:white; }
+.catalog { display:grid; align-items:start; gap:32px; grid-template-columns:280px 1fr; max-width:1372px; padding:30px 16px; margin:auto; }
+.search { position:sticky; top:78px; }
+.search h2 { font-size:20px; line-height:24px; font-weight:600; letter-spacing:-.025em; }
+.search label { display:flex; align-items:center; gap:8px; margin:16px 0; padding:0 12px; background:#1b1e21; border-radius:12px; color:#c9cfce; }
+.search input { width:100%; min-width:0; font-size:14px; height:40px; background:transparent; }
+.categories { display:grid; gap:4px; }
+.categories button { text-align:left; padding:9px 14px; background:#1d2022; color:#e3e5e4; border-radius:10px; font-size:14px; }
+.categories button:hover { background:#484e50; color:white; }
+.grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.tile { position:relative; min-width:0; }
+.card { display:block; width:100%; aspect-ratio:9/16; border-radius:14px; position:relative; overflow:hidden; background:#1e2225; text-align:left; }
+.card:hover > div { filter:brightness(1.12); }
+.card span { position:absolute; top:10px; left:8px; max-width:calc(100% - 62px); font-size:11px; color:white; background:#0008; padding:4px 9px; border-radius:20px; }
+.card strong { position:absolute; left:0; bottom:0; right:0; background:linear-gradient(transparent,#000c); padding:45px 14px 14px; letter-spacing:-.02em; font-size:16px; color:white; }
+.more,.none button { margin:24px auto; background:#2d3233; color:white; }
+.none { padding:64px 8px; text-align:center; }
+@media(max-width:1090px) {
+  .catalog { grid-template-columns:200px 1fr; gap:16px; }
+  .grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:760px) {
+  .hero { min-height:504px; }
+  .hero h1 { font-size:clamp(26px,9vw,40px); line-height:49px; }
+  .hero > p { font-size:14px; }
+  .brief { margin-top:36px; }
+  .prompt textarea { height:124px; }
+  .controls button { padding:0 10px; }
+  .nav > * { width:auto; font-size:11px; padding:0 9px; }
+  .nav > select { width:130px; }
+  .catalog { display:block; padding-top:20px; }
+  .search { position:static; }
+  .search input { font-size:16px; }
+  .categories { display:flex; overflow:auto; padding-bottom:8px; scrollbar-width:none; }
+  .categories button { flex-shrink:0; }
+  .grid { grid-template-columns:repeat(2,minmax(0,1fr)); margin-top:8px; }
+}
+@media(max-width:360px) {
+  .nav,.controls { flex-wrap:wrap; }
+  .nav { padding:0 12px; }
+}

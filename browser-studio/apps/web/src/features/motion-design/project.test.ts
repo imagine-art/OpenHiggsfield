@@ -24,15 +24,15 @@ it('stores independent versions and never renumbers an existing one', async () =
 });
 
 it('keeps the selected layer, logo bytes and exact playhead alongside an editable draft', async () => {
-  const {saveDraft, draft} = await import('./project.ts');
+  const {designDraft} = await import('./project.ts');
   const project = initial();
   const scene = project.scenes[0]!;
   scene.mode = 'logo';
   scene.mark = { name: 'studio.png', blob: new Blob(['custom logo'], {type: 'image/png'}) };
   const selection = scene.layers![2]!.id;
-  await saveDraft({project, selection, at:35, panel:'layers'});
+  await designDraft().save({project, selection, at:35, panel:'layers'});
   scene.text = 'A different title';
-  const result = await draft();
+  const result = await designDraft().load();
   expect(result).toMatchObject({ at:35, panel:'layers', selection });
   expect(result?.project.scenes[0]?.text).toBe(first.text);
   expect(await result?.project.scenes[0]?.mark?.blob.text()).toBe('custom logo');

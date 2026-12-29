@@ -40,7 +40,7 @@ async function propose(call: ChatToolCall, job: AgentJob, signal: AbortSignal, p
   if ('media' in tool) {
     const earlier = pendingId && creations.find(pendingId);
     const result = (creation: string) => ({ text: 'Made the ' + tool.media + ' with id ' + creation + '.', creation });
-    if (earlier && (earlier.handle || earlier.status === 'done' || isRunning(earlier.id))) {
+    if (earlier && (earlier.handle || earlier.note === 'resume' || earlier.status === 'done' || isRunning(earlier.id))) {
       return { id, label, details: 'Collect the existing result', price: 0, ask: false, async run(link) {
         await link(earlier.id);
         if (isRunning(earlier.id)) throw Error('This is still running in Library. Wait for it to finish, then retry.');

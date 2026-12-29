@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { GenerateRequest, ModelSpec, ProviderContext } from '@openhiggsfield/contracts';
 import { fill, LOCAL_MODELS, matchFiles, whereToGet } from '../src/adapters/comfyui.ts';
+import { download } from '../src/http.ts';
 import { PROVIDERS, providerById } from '../src/index.ts';
 
 const png = { blob: new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }), name: 'a.png' }; const mp4 = { blob: new Blob([new Uint8Array([1])], { type: 'video/mp4' }), name: 'a.mp4' };
@@ -82,4 +83,14 @@ describe('browser speech', () => {
     }
     expect(speak).not.toHaveBeenCalled();
   });
+});
+
+it('explains a download that breaks off, and leaves a user who stopped it alone', async () => {
+  const broken = () => new Response(new ReadableStream({
+    start(c) { c.enqueue(new Uint8Array(4)); setTimeout(() => c.error(new TypeError('network error')), 1); },
+  }));
+  const url = 'https://media.example/clip.mp4';
+  await expect(download('fal', url, context(async () => broken()))).rejects.toMatchObject({ name: 'PlainError', message: expect.stringContaining('Check again') });
+  const stopped = context(async () => broken(), { signal: AbortSignal.abort() });
+  await expect(download('fal', url, stopped)).rejects.toThrow('network error');
 });

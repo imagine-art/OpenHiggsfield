@@ -1,5 +1,5 @@
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
-import { flows, newId } from '@openhiggsfield/studio-core';
+import { deleteCanvas, flows, newId } from '@openhiggsfield/studio-core';
 import { Button, Empty, LinkButton, SearchBox, Segments, toast } from '@openhiggsfield/ui';
 import { lazy, Suspense, useState } from 'react';
 import { Copy, Plus, Trash2, Users } from 'lucide-react';
@@ -47,7 +47,7 @@ export default function Canvas({ path, query }: PageProps) {
         <div className="grid grid-4">{list.filter(f=>matches(f.name)).map(f=><div key={f.id} className="canvas-card">
           <a href={`#/canvas/${f.id}`}><Sketch flow={f}/><strong>{f.name}</strong><small>{f.nodes.length} boxes</small></a>
           <button type="button" className="icon-btn" aria-label={'Duplicate '+f.name} title="Duplicate canvas" style={{right:44}} onClick={()=>void create('Copy of '+f.name,()=>structuredClone({nodes:f.nodes,edges:f.edges,view:f.view}))}><Copy size={14}/></button>
-          <button type="button" className="icon-btn" aria-label={'Delete '+f.name} onClick={()=>{if(confirm('Delete “'+f.name+'” from this browser?'))void flows.remove(f.id).catch(() => toast('Could not delete this canvas. Reload and try again.', { bad: true }));}}><Trash2 size={14}/></button>
+          <button type="button" className="icon-btn" aria-label={'Delete '+f.name} onClick={()=>{if(confirm('Delete “'+f.name+'” from this browser?'))void deleteCanvas(f.id).catch(() => toast('Could not delete this canvas. Reload and try again.', { bad: true }));}}><Trash2 size={14}/></button>
         </div>)}</div>
         {ready&&!list.some(f=>matches(f.name)) && <Empty title={text?'No canvases match':'No saved canvases'} action={<Button onClick={()=>{find('');change('templates');}}>Browse templates</Button>}/>}
       </>}

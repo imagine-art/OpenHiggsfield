@@ -11,6 +11,7 @@ type Action<T> =
   | {type: 'UNDO'} | {type: 'REDO'}
   | {type: 'SET'; newPresent: T; checkpoint: boolean}
   | {type: 'REPLACE'; newPresent: T}
+  | {type: 'CHANGE'; next: (now:T)=>T; record: boolean}
   | {type: 'RESET'; history: PictureHistory<T>};
 
 function initial<T>(value:T): PictureHistory<T> { return {past:[], present:value, future:[]}; }
@@ -33,6 +34,10 @@ export function usePictureHistory<T>(initialPresent:T, { limit=40, history, useC
         return {past:previous, present:action.newPresent, future:[]};
       }
       case 'REPLACE': return {...state,present:action.newPresent};
+      case 'CHANGE': {
+        const newPresent = action.next(present);
+        return reducer(state,action.record ? {type:'SET',newPresent,checkpoint:true} : {type:'REPLACE',newPresent});
+      }
       case 'RESET': return action.history;
     }
   };
@@ -43,10 +48,12 @@ export function usePictureHistory<T>(initialPresent:T, { limit=40, history, useC
     dispatch({type:'SET', newPresent, checkpoint:!useCheckpoints || checkpoint});
   }, [useCheckpoints]);
   const replace = useCallback((newPresent:T) => dispatch({type:'REPLACE',newPresent}), []);
+  /** Changes the document as it is by then, for work that ends later. */
+  const change = useCallback((next:(now:T)=>T, record=true) => dispatch({type:'CHANGE',next,record}), []);
   const reset = useCallback((newPresent:T, saved?:PictureHistory<T>) => {
     dispatch({type:'RESET',history:saved ?? initial(newPresent)});
   }, []);
-  return [state, {set,replace,undo,redo,reset,canUndo:state.past.length>0,canRedo:state.future.length>0}] as const;
+  return [state, {set,replace,change,undo,redo,reset,canUndo:state.past.length>0,canRedo:state.future.length>0}] as const;
 }
 
 /** One undo per drag or typing session. Tool and selection changes stay

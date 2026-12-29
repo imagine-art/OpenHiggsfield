@@ -71,8 +71,33 @@ export async function updateSelection<T extends {id:string},U extends {id:string
   });
 }
 
-/** Check all committed project references inside the same transaction as a
- * permanent removal, including edits made in other tabs. Never scan media blobs. */
+/** Delete the listed files that no committed record mentions. This includes
+ * edits made in other tabs. Never scan media blobs. */
+function freeUnused(tx: IDBTransaction, ids: Iterable<string>, freed: string[]) {
+  const unused = new Set(ids);
+  if (!unused.size) return;
+  const tables = TABLES.filter(table => table !== 'assets');
+  let remaining = tables.length;
+  for (const table of tables) {
+    const request = tx.objectStore(table).openCursor();
+    request.onsuccess = () => {
+      const cursor = request.result;
+      if (cursor) {
+        const record = JSON.stringify(cursor.value);
+        for (const assetId of unused) if (record.includes(assetId)) unused.delete(assetId);
+        if (!unused.size) return;
+        cursor.continue();
+      } else if (--remaining === 0) {
+        for (const assetId of unused) {
+          tx.objectStore('assets').delete(assetId);
+          freed.push(assetId);
+        }
+      }
+    };
+  }
+}
+
+/** Check project references inside the same transaction as a permanent removal. */
 export async function purgeTrashed<T>(id:string, table:'trash'|'projectTrash', sources:(entry:T)=>string[]){
   const db=await open();
   return new Promise<string[]>((resolve,reject)=>{
@@ -84,30 +109,42 @@ export async function purgeTrashed<T>(id:string, table:'trash'|'projectTrash', s
     const entry=store.get(id);
     entry.onsuccess=()=>{
       if(!entry.result){tx.abort();return;}
-      let unused:Set<string>;
-      try { unused = new Set(sources(entry.result)); }
+      let ids:string[];
+      try { ids = sources(entry.result); }
       catch { tx.abort(); return; }
       store.delete(id);
-      if(!unused.size)return;
-      const tables=TABLES.filter(table=>table!=='assets');
-      let remaining=tables.length;
-      for(const table of tables){
-        const request=tx.objectStore(table).openCursor();
-        request.onsuccess=()=>{
-          const cursor=request.result;
-          if(cursor){
-            const record = JSON.stringify(cursor.value);
-            for (const assetId of unused) if (record.includes(assetId)) unused.delete(assetId);
-            if (!unused.size) return;
-            cursor.continue();
-          }else if(--remaining===0){
-            for (const assetId of unused) {
-              tx.objectStore('assets').delete(assetId);
-              freed.push(assetId);
-            }
-          }
-        };
-      }
+      freeUnused(tx,ids,freed);
+    };
+  });
+}
+
+/** Delete files that nothing uses any more. Resolves with the ids of those that are gone. */
+export async function freeFiles(ids: string[]) {
+  const db = await open();
+  return new Promise<string[]>((resolve, reject) => {
+    const tx = db.transaction([...TABLES], 'readwrite');
+    const freed: string[] = [];
+    tx.oncomplete = () => resolve(freed);
+    tx.onabort = () => reject(Error('Could not remove unused files. Reload the page and try again.'));
+    freeUnused(tx, ids, freed);
+  });
+}
+
+/** Delete a canvas together with the files that only its stored version still used. */
+export async function deleteFlow<T>(id: string, sources: (flow: T) => string[]) {
+  const db = await open();
+  return new Promise<string[]>((resolve, reject) => {
+    const tx = db.transaction([...TABLES], 'readwrite');
+    const freed: string[] = [];
+    tx.oncomplete = () => resolve(freed);
+    tx.onabort = () => reject(Error('Could not delete the canvas. Reload the page and try again.'));
+    const store = tx.objectStore('flows');
+    const stored = store.get(id);
+    stored.onsuccess = () => {
+      try {
+        store.delete(id);
+        if (stored.result) freeUnused(tx, sources(stored.result), freed);
+      } catch { tx.abort(); }
     };
   });
 }

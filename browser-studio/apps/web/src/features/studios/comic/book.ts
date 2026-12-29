@@ -1,4 +1,5 @@
-import { createStore, get, set } from 'idb-keyval';
+import { createStore } from 'idb-keyval';
+import { sharedDraft } from '../../../kit/shared-draft.ts';
 import { move } from '../series/script.ts';
 
 export { move };
@@ -59,5 +60,4 @@ export const pagesIn = (book:Book) => book.chapters.flatMap((chapter,c) =>
 
 let storage:ReturnType<typeof createStore>|undefined;
 const store=()=>storage??=createStore('openhiggsfield-comics','books');
-export const draft = ()=>get<Book>('draft',store());
-export const persist = (book:Book)=>set('draft',book,store());
+export const bookDraft = ()=>sharedDraft<Book>(store,'openhiggsfield-comics','draft');

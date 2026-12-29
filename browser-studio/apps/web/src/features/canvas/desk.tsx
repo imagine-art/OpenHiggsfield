@@ -1,5 +1,5 @@
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
-import { asset, assetLink, BOXES, boxOf, canConnect, connect, flows, keep, live, newId, runFlow, sources, type BoxKind } from '@openhiggsfield/studio-core';
+import { asset, assetLink, BOXES, boxOf, canConnect, canvasFiles, connect, flows, keep, live, newId, releaseCanvasFiles, runFlow, sources, type BoxKind } from '@openhiggsfield/studio-core';
 import { MOVES } from '@openhiggsfield/catalog';
 import { Button, Dialog, Field, IconButton, MenuItem, Pop, Spinner, toast } from '@openhiggsfield/ui';
 import { ArrowLeft, CircleCheck, ListTree, Maximize2, Minus, Play, Plus, Unplug, Trash2, TriangleAlert, Users } from 'lucide-react';
@@ -209,6 +209,18 @@ export function Desk({ first, sharing }: { first: CanvasDocument; sharing?: Shar
   const history = useDocumentHistory<Flow>(first, next => {
     mine.set({ ...next, updatedAt: Date.now() });
   }, !graph && !busy);
+  // Undo can bring back a replaced picture, so its file stays until this canvas is closed.
+  useEffect(() => {
+    if (graph) return;
+    const seen = new Set(canvasFiles(mine.get()));
+    const unsubscribe = mine.subscribe(() => canvasFiles(mine.get()).forEach(id => seen.add(id)));
+    return () => {
+      unsubscribe();
+      canvasFiles(mine.get()).forEach(id => seen.delete(id));
+      // The last edit is saved first, while the page closes.
+      queueMicrotask(() => void releaseCanvasFiles(seen).catch(() => {}));
+    };
+  }, [graph, mine]);
   const update = (f: (x: Flow) => Flow, record: boolean, group?: unknown) => {
     if (graph) {
       if (group === undefined) graph.history.stopCapturing();

@@ -66,7 +66,7 @@ export function Viewer({ id, onClose }: { id: string | undefined; onClose: () =>
 export function CreationCard({ c, onOpen }: { c: Creation; onOpen: () => void }) {
   if (c.status === 'done') return <article className="made"><button type="button" className="made-open" aria-label={`Open ${(c.title || c.prompt).slice(0, 60) || c.modelName}`} onClick={onOpen}><Media creation={c} /></button><div className="made-bar"><IconButton label="Favourite" aria-pressed={Boolean(c.favourite)} onClick={() => like(c)}><Heart size={15} fill={c.favourite ? 'currentColor' : 'none'} /></IconButton><IconButton label="Download" onClick={() => void download(c)}><Download size={15} /></IconButton><Pop label="More" className="icon-btn" width={230} face={<Ellipsis size={16} />}>{() => <><NextSteps c={c} /><MenuItem icon={<Trash2 size={15} />} onClick={() => discard(c.id)}>Delete</MenuItem></>}</Pop></div></article>;
   const active = c.status !== 'failed' && isRunning(c.id);
-  const recover = !active && c.handle && (c.status !== 'failed' || c.note === 'resume');
+  const recover = !active && (c.note === 'resume' || c.handle && c.status !== 'failed');
   return <article className={`made made-${c.status}`}><div className="made-state">
     {active ? <Spinner size={20} /> : <TriangleAlert size={20} />}
     <strong>{active ? c.note || 'Starting' : recover ? 'Check the existing job' : 'Did not work'}</strong>

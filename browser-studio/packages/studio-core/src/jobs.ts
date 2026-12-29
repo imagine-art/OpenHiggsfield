@@ -1,5 +1,5 @@
 /** Runs generations and keeps their results. A job that was accepted is written down first, so closing the page does not lose it. */
-import { PlainError, type Creation, type GenerateRequest, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
+import { PlainError, type Creation, type GenerateRequest, type MediaResult, type Provider, type ProviderContext } from '@openhiggsfield/contracts';
 import { creations, saveResults, sourceIds, trouble } from './library.ts';
 import { newId } from './store.ts';
 
@@ -8,6 +8,11 @@ export const isRunning = (id: string) => running.has(id);
 /** Stops waiting. Work that the service already accepted may still be charged there. */
 export const stop = (id: string) => running.get(id)?.abort(new DOMException('Stopped', 'AbortError'));
 const words = (error: unknown) => (error instanceof PlainError ? error.message : error instanceof Error && error.name === 'AbortError' ? 'Stopped. If the service had already started, it may still charge for it.' : error instanceof Error && error.message ? error.message : 'Something went wrong. Try again.');
+
+/** Finished files this browser could not save yet. Collecting them again needs no second request to the service. */
+const unsaved = new Map<string, MediaResult[]>();
+// Let go of the files when their job is removed from the library.
+creations.items.subscribe(() => { for (const id of unsaved.keys()) if (!creations.find(id)) unsaved.delete(id); });
 
 async function follow(creation: Creation, provider: Provider, context: ProviderContext, work: (c: ProviderContext) => ReturnType<Provider['generate']>): Promise<Creation> {
   const control = new AbortController();
@@ -38,10 +43,14 @@ async function follow(creation: Creation, provider: Provider, context: ProviderC
     collecting = false;
     if (!results.length) throw new PlainError(`${provider.name} finished without a result.`);
     if (provider.id === 'imagineart' && now.handle?.id) now = { ...now, generationId: now.handle.id };
-    return await saveResults(now, results);
+    if (results.every(result => result.blob?.size)) unsaved.set(creation.id, results);
+    const saved = await saveResults(now, results);
+    unsaved.delete(creation.id);
+    return saved;
   } catch (error) {
     collecting = false;
-    const again = now.handle && provider.resume && !(error instanceof Error && error.name === 'FinalError');
+    const again = unsaved.has(creation.id) ||
+      now.handle && provider.resume && !(error instanceof Error && error.name === 'FinalError');
     now = { ...now, status:'failed', error:words(error), note:again ? 'resume' : '' };
     await creations.save(now).catch(() => {
       trouble.set('Could not save the failed job. Check the source and browser storage before trying again.');
@@ -78,11 +87,15 @@ export async function generate(request: GenerateRequest, provider: Provider, con
 /** Collects a job from an earlier visit. */
 export async function resume(creation: Creation, provider: Provider, context: ProviderContext): Promise<Creation> {
   if (running.has(creation.id) || creation.status === 'done') return creation;
+  const { error: _error, ...clean } = creation;
+  const waiting = unsaved.get(creation.id);
+  if (waiting) return follow({ ...clean, status: 'running', note: 'Saving' }, provider, context, async () => waiting);
   if (!creation.handle || !provider.resume) {
     const failed: Creation = { ...creation, status:'failed', note:'',
-      error:'This browser cannot collect the previous request. Check the source before starting another job.' };
+      error: creation.note === 'resume' ? 'The page was closed before this result could be saved. Check the source before starting another job.'
+        : 'This browser cannot collect the previous request. Check the source before starting another job.' };
     await creations.save(failed).catch(() => trouble.set('Could not update the job. Check browser storage.'));
     return failed;
   }
-  const { error: _error, ...clean } = creation; return follow({ ...clean, status: 'running', note: 'Checking' }, provider, context, (c) => provider.resume!(creation.handle!, c));
+  return follow({ ...clean, status: 'running', note: 'Checking' }, provider, context, (c) => provider.resume!(creation.handle!, c));
 }

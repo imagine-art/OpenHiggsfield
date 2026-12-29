@@ -73,7 +73,11 @@ export class FinalError extends PlainError { constructor(message: string) { supe
 
 export async function download(service: string, url: string, context: ProviderContext, headers: Record<string, string> = {}): Promise<Blob> {
   if (!/^(https:\/\/|data:|http:\/\/(127\.0\.0\.1|localhost|\[::1\])[:/])/.test(url)) throw new PlainError(`${service} sent a link this app will not open.`);
-  const blob = await (await call(service, url, context, { headers })).blob();
+  const response = await call(service, url, context, { headers });
+  const blob = await response.blob().catch((error: unknown) => {
+    if (context.signal?.aborted) throw error;
+    throw new PlainError(`The connection to ${service} dropped while the result was downloading. Check again to collect it.`);
+  });
   if (!blob.size) throw new PlainError(`${service} sent an empty file.`);
   return blob;
 }

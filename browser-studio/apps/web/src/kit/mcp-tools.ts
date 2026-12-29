@@ -27,8 +27,9 @@ function timeline(edit: Edit) {
     clipCount: edit.room?.clips ?? edit.clips.length + edit.sounds.length, summaryOnly: !!edit.room };
 }
 export function canResume(c: Creation) {
-  return Boolean(c.status !== 'done' && !isRunning(c.id) && c.handle && providerById(c.provider)?.resume &&
-    (c.status !== 'failed' || c.note === 'resume' || c.error?.startsWith('Stopped')));
+  const provider = providerById(c.provider);
+  return Boolean(provider && c.status !== 'done' && !isRunning(c.id) &&
+    (c.note === 'resume' || c.handle && provider.resume && (c.status !== 'failed' || c.error?.startsWith('Stopped'))));
 }
 
 async function resultChunk(c: Creation, offset: number) {

@@ -127,7 +127,7 @@ async function take(id: string, build: () => Promise<GenerateRequest>, signal: A
   signal.throwIfAborted();
   let record = creations.find(id);
   if (isRunning(id)) throw Error('This take is still being collected. Check Library, then retry.');
-  if (record?.handle && (record.status !== 'failed' || record.note === 'resume' || record.error?.startsWith('Stopped.'))) {
+  if (record && (record.note === 'resume' || record.handle && (record.status !== 'failed' || record.error?.startsWith('Stopped.')))) {
     const provider = providerById(record.provider);
     if (!provider || !isOn(record.provider)) throw Error('Reconnect the source to collect this take.');
     record = await resume(record, provider, { ...contextOf(record.provider), signal, onStatus });

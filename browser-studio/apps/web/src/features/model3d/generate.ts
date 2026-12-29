@@ -50,7 +50,7 @@ export async function readOutput(stream: ReadableStream<Uint8Array>, report: Sta
     if (!size || size !== received) throw Error('The local 3D file was incomplete. Try again.');
     return new Blob(blocks, { type: 'model/gltf-binary' });
   } finally {
-    await reader.cancel().catch(() => {});
+    await Promise.allSettled([reader.cancel()]); // Already finished or broken: nothing left to stop.
     reader.releaseLock();
   }
 }

@@ -40,7 +40,10 @@ function useLogos(project: Composition) {
       load(map => { const next = new Map(map); next.delete(blob); return next; });
     }
     for (const blob of marks) if (!cache.has(blob)) {
-      const task = picture(blob).catch(() => null);
+      const task = picture(blob).catch(() => {
+        toast('A logo could not be opened. Choose a PNG, JPEG or WebP picture.', { bad: true });
+        return null;
+      });
       cache.set(blob, task);
       void task.then(image => {
         if (cache.get(blob) === task) load(map => new Map(map).set(blob, image));

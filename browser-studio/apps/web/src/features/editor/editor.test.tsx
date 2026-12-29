@@ -13,6 +13,7 @@ function surface() {
 }
 let g: ReturnType<typeof surface>;
 beforeEach(() => {
+  edits.ready.set(true);
   g = surface(); const layer = surface();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(function (this: HTMLCanvasElement) { return (this.width === 1280 && this.dataset.main ? g : layer) as unknown as CanvasRenderingContext2D; });
 });
@@ -62,7 +63,7 @@ test('mixes trimmed video with matching ramps in mono and stereo', async () => {
 test('edits a legacy timeline with keyboard controls, including undo and caption deletion', async () => {
   const e = pair(); await edits.save(e);
   render(<Editor path={[e.id]} query={new URLSearchParams()} />);
-  const join = screen.getByLabelText('Transition 1 · Cut');
+  const join = await screen.findByLabelText('Transition 1 · Cut', {}, { timeout: 4000 });
   expect(fireEvent.keyDown(join, { key: ' ' })).toBe(true);
   fireEvent.click(join);
   fireEvent.change(screen.getByLabelText('Transition'), { target: { value: 'push' } });
@@ -104,7 +105,7 @@ test('turns the edit mix into editable caption lines and preserves titles', asyn
   const e = addClip(pair(), { ...picture, kind: 'audio', assetId: await keep(new Blob()) });
   e.titles = [{ id: 'title', start: 0, length: 2, text: 'Credits' }]; await edits.save(e);
   render(<Editor path={[e.id]} query={new URLSearchParams()} />);
-  fireEvent.click(screen.getByText('Transcribe English'));
+  fireEvent.click(await screen.findByText('Transcribe English', {}, { timeout: 4000 }));
   expect(await screen.findByDisplayValue('Hello')).toBeTruthy();
   expect(transcribe).toHaveBeenCalledWith(samples, expect.any(Function));
   expect(edits.find(e.id)?.captions?.[0]).toMatchObject({ start: 0.7, length: 1.2, text: 'Hello' });

@@ -34,7 +34,7 @@ function inspect(source, path='screen.tsx') {
           /^(?:|#|javascript:.*)$/i.test(literal('href') ?? 'dynamic'))) fail(node,'empty link');
       if (['button','Button','IconButton','MenuItem'].includes(tag) && !spread) {
         if (props.has('disabled') && (!props.get('disabled') || literal('disabled') === true)) fail(node,'permanently disabled control');
-        if (literal('type') !== 'submit' && !['href','onClick','onPointerDown','onMouseDown','onTouchStart','onPointerUp','onMouseUp','onKeyDown','popovertarget','commandFor'].some(k=>props.has(k)))
+        if (!['submit','reset'].includes(literal('type')) && !['href','onClick','onPointerDown','onMouseDown','onTouchStart','onPointerUp','onMouseUp','onKeyDown','popovertarget','commandFor'].some(k=>props.has(k)))
           fail(node,'control has no action '+text(node).slice(0,90));
       }
       if (tag==='Stub') fail(node,'placeholder tool');

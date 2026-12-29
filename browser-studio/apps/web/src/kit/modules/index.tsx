@@ -36,8 +36,9 @@ async function call(id: string, action: string, signal: AbortSignal, body?: Form
     throw Error('The studio helper is offline. Start the local studio and reconnect.');
   }
   if (!res.ok) {
-    const data = await res.json().catch(() => null);
-    throw Error(data?.error || 'The helper could not finish this step. Reconnect and try again.');
+    let reason: string | undefined;
+    try { reason = (await res.json())?.error; } catch { reason = undefined; }
+    throw Error(reason || 'The helper could not finish this step. Reconnect and try again.');
   }
   return res;
 }
@@ -96,7 +97,7 @@ export function ModuleRun({ id, title, requirements, options, files, disabled, s
     const { signal } = control;
     const job = crypto.randomUUID();
     const query = '?job=' + job;
-    const cancel = () => void call(id, 'cancel' + query, AbortSignal.timeout(5000)).catch(() => {});
+    const cancel = () => void Promise.allSettled([call(id, 'cancel' + query, AbortSignal.timeout(5000))]);
     signal.addEventListener('abort', cancel, { once: true });
     onBusy?.(true);
     fail('');

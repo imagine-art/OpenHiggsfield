@@ -35,12 +35,13 @@ async function read(url: string, signal: AbortSignal, photo = false) {
   const origin = helper();
   if (!origin) throw Error('Open the local studio to read a link, or choose a saved page.');
   const body = JSON.stringify({url:productURL(url), ...(photo && {picture:true})});
+  const problem = photo ? 'Could not get this photo. Use the details and upload a picture yourself.' :
+    'Could not read the store page. Choose a saved page or enter the details by hand.';
   const response = await fetch(origin + '/api/product', {
     method:'POST', headers:{'content-type':'application/json'}, body, signal, redirect:'error',
     credentials:'omit', referrerPolicy:'strict-origin', cache:'no-store',
-  }).catch(() => undefined);
-  if (!response?.ok) throw Error(photo ? 'Could not get this photo. Use the details and upload a picture yourself.' :
-    'Could not read the store page. Choose a saved page or enter the details by hand.');
+  }).catch(() => { throw Error(signal.aborted ? 'Stopped.' : problem); });
+  if (!response.ok) throw Error(problem);
   return response;
 }
 
@@ -102,7 +103,8 @@ export default function ProductImport({onApply,onWebsite,movie}:Props) {
       if (file) html = await savedPage(file,signal);
       else {
         const response = await read(url,signal);
-        const data = await response.json().catch(() => null);
+        let data: { html?: unknown; url?: unknown } | undefined;
+        try { data = await response.json(); } catch { data = undefined; }
         if (typeof data?.html !== 'string' || typeof data.url !== 'string') throw Error('No product page returned. Choose a saved page or enter details below.');
         html = data.html; base = productURL(data.url);
       }

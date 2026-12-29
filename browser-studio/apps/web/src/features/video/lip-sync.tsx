@@ -77,7 +77,8 @@ export function LipSync({portrait:external, id, standalone, frame = false}: {por
     }).catch(e => { if (active) toast(e.message, { bad: true }); }).finally(() => { if (active) wait(false); });
     return () => { active = false; };
   }, [id]);
-  useEffect(() => { allow(false); }, [portrait,audio,paid,muse,source,connected,start,duration]);
+  // Length changes the price of a paid render, so ask again. Local renders are free.
+  useEffect(() => { allow(false); }, [portrait,audio,paid,muse,source,connected,paid && start,paid && duration]);
   useEffect(() => () => control.current?.abort(), []);
   useEffect(() => { measure(undefined); }, [audio]);
   useEffect(() => { listen(undefined); }, [audio,start,duration]);

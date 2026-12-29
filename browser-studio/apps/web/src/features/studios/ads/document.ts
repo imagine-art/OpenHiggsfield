@@ -132,7 +132,7 @@ const results = () => createStore('openhiggsfield-ad-renders','renders');
 let draftsDB: ReturnType<typeof space> | undefined;
 let filesDB: ReturnType<typeof results> | undefined;
 export interface Stored { draft: Draft; revision: number; preview?:number }
-let saving = Promise.resolve();
+let saving: Promise<unknown> = Promise.resolve();
 export async function savedProducts() {
   await saving;
   const saved = await get<Stored>('current',draftsDB ??= space());
@@ -150,7 +150,7 @@ export function saveDraft(draft: Draft, revision: number, preview=0) {
     if ((old?.revision ?? 0) !== revision) throw Error('Another tab changed the ad. Reopen it before editing.');
     return {draft, revision:revision+1,preview};
   }, draftsDB ??= space()));
-  saving = pending.catch(()=>{});
+  saving = Promise.allSettled([pending]); // The caller reports a failed save. The next one must still run.
   return pending;
 }
 export async function saveResult(result: Result) {

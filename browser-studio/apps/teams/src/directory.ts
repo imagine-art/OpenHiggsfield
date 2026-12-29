@@ -10,12 +10,12 @@ export function authorizeDirectory(header: string | undefined, token: string | u
 }
 
 export function scimError(error: unknown) {
-  const known = error instanceof TeamError || error instanceof SCIMMY.Types.SCIMError;
+  const known = error instanceof TeamError || error instanceof SCIMMY.Types.Error;
   const status = known ? Number(error.status) : error instanceof TypeError || error instanceof SyntaxError || error instanceof URIError ? 400 : 500;
   return { status, body: {
     schemas: ['urn:ietf:params:scim:api:messages:2.0:Error'],
     status: String(status), detail: known ? error.message : 'Check the directory request and try again.',
-    ...(error instanceof SCIMMY.Types.SCIMError ? {scimType:error.scimType} : status === 409 && {scimType:'uniqueness'})
+    ...(error instanceof SCIMMY.Types.Error ? {scimType:error.scimType} : status === 409 && {scimType:'uniqueness'})
   }};
 }
 

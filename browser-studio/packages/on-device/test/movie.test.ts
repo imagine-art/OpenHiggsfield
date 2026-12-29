@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { writeMovie } from '../src/movie.ts';
 
-vi.mock('mp4-muxer', () => ({ ArrayBufferTarget: class { buffer = new ArrayBuffer(8); }, Muxer: class { addVideoChunk() {} finalize() {} } }));
+vi.mock('mp4-muxer', () => ({ ArrayBufferTarget: class { buffer = new ArrayBuffer(8); }, StreamTarget: class {}, Muxer: class { addVideoChunk() {} finalize() {} } }));
 afterEach(() => vi.unstubAllGlobals());
 
 /** Like a real canvas: the first kind of context asked for is the only one it will ever give. */

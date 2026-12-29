@@ -141,7 +141,7 @@ function Desk({ first, use }: { first: Studio; use: string | null }) {
     return () => clearTimeout(timer);
   }, [doc]);
   useEffect(() => {
-    const flush = () => { void store(snapshot()).catch(() => {}); };
+    const flush = () => { void store(snapshot()).catch(() => toast('Your last 3D changes could not be saved. Check your browser storage and save again.', { bad: true })); };
     window.addEventListener('pagehide', flush);
     return () => { window.removeEventListener('pagehide', flush); flush(); };
   }, []);

@@ -69,7 +69,7 @@ function Editor({ first, onClose }: { first: Book<Cast>; onClose: () => void }) 
       {i ? <button type="button" aria-label={'Use picture ' + (i+1) + ' first'} onClick={() => set({ ...e, imageIds:reorder(e.imageIds,i,0) })}>Use first</button> : <b>First</b>}
     </figure>)}{e.imageIds.length < 80 && <MediaButton accept="image" many label="Add pictures" className="el-add" onPick={files => void act(() => add(files,'imageIds'))}>
       <Plus size={20} /><small>Add pictures</small></MediaButton>}</div>
-    <p className="faint small">Add up to 80 views. Prompts use the first pictures, up to three when the model accepts them. Small pictures may lose detail.</p>
+    <p className="faint small">Add up to 80 pictures. Prompts use the first pictures, up to three when the model accepts them. Small pictures may lose detail.</p>
     <Field label="Name"><input className="input" value={e.name} onChange={x => set({ ...e, name:x.target.value }, 'name')} placeholder="Nora" /></Field>
     <Field label="What should stay the same"><textarea className="input" value={e.about} onChange={x => set({ ...e, about:x.target.value },'about')} placeholder={e.kind === 'character' ? 'Short grey hair, small scar over the left eyebrow' : e.kind === 'location' ? 'Tiny ferry terminal, green tiles, one bench' : 'Dented brass lighter with a bird on it'} /></Field>
     {e.kind === 'character' && <Field label="Usual clothes"><input className="input" value={e.wardrobe} onChange={x => set({ ...e, wardrobe:x.target.value },'wardrobe')} placeholder="Dark blue raincoat" /></Field>}

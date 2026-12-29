@@ -45,7 +45,7 @@ it('resumes a saved handle exactly once, hides the handle, and stops waiting wit
   expect(JSON.parse(check.text).canResume).toBe(true);
   expect((await call('resume_job', { jobId: 'job' })).isError).toBe(false);
   expect((await call('resume_job', { jobId: 'job' })).text).toMatch(/alreadyRunning/);
-  expect(resume).toHaveBeenCalledOnce();
+  await waitFor(() => expect(resume).toHaveBeenCalledOnce());
   expect(generate).not.toHaveBeenCalled();
   expect((await call('stop_job', { jobId: 'job' })).isError).toBe(false);
   await waitFor(() => expect(isRunning('job')).toBe(false));

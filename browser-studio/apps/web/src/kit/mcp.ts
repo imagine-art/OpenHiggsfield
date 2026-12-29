@@ -64,7 +64,7 @@ export async function connectPage() {
     // Another tab may have changed access between setup and subscribing.
     if (cli) void post('setup').then(async res => {
       if (res.ok) { const latest = await res.json(); if (bridgeTicket === latest.ticket) updateAccess(latest); }
-    }).catch(() => {});
+    }).catch(error => console.warn('Could not check for access changes in another tab. Reload this page to see them.', error));
     const reader = events.body.pipeThrough(new TextDecoderStream()).getReader(); let rest = '';
     for (;;) {
       const { value, done } = await reader.read(); if (done) break;

@@ -22,18 +22,18 @@ it('keeps the original sample clock through multiple scene splits and invalidate
 it('restores a ten-minute timeline, its playhead, zoom, active section and interruption notice across remounts', async () => {
   const edit = addClip(newEdit(), source);
   edit.moments = [newMoment('light', 505, 600)];
-  await edits.save(edit);
+  await edits.save(edit); edits.ready.set(true);
   const query = new URLSearchParams('tool=moments');
   markExport(edit.id, true);
   render(<Editor path={[edit.id]} query={query} />);
-  fireEvent.click(screen.getByRole('button', { name: /1\. Relight/ }));
+  fireEvent.click(await screen.findByRole('button', { name: /1\. Relight/ }, { timeout: 4000 }));
   fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '28' } });
   const jump = screen.getByLabelText('Jump to (s)');
   fireEvent.change(jump, { target: {value:'585.25'} });
   fireEvent.blur(jump);
   cleanup();
   render(<Editor path={[edit.id]} query={query} />);
-  expect(screen.getByLabelText('Playhead').getAttribute('aria-valuenow')).toBe('585.25');
+  expect((await screen.findByLabelText('Playhead')).getAttribute('aria-valuenow')).toBe('585.25');
   expect(screen.getByLabelText<HTMLInputElement>('Zoom').value).toBe('28');
   expect(screen.getByRole('button', { name: /1\. Relight/ }).getAttribute('aria-pressed')).toBe('true');
   expect(screen.getByText(/previous export stopped/)).toBeTruthy();

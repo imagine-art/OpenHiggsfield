@@ -12,7 +12,9 @@ export const goals = [
   { id: 'lip-sync', title: 'Animate a portrait', tool: 'Lip sync' },
   { id: 'upscale-video', title: 'Enlarge a video', tool: 'Video' },
   { id: 'swap', title: 'Swap a character', tool: 'Recreate' },
-  { id: 'effects', title: 'Animate a photo', tool: 'Video' }
+  { id: 'effects', title: 'Animate a photo', tool: 'Video' },
+  { id: 'wan-vace', title: 'Guide a video with pictures', tool: 'Video' },
+  { id: 'wan-vace-edit', title: 'Change part of a clip', tool: 'Edit' }
 ] as const;
 export type Goal = typeof goals[number];
 export const runner = () => {

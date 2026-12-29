@@ -26,7 +26,9 @@ async function read(url: string) {
 
 /** Only a user-initiated refresh contacts ImagineArt. Keep the dated prices if offline. */
 export async function refreshImagineRates(): Promise<boolean> {
-  const [costs, rate] = await Promise.all([read(saved.source).catch(() => undefined), read(saved.rateSource).catch(() => undefined)]);
+  const [listed, credit] = await Promise.allSettled([read(saved.source), read(saved.rateSource)]);
+  const costs = listed.status === 'fulfilled' ? listed.value : undefined;
+  const rate = credit.status === 'fulfilled' ? credit.value : undefined;
   if (!costs?.['image/generate'] || !costs?.['video/generate']) return false;
   const usd = rate?.usd_per_credit;
   rates.set({ costs, usd: Number.isFinite(usd) && usd > 0 ? usd : undefined, taken: new Date().toISOString().slice(0, 10), offline: false });

@@ -67,7 +67,8 @@ export function Privacy() {
   const saved = Object.entries(connections).filter(([id])=>id !== 'device');
   const [storage,setStorage] = useState<StorageEstimate>();
   const [notice,setNotice] = useState('');
-  useEffect(() => {void navigator.storage?.estimate?.().then(setStorage).catch(()=>{});},[]);
+  useEffect(() => {void navigator.storage?.estimate?.()
+    .then(setStorage).catch(()=>setNotice('This browser does not say how much space the studio uses.'));},[]);
   return <>
     <header className="team-head">
       <ShieldCheck aria-hidden size={34}/><h1>Privacy and access</h1>

@@ -57,7 +57,7 @@ export function Blender({art}:{art?:Artwork}) {
         if(current) {warn(explain(error));link(undefined);show(undefined);remember(undefined);}
       }
     }
-    const close=()=>{void request('close',pair.ticket).catch(()=>{});};
+    const close=()=>{void Promise.allSettled([request('close',pair.ticket)]);}; // Blender also ends unused links itself.
     void poll(pair.ticket);
     window.addEventListener('pagehide',close);
     return ()=>{current=false;clearTimeout(timer);window.removeEventListener('pagehide',close);close();};
@@ -67,7 +67,7 @@ export function Blender({art}:{art?:Artwork}) {
     tell('Creating a connection…');warn('');
     try {
       const next=await request<Pair>('open');
-      if(!alive.current) {void request('close',next.ticket).catch(()=>{});return;}
+      if(!alive.current) {void Promise.allSettled([request('close',next.ticket)]);return;}
       link(next);show({stage:'waiting',expires:next.expires});remember(undefined);
     } catch(error) {warn(explain(error));}
     finally {tell('');}

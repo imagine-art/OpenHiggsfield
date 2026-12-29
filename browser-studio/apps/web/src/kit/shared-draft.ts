@@ -1,4 +1,5 @@
 import { promisifyRequest, type UseStore } from 'idb-keyval';
+import { toast } from '@openhiggsfield/ui';
 
 /** One saved draft that several tabs may have open. A tab only writes over the copy it has seen. */
 export interface SharedDraft<T> {
@@ -82,7 +83,7 @@ export function sharedDraft<T>(open: () => UseStore, name: string, key: string, 
       if (!channel && typeof BroadcastChannel !== 'undefined') {
         channel = new BroadcastChannel(name + '/' + key);
         channel.onmessage = () => {
-          if ([...followers.values()].every(ready => !ready || ready())) void refresh().catch(() => {});
+          if ([...followers.values()].every(ready => !ready || ready())) void refresh().catch(() => toast('Another tab saved a newer version, but it could not be opened here. Reload this page to see it.', { bad: true }));
         };
       }
       return () => {

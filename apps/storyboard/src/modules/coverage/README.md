@@ -9,5 +9,3 @@ Insert creates fresh storyboard entries directly after the selected shot. Each r
 These diagrams do not infer positions from images, simulate moving actors or generate footage. Extremely oblique angles can obscure a subject. No model or network request is needed.
 
 ![Three queued setups and an axis crossing](preview.png)
-
-While #1 is pending, copy this folder into src/modules/coverage in a checkout of #1. Run npm ci, npm run typecheck, npm test and npm run build.

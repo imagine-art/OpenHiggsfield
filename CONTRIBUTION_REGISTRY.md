@@ -11,6 +11,7 @@ Originality means: not found in upstream `main`, its branches, fetched PR code a
 | C-05 | 2026-12-30 | Single checkpoint downloads restart from zero | Packs resumed, single files did not | Medium | Implemented (in PR #49) |
 | C-06 | 2026-12-30 | Two tabs erase each other's drafts (Episodes, guided studios, storyboard, Camera Moves, film stills) | Upstream #18/#19 covers Comic, Series, Motion Design only; no open PR seen for the rest | High | Implemented, `fix/drafts-across-tabs` |
 | C-07 | 2026-12-30 | BMP, MKV, M4V, MOV stop edit export or give a film project that will not open | No fix in upstream main; one web search found none | High | Implemented, `fix/unsupported-media-types` |
+| C-09 | 2026-12-30 | Subtitle files: UTF-16 and single-digit hours rejected, older encodings load garbled, empty cues refuse the file | No open PR ref seen changing the parser (#22 touches nearby editor files); one web search found nothing | Medium | Implemented, `fix/subtitle-import` |
 | C-08 | 2026-12-30 | Restore in "replace" mode may leave an old draft revision mark, letting an open tab overwrite restored work | Part of C-01's own code | Low | Deferred after reading the code: it needs a backup holding a draft that has no revision mark, restored over a marked one. Not reproduced |
 
 ## Rejected
@@ -27,3 +28,4 @@ Originality means: not found in upstream `main`, its branches, fetched PR code a
 | Keyboard editing in the linked editor | Already exists |
 | Team server fixes | Reviewed, nothing worth changing |
 | Contest and trash cleanup concern | Looked at, not a bug |
+| Runner product-page fetch and local helper access checks | Read on 2026-12-30, already hardened |

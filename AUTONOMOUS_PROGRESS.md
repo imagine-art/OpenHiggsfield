@@ -14,7 +14,8 @@ The working environment is a temporary cloud session and may not survive. Only w
 ## Current status (2026-12-30)
 - Last completed: drafts across tabs, `fix/drafts-across-tabs` at `0f2f925`.
 - Also completed: C-07 media types, `fix/unsupported-media-types` at `d182b32`.
-- Current task: none in progress. Next is a search for new candidates (NEXT_TASKS.md). A follow-up is scheduled in the session for 2026-12-30 08:13 Asia/Karachi.
+- Also completed: C-09 subtitle import, `fix/subtitle-import` at `d10c2b4`.
+- Current task: none in progress. A follow-up is scheduled in the session for 2026-12-30 14:30 Asia/Karachi.
 - Blockers: none. One screen check always fails on an outside link (`https://higgsfield.ai/`, HTTP 503).
 
 ## History
@@ -27,3 +28,4 @@ The working environment is a temporary cloud session and may not survive. Only w
 | 2026-12-30 | Resume checkpoint download | feat/backup-interchange-doctor | 212a7f9 |
 | 2026-12-30 | Drafts across tabs | fix/drafts-across-tabs | 0f2f925 |
 | 2026-12-30 | Shared files with BMP, MKV, M4V, MOV | fix/unsupported-media-types | d182b32 |
+| 2026-12-30 | Subtitle import | fix/subtitle-import | d10c2b4 |

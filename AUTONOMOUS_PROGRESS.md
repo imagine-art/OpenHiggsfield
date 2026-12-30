@@ -15,6 +15,7 @@ The working environment is a temporary cloud session and may not survive. Only w
 - Last completed: drafts across tabs, `fix/drafts-across-tabs` at `0f2f925`.
 - Also completed: C-07 media types, `fix/unsupported-media-types` at `d182b32`.
 - Also completed: C-09 subtitle import, `fix/subtitle-import` at `d10c2b4`.
+- On 2026-12-30 12:50 (Karachi) the owner asked for pull requests to be opened for the finished branches and new fixes. This replaces the earlier "never open pull requests" rule for those. Not yet opened: the built-in browser is waiting for the owner's GitHub passkey. Branches: fix/drafts-across-tabs, fix/unsupported-media-types, fix/subtitle-import, fix/mention-keyboard.
 - Current task: none in progress. A follow-up is scheduled in the session for 2026-12-30 14:30 Asia/Karachi.
 - Blockers: none. One screen check always fails on an outside link (`https://higgsfield.ai/`, HTTP 503).
 
@@ -29,3 +30,4 @@ The working environment is a temporary cloud session and may not survive. Only w
 | 2026-12-30 | Drafts across tabs | fix/drafts-across-tabs | 0f2f925 |
 | 2026-12-30 | Shared files with BMP, MKV, M4V, MOV | fix/unsupported-media-types | d182b32 |
 | 2026-12-30 | Subtitle import | fix/subtitle-import | d10c2b4 |
+| 2026-12-30 | Keyboard choice of @ elements | fix/mention-keyboard | 5db2058 |

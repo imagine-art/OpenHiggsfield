@@ -10,3 +10,5 @@ Make a palette from several pictures and use it to guide your next image.
 4. Choose **Use this look** to open [Image](image.md). The prompt contains your notes and the colour codes. Add the subject you want to see.
 
 The pictures stay on the board. To send a specific picture as a visual reference, add it in Image with a model that accepts references.
+
+To share the colours, choose **Download SVG palette** for a labelled swatch sheet or **Download CSS palette** for a stylesheet. The first swatch is `var(--moodboard-1)` in CSS. Both files follow the order on the current board, including after you restore a version.

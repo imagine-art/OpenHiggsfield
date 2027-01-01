@@ -9,7 +9,8 @@ import { Fan } from '../../kit/fan.tsx';
 import { useAsset, useLive } from '../../kit/live.ts';
 import { HistoryActions, reorder, report, requiredPicture, SheetButton, storePictures } from '../../kit/looks/sheet.tsx';
 import { MediaButton } from '../../kit/media-pick.tsx';
-import { picture, type Media } from '../../kit/media.ts';
+import { picture, save, type Media } from '../../kit/media.ts';
+import { paletteFile } from './palette-file.ts';
 import { checkpoint, snapshot, VersionMenu, type Book } from '../../kit/reference-book.tsx';
 import { exportReferences } from '../../kit/reference-export.ts';
 import { libraryPicture } from '../../kit/reference-media.ts';
@@ -139,6 +140,11 @@ function One({ board: b }: { board: Book<Board> }) {
     <div className="row between wrap mood-actions">
       <span className="small dim" role="status">{status}</span>
       {paletteState === 'ready' && <div className="row wrap">
+        {b.palette.length > 0 && (['css', 'svg'] as const).map(format =>
+          <Button key={format} disabled={busy} onClick={() => {
+            try { save(paletteFile(b.palette, format), 'moodboard-palette.' + format); }
+            catch (error) { report(error); }
+          }}>Download {format.toUpperCase()} palette</Button>)}
         {prompt && <LinkButton href={to('image/create', { prompt })}>Use this look</LinkButton>}
         {!!b.imageIds.length && <Button disabled={busy} onClick={() => void useCover()}>Use first picture and colours</Button>}
       </div>}

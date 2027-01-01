@@ -3,6 +3,7 @@ import * as Y from 'yjs';
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
 import { connect, order } from '@openhiggsfield/studio-core';
 import { CanvasGraph } from './graph.ts';
+import { duplicateBoxes } from './duplicate.ts';
 
 const node = (id: string, type: string, data: FlowNode['data'] = {}): FlowNode => ({ id, type, x: 1, y: 2, data });
 const abc = () => {
@@ -19,6 +20,35 @@ function sync(a: CanvasGraph, b: CanvasGraph) {
   Y.applyUpdate(a.doc, right);
   Y.applyUpdate(b.doc, left);
 }
+
+it('duplicates only the selected boxes and their internal wires in one undo step', () => {
+  const { source } = abc();
+  source.nodes[1] = { ...source.nodes[1]!, x: 410, data: { result: 'old', runState: 'done', runKey: 'old', model: 'test' } };
+  source.edges = [
+    { id: 'line_a', from: 'box_a', to: 'box_b', input: 'prompt' },
+    { id: 'line_b', from: 'box_a', to: 'box_c', input: 'prompt' },
+  ];
+  const ids = new Set(['box_a', 'box_b']);
+  const copy = duplicateBoxes(source, ids);
+  const [first, second] = copy.nodes.slice(3);
+  expect(first!.x).toBeGreaterThan(410);
+  expect(second!.x - first!.x).toBe(409);
+  expect(first!.data).toEqual({ text: 'Moon' });
+  expect(second!.data).toEqual({ model: 'test' });
+  expect(source.nodes[1]!.data.result).toBe('old');
+  expect(new Set(copy.nodes.map(n => n.id)).size).toBe(5);
+  expect(copy.edges).toHaveLength(3);
+  expect(copy.edges[2]).toMatchObject({ from: first!.id, to: second!.id, input: 'prompt' });
+  expect(copy.edges[2]!.id).not.toBe('line_a');
+  expect(duplicateBoxes(source, new Set(['removed']))).toBe(source);
+
+  const graph = new CanvasGraph(source);
+  graph.change(flow => duplicateBoxes(flow, ids));
+  expect(graph.current.get().nodes).toHaveLength(5);
+  graph.history.undo();
+  expect(graph.current.get().nodes).toHaveLength(3);
+  expect(graph.current.get().edges).toHaveLength(2);
+});
 
 it('merges concurrent text, model settings and position edits on one box', () => {
   const { a, b } = abc();

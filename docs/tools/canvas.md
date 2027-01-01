@@ -13,4 +13,4 @@ If a step fails, fix its input and choose **Retry**. Unchanged saved results can
 
 Use [Live Canvas](live-canvas.md) to edit the connections and prompts together.
 
-To try a variation, click a box header and hold Shift while choosing other boxes. Choose **Duplicate selected boxes** in the upper left. The copies appear to the right with their settings and connections to each other. Connect any inputs from outside the group before running the copies. Use **Undo** to remove the whole copy in one step.
+To try a variation, click a box header and hold Ctrl (Command on a Mac) while choosing other boxes. Choose **Duplicate selected boxes** in the upper left. The copies appear to the right with their settings and connections to each other. Connect any inputs from outside the group before running the copies. Use **Undo** to remove the whole copy in one step.

@@ -20,11 +20,13 @@ import { Previz } from './previz.tsx';
 import { shotPictures } from './shot-pictures.ts';
 import { Inspector, useInspectorTab } from './inspector.tsx';
 import { LookBar } from './look.tsx';
+import { ReviewPanel } from './review-panel.tsx';
 import { ShotView } from './shot-view.tsx';
 import { letter } from '../../kit/shortcut.ts';
 
 export function Board({ project }: { project: Project }) {
   const latest = useRef(project);
+  const [reviewing, setReviewing] = useState(false);
   const [blocking, setBlocking] = useState(false);
   const [progress, setProgress] = useState<number>();
   const [preparing, setPreparing] = useState(false);
@@ -191,13 +193,14 @@ export function Board({ project }: { project: Project }) {
   const text = (t: string, name: string, type: string) => save(new Blob([t], { type }), name); const file = project.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-') || 'film'; const draft = make === 'image' ? image : video;
   const startOf = (index: number) => lengths.slice(0, index).reduce((a, b) => a + b, 0); const select = (shotId: string) => { setPlaying(false); setId(shotId); setTime(startOf(project.shots.findIndex((s) => s.id === shotId))); };
   return <div className="board" onPointerDownCapture={history.separate} onFocusCapture={history.separate}>
+    {reviewing && <ReviewPanel project={project} close={() => setReviewing(false)} select={select} change={change} />}
     {included && <IncludedFiles review={included} onClose={() => setIncluded(undefined)} />}
     <header className="board-top"><a className="icon-btn" href="#/cinema" aria-label="Back to Cinema Studio"><ArrowLeft size={17} /></a><input className="board-title" aria-label="Film title" value={project.title} onChange={(e) => change((p) => ({ ...p, title: e.target.value }))} /><span className="faint small">{project.shots.length} shots · {clock(total)}</span><div className="row">
       <IconButton label="Undo film change" disabled={!history.canUndo} onClick={history.undo}><Undo2 size={15}/></IconButton>
       <IconButton label="Redo film change" disabled={!history.canRedo} onClick={history.redo}><Redo2 size={15}/></IconButton>
       <Button size="small" disabled={pending} onClick={() => persist(latest.current, true)}>{pending ? 'Saving…' : problem ? 'Retry save' : 'Save film'}</Button>
       {history.failed && <span className="small" role="alert">Undo history unsaved. Free storage and <button type="button" onClick={() => void history.retry()}>retry</button>.</span>}
-    </div><span className="grow" /><Pick label="Shape" value={project.aspect} values={['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']} onChange={(aspect) => change((p) => ({ ...p, aspect }))} /><Button size="small" onClick={() => setScene('')}><Text size={14} />Write a scene</Button><Button size="small" disabled={progress !== undefined} onClick={() => void render(true)}><Scissors size={14} />Editing room</Button>{progress !== undefined ? <Button size="small" onClick={() => movie.current?.abort()}>{preparing ? 'Stop preparing edit' : 'Stop movie'} · {Math.round(progress * 100)}%</Button> : <Pop label="Export" className="btn btn-lime btn-small" width={240} face={<><Download size={14} />Export</>}>{(close) => <><MenuItem icon={<Film size={15}/>} onClick={() => { close(); void render(); }}>Movie with shot timing</MenuItem><MenuItem icon={<FileJson size={15} />} onClick={() => { close(); void exportProject(); }}>Project with all files</MenuItem><MenuItem icon={<Sheet size={15} />} onClick={() => { close(); text(toCsv(project), `${file}.csv`, 'text/csv'); }}>Shot list (spreadsheet)</MenuItem><MenuItem icon={<Text size={15} />} onClick={() => { close(); text(toMarkdown(project), `${file}.md`, 'text/markdown'); }}>Prompts (text)</MenuItem></>}</Pop>}</header>
+    </div><span className="grow" /><Pick label="Shape" value={project.aspect} values={['16:9', '9:16', '1:1', '4:3', '3:4', '21:9']} onChange={(aspect) => change((p) => ({ ...p, aspect }))} /><Button size="small" disabled={!project.shots.length} onClick={() => { setPlaying(false); setReviewing(true); }}>Shot review</Button><Button size="small" onClick={() => setScene('')}><Text size={14} />Write a scene</Button><Button size="small" disabled={progress !== undefined} onClick={() => void render(true)}><Scissors size={14} />Editing room</Button>{progress !== undefined ? <Button size="small" onClick={() => movie.current?.abort()}>{preparing ? 'Stop preparing edit' : 'Stop movie'} · {Math.round(progress * 100)}%</Button> : <Pop label="Export" className="btn btn-lime btn-small" width={240} face={<><Download size={14} />Export</>}>{(close) => <><MenuItem icon={<Film size={15}/>} onClick={() => { close(); void render(); }}>Movie with shot timing</MenuItem><MenuItem icon={<FileJson size={15} />} onClick={() => { close(); void exportProject(); }}>Project with all files</MenuItem><MenuItem icon={<Sheet size={15} />} onClick={() => { close(); text(toCsv(project), `${file}.csv`, 'text/csv'); }}>Shot list (spreadsheet)</MenuItem><MenuItem icon={<Text size={15} />} onClick={() => { close(); text(toMarkdown(project), `${file}.md`, 'text/markdown'); }}>Prompts (text)</MenuItem></>}</Pop>}</header>
     {blocking && shot && <Previz key={shot.id} project={project} shot={shot} close={() => setBlocking(false)} patch={fields => change(p => {
       // A blocking still replaces the visible take, including an older clip.
       if (fields.guideId) return recordTake(p, shot.id, { ...fields, imageId: undefined, videoId: undefined });

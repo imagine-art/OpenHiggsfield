@@ -10,3 +10,9 @@ Use one film project to keep your cast, visual style and takes together.
 4. Review versions under **Takes**. Choose **Compare takes** to preview two versions (including the current shot), play either clip and review camera settings and action side by side without replacing the shot. Open **Editing room** to assemble the film.
 
 Use **Export → Project with all files** to keep a [portable copy](projects.md). The spreadsheet and text exports contain the shot list and prompts respectively. To recover a deleted project, return to Cinema Studio and choose **Cinema Trash → Restore**.
+
+## Review the cut
+
+Open **Shot review** to mark each shot approved, request changes, or leave it not reviewed. Add a private production note, filter by status, and jump to a shot. A review is attached to the exact timing, visual settings, cast and take: later edits mark it changed since review. Review edits are undoable and stay in the editable project. The **Download review CSV** button exports a local handoff with shot times, decisions and notes, not media or prompts. Review the file before sharing.
+
+The review also tracks approved running time and lets you jump to the next unapproved shot.

@@ -32,7 +32,7 @@ export function resizeLimit(kind:Kind,size:Size) {
     return 'Choose a file with a valid width and height.';
   if (kind==='video') return longest>4096 || pixels>4096*2160 ?
     'Choose 2× or a smaller clip. Quick resize supports up to 8.8 million output pixels with sides up to 4096.' : '';
-  return longest>16384 || pixels>32e6 ? 'Choose a smaller output. Quick resize supports up to 32 million pixels and 16,384 pixels per side.' : '';
+  return longest>16384 || pixels>32e6 ? 'Choose smaller dimensions or a smaller picture. Quick resize supports up to 32 million pixels and 16,384 pixels per side.' : '';
 }
 export async function inspect(blob:Blob,kind:Kind,signal:AbortSignal):Promise<Size> {
   signal.throwIfAborted();

@@ -12,6 +12,7 @@ import { to } from '../../kit/router.ts';
 import { modelsOf, suggestedModel } from '../../kit/studio.ts';
 import { SequenceDialog } from './sequence-dialog.tsx';
 import { DetailsDialog, filename, TrashDialog } from './organize.tsx';
+import { selectRange } from './selection.ts';
 import './library.css';
 
 type Filter = 'all' | MediaKind | 'favourites';
@@ -71,6 +72,7 @@ export default function Library({ query }: PageProps) {
   const [sort, setSort] = useState('Newest');
   const [count, setCount] = useState(60);
   const [selected, select] = useState<string[]>([]);
+  const anchor = useRef<string | undefined>(undefined);
   const [busy, wait] = useState(false);
   const [over, drag] = useState(false);
   const file = useRef<HTMLInputElement>(null);
@@ -79,9 +81,23 @@ export default function Library({ query }: PageProps) {
     [c.title, c.collection, c.description, c.prompt, c.modelName, c.from].join(' ').toLowerCase().includes(find.trim().toLowerCase()));
   if (sort === 'Oldest') list.reverse();
   if (sort === 'Name') list.sort((a, b) => filename(a).localeCompare(filename(b)));
-  const items = selected.flatMap((id) => all.find((c) => c.id === id) ?? []);
-  function reset() { select([]); setShow('all'); setFind(''); filter(''); setSort('Newest'); }
-  function toggle(id: string) { select((ids) => ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]); }
+  const visible = list.slice(0, count);
+  const finished = new Map(visible.filter(c => c.status === 'done').map(c => [c.id, c]));
+  const items = selected.flatMap(id => finished.get(id) ?? []);
+  function clear() {
+    anchor.current = undefined;
+    select([]);
+  }
+  function reset() { clear(); setShow('all'); setFind(''); filter(''); setSort('Newest'); }
+  function toggle(id: string, extend = false) {
+    const ids = items.map(item => item.id);
+    if (extend && anchor.current && finished.has(anchor.current)) {
+      select(selectRange([...finished.keys()], ids, anchor.current, id));
+      return;
+    }
+    anchor.current = id;
+    select(ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id]);
+  }
   async function upload(files: File[]) {
     if (busy || !files.length) return;
     wait(true);
@@ -120,14 +136,14 @@ export default function Library({ query }: PageProps) {
       <span className="small">Import a downloaded image or clip up to 100 MB.</span>
     </button>}
     <div className="row wrap library-tools">
-      <Segments label="Show" value={show} options={filters} onChange={v => { select([]); setShow(v); }} />
+      <Segments label="Show" value={show} options={filters} onChange={v => { clear(); setShow(v); }} />
       <span className="grow" />
-      {!!collections.length && <select className="input" aria-label="Filter collection" value={current} onChange={e => { select([]); filter(e.target.value); }}>
+      {!!collections.length && <select className="input" aria-label="Filter collection" value={current} onChange={e => { clear(); filter(e.target.value); }}>
         <option value="">All collections</option>
         {collections.map(name => <option key={name} value={name}>{name}</option>)}
       </select>}
-      <SearchBox value={find} onChange={v => { select([]); setFind(v); }} label="Search your work" />
-      <Pick label="Sort" value={sort} values={['Newest', 'Oldest', 'Name']} onChange={setSort} />
+      <SearchBox value={find} onChange={v => { clear(); setFind(v); }} label="Search your work" />
+      <Pick label="Sort" value={sort} values={['Newest', 'Oldest', 'Name']} onChange={v => { clear(); setSort(v); }} />
     </div>
     {!list.length && (!all.length ? <button type="button" className="library-empty" onClick={() => file.current?.click()} disabled={busy}>
       <span><MonitorUp size={32} /></span>
@@ -136,19 +152,25 @@ export default function Library({ query }: PageProps) {
       <span className="btn btn-soft">Choose files</span>
     </button> : <Empty icon={<Images />} title="No matches">Try a different filter or search term.</Empty>)}
     {list.length > 0 && <>
-      <p className="small dim library-tip">Select files in order to start a new edit. Choose two images to compare them or set video frames.</p>
-      <div className="made-grid library-grid">{list.slice(0, count).map((c) => {
+      <div className="row wrap">
+        <p className="small dim library-tip">Select files in order to start a new edit. Shift-click a selection button to include a range.</p>
+        {finished.size > 1 && <Button size="small" onClick={() => {
+          anchor.current = undefined;
+          select([...finished.keys()]);
+        }}>Select visible ({finished.size})</Button>}
+      </div>
+      <div className="made-grid library-grid">{visible.map((c) => {
         const index = items.findIndex((i) => i.id === c.id);
         return <div key={c.id} className="library-item" data-selected={index >= 0 || undefined}>
           <CreationCard c={c} onOpen={() => items.length ? toggle(c.id) : inspect(c.id)} />
-          {c.status === 'done' && <button type="button" aria-pressed={index >= 0} aria-label={`Select ${filename(c)}`} className="library-toggle" onClick={() => toggle(c.id)}>
+          {c.status === 'done' && <button type="button" aria-pressed={index >= 0} aria-label={`Select ${filename(c)}`} className="library-toggle" onClick={e => toggle(c.id, e.shiftKey)}>
             {index >= 0 ? index + 1 : <Check size={14} />}</button>}
           <div className="library-meta row"><span className="grow cut">{filename(c)}</span><small>{c.kind}</small></div>
         </div>;
       })}</div>
       {list.length > count && <Button onClick={() => setCount(count + 60)}>Show more</Button>}
     </>}
-    {!!items.length && <Selection items={items} clear={() => select([])} collections={collections} />}
+    {!!items.length && <Selection items={items} clear={clear} collections={collections} />}
     <Viewer id={view ?? detail} onClose={() => { inspect(undefined); opened.set(undefined); }} />
   </div>;
 }

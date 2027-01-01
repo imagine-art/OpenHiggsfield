@@ -476,7 +476,7 @@ export const REFRAME_STUDIO: StudioConfig = {
   ops: ["reframe"],
   feed: { features: ["reframe"] },
   slots: [{ key: "video", label: "Video", accept: "video", required: true }],
-  // MiniMax H3 Max Reframe keeps the clip's sound and timing; Luma Ray 3.2 stays in the picker.
+  // MiniMax H3 Max Reframe keeps the clip's sound and timing.
   defaultModels: { cloud: "minimax-h3-max-reframe", open: "oss-wan22-vace-reframe" },
   promptOptional: true,
 };
@@ -529,7 +529,7 @@ export const VIDEO_RELIGHT_STUDIO: StudioConfig = {
   ops: ["relight-video"],
   // The clip's length prices a relight billed by the second (H3 Max relight) and holds it to the model's window (up to 15 s).
   clipFacts: true,
-  defaultModels: { cloud: "lightx-relight", open: "oss-bernini-relight" },
+  defaultModels: { cloud: "minimax-h3-max-relight", open: "oss-bernini-relight" },
   promptOptional: false,
   suggestions: ["Warm golden-hour sun from the left", "Pink and blue neon from the street", "A single cold window light, dark room", "Flickering campfire light from below"],
 };

@@ -48,7 +48,7 @@ export const MIXED_OPEN_LEGACY = "oss-mixed-media";
 
 /** Fast's video-to-video restyle models (cloud; the first is Fast's default) and the open per-frame model. */
 export const MIXED_MODELS: Record<Engine, string[]> = {
-  cloud: ["ltx-2-3-restyle", "lucy-edit-pro", "gemini-omni-flash", "kling-o3-4k-edit", "happy-horse-video-edit", "wan-2-7", "runway-aleph-2"],
+  cloud: ["ltx-2-3-restyle", "gemini-omni-flash", "kling-o3-4k-edit", "happy-horse-video-edit", "wan-2-7", "runway-aleph-2"],
   open: [MIXED_ORIGINAL],
 };
 export const MIXED_TOOLS = {

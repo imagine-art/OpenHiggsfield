@@ -509,25 +509,22 @@ describe("the runner on the demo provider", () => {
     expect(rows.filter((x) => x.status === "skipped").map((x) => [x.caseId, x.variant, x.skip])).toEqual(
       expect.arrayContaining([
         ["splat/bottle", "idol-photo-crop", "the idol-photo-crop variant runs on cases tagged photo only"],
-        ["splat/bottle", "triposplat-cloud", "the triposplat-cloud variant runs on cloud only"],
       ]),
     );
     const suite = cases.loadSuite("splat") as unknown as { decides: string };
     expect(suite.decides).toMatch(/MODELS_3D\.splat\.open.*IDOL_PRESETS\.quick.*photo crop/s);
     type Job = { variant: string; skip?: string; request: { modelId: string; op?: string; params: { extra?: Record<string, unknown> } } };
-    const all = ["idol-best", "idol-quick", "triposplat-today", "idol-photo-crop", "triposplat-cloud"];
+    const all = ["idol-best", "idol-quick", "triposplat-today", "idol-photo-crop"];
     const open = plan.expandJobs(suite, { engine: "open", variants: all, cases: ["splat/photo-mug"], seeds: [1], exists: () => true }) as unknown as Job[];
     expect(open.map((j) => [j.variant, j.request.modelId, j.request.op, j.request.params.extra ?? null, j.skip ?? null])).toEqual([
       ["idol-best", "oss-idol", "splat", { steps: 50, sampler: "euler", cfg: 4, numGaussians: 262144 }, null],
       ["idol-quick", "oss-idol", "splat", { steps: 20, sampler: "dpmpp_2m", cfg: 4, numGaussians: 65536 }, null],
       ["triposplat-today", "oss-triposplat", "splat", null, null],
       ["idol-photo-crop", "oss-idol", "splat", { steps: 50, sampler: "euler", cfg: 4, numGaussians: 262144, photoCrop: true, cropMode: "real" }, null],
-      ["triposplat-cloud", "oss-idol", "splat", null, "the triposplat-cloud variant runs on cloud only"],
     ]);
-    // No Idol on the cloud: only fal's TripoSplat runs there, as itself.
-    const cloud = plan.expandJobs(suite, { engine: "cloud", variants: ["triposplat-cloud", "idol-best"], cases: ["splat/bottle"], seeds: [1], exists: () => true }) as unknown as Job[];
+    // The suite compares the open graphs only.
+    const cloud = plan.expandJobs(suite, { engine: "cloud", variants: ["idol-best"], cases: ["splat/bottle"], seeds: [1], exists: () => true }) as unknown as Job[];
     expect(cloud.map((j) => [j.variant, j.request.modelId, j.skip ?? null])).toEqual([
-      ["triposplat-cloud", "triposplat", null],
       ["idol-best", "", "the idol-best variant runs on open / demo only"],
     ]);
     // Idol's presets in the suite are the ones the page sends.

@@ -57,7 +57,7 @@ describe("Video swap: which model runs", () => {
     expect(chooseMaker({ engine: "cloud", mode: "swap", target: "paint" })).toMatchObject({ maker: { id: ORIGINALS.swapLite } });
     expect(chooseMaker({ engine: "cloud", mode: "swap", target: "click" })).toMatchObject({ maker: { id: ORIGINALS.swapLite } });
     // The picker lists Lite; the full Original is the same choice.
-    expect(makersFor("cloud", "motion").map((m) => m.id)).toEqual([ORIGINALS.motionLite, "scail-2", "wan-motion", "kling-motion-control"]);
+    expect(makersFor("cloud", "motion").map((m) => m.id)).toEqual([ORIGINALS.motionLite, "wan-motion", "kling-motion-control"]);
     expect(makersFor("cloud", "motion").map((m) => m.id)).not.toContain(ORIGINALS.motion);
   });
 
@@ -73,7 +73,7 @@ describe("Video swap: which model runs", () => {
   it("partners and other open weights stay as labelled alternatives", () => {
     const sources = (engine: Engine, mode: "motion" | "character" | "swap" | "restyle" | "insert", target?: "type" | "click" | "paint") =>
       Object.fromEntries(makersFor(engine, mode, target).map((m) => [m.id, m.source]));
-    expect(sources("cloud", "character")).toEqual({ [ORIGINALS.character]: "original", "scail-2": "open", "h3-max-recast": "partner", "kling-o3": "partner", "p-video-replace": "partner" });
+    expect(sources("cloud", "character")).toEqual({ [ORIGINALS.character]: "original", "h3-max-recast": "partner", "kling-o3": "partner", "p-video-replace": "partner" });
     expect(sources("cloud", "swap", "type")).toEqual({ [ORIGINALS.swapLite]: "original", "kling-o3": "partner", "kling-4": "partner", "p-video-replace": "partner" });
     expect(sources("cloud", "insert", "type")).toMatchObject({ "kling-o3": "partner", "kling-4": "partner" });
     expect(sources("cloud", "swap", "paint")).toEqual({ [ORIGINALS.swapLite]: "original", "wan-22-vace-inpaint": "open" });
@@ -475,7 +475,6 @@ describe("Video swap: the steps plan as catalog generations", () => {
     const plans = [
       plan({ maker: maker(ORIGINALS.motionLite) }),
       plan({ maker: maker(ORIGINALS.motion, "open"), range: { start: 0, end: 10 } }),
-      plan({ maker: maker("scail-2") }),
       plan({ maker: maker("wan-motion") }),
       plan({ maker: maker("kling-motion-control") }),
       plan({ mode: "swap", maker: maker(ORIGINALS.swap), target: "type", subject: "the cup", range: { start: 0, end: 10 } }),
@@ -491,7 +490,6 @@ describe("Video swap: the steps plan as catalog generations", () => {
       plan({ mode: "character", maker: maker(ORIGINALS.character), range: { start: 0, end: 12 }, quality: "768p" }),
       plan({ mode: "character", maker: maker(ORIGINALS.character, "open"), range: { start: 0, end: 12 }, quality: "480p" }),
       plan({ mode: "character", maker: maker("h3-max-recast"), range: { start: 0, end: 12 } }),
-      plan({ mode: "character", maker: maker("scail-2"), range: { start: 0, end: 8 } }),
       plan({ mode: "character", maker: maker("oss-h3-character-swap-relay", "open"), range: { start: 0, end: 8 } }),
       plan({ mode: "character", maker: maker(ORIGINALS.character), source: { ...clip, hasAudio: false }, range: { start: 0, end: 20 }, character: { anchorModel: "nano-banana-pro" } }),
     ];

@@ -195,7 +195,7 @@ describe("palettes: routing per model", () => {
   });
 
   it("writes the hex list into the prompt for other cloud models (Nano Banana Pro, GPT Image)", () => {
-    for (const id of ["nano-banana-pro", "imagen-4", "gpt-image-2-5"]) {
+    for (const id of ["nano-banana-pro", "gpt-image-2-5"]) {
       const r = applySignature(req(id), { palette: PAL }, ctx);
       expect(r.modelId).toBe(id);
       // The user's words stay in the prompt; the server adds the palette sentence when it plans the run.
@@ -270,10 +270,10 @@ describe("moodboards: routing per model", () => {
     expect(said(nano)).toMatch(/Use images 2–7 only as a style reference/);
     expect(plan(nano.request).op).toBe("edit");
 
-    const imagen = applySignature(req("imagen-4"), { moodboard: board }, ctx);
-    expect(imagen.modelId).toBe("nano-banana-pro");
-    expect(imagen.notes[0]).toMatch(/can't take style references/);
-    expect(imagen.request.inputs?.images).toHaveLength(6);
+    const moss = applySignature(req("moss-image"), { moodboard: board }, ctx);
+    expect(moss.modelId).toBe("nano-banana-pro");
+    expect(moss.notes[0]).toMatch(/can't take style references/);
+    expect(moss.request.inputs?.images).toHaveLength(6);
   });
 
   it("Recraft models use the board's saved style id, or its 10 images on Recraft V4 Styles", () => {

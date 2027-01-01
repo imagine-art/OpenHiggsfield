@@ -187,7 +187,7 @@ describe("Mixed Media pipeline shape", () => {
       request: { feature: "mixed-media-step", modelId: "ltx-2-3-restyle", inputs: { images: ["/api/files/outputs/still.png"] }, params: { generateAudio: false, extra: { preprocessor: "canny" } } },
     });
     expect(by.final).toMatchObject({ after: ["render", "cut"], chain: [{ slot: "video" }, { slot: "audio" }], request: { feature: "mixed-media", modelId: "merge-audio-video", op: "mux" } });
-    const silent = planMixed(input({ engine: "cloud", mode: "fast", modelId: "lucy-edit-pro", source: { url: "/api/files/x.mp4", hasAudio: false } }));
+    const silent = planMixed(input({ engine: "cloud", mode: "fast", modelId: "happy-horse-video-edit", source: { url: "/api/files/x.mp4", hasAudio: false } }));
     expect(silent.final).toBe("render");
     expect(silent.steps[1].request).toMatchObject({ feature: "mixed-media", title: "Sketch · skate" });
     expect(silent.steps[1].request.inputs).toBeUndefined();

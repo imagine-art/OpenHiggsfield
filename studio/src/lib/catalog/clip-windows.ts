@@ -24,15 +24,14 @@ const SOURCE_SECONDS: Record<string, { min?: number; max?: number }> = {
   "minimax-h3-max-turbo-extend": { min: 1.625, max: 60 },
   // fal's OpenAPI video_url limits (read 2026-11-06). Kling O3 Omni edit: "3-15s duration"; Kling O1 edit: "Min duration:
   // 3.0s, Max duration: 10.05s"; H3 Max 3D: "up to 15 seconds"; FLUX.3 edit: "under 15 seconds"; H3 Max Recast: "5 to 30
-  // seconds"; Grok Imagine edit: "truncated to 8 seconds" (it would bill and return 8 s of a longer clip); Luma Ray 3.2
-  // reframe: "must be 10 seconds or less"; LTX Reframe: "Max duration 60 seconds"; Bria's erasers: "less than 5s".
+  // seconds"; Grok Imagine edit: "truncated to 8 seconds" (it would bill and return 8 s of a longer clip); LTX
+  // Reframe: "Max duration 60 seconds"; Bria's erasers: "less than 5s".
   "kling-o3": { min: 3, max: 15 },
   "kling-o1": { min: 3, max: 10 },
   "minimax-h3-max-3d": { max: 15 },
   "flux-3-video": { max: 14.9 },
   "h3-max-recast": { min: 5, max: 30 },
   "grok-imagine-video-edit": { max: 8 },
-  "luma-ray-3-2": { max: 10 },
   "ltx-reframe": { max: 60 },
   "bria-video-erase": { max: 4.9 },
   "bria-video-erase-points": { max: 4.9 },

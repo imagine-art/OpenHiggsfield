@@ -438,7 +438,7 @@ describe("round-4 models on the canvas", () => {
     expect(ports("p-video-replace")).toEqual(["prompt", "elements", "images", "video"]);
     expect(ports("florence-2-ocr")).toEqual(["images"]);
     expect(ports("topaz-sdr-to-hdr")).toEqual(["video"]);
-    expect(ports("triposplat")).toEqual(["images"]);
+    expect(ports("idol-3d")).toEqual(["images"]);
     expect(ports("tripo-h3-1-text")).toEqual(["prompt"]);
     expect(ports("recraft-vectorize")).toEqual(["images"]);
     const keyframes = inputPorts(modelNode("flux-3-max", "keyframes"));

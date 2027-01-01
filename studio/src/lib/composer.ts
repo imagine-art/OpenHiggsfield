@@ -328,7 +328,7 @@ export function clipBlocker(
   ramBytes: number | undefined,
 ): string | null {
   // (A clip relit, extended, reframed, erased from, driving a motion transfer or given a new moment on a hosted model with a
-  // window of its own: H3 Max relight up to 15 s, Luma Ray 3.2 reframe up to 10 s.)
+  // window of its own: H3 Max relight up to 15 s.)
   const windowed = op === "v2v" || op === "relight-video" || op === "insert-moment" || op === "extend" || op === "reframe" || op === "remove-object" || op === "motion-transfer";
   if (windowed && model?.id && (facts?.duration || facts?.width)) {
     const named = { id: model.id, name: model.name ?? model.id, engine: model.engine };

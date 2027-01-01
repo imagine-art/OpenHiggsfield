@@ -47,16 +47,13 @@ const ROUND3: Record<string, Operation> = {
   "krea-2-style": "edit",
   "flux-redux-ultra": "edit",
   "flux-redux-pro": "edit",
-  "instant-character": "edit",
   "qwen-multiple-angles": "edit",
   "fashn-tryon": "edit",
   "google-try-on": "edit",
-  "leffa-tryon": "edit",
   "bria-product-shot": "edit",
   "product-photography": "edit",
   "bria-background-replace": "edit",
   "happy-horse-video-edit": "v2v",
-  "lucy-edit-pro": "v2v",
   "runway-aleph-2": "v2v",
   "kling-o3-4k-edit": "v2v",
   "grok-imagine-video-edit": "v2v",
@@ -162,7 +159,7 @@ describe("round-3 cloud models", () => {
     expect(ids("audio", ["music"])).toEqual(expect.arrayContaining(["elevenlabs-music", "lyria-3", "lyria-3-pro", "minimax-music-2-5", "stable-audio-3-music", "mureka-song", "stable-audio-2-5"]));
     expect(ids("audio", ["tts"])).toEqual(expect.arrayContaining(["inworld-tts", "minimax-speech-2-8", "seed-audio"]));
     expect(ids("video", ["v2a"])).toContain("mirelo-sfx-2-video");
-    expect(ids("video", ["v2v"])).toEqual(expect.arrayContaining(["happy-horse-video-edit", "lucy-edit-pro", "runway-aleph-2", "kling-o3-4k-edit", "grok-imagine-video-edit", "ltx-2-3-restyle", "kling-o3", "wan-2-7"]));
+    expect(ids("video", ["v2v"])).toEqual(expect.arrayContaining(["happy-horse-video-edit", "runway-aleph-2", "kling-o3-4k-edit", "grok-imagine-video-edit", "ltx-2-3-restyle", "kling-o3", "wan-2-7"]));
     expect(ids("image", ["t2i", "edit"])).toEqual(expect.arrayContaining(["recraft-4-1-pro", "ideogram-3", "krea-2-style", "fashn-tryon", "qwen-multiple-angles"]));
     expect(ids("image", ["layers"])[0]).toBe("seedream-5-layers");
     expect(ids("image", ["vectorize"])[0]).toBe("recraft-vectorize");
@@ -235,7 +232,6 @@ describe("round-3 payloads", () => {
       garment_image: "shirt.png",
       category: "tops",
     });
-    expect(buildPayload(route("leffa-tryon").map!, { images: ["p.png"] })).toEqual({ human_image_url: "p.png", garment_type: "upper_body" });
     expect(buildPayload(route("bria-product-shot").map!, { prompt: "on a marble counter", images: ["bottle.png", "scene.png"] })).toEqual({
       scene_description: "on a marble counter",
       image_url: "bottle.png",
@@ -271,7 +267,6 @@ describe("round-3 payloads", () => {
       zoom: 2,
     });
     expect(buildPayload(route("trellis-2").map!, { images: ["a.png"], resolution: "1536" })).toEqual({ image_url: "a.png", resolution: 1536 });
-    expect(buildPayload(route("lucy-edit-pro").map!, { prompt: "make it snow", video: "v.mp4" })).toEqual({ prompt: "make it snow", video_url: "v.mp4", sync_mode: false });
     expect(buildPayload(route("demucs").map!, { audio: "song.mp3" })).toEqual({ audio_url: "song.mp3", model: "htdemucs" });
     // Ideogram's remix doesn't send the picture being remixed as its own style reference.
     expect(buildPayload(route("ideogram-3", "edit").map!, { prompt: "p", images: ["a.png"] })).toEqual({ prompt: "p", image_url: "a.png" });

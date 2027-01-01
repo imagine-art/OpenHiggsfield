@@ -10,7 +10,7 @@ const owner: KeyStatus = {};
 const guest: KeyStatus = { viewer: { kind: "guest", gpu: { connected: false } } };
 
 const nanoPro = getModel("nano-banana-pro")!; // fal.ai, Replicate and ImagineArt
-const imagen = getModel("imagen-4")!; // Replicate only
+const h3Lite = getModel("minimax-h3-lite")!; // Replicate only
 const nano2 = getModel("nano-banana-2")!; // fal.ai and ImagineArt
 const open = { id: "oss", engine: "open", routes: [{ provider: "comfyui" }] };
 
@@ -18,7 +18,7 @@ describe("which paid models an account can run", () => {
   it("dims a paid model none of whose providers it has a key for, and names them (fal.ai first)", () => {
     expect(needsKey(nanoPro, account([]))).toEqual(["fal", "replicate", "imagineart"]);
     expect(needsKey(nanoPro, account(["replicate"]))).toBeNull();
-    expect(needsKey(imagen, account(["fal"]))).toEqual(["replicate"]);
+    expect(needsKey(h3Lite, account(["fal"]))).toEqual(["replicate"]);
     expect(needsKey(nano2, account(["replicate"]))).toEqual(["fal", "imagineart"]);
     expect(needsKey(nano2, account(["fal"]))).toBeNull();
   });
@@ -33,7 +33,7 @@ describe("which paid models an account can run", () => {
   it("says who pays: the first provider that serves it and has the account's key", () => {
     expect(paidThrough(nanoPro, account(["fal", "replicate"]))).toBe("fal");
     expect(paidThrough(nanoPro, account(["replicate"]))).toBe("replicate");
-    expect(paidThrough(imagen, account(["fal"]))).toBeNull();
+    expect(paidThrough(h3Lite, account(["fal"]))).toBeNull();
     expect(paidThrough(nanoPro, owner)).toBeNull();
     expect(paidThrough(open, account(["fal"]))).toBeNull();
     expect(billedTo("fal")).toBe("your fal.ai account");
@@ -41,7 +41,7 @@ describe("which paid models an account can run", () => {
   });
 
   it("starts a studio on a model the account can run; the default when it can", () => {
-    const list = [nano2, nanoPro, imagen];
+    const list = [nano2, nanoPro, h3Lite];
     expect(startingModel("nano-banana-2", list, account(["fal"]))).toBe("nano-banana-2");
     expect(startingModel("nano-banana-2", list, account(["replicate"]))).toBe("nano-banana-pro");
     expect(startingModel("nano-banana-2", list, owner)).toBe("nano-banana-2");

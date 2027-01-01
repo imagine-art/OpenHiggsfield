@@ -20,6 +20,7 @@ const { db } = await import("@/server/db");
 const { collectOutputs, getWorkflow, prepareWorkflow, viewSlots } = await import("@/server/providers/comfyui");
 const { getModel, getPreset } = await import("@/lib/catalog");
 const { estimateCost, planGeneration } = await import("@/lib/catalog/plan");
+const { currentModelId } = await import("@/lib/catalog/replaced");
 const { buildPayload, extractOutputs } = await import("@/lib/catalog/payload");
 const { dropBranch } = await import("@/lib/comfy");
 const m3d = await import("@/lib/av/model3d");
@@ -39,7 +40,7 @@ describe("modes: which model and operation each runs, per engine", () => {
     ["text", "cloud", "tripo-h3-1-text", "text-to-3d"],
     ["text", "open", "oss-text-trellis2", "text-to-3d"],
     ["objects", "cloud", "sam-3d-objects", "image-to-3d"],
-    ["splat", "cloud", "triposplat", "splat"],
+    ["splat", "cloud", "idol-3d", "splat"],
     ["splat", "open", "oss-triposplat", "splat"],
   ];
   it.each(cases)("%s on %s → %s (%s)", (mode, engine, modelId, op) => {
@@ -66,11 +67,11 @@ describe("modes: which model and operation each runs, per engine", () => {
       }
     }
     expect(getModel(m3d.RIG_MODEL)?.routes[0]).toMatchObject({ op: "rig-3d", provider: "fal", endpoint: "fal-ai/meshy/rigging" });
-    // TripoSplat encodes with DINOv3 on fal too: its results carry the notice.
+    // TripoSplat encodes with DINOv3: results made before fal removed it keep the notice.
     expect(m3d.CLOUD_NOTICES.triposplat).toEqual(["Built with DINOv3"]);
     // TRELLIS.2 encodes with DINOv3 ViT-L on fal too, as on the open engine.
     expect(m3d.CLOUD_NOTICES["trellis-2"]).toEqual(["Built with DINOv3"]);
-    expect(Object.keys(m3d.CLOUD_NOTICES).every((id) => getModel(id)?.engine === "cloud")).toBe(true);
+    expect(Object.keys(m3d.CLOUD_NOTICES).every((id) => getModel(currentModelId(id))?.engine === "cloud")).toBe(true);
   });
 
   it("says which way round the sides go", () => {
@@ -119,11 +120,6 @@ describe("cloud payloads", () => {
   it("Meshy multi-view: the photos as image_urls; Tripo text: the words as the prompt", () => {
     expect(buildPayload(route("meshy-7-1-multi").map!, { prompt: "", images: ["a.png", "b.png"] })).toMatchObject({ image_urls: ["a.png", "b.png"] });
     expect(buildPayload(route("tripo-h3-1-text").map!, { prompt: "a brass lantern", seed: 9 })).toMatchObject({ prompt: "a brass lantern", model_seed: 9 });
-  });
-
-  it("TripoSplat: a .ply splat of the photo, with the number of Gaussians picked", () => {
-    const body = buildPayload(route("triposplat").map!, { prompt: "", images: ["https://fal.test/p.png"], extra: { num_gaussians: 131072 } });
-    expect(body).toEqual({ image_url: "https://fal.test/p.png", output_format: "ply", num_gaussians: 131072 });
   });
 
   it("Meshy rigging: the model's URL, and a preset turns animation on; it costs $0.12 more", () => {
@@ -353,17 +349,17 @@ describe("Idol 3D (image-to-splat-idol on the open engine, speridlabs/idol on fa
     expect(m3d.idolPhotoFor(null, { ref: "/api/files/a.png" })).toBeUndefined();
   });
 
-  it("routes oss-idol to its graph and idol-3d to fal; TripoSplat stays first on both engines", () => {
+  it("routes oss-idol to its graph and idol-3d to fal; TripoSplat stays first on your GPU", () => {
     expect(getModel("oss-idol")!.routes).toEqual([expect.objectContaining({ op: "splat", provider: "comfyui", endpoint: "image-to-splat-idol" })]);
     expect(getModel("idol-3d")!.routes).toEqual([expect.objectContaining({ op: "splat", provider: "fal", endpoint: "speridlabs/idol" })]);
     expect(m3d.MODELS_3D.splat.open.map((m) => m.id)).toEqual(["oss-triposplat", "oss-idol"]);
-    expect(m3d.MODELS_3D.splat.cloud.map((m) => m.id)).toEqual(["triposplat", "idol-3d"]);
+    expect(m3d.MODELS_3D.splat.cloud.map((m) => m.id)).toEqual(["idol-3d"]);
     expect(m3d.modeOf("oss-idol")).toEqual({ mode: "splat", engine: "open" });
     expect(m3d.modeOf("idol-3d")).toEqual({ mode: "splat", engine: "cloud" });
     expect(m3d.ALL_MODELS_3D.some((m) => m.id === "oss-idol")).toBe(true);
-    // Idol encodes with DINOv3 on fal too; cloud TripoSplat is never labelled Idol.
+    // Idol encodes with DINOv3 on fal too, and results hosted TripoSplat made before fal removed it keep their notice.
     expect(m3d.CLOUD_NOTICES["idol-3d"]).toEqual(["Built with DINOv3"]);
-    expect(getModel("triposplat")!.name).toBe("TripoSplat");
+    expect(m3d.CLOUD_NOTICES.triposplat).toEqual(["Built with DINOv3"]);
     expect(plan(m3d.model3dRequest({ engine: "cloud", mode: "splat", photo, modelId: "idol-3d" })).model.id).toBe("idol-3d");
   });
 
@@ -378,7 +374,6 @@ describe("Idol 3D (image-to-splat-idol on the open engine, speridlabs/idol on fa
     });
     // The Idol settings never reach TripoSplat.
     expect(m3d.model3dRequest({ engine: "open", mode: "splat", photo, quality: "quick", photoCrop: true })).toEqual({ feature: "image-to-3d", modelId: "oss-triposplat", op: "splat", inputs: { images: [photo] } });
-    expect(m3d.model3dRequest({ engine: "cloud", mode: "splat", photo, quality: "quick" })).toEqual({ feature: "image-to-3d", modelId: "triposplat", op: "splat", inputs: { images: [photo] } });
   });
 
   it("binds the photo, the Gaussians, steps / cfg / sampler, the seed on both nodes and the photo crop; cut-out on, .spz", async () => {

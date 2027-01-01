@@ -29,7 +29,7 @@ Deliver finished files, one per platform, each checked.
    by time, or `transcribe` first (op `transcribe`: `scribe-v2` / `oss-qwen3-asr`) and pick the
    strongest 15–30 s from the transcript. Then op `trim` with `start_time` / `end_time`
    (cloud `trim-video`, open `oss-trim`).
-2. **Reframe**: op `reframe` with the target `aspect_ratio` (cloud `luma-ray-3-2`, `ltx-reframe`,
+2. **Reframe**: op `reframe` with the target `aspect_ratio` (cloud `minimax-h3-max-reframe`, `ltx-reframe`,
    `wan-vace-reframe`; open `oss-wan22-vace-reframe`). The model re-composes, keeping the subject in frame.
 3. **Captions**: the `add_captions` tool (or op `captions`: cloud `auto-subtitle`, open
    `oss-captions-burnin` after a transcript). Big, centred lower-third, max ~6 words per line.

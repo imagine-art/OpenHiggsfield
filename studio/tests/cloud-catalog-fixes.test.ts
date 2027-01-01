@@ -95,7 +95,7 @@ describe("planning the new operations", () => {
   });
 
   it("try-on needs the person and the garment", () => {
-    for (const id of ["fashn-tryon", "google-try-on", "leffa-tryon"]) {
+    for (const id of ["fashn-tryon", "google-try-on"]) {
       expect(getModel(id)!.options).toMatchObject({ minImages: 2, imageLabels: ["person photo", "garment"] });
       expect(planError({ modelId: id, inputs: { images: ["/p.png"] } }), id).toBe("Add the person photo and the garment");
     }
@@ -151,10 +151,6 @@ describe("defaults the APIs would get wrong", () => {
     // Mirelo for video covers the whole clip (the API clamps to its length), unless a duration is asked for.
     expect(buildPayload(route("mirelo-sfx-2-video").map!, { video: "v.mp4" })).toMatchObject({ duration: 600 });
     expect(buildPayload(route("mirelo-sfx-2-video").map!, { video: "v.mp4", duration: 8 })).toMatchObject({ duration: 8 });
-    // Leffa: tops unless the Garment control says otherwise, and the control shows it.
-    expect(buildPayload(route("leffa-tryon").map!, { images: ["p.png", "d.png"] })).toMatchObject({ garment_type: "upper_body" });
-    expect(buildPayload(route("leffa-tryon").map!, { images: ["p.png", "d.png"], extra: { garment_type: "dresses" } })).toMatchObject({ garment_type: "dresses" });
-    expect(getModel("leffa-tryon")!.options.controls).toEqual([{ param: "garment_type", label: "Garment", values: ["upper_body", "lower_body", "dresses"], default: "upper_body" }]);
     // Required fields with a documented default, and one with none (Kling follows the driving video).
     expect(buildPayload(route("minimax-h3-max", "t2v").map!, { prompt: "p" })).toMatchObject({ prompt_expansion_mode: "balanced" });
     expect(buildPayload(route("kling-motion-control").map!, { images: ["c.png"], video: "d.mp4" })).toMatchObject({ character_orientation: "video" });

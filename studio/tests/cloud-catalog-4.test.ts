@@ -29,7 +29,6 @@ const ROUND4: Record<string, Operation> = {
   "images-to-video": "images-to-video",
   "join-audio": "audio-join",
   "florence-2-ocr": "ocr",
-  triposplat: "splat",
   "sam-3d-objects": "image-to-3d",
   "tripo-h3-1-text": "text-to-3d",
   "meshy-7-1-multi": "image-to-3d",
@@ -40,7 +39,6 @@ const ROUND4: Record<string, Operation> = {
   "grok-imagine-video-1-5-lite": "t2v",
   "pixverse-v6-max": "t2v",
   "p-video-2-pro-reference": "ref2v",
-  "creatify-boreal": "t2v",
   "pixelcut-looping-video": "i2v",
   "minimax-h3-max-reframe": "reframe",
   "p-video-2-pro-avatar": "avatar",
@@ -127,7 +125,7 @@ describe("round-4 cloud models", () => {
     const ids = (kind: Parameters<typeof modelsFor>[0]["kind"], ops: Operation[]) => modelsFor({ kind, ops, engine: "cloud" }).map((m) => m.id);
     // Video studio (t2v / i2v / flf2v / ref2v), lipsync & avatars, reframe, motion transfer.
     expect(ids("video", ["t2v", "i2v", "flf2v", "ref2v"])).toEqual(
-      expect.arrayContaining(["flux-3-max", "heygen-video", "grok-imagine-video-1-5", "grok-imagine-video-1-5-lite", "pixverse-v6-max", "p-video-2-pro-reference", "creatify-boreal", "pixelcut-looping-video"]),
+      expect.arrayContaining(["flux-3-max", "heygen-video", "grok-imagine-video-1-5", "grok-imagine-video-1-5-lite", "pixverse-v6-max", "p-video-2-pro-reference", "pixelcut-looping-video"]),
     );
     expect(ids("video", ["t2v", "i2v", "flf2v", "ref2v"])).not.toEqual(expect.arrayContaining(["wan-22-vace-inpaint"]));
     expect(ids("video", ["avatar", "lipsync"])).toContain("p-video-2-pro-avatar");
@@ -146,7 +144,7 @@ describe("round-4 cloud models", () => {
     expect(ids("video", ["interpolate"])).toEqual(["topaz-fps-boost", "rife-video-cloud"]);
     expect(ids("video", ["sdr-to-hdr"])).toEqual(["topaz-sdr-to-hdr", "ltx-2-3-hdr"]);
     expect(ids("text", ["ocr"])).toEqual(["florence-2-ocr"]);
-    expect(ids("model3d", ["splat"])).toEqual(["triposplat", "idol-3d"]);
+    expect(ids("model3d", ["splat"])).toEqual(["idol-3d"]);
     expect(ids("model3d", ["text-to-3d"])).toEqual(["tripo-h3-1-text"]);
     expect(ids("model3d", ["rig-3d"])).toEqual(["meshy-rigging"]);
     // Fuobe Animation (keyframe in-betweening) makes its cloud film from one hosted clip per gap.
@@ -387,7 +385,7 @@ describe("round-4 planning", () => {
     expect(op("florence-2-ocr", { images: ["/a.png"] })).toBe("ocr");
     expect(op("join-audio", { audios: ["/a.wav", "/b.wav"] })).toBe("audio-join");
     expect(op("join-audio", { audio: "/a.wav" })).toBe("audio-loop");
-    expect(op("triposplat", { images: ["/a.png"] })).toBe("splat");
+    expect(op("idol-3d", { images: ["/a.png"] })).toBe("splat");
     expect(op("tripo-h3-1-text", {})).toBe("text-to-3d");
     expect(op("meshy-7-1-multi", { images: ["/a.png", "/b.png"] })).toBe("image-to-3d");
     expect(op("meshy-rigging", { model3d: "/m.glb" })).toBe("rig-3d");
@@ -402,7 +400,7 @@ describe("round-4 planning", () => {
     expect(fails({ modelId: "ken-burns" })).toBe("Add the still to move over");
     expect(fails({ modelId: "join-audio", op: "audio-join", inputs: { audios: ["/a.wav"] } })).toBe("Add at least two audio clips to join");
     expect(fails({ modelId: "join-audio", op: "audio-loop" })).toBe("Add the audio to loop");
-    expect(fails({ modelId: "triposplat" })).toBe("Add a photo of the subject");
+    expect(fails({ modelId: "idol-3d" })).toBe("Add a photo of the subject");
     expect(fails({ modelId: "meshy-rigging" })).toBe("Add the 3D model to rig");
     expect(fails({ modelId: "extract-frames" })).toBe("Add the video to take frames from");
     expect(fails({ modelId: "images-to-video" })).toBe("Add the images, in order");
@@ -417,7 +415,7 @@ describe("round-4 planning", () => {
       ["overlay-image", { images: ["/a.png", "/b.png"] }],
       ["extract-frames", { video }],
       ["join-audio", { audios: ["/a.wav", "/b.wav"] }],
-      ["triposplat", { images: ["/a.png"] }],
+      ["idol-3d", { images: ["/a.png"] }],
       ["meshy-rigging", { model3d: "/m.glb" }],
     ];
     for (const [modelId, inputs] of runs) expect(fails({ modelId, inputs }), modelId).toBeNull();

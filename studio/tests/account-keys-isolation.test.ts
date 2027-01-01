@@ -197,7 +197,7 @@ describe("an account's runs reach the provider with its own key only", () => {
     const g = await run(cookies.D, { modelId: "nano-banana-pro", engine: "cloud" });
     expect(g.provider).toBe("replicate");
     expect((await settle(g.id)).status).toBe("succeeded");
-    const only = await run(cookies.A, { modelId: "imagen-4", engine: "cloud" });
+    const only = await run(cookies.A, { feature: "video", modelId: "minimax-h3-lite", engine: "cloud" });
     expect(only.provider).toBe("replicate");
     expect((await settle(only.id)).status).toBe("succeeded");
     expect(new Set(rep.log.map((r) => r.authorization))).toEqual(new Set(["Bearer acct-rep-D", "Bearer acct-rep-A"]));
@@ -301,7 +301,7 @@ describe("no fallback, ever", () => {
     expect(p.status).toBe(403);
     expect((await p.json()).error).toMatch(/Connect your GPU to/);
     // B has a fal.ai key only: a Replicate-only model asks for a Replicate key.
-    const r = await post(cookies.B, { feature: "image", modelId: "imagen-4", engine: "cloud", prompt: "x" });
+    const r = await post(cookies.B, { feature: "video", modelId: "minimax-h3-lite", engine: "cloud", prompt: "x" });
     expect(r.status).toBe(403);
     expect(r.headers.get("x-fuobe-add-key")).toBe("replicate");
     expect(fal.log).toEqual([]);
@@ -417,8 +417,8 @@ describe("routing for an account", () => {
     const am = await models(cookies.A, "kind=image&engine=cloud");
     expect(am.engineMode).toBe("both");
     expect(am.items.find((m: { id: string }) => m.id === "nano-banana-pro")).toMatchObject({ connected: true, runs: "real" });
-    const bm = await models(cookies.B, "kind=image&engine=cloud");
-    expect(bm.items.find((m: { id: string }) => m.id === "imagen-4")).toMatchObject({ connected: false, runs: "refused" });
+    const bm = await models(cookies.B, "kind=video&engine=cloud");
+    expect(bm.items.find((m: { id: string }) => m.id === "minimax-h3-lite")).toMatchObject({ connected: false, runs: "refused" });
     // A Replicate-only account never starts on a fal.ai-only video default.
     const dm = await models(cookies.D, "kind=video");
     const dv = dm.defaults.video.cloud as string | undefined;

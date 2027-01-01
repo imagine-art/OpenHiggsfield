@@ -75,6 +75,27 @@ export const REPLACED_BY: Readonly<Record<string, Replacement>> = {
   // fal removes its Wan 2.1 / 2.2 line on 2027-01-04 and names a MiniMax H3 Max successor for each of these.
   "wan-22-animate-replace": { id: "h3-max-recast", was: "Wan 2.2 Animate Replace (hosted)", note: "Person swaps in the cloud now run on MiniMax H3 Max Recast, which keeps the clip's sound" },
   "wan-vace-reframe": { id: "minimax-h3-max-reframe", was: "Wan VACE Reframe (hosted)", note: "Reframes in the cloud now run on MiniMax H3 Max Reframe, which keeps the clip's sound and timing" },
+  // Endpoints fal and Replicate have taken down (their queues answer 404, checked 2027-01-01).
+  "gpt-image-1-5": { id: "gpt-image-2", was: "GPT Image 1.5", note: "GPT Image 1.5 isn't hosted any more: this now runs on GPT Image 2" },
+  "imagen-4": { id: "nano-banana-2-1", was: "Imagen 4", note: "Google shut Imagen 4 down: this now runs on Nano Banana 2.1" },
+  "instant-character": { id: "nano-banana-2-1", was: "Instant Character", note: "Instant Character isn't hosted any more: this now runs on Nano Banana 2.1, which keeps the character from your picture" },
+  "leffa-tryon": { id: "fashn-tryon", was: "Leffa Virtual Try-On", note: "Leffa isn't hosted any more: try-ons now run on FASHN Try-On 1.6" },
+  "luma-ray-3-2": {
+    id: "kling-o3",
+    was: "Luma Ray 3.2",
+    note: "Luma Ray 3.2 isn't hosted any more: this now runs on Kling O3 Omni",
+    ops: { reframe: { id: "minimax-h3-max-reframe", note: "Luma Ray 3.2 isn't hosted any more: reframes now run on MiniMax H3 Max Reframe" } },
+  },
+  "lucy-edit-pro": { id: "kling-o3", was: "Lucy Edit Pro", note: "Lucy Edit Pro isn't hosted any more: this edit now runs on Kling O3 Omni" },
+  "lightx-relight": { id: "minimax-h3-max-relight", was: "LightX Relight", note: "LightX isn't hosted any more: relights now run on MiniMax H3 Max Relight" },
+  "scail-2": {
+    id: "kling-motion-control",
+    was: "SCAIL-2 (hosted)",
+    note: "Hosted SCAIL-2 isn't offered any more: motion transfers now run on Kling 3.0 Motion Control",
+    ops: { "video-swap": { id: "h3-max-recast", note: "Hosted SCAIL-2 isn't offered any more: person swaps now run on MiniMax H3 Max Recast" } },
+  },
+  triposplat: { id: "idol-3d", was: "TripoSplat (hosted)", note: "Hosted TripoSplat isn't offered any more: 3D captures in the cloud now run on Idol 3D" },
+  "creatify-boreal": { id: "minimax-h3-max", was: "Creatify Boreal", note: "Creatify Boreal isn't hosted any more: this now runs on MiniMax H3 Max" },
 };
 
 /** Retired training targets (the retired provider's Soul ID) → the trainer that makes a Fuobe Soul ID from the same photos. */

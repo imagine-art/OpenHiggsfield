@@ -262,12 +262,6 @@ describe("Replicate routes (spec audit 2026-11-06)", () => {
 });
 
 describe("fal.ai routes (spec audit 2026-11-06)", () => {
-  it("GPT Image 1.5 sends sizes in pixels, \"auto\" only on edit", () => {
-    expect(buildPayload(route("gpt-image-1-5", "t2i").map!, { prompt: "x", aspectRatio: "3:4" })).toMatchObject({ image_size: "1024x1536" });
-    expect(buildPayload(route("gpt-image-1-5", "t2i").map!, { prompt: "x", aspectRatio: "auto" })).not.toHaveProperty("image_size");
-    expect(buildPayload(route("gpt-image-1-5", "edit").map!, { prompt: "x", images: [IMG], aspectRatio: "auto" })).toMatchObject({ image_size: "auto" });
-  });
-
   it("FLUX.3 offers fal's tiers (no 512sq; 1.5k) and leaves a stored 512sq out", () => {
     expect(model("flux-3").options.resolutions).toEqual(expect.arrayContaining(["768sq", "1k", "1.5k", "2k", "4k"]));
     expect(model("flux-3").options.resolutions).not.toContain("512sq");
@@ -284,9 +278,8 @@ describe("fal.ai routes (spec audit 2026-11-06)", () => {
     }
   });
 
-  it("GPT Image 2 and 2.5 inpaint masks are sent white-edits, black-keeps; GPT Image 1.5 keeps OpenAI's alpha", () => {
+  it("GPT Image 2 and 2.5 inpaint masks are sent white-edits, black-keeps", () => {
     for (const id of ["gpt-image-2", "gpt-image-2-5"]) if (getModel(id)) expect(route(id, "inpaint").map?.maskFormat, id).toBeUndefined();
-    expect(route("gpt-image-1-5", "inpaint").map?.maskFormat).toBe("alpha");
   });
 
   it("a picture fal's safety check blanked is not a result", () => {
@@ -341,10 +334,6 @@ describe("fal.ai routes (spec audit 2026-11-06)", () => {
     expect(hostedInputProblem(model("seedance-2-0"), "ref2v", "x", {}, { inputs: { images: [IMG], audios: [SOUND] } })).toBeNull();
   });
 
-  it("Luma Ray 3.2 reframe with no words sends its own prompt", () => {
-    expect(buildPayload(route("luma-ray-3-2", "reframe").map!, { prompt: "", video: CLIP, aspectRatio: "9:16" }).prompt).toMatch(/\S/);
-  });
-
   it("MMAudio folds the studio's seeds into 0-65535", () => {
     const seed = buildPayload(route("mmaudio-cloud", "v2a").map!, { prompt: "x", video: CLIP, seed: 123_456_789 }).seed as number;
     expect(seed).toBeGreaterThanOrEqual(0);
@@ -353,7 +342,6 @@ describe("fal.ai routes (spec audit 2026-11-06)", () => {
 
   it("clip windows the endpoints document are kept before the call", () => {
     expect(clipWindowProblem(model("kling-o3"), 16)).not.toBeNull();
-    expect(clipWindowProblem(model("luma-ray-3-2"), 11)).not.toBeNull();
     expect(clipWindowProblem(model("h3-max-recast"), 4)).not.toBeNull();
     expect(sourceSeconds("grok-imagine-video-edit").max).toBe(8);
     expect(clipSizeProblem(model("kling-o3"), 854, 480)).not.toBeNull();

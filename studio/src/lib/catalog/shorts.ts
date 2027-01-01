@@ -99,7 +99,7 @@ export const SHORTS_ORIGINAL = "fuobe-shorts";
  * the other partner models stay as choices in the cloud.
  */
 export const SHORTS_MODELS: Record<Engine, string[]> = {
-  cloud: [SHORTS_ORIGINAL, "gemini-omni-flash", "kling-o3-4k-edit", "happy-horse-video-edit", "lucy-edit-pro", "runway-aleph-2", "ltx-2-3-restyle", "wan-2-7"],
+  cloud: [SHORTS_ORIGINAL, "gemini-omni-flash", "kling-o3-4k-edit", "happy-horse-video-edit", "runway-aleph-2", "ltx-2-3-restyle", "wan-2-7"],
   open: [SHORTS_ORIGINAL],
 };
 

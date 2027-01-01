@@ -64,7 +64,6 @@ describe("Edit video: clip edits priced on the clip, inside the model's window",
     expect(estimateCost(hh, { resolution: "1080p", sourceDuration: 12 }, 1, "v2v")).toBeCloseTo(6.72, 5);
     // The others that keep the clip's length, priced the same way.
     expect(estimateCost(getModel("runway-aleph-2")!, { sourceDuration: 20 }, 1, "v2v")).toBeCloseTo(0.336 * 20, 5);
-    expect(estimateCost(getModel("lucy-edit-pro")!, { sourceDuration: 7 }, 1, "v2v")).toBeCloseTo(0.15 * 7, 5);
     // A length the caller set wins (Shorts, Mixed Media and Genjutsu say the seconds they bill); a model asked for a
     // length keeps pricing that length.
     expect(estimateCost(hh, { resolution: "720p", duration: 10, sourceDuration: 12 }, 1, "v2v")).toBeCloseTo(2.8, 5);
@@ -83,7 +82,7 @@ describe("Edit video: clip edits priced on the clip, inside the model's window",
     expect(clipBlocker("v2v", facts(12), {}, hh, undefined)).toBeNull();
     expect(clipBlocker("v2v", facts(15.01), {}, hh, undefined)).toBeNull();
     // A model with no window says nothing.
-    expect(clipBlocker("v2v", facts(40), {}, getModel("lucy-edit-pro")!, undefined)).toBeNull();
+    expect(clipBlocker("v2v", facts(40), {}, getModel("ltx-2-3-restyle")!, undefined)).toBeNull();
   });
 
   it("fal's Wan 2.2 Fun VACE (Fuobe Evolution, Shorts and Video swap Restyle in the cloud) is priced on the clip's frames ÷ 16 and held to 241 frames", () => {

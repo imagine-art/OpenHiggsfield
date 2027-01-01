@@ -75,7 +75,7 @@ export function ControlsChip({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
-                  {/* Auto sends nothing: the model's default, named when it's known (Leffa: Upper body). */}
+                  {/* Auto sends nothing: the model's default, named when it's known. */}
                   <SelectItem value="__auto">{c.default !== undefined ? `Auto · ${c.labels?.[String(c.default)] ?? label(c.default)}` : "Auto"}</SelectItem>
                   {c.values.map((v) => (
                     <SelectItem key={String(v)} value={String(v)}>

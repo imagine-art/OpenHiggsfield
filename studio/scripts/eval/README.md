@@ -133,7 +133,7 @@ One JSON file per Original in `cases/`. Later Original packages add their own fi
 | `idol-views` | Idol 3D's other sides (idol-8) | 6 pictures in `local/idol-views/`: a figurine, a generated character, a photo of a consenting person, a product, a mug with its handle on its own left (view 1 must show the handle: the side check) and a glass, 2 seeds | `best` (the candidate: what the buttons run), `quick` (Quick look's settings) | identity, clip, aesthetic; look at the four views of every case, the people above all, before offering the buttons on characters |
 | `separation` | Soundtrack separation (DBS D4): Split soundtrack, Remove dialogue, the dub's voice split | 7 synthetic 12 s mixes with known stems (dialogue centred and panned left, a mains hum, tape hiss, a master at −0.1 dBFS, a loud master whose music and effects reach full scale, the same mix inside a video) and your own clip for the blind review | `bsrnn-mono` (DBS-BSRNN, the fast stereo bed), `bsrnn-stereo`, `tiger-mono`, `tiger-stereo` (each channel), `dbs-dub` and `melband` (the dub's first step, Qwen3-ASR 0.6B), `demucs` (cloud), and Clean up dialogue: `clean-dialogue` (open, the bed at −18 dB), `clean-veed` and `clean-deepfilternet` (cloud) | separation, wer |
 | `mesh` | Idol 3D quick mesh (idol-7): Idol's splat meshed by core Extract Mesh from Splat, in From an image on your GPU | 4 of your pictures: a rendered product, a product photo and a figurine (photo crop on), a generated character | `idol-mesh` (the 384 grid), `fine-grid` (512), `trellis2` (TRELLIS.2 for reference) | style against the picture, temporal, aesthetic; score the server's turntable of the GLB (Chromium and ffmpeg on the server) and open the GLBs too |
-| `splat` | Image to 3D → Splat on your GPU: Idol 3D against TripoSplat ([the rule](#the-splat-suite-splat-modes-defaults)) | 11 single objects from one picture each (product renders, product photos, a figurine, a stylised character, a person, thin parts, glass and chrome), 3 seeds | `idol-best` (the candidate), `idol-quick`, `triposplat-today`, `idol-photo-crop` (the photo cases only), `triposplat-cloud` (cloud: fal's TripoSplat, a reference for the haze and the price) | style (DINOv2, the orbit against the input picture), temporal, aesthetic, splat |
+| `splat` | Image to 3D → Splat on your GPU: Idol 3D against TripoSplat ([the rule](#the-splat-suite-splat-modes-defaults)) | 11 single objects from one picture each (product renders, product photos, a figurine, a stylised character, a person, thin parts, glass and chrome), 3 seeds | `idol-best` (the candidate), `idol-quick`, `triposplat-today`, `idol-photo-crop` (the photo cases only) | style (DINOv2, the orbit against the input picture), temporal, aesthetic, splat |
 
 `soul.json`, `soul-cinema.json`, `soul-hex.json`, `dop.json`, `dop-mix.json`, `dop-mixed-media.json` and `separation.json` are generated from the local catalog in `scripts/catalog.json` and the definitions in `scripts/eval/gen-cases.mjs`.
 `soul-hex`'s palettes are Fuobe's own. Run
@@ -526,15 +526,13 @@ pnpm eval:review latest                                           # the orbits, 
 pnpm eval:report latest                                           # the ratings per pair
 pnpm eval:compare latest:triposplat-today latest:idol-best --per-case
 pnpm eval:promote latest --against triposplat-today              # decision 1: Idol Best against TripoSplat today only
-pnpm eval:run --suite splat --engine cloud --variants triposplat-cloud   # optional: fal's TripoSplat, about $0.05 a job
 ```
 
 The orbit video is what is scored and reviewed; the `.spz` stays with each job and the `splat` metric reads it. Style
 uses DINOv2 (the suite's `styleModel`), so it compares the orbit's frames with the input picture without words. The
 photo crop runs on the three cases tagged `photo`. Where ComfyUI has the ComfyUI-Idol pack, Idol runs its clean graph,
 whose saved file is pruned at opacity 0.05, so Idol's haze there is near zero by design and the number that matters is
-TripoSplat's. The cloud has no Idol run here; `triposplat-cloud` is labelled TripoSplat and gives the haze, the time and
-the price only (a `.ply` without an orbit). The suite's `decides` field holds the rules; a person changes each default
+TripoSplat's. The suite's `decides` field holds the rules; a person changes each default
 in a reviewed commit.
 
 ## Covers: the renders become the preview media

@@ -331,7 +331,7 @@ describe("the Video studio and the other studio defaults", () => {
   it("Reframe starts on MiniMax H3 Max Reframe in the cloud (Luma stays listed), Upscale on SeedVR2 on your GPU", () => {
     expect(REFRAME_STUDIO.defaultModels).toEqual({ cloud: "minimax-h3-max-reframe", open: "oss-wan22-vace-reframe" });
     expect(getModel("minimax-h3-max-reframe")!.routes.map((r) => r.op)).toEqual(["reframe"]);
-    expect(studioCatalog(REFRAME_STUDIO).models.map((m) => m.id)).toContain("luma-ray-3-2");
+    expect(studioCatalog(REFRAME_STUDIO).models.map((m) => m.id)).toContain("minimax-h3-max-reframe");
     expect(UPSCALE_STUDIO.defaultModels.open).toBe("oss-seedvr2-image");
     expect(getModel("oss-seedvr2-image")!.routes.map((r) => r.op)).toEqual(["upscale-image"]);
     expect(manifest.workflows.find((w) => w.id === "upscale-image-seedvr2")!.validated).toBe(true);

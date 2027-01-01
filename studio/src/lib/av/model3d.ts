@@ -67,11 +67,8 @@ export const MODELS_3D: Record<Model3dMode, Record<Engine, Model3dChoice[]>> = {
     open: [],
   },
   splat: {
-    cloud: [
-      { id: "triposplat", note: "A soft, photoreal 3D capture · ≈ $0.05" },
-      { id: "idol-3d", note: "One object from one picture · ≈ $0.10" },
-    ],
-    // TripoSplat stays the default until Idol 3D is compared with it side by side.
+    cloud: [{ id: "idol-3d", note: "One object from one picture · ≈ $0.10" }],
+    // TripoSplat stays the default on your GPU until Idol 3D is compared with it side by side.
     open: [
       { id: "oss-triposplat", note: "A soft, photoreal 3D capture, with an orbit video" },
       { id: "oss-idol", note: "One object from one picture, with an orbit video" },

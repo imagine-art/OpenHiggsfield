@@ -3,6 +3,7 @@ import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { mentionsRetiredName } from "./helpers/retired-name.mjs";
 import { tempDir } from "./helpers/temp-dir";
+import type { Operation } from "@/lib/catalog/types";
 
 /**
  * Build plan O7: Fuobe stopped calling a retired cloud provider. This file fails when a retired model comes back into
@@ -100,6 +101,28 @@ describe("retired ids in code", () => {
     expect(files).toContain("src/server/providers/index.ts");
   });
 
+  it("moves runs saved on models their provider took down to ones that do the same job", () => {
+    const moved: [string, Operation, string][] = [
+      ["gpt-image-1-5", "inpaint", "gpt-image-2"],
+      ["imagen-4", "t2i", "nano-banana-2-1"],
+      ["instant-character", "edit", "nano-banana-2-1"],
+      ["leffa-tryon", "edit", "fashn-tryon"],
+      ["luma-ray-3-2", "i2v", "kling-o3"],
+      ["luma-ray-3-2", "reframe", "minimax-h3-max-reframe"],
+      ["lucy-edit-pro", "v2v", "kling-o3"],
+      ["lightx-relight", "relight-video", "minimax-h3-max-relight"],
+      ["scail-2", "motion-transfer", "kling-motion-control"],
+      ["scail-2", "video-swap", "h3-max-recast"],
+      ["triposplat", "splat", "idol-3d"],
+      ["creatify-boreal", "t2v", "minimax-h3-max"],
+    ];
+    for (const [id, op, to] of moved) {
+      expect(getModel(id), id).toBeUndefined();
+      expect(replacementOf(id, op)?.id, `${id} ${op}`).toBe(to);
+      expect(getModel(to)!.routes.some((r) => r.op === (replacementOf(id, op)!.op ?? op)), `${to} does ${op}`).toBe(true);
+    }
+  });
+
   it("names no retired model or training id in code: stored ones resolve through replaced.ts", () => {
     const hits: string[] = [];
     for (const f of files.filter((x) => !RETIRED_ID_ALLOWED.has(x))) {
@@ -173,6 +196,17 @@ describe("REPLACED_BY", () => {
     "marketing-studio-image",
     "ads-studio",
     "ai-influencer",
+    // Taken down by fal and Replicate (checked 2027-01-01).
+    "gpt-image-1-5",
+    "imagen-4",
+    "instant-character",
+    "leffa-tryon",
+    "luma-ray-3-2",
+    "lucy-edit-pro",
+    "lightx-relight",
+    "scail-2",
+    "triposplat",
+    "creatify-boreal",
   ];
 
   it("covers every retired model, none of which is in the catalog any more", () => {

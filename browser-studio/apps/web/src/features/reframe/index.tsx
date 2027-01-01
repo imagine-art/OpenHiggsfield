@@ -120,7 +120,7 @@ export default function Reframe({ query }: PageProps) {
       try {
         const copy = await addCreation(blob,{kind:source.kind,aspect,from:'reframe',prompt:'Extended · '+source.name.slice(0,54),
           modelName:fill==='texture'?'Texture fill':fill==='cloud'?video?'LTX Reframe':'Qwen Image Edit Plus':video?'Wan VACE':pairedImageEdit()?'Z-Image Turbo':'Qwen Image Edit',
-          sourceIds:sourceIds(source.assetId)});
+          ...(fill!=='texture' && {ai:'edited' as const}), sourceIds:sourceIds(source.assetId)});
         toast('Saved to Library.',{href:'#/assets?open='+copy.id,link:'Open'});
       } catch { toast('Browser storage is full. Download your result to keep it.',{bad:true}); }
     } catch(e) { if (!control.signal.aborted) toast((e as Error).message,{bad:true}); }

@@ -149,7 +149,7 @@ export function Translate({ effects = false }: { effects?: boolean }) {
     signal.throwIfAborted();
     await addCreation(file,{kind:'video',sourceIds:sourceIds(clip.assetId,local?recording?.assetId:
         timed&&script.background==='separate'?now.separate?.assetId:undefined),
-      from:effects?'audio/sound':'audio/translate',
+      from:effects?'audio/sound':'audio/translate', ...(!effects&&!local&&{ai:'edited' as const}),
       modelName:effects?'Browser sound mix':local?'Browser voiceover':timed?'Timed dub · '+(script.language==='English'?'Kokoro':'Qwen'):'ElevenLabs Dubbing',
       prompt:clip.name+' · '+(local?recording!.name:timed?script.language:target)});
     report('Saved to your video library.');
@@ -222,7 +222,7 @@ export function Translate({ effects = false }: { effects?: boolean }) {
       disabled={busy||!clip||!agreed||(online&&(!key.trim()||!charge))}
       onBusy={value=>{wait(value);if(!value){setKey('');approve(false);}}}
       onResult={async file=>{
-        await addCreation(file,{kind:'video',from:'audio/translate',modelName:'Masis Dub · Qwen3',
+        await addCreation(file,{kind:'video',from:'audio/translate',ai:'edited',modelName:'Masis Dub · Qwen3',
           prompt:clip!.name+' · '+dubLanguages[settingsDub.language],sourceIds:sourceIds(clip?.assetId)});
       }}/> : busy?<Button onClick={()=>control.current?.abort()}>{paid?'Stop waiting':timed?'Stop':'Stop export'}</Button>:
       <Button tone="lime" disabled={!clip || (local&&!recording) || (timed&&(!script.lines.length||!(seconds>0&&seconds<=300.05))) ||

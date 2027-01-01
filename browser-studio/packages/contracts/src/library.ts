@@ -1,6 +1,9 @@
 import type { MediaKind } from './model.ts';
 import type { JobHandle } from './provider.ts';
 
+/** Made by an AI model, changed by one or mixed with its results, or none as chosen by the user. */
+export type AiUse = 'generated' | 'edited' | 'none';
+
 /** One thing the user made, or is waiting for. */
 export interface Creation {
   id: string;
@@ -25,6 +28,8 @@ export interface Creation {
   collection?: string;
   description?: string;
   sourceIds?: string[];
+  /** How AI was used, when a tool knew it, a source had it or the user chose it. Left out when it follows from the provider. */
+  ai?: AiUse;
   /** Local link back to the editable timeline, if one exists. */
   editId?: string;
   aspect?: string;

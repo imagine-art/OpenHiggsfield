@@ -1,6 +1,7 @@
 /** The studio without a screen: storage, jobs, storyboards, canvases and edits. Any interface can sit on top of it. */
 export { live, newId, type Live } from './store.ts';
 export * from './library.ts';
+export { aiUse } from './origin.ts';
 export { saveSource, sources, type Source } from './keys.ts';
 export { elsewhere, generate, isBusy, isRunning, resume, stop } from './jobs.ts';
 export * from './project.ts';

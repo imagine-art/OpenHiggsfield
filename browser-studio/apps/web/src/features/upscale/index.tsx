@@ -251,7 +251,7 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
   }
   function saveToLibrary(blob:Blob,size:Size) {
     const title=file!.name+' · '+(way==='model' ? dimensions(size) : resizeFactor+'×');
-    return addCreation(blob,{kind,from:'upscale',sourceIds:sourceIds(file!.assetId),prompt:title,
+    return addCreation(blob,{kind,from:'upscale',...(way==='model' && {ai:'edited' as const}),sourceIds:sourceIds(file!.assetId),prompt:title,
       resolution:dimensions(size),duration:size.seconds?.toFixed(2),
       modelName:way==='here'?'Real-ESRGAN':way==='resize'?'Quick resize':model?.name ?? 'Enlargement'});
   }

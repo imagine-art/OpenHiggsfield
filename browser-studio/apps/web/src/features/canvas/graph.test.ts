@@ -45,7 +45,8 @@ it('duplicates only the selected boxes and their internal wires in one undo step
   const graph = new CanvasGraph(source);
   graph.change(flow => duplicateBoxes(flow, ids));
   expect(graph.current.get().nodes).toHaveLength(5);
-  graph.history.undo();
+  graph.actions.undo();
+  graph.refresh();
   expect(graph.current.get().nodes).toHaveLength(3);
   expect(graph.current.get().edges).toHaveLength(2);
 });

@@ -90,6 +90,9 @@ export function removePauses(edit: Edit, cuts: TimeRange[], heard: ReadonlySet<s
   const free = (shotId?: string) => !!shotId && changed.has(shotId);
   const clips = edit.clips.flatMap(clip => clip.kind === 'image' ? [move(clip)].filter(c => c.length > 0) : pieces(clip));
   const sounds = edit.sounds.flatMap((sound): Clip[] => {
+    // A line that is waiting for a longer shot is silent, so there is nothing to cut. Let it go on waiting.
+    if (sound.follow && sound.length <= 0)
+      return [sound.follow.shotId ? sound : { ...sound, follow: { delay: timeAfter(cuts, sound.follow.delay) } }];
     const cut = heard.has(sound.id) && holes.some(h => touches(h, extent(sound)));
     if (sound.follow && !cut && !free(sound.follow.shotId))
       return [sound.follow.shotId ? sound : { ...sound, follow: { delay: timeAfter(cuts, sound.follow.delay) } }];

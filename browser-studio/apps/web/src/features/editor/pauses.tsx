@@ -51,7 +51,8 @@ export function PauseTools({ edit, pauses, put, jump, time }: { edit: Edit; paus
   useEffect(() => () => job.current?.abort(), []);
   const sources = sourcesOf(edit);
   if (!sources.length) return null;
-  const hears = (id: string) => pauses.listen[id] ?? !sources.find(s => s.id === id)?.music;
+  // With one thing to hear there are no boxes to tick, so it is always heard.
+  const hears = (id: string) => sources.length === 1 || (pauses.listen[id] ?? !sources.find(s => s.id === id)?.music);
   const heard = new Set(edit.sounds.filter(s => s.volume > 0 && hears(s.assetId)).map(s => s.id));
   async function find() {
     if (job.current) return;

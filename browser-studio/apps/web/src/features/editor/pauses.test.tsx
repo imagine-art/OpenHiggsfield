@@ -83,3 +83,21 @@ test('an edit without sound does not offer it', async () => {
   await screen.findByRole('region', { name: 'Captions' });
   expect(screen.queryByRole('region', { name: 'Pauses' })).toBeNull();
 });
+test('listens to the only sound, even one linked to the whole picture track', async () => {
+  let e = addClip(newEdit(), { name: 'Still', kind: 'image', assetId: '', full: 60, length: 6 });
+  e = addClip(e, { name: 'Soundtrack', kind: 'audio', assetId: await keep(new Blob(['Soundtrack'])), full: 6, length: 6 });
+  e.sounds[0]!.follow = { delay: 0 };
+  await edits.save(e); render(<Editor path={[e.id]} query={new URLSearchParams()} />);
+  fireEvent.click(await screen.findByText('Find pauses'));
+  expect(await panel().findByText('Remove 2 pauses')).toBeTruthy();
+});
+test('still listens after the box for the remaining sound was cleared', async () => {
+  await open();
+  // Clear the voice, then delete the music so there is no box left to tick.
+  fireEvent.click(await screen.findByLabelText('Voice'));
+  fireEvent.click(within(screen.getByLabelText('Shot audio')).getAllByRole('button')[1]!);
+  fireEvent.click(screen.getByLabelText('Delete'));
+  expect(panel().queryByRole('checkbox')).toBeNull();
+  fireEvent.click(panel().getByText('Find pauses'));
+  expect(await panel().findByText('Remove 2 pauses')).toBeTruthy();
+});

@@ -45,6 +45,17 @@ describe('planning', () => {
 });
 
 describe('removing', () => {
+  it.each(['a video', 'a picture'])('keeps a line that is waiting for %s to be longer', (kind) => {
+    let e = kind === 'a video' ? shots(10) : addClip(newEdit(), { assetId: 'a', kind: 'image', name: 'a', length: 10, full: 60 });
+    e = addClip(e, audio('line', 3));
+    e.sounds[0]!.follow = { shotId: e.clips[0]!.id, delay: 12 };
+    e = syncAnimatic(e);
+    expect(e.sounds[0]!.length).toBe(0);
+    const next = removePauses(e, [{ start: 2, end: 3 }], everything(e));
+    expect(next.sounds).toMatchObject([{ name: 'line', length: 0, follow: { shotId: e.clips[0]!.id, delay: 12 } }]);
+    // It is heard again once the shot is long enough.
+    expect(syncAnimatic({ ...next, clips: next.clips.map((c, i) => i ? c : { ...c, length: 14 }) }).sounds[0]!.length).toBeGreaterThan(0);
+  });
   it('cuts picture and heard sound at the same source times', () => {
     const e = addClip(shots(10), audio('voice', 8)); e.sounds[0]!.start = 1; e.sounds[0]!.from = 0;
     const next = removePauses(e, [{ start: 2, end: 3 }, { start: 5, end: 7 }], everything(e));

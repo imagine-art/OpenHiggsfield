@@ -1,0 +1,7 @@
+.cine-review { min-width: 0; }
+.cine-review-count { padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.cine-review-list { overflow: auto; max-height: 38vh; display: grid; gap: 8px; }
+.cine-review-row { flex-wrap: wrap; }
+.cine-review-row > .chip { min-width: 120px; text-align: left; white-space: normal; overflow-wrap: anywhere; justify-content: flex-start; }
+.cine-review-row > .chip[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+.cine-review-form { border-top: 1px solid var(--line); padding-top: 12px; }

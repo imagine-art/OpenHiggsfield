@@ -16,7 +16,7 @@ export function Stage({ scene, frame, count, time, values, width, height, logo, 
 }) {
   const stage = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag>(undefined);
-  const typed = useRef({ id: '', time: 0 });
+  const typed = useRef<{ id: string; time: number; layers?: Layer[] }>({ id: '', time: 0 });
   const [guides, guide] = useState<{ x?: number; y?: number }>({});
   const [said, say] = useState('');
   const measure = useMemo<Measure>(() => {
@@ -35,8 +35,11 @@ export function Stage({ scene, frame, count, time, values, width, height, logo, 
     return state.waiting ? [] : [{ layer, state, box: placed(layerBox(scene, layer, width, height, measure, logo), state.current, width, height) }];
   });
   type Item = (typeof shown)[number];
-  const apply = ({ layer, state }: Item, patch: Partial<Pose>, first: boolean) =>
-    change(scene.layers!.map(l => l === layer ? { ...l, ...state.move(patch) } : l), first);
+  const apply = ({ layer, state }: Item, patch: Partial<Pose>, first: boolean) => {
+    const layers = scene.layers!.map(l => l === layer ? { ...l, ...state.move(patch) } : l);
+    change(layers, first);
+    return layers;
+  };
 
   function press(e: PointerEvent<HTMLElement>, item: Item, kind: Drag['kind']) {
     if (e.button || !e.isPrimary) return;
@@ -77,9 +80,12 @@ export function Stage({ scene, frame, count, time, values, width, height, logo, 
     const patch = nudge(item.state.current, e.key, e.shiftKey);
     if (!patch) return;
     e.preventDefault();
-    const now = Date.now();
-    apply(item, patch, typed.current.id !== item.layer.id || now - typed.current.time > 700);
-    typed.current = { id: item.layer.id, time: now };
+    // A key that changes nothing must not add an undo step or a keyframe, or drop what can be redone.
+    if ((Object.keys(patch) as (keyof Pose)[]).every(field => item.state.current[field] === patch[field])) return;
+    const now = Date.now(), last = typed.current;
+    // Join the last key press only while its result still stands. After Undo this starts a new step.
+    const layers = apply(item, patch, last.id !== item.layer.id || last.layers !== scene.layers || now - last.time > 700);
+    typed.current = { id: item.layer.id, time: now, layers };
     const at = { ...item.state.current, ...patch };
     say(`X ${at.x} · Y ${at.y} · ${Math.round(at.size)}% · ${Math.round(at.rotation)}°`);
   }

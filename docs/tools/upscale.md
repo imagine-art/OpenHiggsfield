@@ -4,6 +4,8 @@
 
 Choose **Picture → In this browser** to enlarge a still on your device. The first run downloads the upscaling model.
 
+For an exact size, choose **Picture → Quick resize** and select **Exact width** or **Exact height** under **Scale**. Enter the number of pixels and check the expected dimensions before choosing **Resize**. The other side rounds to the nearest pixel. For example, a 1,600 × 900 picture at 1,200 pixels wide becomes 1,200 × 675. Quick resize runs locally and supports up to 32 million pixels and 16,384 pixels per side.
+
 1. Select **Add a picture** or drop a file onto the preview.
 2. Pick a scale using the image's longer side, then select **Enlarge**.
 3. Slide the divider over a detailed area, such as lettering or hair, to compare the result with the original. Select **Download** to keep a PNG. You can also find the result under **Enlarged**.

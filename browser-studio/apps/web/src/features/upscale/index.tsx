@@ -22,7 +22,7 @@ import { usePictureHistory, type PictureHistory } from '../../kit/picture-histor
 import { Results, useMade } from '../../kit/results.tsx';
 import { to } from '../../kit/router.ts';
 import { askForSource, describe, isOn, modelLists, modelsOf, run } from '../../kit/studio.ts';
-import { canEnlarge, dimensions, inspect, pictureFactors, projected, resizeLimit, resizePicture, type Factor, type Kind, type Size } from './size.ts';
+import { canEnlarge, dimensions, exactSize, inspect, pictureFactors, projected, resizeLimit, resizePicture, type Factor, type Kind, type Size } from './size.ts';
 import './upscale.css';
 
 interface Frame {
@@ -30,6 +30,7 @@ interface Frame {
   way:'here'|'model'|'resize';
   factor:Factor;
   pictureScale?:number;
+  exact?: { side: 'width' | 'height'; pixels: string };
   finish:'resize'|'30'|'48'|'60'|'120'|'hdr';
   speed?:1|0.5|0.25;
   model?:string;
@@ -163,7 +164,9 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
   const scale=model?.extras.find(e=>e.key==='scale');
   const resizeFactor=kind==='image' && way==='resize' ? pictureScale ?? factor : factor;
   const estimate=way!=='model' ? resizeFactor : model?.provider==='comfyui' ? Number(scale ? value(scale) : 2) : undefined;
-  const target=file && estimate ? projected(file.size,estimate) : undefined;
+  const exact = kind === 'image' && way === 'resize' ? history.present.exact : undefined;
+  const target = file && exact ? exactSize(file.size, exact.side, Number(exact.pixels)) :
+    file && estimate ? projected(file.size, estimate) : undefined;
   const limit=way==='resize' && target ? resizeLimit(kind,target) : way==='here' ? info?.limit : '';
   const typing=useRef<string|undefined>(undefined);
   const change=(patch:Partial<Frame>,field?:string)=>{
@@ -251,7 +254,7 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
     });
   }
   function saveToLibrary(blob:Blob,size:Size) {
-    const title=file!.name+' · '+(way==='model' ? dimensions(size) : resizeFactor+'×');
+    const title=file!.name+' · '+(way==='model' || exact ? dimensions(size) : resizeFactor+'×');
     return addCreation(blob,{kind,from:'upscale',sourceIds:sourceIds(file!.assetId),prompt:title,
       resolution:dimensions(size),duration:size.seconds?.toFixed(2),
       modelName:way==='here'?'Real-ESRGAN':way==='resize'?'Quick resize':model?.name ?? 'Enlargement'});
@@ -292,7 +295,10 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
       } else if (kind==='video') {
         const kit=await import('@openhiggsfield/on-device');
         blob=await kit.convert(file.blob,finish,signal,status,undefined,undefined,{scale:factor,speed});
-      } else blob=await resizePicture(file.blob,resizeFactor,signal);
+      } else {
+        if (!target) throw Error('Choose a size first.');
+        blob = await resizePicture(file.blob, target, signal);
+      }
       signal.throwIfAborted();
       const size=await inspect(blob,kind,signal);
       signal.throwIfAborted();
@@ -396,11 +402,25 @@ function UpscaleWorkspace({query}:Pick<PageProps,'query'>) {
         {picked?.name ?? 'Choose model'} <ChevronDown size={14}/>
       </Button>}
       {!online && <>
-        {way==='resize' && kind==='image' ? <Field label="Scale">
-          <select className="input" value={resizeFactor} onChange={e=>change({pictureScale:Number(e.target.value)})}>
-            {pictureFactors.map(n=><option value={n} key={n}>{n}×</option>)}
-          </select>
-        </Field> : <Segments label="How much" value={String(factor)} options={[['2','2×'],['4','4×']]} onChange={v=>{
+        {way==='resize' && kind==='image' ? <>
+          <Field label="Scale">
+            <select className="input" value={exact?.side ?? resizeFactor} onChange={e => {
+              const side = e.target.value;
+              if (side === 'width' || side === 'height') {
+                change({ exact: { side, pixels: String(target?.[side] ?? '') } });
+              } else change({ exact: undefined, pictureScale: Number(side) });
+            }}>
+              {pictureFactors.map(n=><option value={n} key={n}>{n}×</option>)}
+              <option value="width">Exact width</option>
+              <option value="height">Exact height</option>
+            </select>
+          </Field>
+          {exact && <Field label={exact.side === 'width' ? 'Width (px)' : 'Height (px)'}>
+            <input className="input" type="number" min="1" max="16384" step="1" value={exact.pixels}
+              onBlur={() => { typing.current = undefined; }}
+              onChange={e => change({ exact: { ...exact, pixels: e.target.value } }, 'pixels')} />
+          </Field>}
+        </> : <Segments label="How much" value={String(factor)} options={[['2','2×'],['4','4×']]} onChange={v=>{
           if (Number(v)!==factor) change({factor:Number(v) as Factor});
         }}/>}
         {kind==='video' && way==='resize' && <>

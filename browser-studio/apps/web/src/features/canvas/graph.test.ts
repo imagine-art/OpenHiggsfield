@@ -25,8 +25,8 @@ it('duplicates only the selected boxes and their internal wires in one undo step
   const { source } = abc();
   source.nodes[1] = { ...source.nodes[1]!, x: 410, data: { result: 'old', runState: 'done', runKey: 'old', model: 'test' } };
   source.edges = [
-    { id: 'line_a', from: 'box_a', to: 'box_b', input: 'prompt' },
-    { id: 'line_b', from: 'box_a', to: 'box_c', input: 'prompt' },
+    { id: 'line_a', from: 'box_a', to: 'box_b', input: 'text' },
+    { id: 'line_b', from: 'box_a', to: 'box_c', input: 'text' },
   ];
   const ids = new Set(['box_a', 'box_b']);
   const copy = duplicateBoxes(source, ids);
@@ -38,13 +38,15 @@ it('duplicates only the selected boxes and their internal wires in one undo step
   expect(source.nodes[1]!.data.result).toBe('old');
   expect(new Set(copy.nodes.map(n => n.id)).size).toBe(5);
   expect(copy.edges).toHaveLength(3);
-  expect(copy.edges[2]).toMatchObject({ from: first!.id, to: second!.id, input: 'prompt' });
+  expect(copy.edges[2]).toMatchObject({ from: first!.id, to: second!.id, input: 'text' });
   expect(copy.edges[2]!.id).not.toBe('line_a');
   expect(duplicateBoxes(source, new Set(['removed']))).toBe(source);
 
   const graph = new CanvasGraph(source);
+  expect(graph.current.get().edges).toHaveLength(2);
   graph.change(flow => duplicateBoxes(flow, ids));
   expect(graph.current.get().nodes).toHaveLength(5);
+  expect(graph.current.get().edges).toHaveLength(3);
   graph.actions.undo();
   graph.refresh();
   expect(graph.current.get().nodes).toHaveLength(3);

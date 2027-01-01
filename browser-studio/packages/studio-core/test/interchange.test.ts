@@ -72,6 +72,16 @@ describe('timeline interchange', () => {
     expect(out.xml.match(/<audio>\n/g)).toHaveLength(1);
   });
 
+  it('says when fades or lowering under voices are left behind', () => {
+    const noted = (patch: Partial<Clip>) => {
+      const e = edit({ sounds: [clip('music', 8, { kind: 'audio', ...patch })] });
+      return interchange(e, sources(e), size).notes;
+    };
+    for (const patch of [{ fadeIn: 1 }, { fadeOut: 2 }, { lower: 12 }])
+      expect(noted(patch)).toEqual([expect.stringMatching(/^Fades and Lower under voices/)]);
+    expect(noted({})).toEqual([]);
+  });
+
   it('writes a file once, and keeps text and effects it cannot translate', () => {
     const still = clip('still', 2, { kind: 'image', assetId: 'same' });
     const e = edit({ name: 'A & <B>\u0000', clips: pack([still, { ...still, id: 'again', transition: join('end', 0.5, 'zoom') }, clip('end', 2, { framing: { mode: 'fill', x: 0, y: 0, zoom: 2 } })]),

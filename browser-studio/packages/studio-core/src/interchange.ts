@@ -210,6 +210,7 @@ export function interchange(edit: Edit, sources: ReadonlyMap<string, Interchange
   if (approximated.length) caveats.push(`${approximated.length === 1 ? 'One transition is' : `${approximated.length} transitions are`} shown as a dissolve and marked.`);
   if (titles.length) caveats.push('Titles are markers and titles.srt. Their look is not carried over.');
   if (captions.length) caveats.push('Import captions.srt to add the captions.');
+  if (edit.sounds.some(c => c.fadeIn || c.fadeOut || c.lower)) caveats.push('Fades and Lower under voices on sounds are not carried over. Set them again in your editor.');
   if (edit.clips.some(c => c.framing)) caveats.push('Framing (crop, pan and zoom) is not carried over. Adjust it in your editor.');
   if (edit.moments?.length) caveats.push('Moments are not carried over. Markers show where they were.');
 

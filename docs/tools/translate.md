@@ -4,6 +4,10 @@
 
 Replace a video’s soundtrack, dub it line by line with **Timed dub**, or translate the dialogue with a local tool or a paid service.
 
+## Save subtitles from Timed dub
+
+Open a clip and add or import lines. Choose **Original**, **Translation** or **Original and translation** under **Subtitle text**. Select **SRT** or **WebVTT** and choose **Save subtitles**. For both languages, fill in both fields on every line. Each cue shows the original above the translation at the time you set. You can save subtitles before generating any voices.
+
 ## Use a recording you already have
 
 Choose **My recording**, add **Original clip** and **New recording**, then select **Replace audio locally**. Supply the translated recording yourself. Both files stay in your browser. The new audio starts at zero and ends with the clip.

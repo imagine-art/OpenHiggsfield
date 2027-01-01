@@ -1,12 +1,13 @@
 import { browserSpeech } from '@openhiggsfield/providers';
-import { newId, parseCaptions, sources, writeCaptions } from '@openhiggsfield/studio-core';
+import { newId, parseCaptions, sources } from '@openhiggsfield/studio-core';
+import { subtitles, type SubtitleWords } from './subtitles.ts';
 import { Button, Field, Range } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useLive } from '../../kit/live.ts';
 import { MediaSlot } from '../../kit/media-pick.tsx';
 import { save, type Media } from '../../kit/media.ts';
 import { askForSource } from '../../kit/studio.ts';
-import { checked, currentTake, languages, newLines, transcribeClip, translateScript, type Line, type Script } from './translate-track.ts';
+import { currentTake, languages, newLines, transcribeClip, translateScript, type Line, type Script } from './translate-track.ts';
 
 export function Listen({ file, label }: { file:Blob; label:string }) {
   const [url,show]=useState('');
@@ -35,6 +36,8 @@ export function TranslateEditor({clip,separate,script,seconds,measure,choose,edi
   const source=useLive(sources)[translator];
   const player=useRef<HTMLVideoElement>(null);
   const captions=useRef<HTMLInputElement>(null);
+  const [words, setWords] = useState<SubtitleWords>('translation');
+  const [format, setFormat] = useState<'srt' | 'vtt'>('srt');
   const change=(patch:Partial<Script>)=>edit({...script,...patch});
   const update=(index:number,patch:Partial<Line>)=>change({lines:lines.with(index,{...lines[index]!,...patch})});
   const valid=Number.isFinite(seconds)&&seconds>0&&seconds<=300.05;
@@ -115,10 +118,25 @@ export function TranslateEditor({clip,separate,script,seconds,measure,choose,edi
     </>}
     <div className="row wrap">
       <Button onClick={()=>add(valid&&firstGap>=seconds?0:firstGap)}>Add line</Button>
-      {lines.length>0 && <Button onClick={()=>submit(async(_,tell)=>{
-        const srt=writeCaptions(checked(lines,seconds),'srt');
-        save(new Blob([srt],{type:'application/x-subrip'}),'translation.srt');tell('Saved translated subtitles.');
-      })}>Save subtitles</Button>}
+      {lines.length > 0 && <>
+        <Field label="Subtitle text">
+          <select className="input" value={words} onChange={e => setWords(e.target.value as SubtitleWords)}>
+            <option value="translation">Translation</option>
+            <option value="original">Original</option>
+            <option value="both">Original and translation</option>
+          </select>
+        </Field>
+        <Field label="Subtitle format">
+          <select className="input" value={format} onChange={e => setFormat(e.target.value as 'srt' | 'vtt')}>
+            <option value="srt">SRT</option>
+            <option value="vtt">WebVTT</option>
+          </select>
+        </Field>
+        <Button onClick={() => submit(async (_, tell) => {
+          save(subtitles(lines, seconds, words, format), words + '.' + format);
+          tell('Saved subtitles.');
+        })}>Save subtitles</Button>
+      </>}
     </div>
     <small className="dim">{language==='English'?'English voices use Kokoro in this browser. First use needs up to 124 MB.':
       <>Multilingual speech needs the local Qwen voice designer. <a href="#/audio/qwen"><u>Set up voices</u></a> before rendering. Generated voices may vary between lines.</>}</small>

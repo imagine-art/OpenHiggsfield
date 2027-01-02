@@ -12,3 +12,5 @@ Connect steps so that each output feeds the next box. Try a voiceover first. Kok
 If a step fails, fix its input and choose **Retry**. Unchanged saved results can be reused. **Stop** prevents further submissions, but an operation already sent to a provider may finish and incur a charge. Check the job before trying again.
 
 Use [Live Canvas](live-canvas.md) to edit the connections and prompts together.
+
+To try a variation, click a box header and hold Ctrl (Command on a Mac) while choosing other boxes. Choose **Duplicate selected boxes** in the upper left. The copies appear to the right with their settings and connections to each other. Connect any inputs from outside the group before running the copies. Use **Undo** to remove the whole copy in one step.

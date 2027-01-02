@@ -1,7 +1,7 @@
 // @xyflow/react 12.12.1 and @xyflow/system 0.0.84, MIT (xyflow-LICENSE.txt).
 // https://github.com/xyflow/xyflow/tree/1bc405cd113618c17fd181b931a9fe573bec9fee
 import {
-  Background, Handle, Position, ReactFlow, ViewportPortal, applyEdgeChanges, applyNodeChanges, getBezierPath, getNodesBounds,
+  Background, Handle, Panel, Position, ReactFlow, ViewportPortal, applyEdgeChanges, applyNodeChanges, getBezierPath, getNodesBounds,
   useNodesInitialized, useReactFlow,
   type Connection, type Edge, type Node, type NodeProps, type ReactFlowInstance, type Viewport,
 } from '@xyflow/react';
@@ -9,7 +9,9 @@ import '@xyflow/react/dist/base.css';
 import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react';
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
 import { boxOf, canConnect, connect, newId } from '@openhiggsfield/studio-core';
-import { toast } from '@openhiggsfield/ui';
+import { IconButton, toast } from '@openhiggsfield/ui';
+import { Copy } from 'lucide-react';
+import { duplicateBoxes } from './duplicate.ts';
 import type { View } from './pack-canvas.ts';
 
 type Point = { x: number; y: number };
@@ -95,6 +97,13 @@ export function CanvasSurface({ ref, flow, initial, onView, edit, busy, render, 
     id: node.id, type: 'step', position: position(node), data: { node, body: render(node) },
     ariaLabel: boxOf(node.type)?.name + ' box', dragHandle: '.box header', className: 'desk-step', ...visual.get(node.id),
   }));
+  const selected = new Set(nodes.filter(node => node.selected).map(node => node.id));
+  const duplicate = () => {
+    edit(current => duplicateBoxes(current, selected));
+    update(new Map());
+    selectEdges(new Set());
+    requestAnimationFrame(() => void api.current?.fitView(framing));
+  };
   const byId = new Map(flow.nodes.map(node => [node.id, boxOf(node.type)]));
   const edges: Edge[] = flow.edges.map(({ id, from, to, input }) => ({
     id, source: from, target: to, targetHandle: input, interactionWidth: 20,
@@ -164,6 +173,11 @@ export function CanvasSurface({ ref, flow, initial, onView, edit, busy, render, 
       }) }));
     }}>
     <Background gap={24} size={1.25} color="#ffffff23"/>
+    {selected.size > 0 && <Panel position="top-left">
+      <IconButton label="Duplicate selected boxes" disabled={busy} onClick={duplicate}>
+        <Copy size={16} />
+      </IconButton>
+    </Panel>}
     {pending && <FocusAfterAdd id={pending} done={() => setPending(undefined)} />}
     {children && <ViewportPortal>{children}</ViewportPortal>}
   </ReactFlow>;

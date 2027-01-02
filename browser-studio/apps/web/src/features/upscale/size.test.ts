@@ -1,6 +1,15 @@
 import { expect,it } from 'vitest';
 import { LOCAL_MODELS } from '@openhiggsfield/providers';
-import { canEnlarge, dimensions, projected, resizeLimit } from './size.ts';
+import { canEnlarge, dimensions, exactSize, projected, resizeLimit } from './size.ts';
+
+it('fits either side at an exact pixel count and rounds the other side', () => {
+  const source = { width: 1600, height: 900 };
+  expect(exactSize(source, 'width', 1200)).toEqual({ width: 1200, height: 675 });
+  expect(exactSize(source, 'height', 1000)).toEqual({ width: 1778, height: 1000 });
+  expect(exactSize(source, 'width', 1)).toEqual({ width: 1, height: 1 });
+  for (const pixels of [0, -1, 1.5, NaN, 16385, 8000])
+    expect(resizeLimit('image', exactSize(source, 'width', pixels))).not.toBe('');
+});
 
 it('previews exact dimensions and refuses oversized allocations before rendering',()=>{
   const small={width:640,height:360};

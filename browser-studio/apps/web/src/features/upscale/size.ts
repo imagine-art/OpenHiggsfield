@@ -1,6 +1,6 @@
 import type { ModelSpec } from '@openhiggsfield/contracts';
 import { picture } from '../../kit/media.ts';
-import { png } from '../../kit/paint.ts';
+import { png, surface } from '../../kit/paint.ts';
 
 export type Kind='image'|'video';
 export type Size={width:number;height:number;seconds?:number};
@@ -21,13 +21,18 @@ export function canEnlarge(model:ModelSpec, kind:Kind) {
 export function projected(size:Size, factor:number) {
   return {width:size.width*factor,height:size.height*factor};
 }
+export function exactSize(size: Size, side: 'width' | 'height', pixels: number): Size {
+  const other = side === 'width' ? 'height' : 'width';
+  const rounded = Math.max(1, Math.round(size[other] * pixels / size[side]));
+  return side === 'width' ? { width: pixels, height: rounded } : { width: rounded, height: pixels };
+}
 export function resizeLimit(kind:Kind,size:Size) {
   const longest=Math.max(size.width,size.height), pixels=size.width*size.height;
   if (!Number.isSafeInteger(size.width) || !Number.isSafeInteger(size.height) || size.width<1 || size.height<1)
     return 'Choose a file with a valid width and height.';
   if (kind==='video') return longest>4096 || pixels>4096*2160 ?
     'Choose 2× or a smaller clip. Quick resize supports up to 8.8 million output pixels with sides up to 4096.' : '';
-  return longest>16384 || pixels>32e6 ? 'Choose 2× or a smaller picture to stay under 32 million output pixels and 16,384 pixels per side.' : '';
+  return longest>16384 || pixels>32e6 ? 'Choose smaller dimensions or a smaller picture. Quick resize supports up to 32 million pixels and 16,384 pixels per side.' : '';
 }
 export async function inspect(blob:Blob,kind:Kind,signal:AbortSignal):Promise<Size> {
   signal.throwIfAborted();
@@ -61,16 +66,16 @@ export async function inspect(blob:Blob,kind:Kind,signal:AbortSignal):Promise<Si
     el.src=url;
   });
 }
-export async function resizePicture(blob:Blob,scale:number,signal:AbortSignal) {
-  if (!pictureFactors.includes(scale)) throw Error('Choose a size from 2× to 16×.');
-  const {Image}=await import('konva/lib/shapes/Image.js');
+export async function resizePicture(blob: Blob, target: Size, signal: AbortSignal) {
+  const problem = resizeLimit('image', target);
+  if (problem) throw Error(problem);
   signal.throwIfAborted();
   const image=await picture(blob);
-  const node=new Image({image,width:image.width,height:image.height});
   try {
     signal.throwIfAborted();
-    const problem=resizeLimit('image',projected(image,scale));
-    if (problem) throw Error(problem);
-    return await png(node.toCanvas({pixelRatio:scale,imageSmoothingEnabled:true}));
-  } finally {node.destroy();image.close();}
+    const context = surface(target.width, target.height);
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(image, 0, 0, target.width, target.height);
+    return await png(context.canvas);
+  } finally {image.close();}
 }

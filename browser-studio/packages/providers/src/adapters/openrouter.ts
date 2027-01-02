@@ -36,7 +36,19 @@ export function readVideoModel(m: any): ModelSpec {
 }
 export function readSpeechModel(m: any): ModelSpec {
   const p = m.output_modalities?.[0]?.supported_parameters ?? {}; const voice = pick('voice', p.voice?.values);
-  return { id: m.id, provider: 'openrouter', ...split(m.name), output: 'audio', about: m.description ?? '', promptKey: 'input', promptRequired: true, extras: [], slots: {}, ...(voice ? { voice } : {}) };
+  const files: string[] = p.response_format?.values ?? ['mp3'];
+  const soundFile = files.includes('mp3') ? undefined : (['wav', 'pcm'] as const).find((file) => files.includes(file));
+  return { id: m.id, provider: 'openrouter', ...split(m.name), output: 'audio', about: m.description ?? '', promptKey: 'input', promptRequired: true, extras: [], slots: {}, ...(voice ? { voice } : {}), ...(soundFile ? { soundFile } : {}) };
+}
+
+/** Raw samples have no header that says how to play them. These are 16-bit mono: 44.1 kHz from HeyGen, 24 kHz from the others. */
+function playable(samples: ArrayBuffer, rate: number): Blob {
+  const header = new DataView(new ArrayBuffer(44));
+  const tag = (at: number, text: string) => { for (let i = 0; i < text.length; i++) header.setUint8(at + i, text.charCodeAt(i)); };
+  tag(0, 'RIFF'); header.setUint32(4, samples.byteLength + 36, true); tag(8, 'WAVEfmt '); header.setUint32(16, 16, true);
+  header.setUint16(20, 1, true); header.setUint16(22, 1, true); header.setUint32(24, rate, true); header.setUint32(28, rate * 2, true);
+  header.setUint16(32, 2, true); header.setUint16(34, 16, true); tag(36, 'data'); header.setUint32(40, samples.byteLength, true);
+  return new Blob([header.buffer, samples], { type: 'audio/wav' });
 }
 
 /** Only a few models take sound or video as inline data; the others need a public link, which a page cannot make. */
@@ -92,8 +104,10 @@ export const openrouter: Provider = {
     const put = (choice: Choice | undefined, value?: string) => { if (choice && value && choice.values.includes(value)) body[choice.key] = choice.numeric ? Number(value) : value; };
     if (model.output === 'audio') {
       put(model.voice, r.voice ?? model.voice?.values[0]);
-      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: 'mp3' }, paid: true, patient: true });
-      return [{ kind: 'audio', blob: new Blob([await response.arrayBuffer()], { type: 'audio/mpeg' }) }];
+      const response = await call(NAME, `${API}/audio/speech`, c, { headers: auth(c), json: { ...body, input: r.prompt.trim(), response_format: model.soundFile ?? 'mp3' }, paid: true, patient: true });
+      const sound = await response.arrayBuffer();
+      if (model.soundFile === 'pcm') return [{ kind: 'audio', blob: playable(sound, model.id.startsWith('heygen/') ? 44100 : 24000) }];
+      return [{ kind: 'audio', blob: new Blob([sound], { type: model.soundFile ? 'audio/wav' : 'audio/mpeg' }) }];
     }
     if (r.prompt.trim()) body.prompt = r.prompt.trim();
     put(model.aspect, r.aspect); put(model.resolution, r.resolution); put(model.duration, r.duration);

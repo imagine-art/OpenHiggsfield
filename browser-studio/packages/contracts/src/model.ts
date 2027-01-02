@@ -27,6 +27,8 @@ export interface ModelSpec {
   sound?: string;
   seed?: string;
   voice?: Choice;
+  /** The sound file to ask for when a speech model cannot make an MP3. */
+  soundFile?: 'wav' | 'pcm';
   /** Anything else with fixed values, such as a style or a file format. */
   extras: (Choice & { label: string })[];
   slots: { start?: Slot; end?: Slot; references?: Slot; video?: Slot; audio?: Slot };

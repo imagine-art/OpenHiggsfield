@@ -64,7 +64,9 @@ function Listen({ kind, before, after }: { kind: Kind; before: string; after: st
     resume.current = null;
     if (!el || !last) return;
     el.currentTime = last.at;
-    if (last.playing) void el.play().catch(() => {});
+    if (last.playing) void el.play().catch(error => {
+      if (error?.name !== 'AbortError') toast('Press play to go on listening.');
+    });
   }
   const props = { src: side === 'before' ? before : after, controls: true, onLoadedMetadata: loaded,
     'aria-label': side === 'before' ? 'Original sound' : 'Cleaned sound' };

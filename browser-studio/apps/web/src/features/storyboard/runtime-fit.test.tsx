@@ -45,6 +45,13 @@ describe('RuntimeFit UI', () => {
     expect(apply).toHaveBeenCalledWith([12, 12, 12, 12]);
   });
 
+  it('rounds totals and changes of shots cut on the beat', () => {
+    render(<RuntimeFit shots={makeShots([2.6, 2.4, 4.8, 2.4, 2.4])} apply={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: '15s' }));
+    expect(screen.getByText('14.6s')).toBeTruthy();
+    expect(screen.getAllByRole('listitem').map(item => item.lastElementChild!.textContent)).toEqual(['+0.4s', '+0.6s', '+0.2s', '-0.4s', '-0.4s']);
+  });
+
   it('blocks zero, negative, and fractional custom targets with a clear message', () => {
     const shots = makeShots([3, 3, 3, 3]);
     const apply = vi.fn();

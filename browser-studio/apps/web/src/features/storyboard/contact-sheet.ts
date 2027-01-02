@@ -1,6 +1,7 @@
 import { MOVES } from '@openhiggsfield/catalog';
 import type { StoryDraft } from './draft.ts';
 import { picture } from '../../kit/media.ts';
+import { seconds } from './beat-cuts.tsx';
 
 const WIDTH = 1440, MARGIN = 36, GAP = 24, HEADER = 104, CARD_W = (WIDTH - 2 * MARGIN - GAP) / 2, CARD_H = 520;
 
@@ -63,7 +64,7 @@ export async function contactSheet(board: Pick<StoryDraft, 'title' | 'aspect' | 
   ctx.fillStyle = '#eef0f2';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   label(board.title.trim() || 'Storyboard', MARGIN, 24, 30, WIDTH - MARGIN * 2, 1);
-  label(`${board.shots.length} shots · ${board.shots.reduce((total, shot) => total + shot.durationSec, 0)}s · ${board.aspect}`, MARGIN, 63, 20, WIDTH - MARGIN * 2, 1);
+  label(`${board.shots.length} shots · ${seconds(board.shots.reduce((total, shot) => total + shot.durationSec, 0))}s · ${board.aspect}`, MARGIN, 63, 20, WIDTH - MARGIN * 2, 1);
   for (const [i, shot] of board.shots.entries()) {
     const {x, y} = layout.cards[i]!;
     const inset = 18, inner = CARD_W - 2 * inset, imageH = 320;

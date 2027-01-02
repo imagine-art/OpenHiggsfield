@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MOVES } from '@openhiggsfield/catalog';
-import { edits, flows, newEdit, projects } from '@openhiggsfield/studio-core';
+import { edits, flows, newEdit, newShot, projects } from '@openhiggsfield/studio-core';
 import { FILMS, filmProject, filmRoute } from '../../kit/films.ts';
 import { parse } from '../../kit/router.ts';
 import { useWork } from '../../kit/work.ts';
@@ -74,4 +74,9 @@ it('indexes saved films, edits and canvases by most recent update', () => {
   flows.items.set([{ id: 'a', name: 'Sample', updatedAt: 2, nodes: [], edges: [] }]);
   const { result } = renderHook(useWork);
   expect(result.current.map(item => item.href)).toEqual(['#/editor/' + edit.id, '#/canvas/a', '#/cinema/' + film.id]);
+});
+it('rounds the length of a film whose shots were cut on the beat', () => {
+  projects.items.set([{ ...filmProject(FILMS[0]!), aspect: '16:9', shots: [2.6, 2.4, 4.8, 2.4].map(durationSec => newShot({ durationSec })) }]);
+  const { result } = renderHook(useWork);
+  expect(result.current[0]?.about).toBe('4 shots · 12.2s · 16:9');
 });

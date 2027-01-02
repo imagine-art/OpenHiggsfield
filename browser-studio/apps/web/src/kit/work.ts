@@ -20,7 +20,7 @@ export function useWork(): Work[] {
     ...films.map((p): Work => {
       const shot = p.shots.find(s => s.imageId || s.videoId || s.guideId);
       return { kind: 'Film', href: '#/cinema/' + encodeURIComponent(p.id), name: p.title || 'Untitled film',
-        about: p.shots.length + ' shots · ' + p.shots.reduce((sum, s) => sum + s.durationSec, 0) + 's · ' + p.aspect,
+        about: p.shots.length + ' shots · ' + Math.round(p.shots.reduce((sum, s) => sum + s.durationSec, 0) * 100) / 100 + 's · ' + p.aspect,
         updatedAt: p.updatedAt, cover: shot?.imageId || shot?.guideId || shot?.videoId,
         video: !!shot?.videoId && !shot.imageId && !shot.guideId };
     }),

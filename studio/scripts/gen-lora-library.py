@@ -67,6 +67,7 @@ HOSTED_NOW = [
     ("fal-ai/wan/v2.2-a14b/image-to-video/lora", "Replicate wan-video/wan-2.2-i2v-fast (one LoRA per expert)"),
     ("fal-ai/wan/v2.2-14b/animate/move", "minimax/h3-max/recast"),
     ("fal-ai/wan-t2v-lora (T2V only)", "none: your GPU runs it (fal's Wan 2.1 LoRA route leaves with the line)"),
+    ("fal-ai/wan-22-vace-fun-a14b/depth", "fal-ai/ltx-2.3-22b/reference-video-to-video"),
 ]
 
 

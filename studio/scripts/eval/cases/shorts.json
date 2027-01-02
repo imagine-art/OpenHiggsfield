@@ -2,7 +2,7 @@
   "$schema": "./case.schema.json",
   "suite": "shorts",
   "title": "Fuobe Shorts · segment restyle",
-  "description": "Fuobe Shorts (build plan O9) on your clip (local/shorts/clip.mp4). shorts/segment is one segment's Wan 2.2 Fun VACE pass from a first frame you made or own (local/shorts/frame0.png), straight through /api/generations; shorts/session is the whole studio chain through POST /api/shorts/sessions (each segment's first frame drawn in the look by Qwen-Image-Edit 2511, Fun VACE by depth, the segments stitched under the clip's sound), on the first 6 s (local/shorts/clip.mp4 must be at least that long). Flicker, style and prompt match are measured. The partner variant runs Gemini Omni Flash, the parity studio's Shorts engine and still a choice in the studio, for comparison.",
+  "description": "Fuobe Shorts (build plan O9) on your clip (local/shorts/clip.mp4). shorts/segment is one segment's depth pass (Wan 2.2 Fun VACE on your GPU, LTX 2.3 in the cloud) from a first frame you made or own (local/shorts/frame0.png), straight through /api/generations; shorts/session is the whole studio chain through POST /api/shorts/sessions (each segment's first frame drawn in the look by Qwen-Image-Edit 2511, the depth pass, the segments stitched under the clip's sound), on the first 6 s (local/shorts/clip.mp4 must be at least that long). Flicker, style and prompt match are measured. The partner variant runs Gemini Omni Flash, the parity studio's Shorts engine and still a choice in the studio, for comparison.",
   "original": "fuobe-shorts",
   "kind": "video",
   "targets": {
@@ -40,7 +40,7 @@
     },
     {
       "id": "shorts/session",
-      "title": "A Shorts session: segments, first frames in the look, Fun VACE, stitched under the sound",
+      "title": "A Shorts session: segments, first frames in the look, the depth pass, stitched under the sound",
       "inputs": {"video": "local/shorts/clip.mp4"},
       "demoInputs": {"video": "fixtures/walk-6s.mp4"},
       "references": "local/references/shorts/claymation",

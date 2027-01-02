@@ -542,6 +542,13 @@ export function buildPayload(map: FieldMap, input: GenInput): Record<string, unk
     const f = upscaleFactorFor(input.resolution, input.sourceSize, map.upscaleFactor.min, map.upscaleFactor.max);
     if (f !== undefined) out[map.upscaleFactor.key] = f;
   }
+  // Clip edits that take a width and height: the clip's shape at the resolution asked for, on even numbers.
+  const side = map.clipSize && input.resolution ? map.clipSize.sides[input.resolution] : undefined;
+  if (map.clipSize && side && input.sourceSize) {
+    const { width, height } = input.sourceSize;
+    const k = side / Math.min(width, height);
+    out[map.clipSize.key] = { width: Math.round((width * k) / 2) * 2, height: Math.round((height * k) / 2) * 2 };
+  }
   // The API's limits on what Fuobe filled in (params.extra below is sent as given).
   for (const [k, r] of Object.entries(map.ranges ?? {})) if (typeof out[k] === "number") out[k] = inRange(out[k] as number, r);
 

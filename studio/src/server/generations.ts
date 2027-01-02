@@ -4043,7 +4043,7 @@ async function handOver(id: string, route: ModelRoute, providerId: ProviderId, p
     }
     // A clip edit of a clip sent as it is (Edit video, an API call; the studios that cut clips keep to the windows
     // themselves): one outside the model's window is refused before it's paid for (Happy Horse bills 60 s and returns
-    // 15; fal's Wan 2.2 Fun VACE takes at most 241 frames), and one that keeps the clip's length is priced for it once
+    // 15; fal's LTX 2.3 takes at most 481 frames), and one that keeps the clip's length is priced for it once
     // the header is read (a call that didn't say). A route billed by frames is priced on the header's rate as well.
     if (plan.op === "v2v" && input.sourceDuration && !req.chain?.length && req.params?.duration === undefined && providerId !== "mock" && plan.model.engine !== "open") {
       const problem = clipWindowProblem(plan.model, input.sourceDuration, input.sourceFps) ?? (input.sourceSize ? clipSizeProblem(plan.model, input.sourceSize.width, input.sourceSize.height) : null);
@@ -4084,7 +4084,7 @@ async function handOver(id: string, route: ModelRoute, providerId: ProviderId, p
     const edits = plan.op === "v2v" || plan.op === "video-swap" || plan.op === "video-insert";
     // An edit whose route sends no length keeps the clip's own (Kling 4.0's edit, swap and insert), whatever the request
     // said: the clip is held to the model's window, sides, shape and frame rate before it's paid for. Frame-billed routes
-    // (fal's Wan 2.2 Fun VACE) keep the rule above: their studios cut the pieces and say the length.
+    // (fal's LTX 2.3) keep the rule above: their studios cut the pieces and say the length.
     if (edits && !route.map?.duration && !req.chain?.length && providerId !== "mock" && plan.model.engine !== "open" && !sourceFrames(plan.model.id, plan.model.engine)) {
       const problem =
         (input.sourceDuration ? clipWindowProblem(plan.model, input.sourceDuration, input.sourceFps) : null) ??

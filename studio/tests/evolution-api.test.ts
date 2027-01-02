@@ -7,7 +7,7 @@ import { tempDir } from "./helpers/temp-dir";
 vi.setConfig({ testTimeout: 120_000 });
 
 // /api/evolution end to end in demo mode (no keys, no ComfyUI, no LLM): a run on either engine becomes one pipeline of
-// ordinary generations that the mock provider runs through; estimates with a fal key price the real hosted VACE route.
+// ordinary generations that the mock provider runs through; estimates with a fal key price the real hosted route.
 const dir = tempDir("fuobe-evolution-");
 process.env.FUOBE_DATA_DIR = dir;
 process.env.COMFYUI_URL = "http://127.0.0.1:9";
@@ -57,16 +57,14 @@ describe("Evolution: estimates", () => {
   it("no keys: a demo; the GPU is free", async () => {
     const cloud = await (await estimateRoute.POST(json(body()))).json();
     expect(cloud).toMatchObject({ modelName: "Evolution", engine: "cloud", resolution: "720p", pieces: 2, seconds: 12, demo: true });
-    expect(cloud.notes.join(" ")).toMatch(/runs the GPU's model hosted on fal: each ≤10 s piece's first frame is taken toward the direction by Qwen-Image-Edit 2511 with your first reference, then Wan 2\.2 Fun VACE/);
-    expect(cloud.notes.join(" ")).not.toMatch(/LTX/);
+    expect(cloud.notes.join(" ")).toMatch(/runs on fal: each ≤10 s piece's first frame is taken toward the direction by Qwen-Image-Edit 2511 with your first reference, then LTX 2\.3 re-renders the piece from that frame by your clip's depth/);
     // What the cloud can't do of the GPU recipe, in the estimate too; a 16 fps clip is billed for its length.
     const { EVOLUTION_CLOUD_NOTE } = await import("@/lib/catalog/evolution");
     expect(cloud.notes).toContain(EVOLUTION_CLOUD_NOTE);
-    expect(cloud.notes.join(" ")).toMatch(/re-renders the piece by its depth with that frame as its reference/);
-    expect(cloud.notes.join(" ")).not.toMatch(/fal bills this clip/);
-    // A 30 fps clip: fal bills its frames ÷ 16, about 1.9× its length, and the estimate says so (as Shorts' does).
+    expect(cloud.notes.join(" ")).not.toMatch(/fal bills every frame/);
+    // A 30 fps clip has a quarter more frames than the 24 fps the price is for, and the estimate says so (as Shorts' does).
     const fast = await (await estimateRoute.POST(json(body({ source: { url: clip, name: "walk.mp4", ...src, fps: 30 } })))).json();
-    expect(fast.notes).toContain("fal bills this clip's 30 fps as 1.9× its length (video seconds at 16 fps)");
+    expect(fast.notes).toContain("fal bills every frame: at 30 fps this clip costs 1.3× what it would at 24 fps");
     const open = await (await estimateRoute.POST(json(body({ engine: "open" })))).json();
     expect(open).toMatchObject({ engine: "open", resolution: "480p", pieces: 3, costUsd: 0 });
     expect(open.notes.join(" ")).toMatch(/Qwen-Image 2.1 Turbo takes its first frame toward the direction with your first reference/);
@@ -77,15 +75,16 @@ describe("Evolution: estimates", () => {
     beforeAll(() => setSetting("falKey", "fal-test-key"));
     afterAll(() => setSetting("falKey", ""));
 
-    it("Wan 2.2 Fun VACE per video second (frames ÷ 16), each piece's direction frame, plus the sound put back", async () => {
+    it("LTX 2.3 by the clip's frames, each piece's direction frame, plus the sound put back", async () => {
       const e = await (await estimateRoute.POST(json(body()))).json();
-      // 12 s at 16 fps: two 6 s pieces (cut, first frame, direction frame, evolve), a join and the sound.
+      // 12 s at 16 fps: two pieces (cut, first frame, direction frame, evolve), a join and the sound.
       expect(e).toMatchObject({ demo: false, pieces: 2, steps: 10 });
-      // VACE: 12 s × 16 fps ÷ 16 = 12 video seconds × $0.10 at 720p; the rest (Qwen edits, fal's tools) on top.
-      expect(e.costUsd).toBeGreaterThanOrEqual(1.2);
-      expect(e.costUsd).toBeLessThan(1.2 + 0.2);
+      // LTX 2.3: pieces of 97 and 89 frames, 186 ÷ 24 × $0.0355 at 720p; the rest (Qwen edits, fal's tools) on top.
+      const ltx = (186 / 24) * 0.0355;
+      expect(e.costUsd).toBeGreaterThanOrEqual(ltx);
+      expect(e.costUsd).toBeLessThan(ltx + 0.1);
       const low = await (await estimateRoute.POST(json(body({ resolution: "480p" })))).json();
-      expect(e.costUsd - low.costUsd).toBeCloseTo(0.6, 2);
+      expect(e.costUsd - low.costUsd).toBeCloseTo((186 / 24) * (0.0355 - 0.0158), 2);
     });
   });
 
@@ -151,7 +150,7 @@ describe("Evolution: runs (demo)", () => {
     return out as { final: Generation; items: Generation[]; direction: string; by: string };
   };
 
-  it("cloud: no direction given, the offline writer writes one; per piece a direction frame on hosted Qwen-Image-Edit 2511, then VACE, joined, the sound", async () => {
+  it("cloud: no direction given, the offline writer writes one; per piece a direction frame on hosted Qwen-Image-Edit 2511, then LTX 2.3, joined, the sound", async () => {
     const { final, items, direction, by } = await run(body({ idea: "a rainy neon street" }));
     expect(by).toBe("offline");
     expect(direction).toMatch(/now in a new world: a rainy neon street/);
@@ -161,7 +160,7 @@ describe("Evolution: runs (demo)", () => {
     const count = (model: string) => rows.filter((r) => r.model_id === model).length;
     expect([count("trim-video"), count("extract-frame"), count("qwen-image-edit-2511-cloud"), count("fuobe-evolution"), count("merge-audio-video")]).toEqual([2, 2, 2, 2, 1]);
     const evolve = gens.getGeneration(rows.find((r) => r.model_id === "fuobe-evolution")!.id)!;
-    expect(evolve.request).toMatchObject({ engine: "cloud", params: { resolution: "720p", duration: 6, sourceDuration: 6 } });
+    expect(evolve.request).toMatchObject({ engine: "cloud", params: { resolution: "720p", duration: expect.closeTo(97 / 24, 2), sourceDuration: expect.closeTo(97 / 16, 2) } });
     expect(evolve.request.params?.extra).toBeUndefined();
     expect(evolve.request.prompt).toBe(direction);
     const frame = gens.getGeneration(rows.find((r) => r.model_id === "qwen-image-edit-2511-cloud")!.id)!;

@@ -57,8 +57,8 @@ import {
   type Maker,
   type MakerSource,
 } from "@/lib/catalog/genjutsu";
-import { MASK_TRACKER, REMOVE_TOOLS, scalePoints, wholeClip, type RemoveRange, type RemoveSource } from "@/lib/catalog/remove-object";
-import { planSegments, type PlanStep } from "@/lib/catalog/shorts";
+import { REMOVE_TOOLS, scalePoints, wholeClip, type RemoveRange, type RemoveSource } from "@/lib/catalog/remove-object";
+import { originalRateNote, planSegments, type PlanStep } from "@/lib/catalog/shorts";
 import type { Engine, Generation, GenerationRequest, PixelPoint, ProviderId } from "@/lib/catalog/types";
 import { silenceWriter } from "./canvas";
 import { createPipeline } from "./chains";
@@ -73,7 +73,6 @@ import { localLabel } from "./llm";
 import { isOffered, offeredLoras, offeredModel } from "./model-access";
 import { provider } from "./providers";
 import { probeOllama } from "./providers/llm";
-import { pointsFromPaint } from "./remove-object";
 import { engineMode, getSetting } from "./settings";
 import { probeSource, ShortsError } from "./shorts";
 import { readRef } from "./storage";
@@ -339,7 +338,7 @@ async function planInput(body: GenjutsuBody, opts: { probe: boolean; viewer?: Ge
   if (maker.actions && (body.object?.action ?? "change") === "change" && target === "paint" && body.mask && opts.probe) paint = [await paintFrom(body.mask)];
   const switched = body.mode === "character" && maker.h3 ? characterSwitches(maker, body.character ?? {}) : { character: body.character, notes: [] };
 
-  // Clicks on the first frame, in the clip's pixels; paint is followed from its deepest points (SAM 3.1 on fal).
+  // Clicks on the first frame, in the clip's pixels.
   let points: PixelPoint[] | undefined;
   const size = source.width && source.height ? { width: source.width, height: source.height } : null;
   if (target === "click") points = body.frame && size ? scalePoints(body.points!.slice(0, GENJUTSU.maxPoints), body.frame, size) : body.points;
@@ -347,8 +346,6 @@ async function planInput(body: GenjutsuBody, opts: { probe: boolean; viewer?: Ge
   // Restyle on Fuobe's looks runs in the Shorts chain's segments (the open Original and partners).
   const shortsChain = body.mode === "restyle" && maker.looks === "fuobe" && !(maker.engine === "cloud" && maker.source === "original");
   const n = (shortsChain ? planSegments(range, maker.engine).length : pieces.length) || 1;
-  const tracksPaint = maker.engine === "cloud" && body.mode === "swap" && target === "paint" && (maker.source === "original" || n > 1);
-  if (tracksPaint) points = opts.probe ? await pointsFromPaint(body.mask!, source, "Paint over what to swap first") : [{ x: 1, y: 1, label: "positive" }];
 
   const notes = [...switched.notes, ...notesFor({ ...body, character: switched.character }, maker, source, range, n, references.length)];
   const name = (body.source.name ?? "").replace(/\.[a-z0-9]{2,4}$/i, "").trim().slice(0, 40);
@@ -520,11 +517,9 @@ function notesFor(body: GenjutsuBody, m: Maker, source: RemoveSource, range: Rem
   const quality = body.quality ?? (body.mode === "character" ? CHARACTER_SWAP.defaultQuality : GENJUTSU.defaultQuality);
   const res = resolutionWords(m, quality);
   if (res) notes.push(`${name} ${res}${m.qualities ? "" : " (it has no resolution setting)"}`);
-  if (m.id === "wan-22-vace-inpaint") {
-    notes.push(body.mode === "insert" ? "The spot stays where you painted it for the whole shot — best with a still or slow camera" : "Only the area you marked changes; SAM 3.1 follows it through the selection when it runs as pieces or you clicked");
-  }
-  if (m.source === "original" && body.mode === "swap" && m.engine === "cloud") notes.push("SAM 3.1 follows what you named, clicked or painted through the selection; Wan VACE paints your reference into its mask");
-  if (m.billFps && m.engine === "cloud" && source.fps && source.fps > m.billFps + 0.5) notes.push(`fal bills this clip's ${Math.round(source.fps)} fps as ${(source.fps / m.billFps).toFixed(1)}× its length (video seconds at ${m.billFps} fps)`);
+  if (m.source === "original" && body.mode === "swap" && m.engine === "cloud") notes.push("Kling O3 finds what you name in the clip and puts your reference in its place, in your clip's own size and with its sound");
+  const rate = m.billFps && m.engine === "cloud" ? originalRateNote(source.fps) : undefined;
+  if (rate) notes.push(rate);
   if (m.id === "oss-vace-insert") notes.push("The spot stays where you painted it for the whole shot — best with a still or slow camera");
   if (m.people && body.mode === "swap") notes.push(`${name} swaps the person on camera — for objects, pick OpenHiggsfield Video swap or Kling O3`);
   if (m.engine === "open" && body.mode !== "character") {
@@ -572,7 +567,6 @@ const HELPER_WORDS: Record<string, string> = {
   [REMOVE_TOOLS.cloud.cut]: "cutting the clip",
   [REMOVE_TOOLS.cloud.join]: "joining the pieces",
   [REMOVE_TOOLS.cloud.mux]: "putting the sound back",
-  [MASK_TRACKER]: "following what you marked",
   "extract-frame": "taking the first frame",
   "scale-video": "fitting the clip",
   "gpt-image-2-5-sunburst": "the first frame with your character",

@@ -4,7 +4,7 @@
  * ControlNet), with the look's LoRA and one fixed seed — one per-frame job on your GPU, or on fal
  * cut → every Nth frame → one controlled frame each → frames back to video (clips of up to 200 frames,
  * joined) → the cut's own sound. Its "Smooth" option draws only the first frame in the look and lets
- * Wan 2.2 Fun VACE carry it through the clip by depth (Fuobe Shorts' pass). Partner choices stay: on
+ * Wan 2.2 Fun VACE (LTX 2.3 in the cloud) carry it through the clip by depth (Fuobe Shorts' pass). Partner choices stay: on
  * the cloud, Per frame with Nano Banana 2 or Seedream 5.0 Flash (each frame looking at the frame styled
  * before it), and "Fast", one video-to-video restyle model on the trimmed clip, anchored on the preview
  * frame when the model takes one (LTX 2.3 reference restyle).
@@ -41,7 +41,7 @@ export const MIXED_FRAME_FEATURE = "mixed-media-frame-step";
 
 /** Mixed Media's Original (O9): every frame drawn again in the look on Z-Image Turbo + ControlNet, on both engines. */
 export const MIXED_ORIGINAL = "fuobe-mixed-media";
-/** Smooth's pass after the first frame: Fuobe Shorts' Wan 2.2 Fun VACE by depth (both engines). */
+/** Smooth's pass after the first frame: Fuobe Shorts' depth restyle (Wan 2.2 Fun VACE on your GPU, LTX 2.3 in the cloud). */
 export const MIXED_SMOOTH_MODEL = SHORTS_ORIGINAL;
 /** The per-frame model Mixed Media ran on the open engine before the Original (API callers that name it keep it). */
 export const MIXED_OPEN_LEGACY = "oss-mixed-media";
@@ -59,7 +59,7 @@ export const MIXED_TOOLS = {
 
 /**
  * How a render restyles: frame by frame (the default, both engines), Smooth (the Original's first frame,
- * then Wan 2.2 Fun VACE by depth: no flicker), or Fast (cloud: one partner video-to-video pass).
+ * then carried through by depth: no flicker), or Fast (cloud: one partner video-to-video pass).
  */
 export type MixedMode = "frames" | "smooth" | "fast";
 /** The modes each engine offers. */
@@ -903,13 +903,13 @@ export function planMixedFrames(input: MixedPlanInput): { steps: PlanStep[]; fin
   return { steps, final: "final" };
 }
 
-/** Smooth's first frame: 1K, else 2K (the Original's frame route draws up to 2K; Wan 2.2 Fun VACE renders at 720p after it). */
+/** Smooth's first frame: 1K, else 2K (the Original's frame route draws up to 2K; LTX 2.3 renders at 720p after it). */
 const smoothFrameResolution = (r: MixedResolution): MixedResolution => (r === "1K" ? "1K" : "2K");
 
 /**
- * Smooth (both engines): the clip in pieces (on your GPU 81 frames at 16 fps, 480p; on fal up to 240 frames at the clip's
+ * Smooth (both engines): the clip in pieces (on your GPU 81 frames at 16 fps, 480p; on fal up to 10 s at the clip's
  * own rate, 720p), each piece's first frame drawn in the look by the Original (the preview's route and seed), then Fuobe
- * Shorts' Wan 2.2 Fun VACE carries that frame through every frame by depth; the pieces are joined and the cut's own
+ * Shorts' depth restyle carries that frame through every frame by depth; the pieces are joined and the cut's own
  * sound put back. The Shorts chain, in the clip's own shape, with the first frame swapped for the Original's.
  */
 export function planMixedSmooth(input: MixedPlanInput): { steps: PlanStep[]; final: string } {

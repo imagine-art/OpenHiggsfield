@@ -18,6 +18,7 @@ const { saveFile } = await import("@/server/storage");
 const { getModel } = await import("@/lib/catalog");
 const { estimateCost } = await import("@/lib/catalog/plan");
 const { clipBlocker } = await import("@/lib/composer");
+const { clipFpsProblem, clipSizeProblem, clipWindowProblem } = await import("@/lib/catalog/clip-windows");
 const { VIDEO_EDIT_STUDIO } = await import("@/lib/studios");
 const { onEngine } = await import("@/lib/catalog/engines");
 
@@ -86,26 +87,39 @@ describe("Edit video: clip edits priced on the clip, inside the model's window",
     expect(clipBlocker("v2v", facts(40), {}, getModel("lucy-edit-pro")!, undefined)).toBeNull();
   });
 
-  it("fal's Wan 2.2 Fun VACE (Fuobe Evolution, Shorts and Video swap Restyle in the cloud) is priced on the clip's frames ÷ 16 and held to 241 frames", () => {
+  it("LTX 2.3 (Fuobe Evolution, Shorts and Video swap Restyle in the cloud) is priced on the clip's frames ÷ 24 and held to 481 frames", () => {
     const evo = onEngine(getModel("fuobe-evolution")!, "cloud");
     const shorts = onEngine(getModel("fuobe-shorts")!, "cloud");
-    // $0.10 a video second at 720p: 20 s at 30 fps = 600 frames = 37.5 video seconds; at 16 fps 20.
-    expect(estimateCost(evo, { resolution: "720p", sourceDuration: 8, sourceFps: 30 }, 1, "v2v")).toBeCloseTo(1.5, 5);
-    expect(estimateCost(evo, { resolution: "720p", sourceDuration: 8, sourceFps: 16 }, 1, "v2v")).toBeCloseTo(0.8, 5);
-    expect(estimateCost(shorts, { resolution: "720p", sourceDuration: 4, sourceFps: 24 }, 1, "v2v")).toBeCloseTo(0.6, 5);
+    // $0.0355 for 24 frames at 720p: 8 s at 30 fps = 240 frames = 10 of them; 9 s at 16 fps = 6.
+    expect(estimateCost(evo, { resolution: "720p", sourceDuration: 8, sourceFps: 30 }, 1, "v2v")).toBeCloseTo(0.355, 5);
+    expect(estimateCost(evo, { resolution: "720p", sourceDuration: 9, sourceFps: 16 }, 1, "v2v")).toBeCloseTo(0.213, 5);
+    expect(estimateCost(shorts, { resolution: "720p", sourceDuration: 4, sourceFps: 24 }, 1, "v2v")).toBeCloseTo(0.142, 5);
     // A studio that says the seconds it bills keeps them.
-    expect(estimateCost(evo, { resolution: "720p", duration: 15, sourceDuration: 8 }, 1, "v2v")).toBeCloseTo(1.5, 5);
+    expect(estimateCost(evo, { resolution: "720p", duration: 15, sourceDuration: 8 }, 1, "v2v")).toBeCloseTo(0.533, 5);
     const facts = (duration: number, fps?: number) => ({ width: 1280, height: 720, fps, duration });
     expect(clipBlocker("v2v", facts(8, 30), {}, evo, undefined)).toBeNull();
     expect(clipBlocker("v2v", facts(20, 30), {}, evo, undefined)).toBe(
-      "Evolution in the cloud takes up to 241 frames (8 s at 30 fps), and this clip is 20 s: trim it first, or use Video tools → Evolution, which cuts a long clip into pieces",
+      "Evolution in the cloud takes up to 481 frames (16 s at 30 fps), and this clip is 20 s: trim it first, or use Video tools → Evolution, which cuts a long clip into pieces",
     );
     expect(clipBlocker("v2v", facts(14, 16), {}, evo, undefined)).toBeNull();
-    expect(clipBlocker("v2v", facts(0.4, 30), {}, shorts, undefined)).toMatch(/^Shorts in the cloud needs at least 17 frames/);
+    expect(clipBlocker("v2v", facts(0.2, 30), {}, shorts, undefined)).toMatch(/^Shorts in the cloud needs at least 9 frames/);
     // Unknown rate: counted as 30 fps.
-    expect(clipBlocker("v2v", facts(9), {}, evo, undefined)).toMatch(/takes up to 241 frames/);
+    expect(clipBlocker("v2v", facts(17), {}, evo, undefined)).toMatch(/takes up to 481 frames/);
     // On your GPU the graph loads the clip at 16 fps and keeps to its own frame cap: no cloud window there.
     expect(clipBlocker("v2v", facts(20, 30), {}, onEngine(getModel("fuobe-evolution")!, "open"), undefined)).toBeNull();
+  });
+
+  it("object swap in the cloud is held to the clips Kling O3 takes; the GPU graph takes any", () => {
+    const named = (id: string, engine: "open" | "cloud") => ({ ...onEngine(getModel(id)!, engine), engine });
+    for (const id of ["fuobe-genjutsu-swap", "fuobe-genjutsu-swap-lite"]) {
+      const cloud = named(id, "cloud");
+      const open = named(id, "open");
+      expect(clipWindowProblem(cloud, 20)).toMatch(/takes 3–15 s clips, and this one is 20 s/);
+      expect(clipWindowProblem(cloud, 10)).toBeNull();
+      expect(clipSizeProblem(cloud, 640, 360)).toMatch(/at least 720 px/);
+      expect(clipFpsProblem(cloud, 15)).toMatch(/takes clips at 23–60 fps/);
+      expect([clipWindowProblem(open, 20), clipSizeProblem(open, 640, 360), clipFpsProblem(open, 15)]).toEqual([null, null, null]);
+    }
   });
 
   it("the server prices an API call for the clip once it reads the header, and refuses one outside the window before fal is asked", async () => {
@@ -135,18 +149,18 @@ describe("Edit video: clip edits priced on the clip, inside the model's window",
       expect(getGeneration(long.id)).toMatchObject({ status: "failed", error: expect.stringMatching(/takes 3–15 s clips, and this one is 40 s/) });
       expect(asked.filter((u) => u.includes("happy-horse"))).toEqual([]);
       // Fuobe Evolution in the cloud: no length asked, so the 5 s guess, then the clip's frames once the header is read
-      // (this header has no rate: 6 s counted at 30 fps = 11.25 video seconds × $0.10).
+      // (this header has no rate: 6 s counted at 30 fps = 180 frames = 7.5 × $0.0355).
       const [evo] = createGenerations({ feature: "video-edit", modelId: "fuobe-evolution", engine: "cloud", prompt: "a night market", inputs: { video: clip(6) }, params: { resolution: "720p" } });
-      expect(evo.costUsd).toBeCloseTo(0.5, 5);
-      for (let i = 0; i < 200 && getGeneration(evo.id)!.costUsd !== 1.125; i++) await sleep(25);
-      expect(getGeneration(evo.id)!.costUsd).toBeCloseTo(1.125, 5);
+      expect(evo.costUsd).toBeCloseTo(0.178, 5);
+      for (let i = 0; i < 200 && getGeneration(evo.id)!.costUsd === evo.costUsd; i++) await sleep(25);
+      expect(getGeneration(evo.id)!.costUsd).toBeCloseTo(0.266, 5);
       db().prepare("UPDATE generations SET status = 'canceled' WHERE id = ?").run(evo.id);
-      // 20 s: more than the 241 frames fal's VACE takes, refused before anything goes to fal.
+      // 20 s: more than the 481 frames LTX 2.3 makes, refused before anything goes to fal.
       asked.length = 0;
       const [over] = createGenerations({ feature: "video-edit", modelId: "fuobe-evolution", engine: "cloud", prompt: "a night market", inputs: { video: clip(20) }, params: { resolution: "720p" } });
       for (let i = 0; i < 200 && getGeneration(over.id)!.status !== "failed"; i++) await sleep(25);
-      expect(getGeneration(over.id)).toMatchObject({ status: "failed", error: expect.stringMatching(/takes up to 241 frames .* this clip is 20 s/) });
-      expect(asked.filter((u) => u.includes("wan-22-vace"))).toEqual([]);
+      expect(getGeneration(over.id)).toMatchObject({ status: "failed", error: expect.stringMatching(/takes up to 481 frames .* this clip is 20 s/) });
+      expect(asked.filter((u) => u.includes("ltx-2.3"))).toEqual([]);
     } finally {
       globalThis.fetch = real;
       fal.prepareFile = upload;

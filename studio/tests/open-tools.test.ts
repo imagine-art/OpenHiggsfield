@@ -369,7 +369,7 @@ describe("Fuobe Speak", () => {
     expect(view("fuobe-speak", "cloud").routes[0].map?.loras).toBeUndefined();
     expect(view("fuobe-speak", "cloud").routes[0].loraEndpoint).toBeUndefined();
     // Evolution and Marketing Image say theirs too; a model whose engines match says nothing.
-    expect(accessList().models.find((m) => m.id === "fuobe-evolution")?.engineNote).toMatch(/^Both engines run Wan 2\.2 Fun VACE/);
+    expect(accessList().models.find((m) => m.id === "fuobe-evolution")?.engineNote).toMatch(/^Your GPU runs Wan 2\.2 Fun VACE/);
     expect(accessList().models.find((m) => m.id === "fuobe-marketing-image")?.engineNote).toMatch(/Standalone shot .* on your GPU only/);
     expect(accessList().models.find((m) => m.id === "fuobe-speak-motion")?.engineNote).toBeUndefined();
   });

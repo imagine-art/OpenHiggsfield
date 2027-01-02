@@ -5,8 +5,8 @@
  * segments are stitched back together under the original sound.
  *
  * Fuobe Shorts (build plan O9) is the default on both engines: each segment's first frame drawn in the look
- * (Qwen-Image 2.1 Turbo on your GPU, hosted Qwen-Image-Edit 2511 on fal), then Wan 2.2 Fun VACE carries it through every frame by depth, on your GPU (81 frames at
- * 16 fps a segment) or on fal (pieces of up to 241 frames at the clip's own rate). Gemini Omni Flash and the other partner models stay as choices.
+ * (Qwen-Image 2.1 Turbo on your GPU, hosted Qwen-Image-Edit 2511 on fal), then carried through every frame by depth: by Wan 2.2 Fun VACE on your GPU (81 frames at
+ * 16 fps a segment), by LTX 2.3 on fal (pieces of up to 10 s at the clip's own rate). Gemini Omni Flash and the other partner models stay as choices.
  *
  * Pure module (presets, limits, segment planning, prompts, the pipeline's steps), shared by the
  * page, the server (src/server/shorts.ts) and the tests.
@@ -16,13 +16,6 @@ import { templateCover, templatePreview } from "../template-covers";
 import { finishLengthProblem, REGEN_FINISH_TIER, REGEN_FPS, REGEN_SMOOTH_MODEL, regenFinishSteps } from "./regenerate";
 import type { ChainSlot, Engine, Generation, GenerationRequest } from "./types";
 import { withOriginalSound, type OriginalSound } from "../av/original-sound";
-
-/**
- * fal removes its Wan 2.1 / 2.2 line (Wan VACE among it) on 2027-01-04. Masked swaps and depth restyles have no hosted
- * successor that does the same job, so the cloud routes on Wan VACE (Shorts, Evolution, Genjutsu's swap and restyle) stay
- * and say so before a run.
- */
-export const WAN_VACE_ENDS = "Wan VACE runs on fal until 4 January 2027";
 
 // ---------------------------------------------------------------------------
 // Limits (the parity studio's, from the upload dialog) and engine shapes
@@ -41,10 +34,10 @@ export const SHORTS = {
   /** The first frame's edit takes the frame plus two references (the Original's first frame, on both engines). */
   openReferences: 2,
   /**
-   * Fuobe Shorts in the cloud: fal's Wan 2.2 Fun VACE makes 17–241 frames at 5–30 fps, matching its input clip's count and
-   * rate. A clip above 30 fps is worked at half (a third…) its rate and brought back (temporal_downsample_factor).
+   * Fuobe Shorts in the cloud: fal's LTX 2.3 reference video to video makes 9–481 frames (8n+1) at up to 60 fps, matching
+   * its input clip's length and rate. fal bills it per megapixel of video; the catalog's price is a second at `billFps`.
    */
-  original: { minFrames: 17, maxFrames: 240, minFps: 5, maxFps: 30, billFps: 16 },
+  original: { minFrames: 9, maxFrames: 481, frameStep: 8, maxFps: 60, billFps: 24, assumeFps: 30 },
   accept: "video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm",
 } as const;
 
@@ -358,66 +351,81 @@ export function planCloudSegments(range: ShortsRange, max: number = SHORTS.cloud
 
 /**
  * Open: Wan wants 4n+1 frames per segment (at most 81 at 16 fps). Segments are cut back to back
- * on whole frames, so the stitched video has exactly the selection's frames (less up to 3 at the
- * end) and stays in sync with the original sound all the way through.
+ * on whole frames, so the stitched video has exactly the selection's frames (less up to `step` − 1 at
+ * the end) and stays in sync with the original sound all the way through.
  */
-export function planOpenSegments(range: ShortsRange, fps: number = SHORTS.openFps, maxFrames: number = SHORTS.openMaxFrames): ShortsSegment[] {
+export function planOpenSegments(range: ShortsRange, fps: number = SHORTS.openFps, maxFrames: number = SHORTS.openMaxFrames, step = 4): ShortsSegment[] {
   const total = Math.floor((range.end - range.start) * fps + 1e-6);
   const first = Math.round(range.start * fps);
   const k = Math.max(1, Math.ceil(total / maxFrames));
-  const units = Math.max(k, Math.floor((total - k) / 4)); // each segment is 4·n + 1 frames
+  const units = Math.max(k, Math.floor((total - k) / step)); // each segment is step·n + 1 frames
   const base = Math.floor(units / k);
   const extra = units % k;
   const out: ShortsSegment[] = [];
   let at = first;
   for (let i = 0; i < k; i++) {
-    const frames = 4 * (base + (i < extra ? 1 : 0)) + 1;
+    const frames = step * (base + (i < extra ? 1 : 0)) + 1;
     out.push({ index: i, start: r3(at / fps), end: r3((at + frames) / fps), frames });
     at += frames;
   }
   return out;
 }
 
-/**
- * fal's Wan 2.2 Fun VACE works at up to 30 fps: a faster clip is worked at a whole fraction of its rate and brought back
- * (its temporal_downsample_factor: 1 skips every other frame). 0 for 30 fps and below.
- */
-export function vaceDownsample(fps: number | undefined): number {
-  return fps && fps > SHORTS.original.maxFps + 0.01 ? Math.ceil(fps / SHORTS.original.maxFps - 1e-6) - 1 : 0;
+/** The rate LTX 2.3 works a clip at: its own, up to 60 fps (undefined when it isn't known). */
+const originalRate = (fps?: number): number | undefined => (fps && fps > 0 ? Math.min(fps, SHORTS.original.maxFps) : undefined);
+
+/** LTX 2.3 matches the clip's rate by default, and makes at most 60 fps: a faster clip is asked for at 60 (params.extra). */
+export function originalRateFields(fps?: number): { match_input_fps: false; fps: number } | undefined {
+  return fps && fps > SHORTS.original.maxFps + 0.01 ? { match_input_fps: false, fps: SHORTS.original.maxFps } : undefined;
+}
+
+/** The longest segment Fuobe Shorts takes in the cloud: up to 481 frames, at most 10 s. An unknown rate counts as 60 fps. */
+export function originalSegmentSeconds(fps?: number): number {
+  const o = SHORTS.original;
+  return Math.min(SHORTS.cloudSegmentSeconds, Math.floor((o.maxFrames / (originalRate(fps) ?? o.maxFps)) * 100) / 100);
 }
 
 /**
- * The longest segment Fuobe Shorts takes in the cloud: up to 241 frames as fal works them (240 here, so a rounded cut
- * never tips over), at most 10 s. An unknown rate counts as 30 fps (8 s segments).
+ * Fuobe Shorts' cloud segments. LTX 2.3 makes 8n+1 frames, so a selection in several pieces is cut on such counts when the
+ * clip's rate is known: each piece comes back as long as it went in, and the joined video stays on the clip's sound.
  */
-export function originalSegmentSeconds(fps?: number): number {
-  const rate = fps && fps > 0 ? fps / (vaceDownsample(fps) + 1) : SHORTS.original.maxFps;
-  return Math.min(SHORTS.cloudSegmentSeconds, Math.floor((SHORTS.original.maxFrames / rate) * 100) / 100);
+export function planOriginalSegments(range: ShortsRange, fps?: number): ShortsSegment[] {
+  const o = SHORTS.original;
+  const equal = planCloudSegments(range, originalSegmentSeconds(fps));
+  if (equal.length === 1 || !fps || fps > o.maxFps + 0.01) return equal;
+  const most = Math.min(o.maxFrames, Math.floor((SHORTS.cloudSegmentSeconds * fps - 1) / o.frameStep) * o.frameStep + 1);
+  return planOpenSegments(range, fps, most, o.frameStep).map(({ index, start, end }) => ({ index, start, end }));
 }
 
 /** Segments for a model: the open engine's 81-frame windows, Fuobe Shorts' frame-limited pieces, or ≤10 s cuts. */
 export function planSegments(range: ShortsRange, engine: Engine, model?: { modelId?: string; fps?: number }): ShortsSegment[] {
   if (engine === "open") return planOpenSegments(range);
-  return model?.modelId === SHORTS_ORIGINAL ? planCloudSegments(range, originalSegmentSeconds(model.fps)) : planCloudSegments(range);
+  return model?.modelId === SHORTS_ORIGINAL ? planOriginalSegments(range, model.fps) : planCloudSegments(range);
 }
 
 /**
- * What fal's Wan 2.2 Fun VACE won't take in a Fuobe Shorts cloud piece, if anything: fewer than 17 frames as it works them,
- * or a clip under 5 fps. Said before anything runs (the cut, the first frame and its edit would be paid for, then refused).
- * Null when the clip's rate isn't known.
+ * Why LTX 2.3 won't take a Fuobe Shorts cloud piece (fewer than 9 frames), or null. Said before anything runs (the cut, the
+ * first frame and its edit would be paid for, then refused). Null when the clip's rate isn't known.
  */
 export function originalSegmentProblem(seconds: number, fps?: number): string | null {
-  if (!fps || !(fps > 0)) return null;
-  const o = SHORTS.original;
-  if (fps < o.minFps - 0.01) return `Wan 2.2 Fun VACE needs a clip of at least ${o.minFps} fps (this one is ${+fps.toFixed(2)} fps)`;
-  const rate = fps / (vaceDownsample(fps) + 1);
-  if (Math.floor(seconds * rate + 1e-6) < o.minFrames) return `Wan 2.2 Fun VACE needs at least ${o.minFrames} frames: select at least ${Math.ceil((o.minFrames / rate) * 10) / 10} s of this ${+fps.toFixed(2)} fps clip`;
-  return null;
+  const rate = originalRate(fps);
+  const { minFrames } = SHORTS.original;
+  if (!rate || Math.floor(seconds * rate + 1e-6) >= minFrames) return null;
+  return `LTX 2.3 needs at least ${minFrames} frames: select at least ${Math.ceil((minFrames / rate) * 10) / 10} s of this ${+fps!.toFixed(2)} fps clip`;
 }
 
-/** The seconds fal bills for a Fuobe Shorts segment: its frames ÷ 16 ("video seconds"); an unknown rate counts as 30 fps. */
+/** The seconds a Fuobe Shorts segment is priced for: its frames ÷ 24 (fal bills its megapixels); an unknown rate counts as 30 fps. */
 export function originalBilledSeconds(seconds: number, fps?: number): number {
-  return Math.round(((seconds * (fps && fps > 0 ? fps : SHORTS.original.maxFps)) / SHORTS.original.billFps) * 1e6) / 1e6;
+  const o = SHORTS.original;
+  return Math.round(((seconds * (originalRate(fps) ?? o.assumeFps)) / o.billFps) * 1e6) / 1e6;
+}
+
+/** How a clip's rate moves its price, in words, when it is off the 24 fps the price is for. */
+export function originalRateNote(fps?: number): string | undefined {
+  const rate = originalRate(fps);
+  const { billFps } = SHORTS.original;
+  if (!rate || rate < billFps + 0.5) return undefined;
+  return `fal bills every frame: at ${Math.round(rate)} fps this clip costs ${(rate / billFps).toFixed(1)}× what it would at ${billFps} fps`;
 }
 
 /** Groups of at most `max` consecutive items, as even as possible (5 by 4 → 3 + 2, never 4 + 1). */
@@ -613,9 +621,8 @@ export function planTake(input: ShortsPlanInput, seg: ShortsSegment, total: numb
 
 /**
  * Fuobe Shorts in the cloud: cut the segment (cropped to the output ratio when it isn't), take its first frame, draw it in
- * the look with Qwen-Image-Edit 2511 (the look's references as images 2 and 3), then fal's Wan 2.2 Fun VACE carries that
- * frame through every frame of the cut by depth, keeping its frame count and rate (a clip above 30 fps is worked at a
- * fraction of its rate and brought back). Billed on frames ÷ 16, like every fal Wan VACE route.
+ * the look with Qwen-Image-Edit 2511 (the look's references as images 2 and 3), then fal's LTX 2.3 starts from that frame and
+ * follows the cut's depth, keeping its length and rate (up to 60 fps). Billed on its frames.
  */
 function planOriginalTake(input: ShortsPlanInput, seg: ShortsSegment, total: number, k: (what: string) => string, fit: boolean, refs: string[]): { steps: PlanStep[]; keys: TakeKeys } {
   const t = SHORTS_TOOLS.cloud;
@@ -625,7 +632,7 @@ function planOriginalTake(input: ShortsPlanInput, seg: ShortsSegment, total: num
   const keys: TakeKeys = { cut: k("cut"), ...(fit ? { fit: k("fit") } : {}), still: k("still"), frame: k("frame"), look: k("look") };
   const clip = keys.fit ?? keys.cut;
   const seconds = seg.end - seg.start;
-  const downsample = vaceDownsample(input.source.fps);
+  const rate = originalRateFields(input.source.fps);
   return {
     keys,
     steps: [
@@ -677,13 +684,13 @@ function planOriginalTake(input: ShortsPlanInput, seg: ShortsSegment, total: num
           modelId: input.modelId,
           op: "v2v",
           prompt: segmentPrompt(input.look),
-          // fal bills frames ÷ 16 as "video seconds" (duration); sourceDuration is the cut's own length.
+          // duration is what fal bills (frames ÷ 24); sourceDuration is the cut's own length.
           params: {
             duration: originalBilledSeconds(seconds, input.source.fps),
             sourceDuration: r3(seconds),
             ...(input.resolution ? { resolution: input.resolution } : {}),
             ...seed,
-            ...(downsample ? { extra: { temporal_downsample_factor: downsample } } : {}),
+            ...(rate ? { extra: rate } : {}),
           },
           step: segLabel(seg, total, "restyle"),
         },

@@ -54,6 +54,7 @@ import {
   qualityFor,
   MODE_TARGETS,
   modeHint,
+  CLOUD_TARGET_PROBLEM,
   OPEN_TARGET_PROBLEM,
   resolutionChoices,
   resolutionWords,
@@ -307,7 +308,7 @@ export function GenjutsuStudio({ examples, modeExamples, live }: { examples?: Ex
   // Two characters or more move the swap to Group swap on your GPU (once it is open to this viewer).
   const groupOn = isCharacter && engine === "open" && makersFor(engine, "character", target, open).some((m) => m.group);
   const maxRefs = isCharacter ? Math.max(1, maker?.refs.max ?? 1, groupOn ? 4 : 1) : mode === "picture" || mode === "finish" || sceneEdit || (mode === "reshoot" && reshoot.painted) ? 1 : mode === "reshoot" ? RESHOOT.maxPictures : GENJUTSU.maxReferences;
-  const needsFrame = ((mode === "swap" || isCharacter) && target === "click") || ((mode === "swap" || mode === "insert") && target === "paint") || group || mode === "picture";
+  const needsFrame = (isCharacter && target === "click") || ((mode === "swap" || mode === "insert") && target === "paint") || group || mode === "picture";
   // Character swap: the clip's hard cuts (found in the browser), for the "one continuous shot" warning.
   const cuts = useClipCuts(clip?.preview, isCharacter && !!clip && !clip.error);
   const partCuts = isCharacter && range ? cutsInPart(cuts ?? undefined, { start: range.startTime, end: range.endTime }) : [];
@@ -1346,7 +1347,7 @@ export function GenjutsuStudio({ examples, modeExamples, live }: { examples?: Ex
                     }))}
                   />
                   {supported.length < MODE_TARGETS[mode].length && (
-                    <p className="text-[12px] text-muted-foreground">{engine === "open" ? (mode === "swap" && supported.includes("paint") ? "Clicking is on the cloud engine" : OPEN_TARGET_PROBLEM[mode]) : CLICK_ON_GPU}.</p>
+                    <p className="text-[12px] text-muted-foreground">{engine === "open" ? OPEN_TARGET_PROBLEM[mode] : (CLOUD_TARGET_PROBLEM[mode] ?? CLICK_ON_GPU)}.</p>
                   )}
                 </Field>
               )}
@@ -1717,8 +1718,7 @@ const PROMPT_PLACEHOLDER: Record<GenjutsuMode, string> = {
 };
 
 function frameHint(mode: GenjutsuMode, target: GenjutsuTarget | undefined, points: number, painted: boolean): string {
-  if (target === "click" && mode === "character") return points ? "Add points on the same person, or mark someone to leave with Keep." : "Click the person to swap. Keyboard: arrows move the crosshair, Enter adds a point.";
-  if (target === "click") return points ? "Add points on the same thing, or mark what stays with Keep." : "Click what to swap. Keyboard: arrows move the crosshair, Enter adds a point.";
+  if (target === "click") return points ? "Add points on the same person, or mark someone to leave with Keep." : "Click the person to swap. Keyboard: arrows move the crosshair, Enter adds a point.";
   if (mode === "insert") return painted ? "Red is where it goes. It stays there for the whole shot." : "Paint where it should appear — it stays there for the whole shot, so a still camera works best.";
   return painted ? "Red is what gets swapped. Touch up the paint, or clear it." : "Paint over what to swap — it only needs to cover it on this frame.";
 }

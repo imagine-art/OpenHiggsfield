@@ -28,7 +28,7 @@ import {
   type MixedResolution,
 } from "@/lib/catalog/mixed-media";
 import { mixedLoras } from "@/lib/catalog/mixed-media-looks";
-import { clipLengthProblem, originalSegmentProblem, planSegments, type PlanStep } from "@/lib/catalog/shorts";
+import { clipLengthProblem, originalRateNote, originalSegmentProblem, planSegments, type PlanStep } from "@/lib/catalog/shorts";
 import { sourceSeconds, takesImage } from "@/lib/catalog/shorts-models";
 import type { Engine, Generation, GenerationRequest, ProviderId } from "@/lib/catalog/types";
 import { generationAccount } from "./account-library";
@@ -160,15 +160,16 @@ async function planInput(body: MixedBody, opts: { probe: boolean }): Promise<{ i
   } else if (mode === "smooth") {
     const segments = planSegments(body.range, body.engine, { modelId: MIXED_SMOOTH_MODEL, fps: sourceFps });
     const pieces = segments.length;
-    // fal's Wan 2.2 Fun VACE takes 17 frames or more, at 5 fps or more: refused here, before the cut and the first frame are paid for.
-    const vace = body.engine === "cloud" ? segments.map((s) => originalSegmentProblem(s.end - s.start, sourceFps)).find(Boolean) : null;
-    if (vace) throw new ShortsError(`${vace} — or pick Per frame`, 422);
+    // fal's LTX 2.3 takes 9 frames or more: refused here, before the cut and the first frame are paid for.
+    const short = body.engine === "cloud" ? segments.map((s) => originalSegmentProblem(s.end - s.start, sourceFps)).find(Boolean) : null;
+    if (short) throw new ShortsError(`${short} — or pick Per frame`, 422);
     notes.push(
       body.engine === "open"
         ? `Smooth draws the first frame in the look, then Wan 2.2 Fun VACE carries it through the clip by depth: 480p at 16 fps on your GPU${pieces > 1 ? `, in ${pieces} pieces of up to 5 s` : ""}`
-        : `Smooth draws the first frame in the look, then Wan 2.2 Fun VACE carries it through the clip by depth at 720p${pieces > 1 ? `, in ${pieces} pieces (each starts from its own first frame)` : ""}`,
+        : `Smooth draws the first frame in the look, then LTX 2.3 carries it through the clip by depth at 720p${pieces > 1 ? `, in ${pieces} pieces (each starts from its own first frame)` : ""}`,
     );
-    if (body.engine === "cloud" && sourceFps && sourceFps > 16.5) notes.push(`fal bills this clip's ${Math.round(sourceFps)} fps as ${(sourceFps / 16).toFixed(1)}× its length (video seconds at 16 fps)`);
+    const rate = body.engine === "cloud" ? originalRateNote(sourceFps) : undefined;
+    if (rate) notes.push(rate);
   } else if (body.engine === "open" && body.resolution !== "1K") notes.push("The open engine renders up to 1536 px on the long side");
   // The look's LoRA: one that downloads from civitai needs the civitai key; without it the look runs on its words.
   let reach = original && mode !== "fast" ? withoutUnreachableCivitai(mixedLoras(preset.id), body.engine === "open" ? "comfyui" : "fal") : undefined;

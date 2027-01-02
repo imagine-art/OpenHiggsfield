@@ -169,6 +169,8 @@ describe("REPLACED_BY", () => {
     // fal's Wan 2.1 / 2.2 line, removed 2027-01-04.
     "wan-22-animate-replace",
     "wan-vace-reframe",
+    "wan-22-vace-inpaint",
+    "wan-motion",
     "genjutsu-restyle",
     "marketing-studio-image",
     "ads-studio",

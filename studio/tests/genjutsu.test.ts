@@ -3,6 +3,7 @@ import {
   billedSeconds,
   chooseMaker,
   CLOUD_CLICK_PROBLEM,
+  CLOUD_TARGET_PROBLEM,
   decodeSetup,
   encodeSetup,
   genjutsuProblem,
@@ -15,7 +16,6 @@ import {
   MAKERS,
   ORIGINALS,
   planGenjutsu,
-  planMakerPieces,
   qualityFor,
   resolutionWords,
   swapParts,
@@ -53,11 +53,15 @@ describe("Video swap: which model runs", () => {
       expect(chooseMaker({ engine, mode: "restyle", look: { kind: "preset", id: "shorts-claymation" } })).toEqual({ maker: maker(ORIGINALS.restyle, engine) });
       expect(chooseMaker({ engine, mode: "character" })).toEqual({ maker: maker(ORIGINALS.character, engine) });
     }
-    // Clicking or painting what to swap is the cloud Original too.
-    expect(chooseMaker({ engine: "cloud", mode: "swap", target: "paint" })).toMatchObject({ maker: { id: ORIGINALS.swapLite } });
-    expect(chooseMaker({ engine: "cloud", mode: "swap", target: "click" })).toMatchObject({ maker: { id: ORIGINALS.swapLite } });
+    // No hosted model takes a mask and references: paint is the GPU's, and the cloud says so.
+    for (const mode of ["swap", "insert"] as const) {
+      expect(makersFor("cloud", mode, "paint")).toEqual([]);
+      expect(chooseMaker({ engine: "cloud", mode, target: "paint" })).toEqual({ problem: CLOUD_TARGET_PROBLEM[mode] });
+    }
+    expect(CLOUD_TARGET_PROBLEM.swap).toMatch(/name what to swap in words — painting over it runs on your GPU/);
+    expect(chooseMaker({ engine: "cloud", mode: "swap", target: "click" })).toEqual({ problem: expect.stringMatching(/doesn't take clicks/) });
     // The picker lists Lite; the full Original is the same choice.
-    expect(makersFor("cloud", "motion").map((m) => m.id)).toEqual([ORIGINALS.motionLite, "scail-2", "wan-motion", "kling-motion-control"]);
+    expect(makersFor("cloud", "motion").map((m) => m.id)).toEqual([ORIGINALS.motionLite, "scail-2", "kling-motion-control"]);
     expect(makersFor("cloud", "motion").map((m) => m.id)).not.toContain(ORIGINALS.motion);
   });
 
@@ -76,7 +80,6 @@ describe("Video swap: which model runs", () => {
     expect(sources("cloud", "character")).toEqual({ [ORIGINALS.character]: "original", "scail-2": "open", "h3-max-recast": "partner", "kling-o3": "partner", "p-video-replace": "partner" });
     expect(sources("cloud", "swap", "type")).toEqual({ [ORIGINALS.swapLite]: "original", "kling-o3": "partner", "kling-4": "partner", "p-video-replace": "partner" });
     expect(sources("cloud", "insert", "type")).toMatchObject({ "kling-o3": "partner", "kling-4": "partner" });
-    expect(sources("cloud", "swap", "paint")).toEqual({ [ORIGINALS.swapLite]: "original", "wan-22-vace-inpaint": "open" });
     expect(sources("cloud", "restyle")).toEqual({ [ORIGINALS.restyle]: "original", "gemini-omni-flash": "partner", "kling-o3-4k-edit": "partner", "happy-horse-video-edit": "partner" });
     expect(sources("open", "character", "type")).toEqual({ [ORIGINALS.character]: "original", "oss-h3-character-swap-relay": "open", "oss-h3-group-swap": "open" });
     // A visitor before Group swap has opened: as before.
@@ -150,7 +153,7 @@ describe("Video swap: checks", () => {
     expect(genjutsuProblem({ ...base, mode: "swap", maker: maker("kling-o3"), target: "type" })).toMatch(/Say what to swap/);
     expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite), target: "type" })).toMatch(/Say what to swap/);
     expect(genjutsuProblem({ ...base, mode: "swap", maker: maker("p-video-replace"), target: "type" })).toBeNull();
-    expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite), target: "click" })).toMatch(/Click what to swap/);
+    expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite, "open"), target: "paint" })).toMatch(/Paint over what to swap/);
     expect(genjutsuProblem({ ...base, mode: "insert", maker: maker("oss-vace-insert", "open"), target: "paint" })).toMatch(/Paint where it goes/);
     expect(genjutsuProblem({ ...base, mode: "restyle", maker: maker(ORIGINALS.restyle), references: 0 })).toBe("Pick a look");
     expect(genjutsuProblem({ ...base, mode: "restyle", maker: maker("gemini-omni-flash"), references: 0, look: { kind: "custom", images: [ref] } })).toMatch(/restyles from words only/);
@@ -160,17 +163,22 @@ describe("Video swap: checks", () => {
   it("each model's own limits", () => {
     const small = { ...clip, width: 640, height: 360 };
     expect(genjutsuProblem({ ...base, mode: "swap", maker: maker("kling-o3"), source: small, target: "type", subject: "the cup" })).toMatch(/at least 720 px/);
-    expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite), source: { ...clip, fps: 60 }, target: "paint", mask: true })).toBe(
-      "OpenHiggsfield Video swap takes up to 30 fps (this clip is 60 fps) · pick another model",
-    );
+    // The cloud Original runs Kling O3's edit, so its clip limits are Kling's: 720 px a side, 23 fps.
+    const swap = { ...base, mode: "swap" as const, maker: maker(ORIGINALS.swapLite), target: "type" as const, subject: "the cup" };
+    expect(genjutsuProblem(swap)).toBeNull();
+    expect(genjutsuProblem({ ...swap, source: small })).toMatch(/at least 720 px/);
+    expect(genjutsuProblem({ ...swap, source: { ...clip, fps: 15 } })).toMatch(/needs a clip of at least 23 fps \(this one is 15 fps\)/);
+    expect(genjutsuProblem({ ...swap, source: { ...clip, fps: 23.976 } })).toBeNull();
+    // The cloud restyle (LTX 2.3) keeps up to 60 fps.
+    const look = { ...base, mode: "restyle" as const, maker: maker(ORIGINALS.restyle), look: { kind: "preset" as const, id: "shorts-claymation" } };
+    expect(genjutsuProblem({ ...look, source: { ...clip, fps: 60 } })).toBeNull();
+    expect(genjutsuProblem({ ...look, source: { ...clip, fps: 120 } })).toMatch(/takes up to 60 fps \(this clip is 120 fps\)/);
     expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swap, "open"), source: { ...clip, fps: undefined }, target: "type", subject: "the cup" })).toMatch(/frame rate/);
   });
 
   it("a guest's clip kept in the browser (not read by the server yet) isn't held back for its frame rate", () => {
     const kept = { ...clip, url: "", fps: undefined };
     for (const [mode, id, more] of [
-      ["swap", ORIGINALS.swapLite, { target: "paint" as const, mask: true }],
-      ["swap", ORIGINALS.swap, { target: "type" as const, subject: "the cup" }],
       ["restyle", ORIGINALS.restyle, { look: { kind: "preset" as const, id: "x" } }],
     ] as const) {
       const c = { ...base, mode, maker: maker(id), source: kept, ...more };
@@ -178,7 +186,7 @@ describe("Video swap: checks", () => {
       expect(genjutsuProblem({ ...c, unread: true } as Parameters<typeof genjutsuProblem>[0]), id).toBeNull();
     }
     // The other checks still say what is missing.
-    expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite), source: kept, target: "paint", mask: true, references: 0, unread: true })).not.toBeNull();
+    expect(genjutsuProblem({ ...base, mode: "swap", maker: maker(ORIGINALS.swapLite), source: kept, target: "type", subject: "the cup", references: 0, unread: true })).not.toBeNull();
   });
 });
 
@@ -210,35 +218,41 @@ describe("Video swap: plans", () => {
     expect(step(lite, "make0").request.params).toMatchObject({ resolution: "480p", extra: { steps: 4 } });
   });
 
-  it("cloud swap on the Original: SAM 3.1 follows what you name, Wan VACE paints into each piece's part of its mask video", () => {
+  it("cloud swap on the Original: Kling O3 edits each piece from the words and every reference, and the clip's sound goes back", () => {
     const p = plan({ mode: "swap", maker: maker(ORIGINALS.swap), target: "type", subject: "Replace the coffee cup with a red apple", references: [ref, "/api/files/b.png"], range: { start: 2, end: 18 } });
-    expect(p.tracked).toBe(true);
-    expect(step(p, "range").request).toMatchObject({ modelId: "trim-video", params: { startTime: 2, endTime: 18 } });
-    expect(step(p, "track").request).toMatchObject({ modelId: "sam-3-1-video-mask", op: "bg-remove-video", prompt: "the coffee cup" });
-    expect(step(p, "track").request.params?.points).toBeUndefined();
-    // 16 s at 30 fps = 480 frames → two windows of ≤241.
+    // 16 s: two pieces inside Kling's 3–15 s, no mask followed.
     expect(p.pieces).toBe(2);
-    expect(step(p, "make1").after).toEqual(["cut1", "mcut1"]);
-    expect(step(p, "make1").chain).toEqual([{ slot: "video" }, { slot: "mask" }]);
-    expect(step(p, "mcut1").after).toEqual(["track"]);
-    expect(step(p, "make0").request).toMatchObject({ modelId: ORIGINALS.swap, engine: "cloud", inputs: { images: [ref, "/api/files/b.png"] }, prompt: "A red apple in place of the coffee cup, matching the light, perspective and motion of the shot." });
-    expect(p.steps.some((s) => s.key.startsWith("mframe"))).toBe(false);
-    // Clicks: the points go to the tracker.
-    const c = plan({ mode: "swap", maker: maker(ORIGINALS.swapLite), target: "click", points: [{ x: 10, y: 20, label: "positive" }], range: { start: 0, end: 6 } });
-    expect(step(c, "track").request.params?.points).toEqual([{ x: 10, y: 20, label: "positive" }]);
-    expect(step(c, "make0").after).toEqual(["range", "track"]);
-    expect(step(c, "make0").request.params).toMatchObject({ resolution: "480p" });
+    expect(p.steps.map((s) => s.key)).toEqual(["cut0", "make0", "cut1", "make1", "join", "sound", "final"]);
+    expect(step(p, "cut1").request).toMatchObject({ modelId: "trim-video", params: { startTime: 10, endTime: 18 } });
+    expect(step(p, "make1")).toMatchObject({ after: ["cut1"], chain: [{ slot: "video" }] });
+    expect(step(p, "make0").request).toMatchObject({
+      modelId: ORIGINALS.swap,
+      engine: "cloud",
+      op: "video-swap",
+      inputs: { images: [ref, "/api/files/b.png"] },
+      prompt: "Replace the coffee cup in @Video1 with @Image1, @Image2 (a red apple). Keep everything else the same: the motion, camera, framing and light.",
+      params: { duration: 8, sourceDuration: 8 },
+    });
+    // One piece keeps Kling's own sound: nothing to join or put back.
+    const one = plan({ mode: "swap", maker: maker(ORIGINALS.swapLite), target: "type", subject: "the cup", range: { start: 0, end: 6 } });
+    expect(one.steps.map((s) => s.key)).toEqual(["cut0", "make0"]);
+    expect(one.final).toBe("make0");
   });
 
-  it("hosted Wan 2.2 VACE by paint over several pieces: the paint for the first, SAM 3.1's first frames for the rest", () => {
-    const p = plan({ mode: "swap", maker: maker("wan-22-vace-inpaint"), target: "paint", mask: "/api/files/mask.png", points: [{ x: 600, y: 300, label: "positive" }], quality: "1080p" });
-    expect(p.tracked).toBe(true);
-    expect(p.pieces).toBe(3);
-    expect(step(p, "make0").request.inputs?.mask).toBe("/api/files/mask.png");
-    expect(step(p, "make1").after).toEqual(["cut1", "mframe1"]);
-    expect(step(p, "mframe1").request).toMatchObject({ modelId: "extract-frame", op: "frame", params: { extra: { frame_type: "first" } } });
-    const frames = planMakerPieces(maker("wan-22-vace-inpaint"), clip, { start: 0, end: 20 })[0].frames!;
-    expect(step(p, "make0").request.params?.duration).toBeCloseTo(frames / 16, 5);
+  it("the cloud swap's request is the one Kling O3's edit takes, priced by the second: Standard on Lite, Pro on Quality: High", () => {
+    for (const [id, endpoint, usd] of [
+      [ORIGINALS.swapLite, "fal-ai/kling-video/o3/standard/video-to-video/edit", 0.126],
+      [ORIGINALS.swap, "fal-ai/kling-video/o3/pro/video-to-video/edit", 0.168],
+    ] as const) {
+      const m = onEngine(getModel(id)!, "cloud");
+      expect(m.routes.map((r) => r.endpoint)).toEqual([endpoint]);
+      expect(buildPayload(m.routes[0].map!, { prompt: "p", video: "https://x/c.mp4", images: ["https://x/a.png", "https://x/b.png"] })).toMatchObject({
+        prompt: "p",
+        video_url: "https://x/c.mp4",
+        image_urls: ["https://x/a.png", "https://x/b.png"],
+      });
+      expect(estimateCost(m, { duration: 10 }, 1, "video-swap")).toBeCloseTo(usd * 10, 6);
+    }
   });
 
   it("open swap on the Original: windows straight from the upload, SAM 3.1's words, the first reference only", () => {
@@ -251,13 +265,13 @@ describe("Video swap: plans", () => {
     expect(step(p, "final").request).toMatchObject({ modelId: "oss-mux", feature: "genjutsu" });
   });
 
-  it("cloud restyle on the Original: per piece the first frame takes the look, then Wan Fun VACE by depth", () => {
+  it("cloud restyle on the Original: per piece the first frame takes the look, then LTX 2.3 by depth", () => {
     const p = plan({ mode: "restyle", maker: maker(ORIGINALS.restyle), look: { kind: "preset", id: "shorts-claymation" }, references: [], range: { start: 0, end: 10 } });
     expect(p.pieces).toBe(2);
     expect(step(p, "frame0").request).toMatchObject({ modelId: "extract-frame", op: "frame" });
     expect(step(p, "look0").request).toMatchObject({ modelId: "qwen-image-edit-2511-cloud", op: "edit" });
     expect(step(p, "look0").request.prompt).toMatch(/claymation/i);
-    expect(step(p, "restyle0").request).toMatchObject({ modelId: ORIGINALS.restyle, engine: "cloud", op: "v2v", params: { aspectRatio: "auto", resolution: "720p" } });
+    expect(step(p, "restyle0").request).toMatchObject({ modelId: ORIGINALS.restyle, engine: "cloud", op: "v2v", params: { resolution: "720p", sourceDuration: 5.1, duration: 153 / 24 } });
     expect(step(p, "restyle0").chain).toEqual([{ slot: "video" }, { slot: "images", position: "first" }]);
     expect(step(p, "final").request.op).toBe("mux");
     // A Soul look restyles the first frame with its LoRAs (Fuobe Soul's edit).
@@ -476,13 +490,12 @@ describe("Video swap: the steps plan as catalog generations", () => {
       plan({ maker: maker(ORIGINALS.motionLite) }),
       plan({ maker: maker(ORIGINALS.motion, "open"), range: { start: 0, end: 10 } }),
       plan({ maker: maker("scail-2") }),
-      plan({ maker: maker("wan-motion") }),
       plan({ maker: maker("kling-motion-control") }),
       plan({ mode: "swap", maker: maker(ORIGINALS.swap), target: "type", subject: "the cup", range: { start: 0, end: 10 } }),
-      plan({ mode: "swap", maker: maker(ORIGINALS.swapLite), target: "click", points: [{ x: 1, y: 2, label: "positive" }], range: { start: 0, end: 6 } }),
+      plan({ mode: "swap", maker: maker(ORIGINALS.swapLite), target: "type", subject: "the cup", range: { start: 0, end: 20 } }),
       plan({ mode: "swap", maker: maker("p-video-replace"), target: "type", quality: "480p" }),
       plan({ mode: "swap", maker: maker("kling-o3"), target: "type", subject: "the cup", range: { start: 0, end: 10 } }),
-      plan({ mode: "insert", maker: maker("wan-22-vace-inpaint"), target: "paint", mask: "/api/files/m.png", range: { start: 0, end: 6 } }),
+      plan({ mode: "insert", maker: maker("kling-o3"), target: "type", subject: "a lamp on the table", range: { start: 0, end: 6 } }),
       plan({ mode: "swap", maker: maker(ORIGINALS.swap, "open"), target: "type", subject: "the cup", range: { start: 0, end: 6 } }),
       plan({ mode: "insert", maker: maker("oss-vace-insert", "open"), target: "paint", mask: "/api/files/m.png", range: { start: 0, end: 6 } }),
       plan({ mode: "restyle", maker: maker(ORIGINALS.restyle), look: { kind: "soul", id: "v1-general" }, references: [], range: { start: 0, end: 6 } }),
@@ -510,13 +523,13 @@ describe("Video swap: the steps plan as catalog generations", () => {
     }
   });
 
-  it("billed seconds: fal's video seconds count 16 (Wan Motion 24) frames a second at the clip's own rate", () => {
+  it("billed seconds: the restyle's frames ÷ 24 (fal bills every frame), everyone else's own seconds", () => {
     const piece = { index: 0, start: 0, end: 10 };
     // Recast (Genjutsu's cloud motion) bills the piece's own seconds.
     expect(billedSeconds(maker(ORIGINALS.motion), piece, 30)).toBe(10);
-    expect(billedSeconds(maker("wan-motion"), piece, 30)).toBeCloseTo(12.5, 6);
     expect(billedSeconds(maker("kling-motion-control"), piece, 30)).toBe(10);
-    expect(billedSeconds(maker(ORIGINALS.swap), { ...piece, frames: 241 }, 30)).toBeCloseTo(241 / 16, 6);
+    expect(billedSeconds(maker(ORIGINALS.swap), piece, 30)).toBe(10);
+    expect(billedSeconds(maker(ORIGINALS.restyle), { ...piece, frames: 241 }, 30)).toBeCloseTo(241 / 24, 6);
   });
 });
 

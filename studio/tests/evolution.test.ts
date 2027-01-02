@@ -44,10 +44,9 @@ describe("Fuobe Evolution: intensities", () => {
   it("matches the hosted depth and direction frame inputs", () => {
     expect(EVOLUTION).toMatchObject({ model: "fuobe-evolution", minSeconds: 4, maxSeconds: 30, maxReferences: 40, maxDirectionChars: 10000 });
     expect(getModel(EVOLUTION.cloudFrameModel)?.routes[0].endpoint).toBe("fal-ai/qwen-image-edit-2511");
-    const endpoint = "fal-ai/wan-22-vace-fun-a14b/depth";
+    const endpoint = "fal-ai/ltx-2.3-22b/reference-video-to-video";
     const inputs = schemas.find((e) => e.endpoint === endpoint)!.inputs;
-    expect(Object.keys(inputs).filter((k) => /strength|denoise/.test(k))).toEqual([]);
-    expect(Object.keys(inputs)).toEqual(expect.arrayContaining(["video_url", "ref_image_urls", "preprocess", "match_input_num_frames"]));
+    expect(Object.keys(inputs)).toEqual(expect.arrayContaining(["video_url", "image_url", "preprocessor", "video_size", "match_input_fps"]));
     expect(onEngine(getModel(EVOLUTION.model)!, "cloud")?.routes[0].endpoint).toBe(endpoint);
   });
 });
@@ -55,13 +54,12 @@ describe("Fuobe Evolution: intensities", () => {
 describe("Fuobe Evolution: the model on both engines", () => {
   const m = getModel(EVOLUTION.model)!;
 
-  it("is an Original: the GPU graph and the same Wan 2.2 Fun VACE hosted on fal, no retired provider, no LTX-2.3", () => {
+  it("is an Original: the Wan 2.2 Fun VACE graph on the GPU, LTX 2.3 by depth on fal", () => {
     expect(m).toBeTruthy();
     expect(m.engines).toEqual(["open", "cloud"]);
-    expect(m.routes.map((r) => `${r.provider}:${r.endpoint}`)).toEqual(["comfyui:video-evolution-wan22-fun-vace", "fal:fal-ai/wan-22-vace-fun-a14b/depth"]);
-    expect(m.routes.some((r) => /ltx/i.test(r.endpoint))).toBe(false);
-    expect(m.licence).toMatchObject({ licence: "Apache-2.0", commercial: true });
-    expect(m.tagline).toMatch(/Wan 2\.2 Fun VACE free on your GPU .*hosted on fal \(there the change level shapes the direction frame only\)/);
+    expect(m.routes.map((r) => `${r.provider}:${r.endpoint}`)).toEqual(["comfyui:video-evolution-wan22-fun-vace", "fal:fal-ai/ltx-2.3-22b/reference-video-to-video"]);
+    expect(m.licence?.licence).toBe("Apache-2.0 on your GPU, LTX-2 Community License in the cloud");
+    expect(m.tagline).toMatch(/Wan 2\.2 Fun VACE free on your GPU .*LTX 2\.3 in the cloud \(there the change level shapes the direction frame only\)/);
   });
 
   it("the change control is the GPU's own field; the cloud has none and says so", () => {
@@ -80,7 +78,7 @@ describe("Fuobe Evolution: the model on both engines", () => {
     expect(cloud.options.maxImages).toBe(1);
   });
 
-  it("the fal payload: the piece by its depth, the direction frame as the VACE reference (as on the GPU), frames and rate kept; billed on frames ÷ 16", () => {
+  it("the fal payload: the piece by its depth from the direction frame, in the clip's shape, no made-up sound; billed on frames ÷ 24", () => {
     const cloud = onEngine(m, "cloud");
     const p = planGeneration(
       { feature: "evolution", modelId: m.id, op: "v2v", prompt: "a night market", inputs: { video: "https://x/clip.mp4", images: ["https://x/frame.png"] }, params: { resolution: "720p", duration: 15 } },
@@ -88,23 +86,22 @@ describe("Fuobe Evolution: the model on both engines", () => {
       getPreset,
     );
     const route = cloud.routes.find((r) => r.op === "v2v")!;
-    const body = buildPayload(route.map!, { ...p.params, prompt: p.prompt, video: "https://x/clip.mp4", images: ["https://x/frame.png"] });
+    const body = buildPayload(route.map!, { ...p.params, prompt: p.prompt, video: "https://x/clip.mp4", images: ["https://x/frame.png"], sourceSize: { width: 1080, height: 1920 } });
     expect(body).toMatchObject({
       prompt: "a night market",
       video_url: "https://x/clip.mp4",
-      ref_image_urls: ["https://x/frame.png"],
-      resolution: "720p",
-      preprocess: true,
-      match_input_num_frames: true,
-      match_input_frames_per_second: true,
+      image_url: "https://x/frame.png",
+      video_size: { width: 720, height: 1280 },
+      preprocessor: "depth",
+      generate_audio: false,
     });
-    // The GPU graph pins no first frame: the frame is VACE's reference there (video-evolution-wan22-fun-vace node 15).
-    expect(body).not.toHaveProperty("first_frame_url");
-    expect(body).not.toHaveProperty("aspect_ratio");
-    expect(body).not.toHaveProperty("video_strength");
-    // $0.10 a video second at 720p, $0.075 at 580p, $0.05 at 480p.
-    expect(estimateCost(cloud, { resolution: "720p", duration: 15 }, 1, "v2v")).toBeCloseTo(1.5, 5);
-    expect(estimateCost(cloud, { resolution: "480p", duration: 15 }, 1, "v2v")).toBeCloseTo(0.75, 5);
+    expect(body).not.toHaveProperty("resolution");
+    // fal keeps the clip's length and rate by default.
+    expect(body).not.toHaveProperty("match_input_fps");
+    expect(body).not.toHaveProperty("num_frames");
+    // fal's $0.001605 a megapixel, as a 24-frame second of 16:9: 720p, 580p, 480p.
+    for (const [resolution, w, h] of [["720p", 1280, 720], ["580p", 1032, 580], ["480p", 854, 480]] as const)
+      expect(estimateCost(cloud, { resolution, duration: 15 }, 1, "v2v")).toBeCloseTo((w * h * 24 * 15 * 0.001605) / 1e6, 2);
     expect(estimateCost(onEngine(m, "open"), { resolution: "480p", duration: 5 }, 1, "v2v")).toBe(0);
   });
 
@@ -115,9 +112,6 @@ describe("Fuobe Evolution: the model on both engines", () => {
     const [loaded] = graph[scaled].inputs.image as [string, number];
     expect(graph[loaded]).toMatchObject({ class_type: "LoadImage", inputs: { image: "restyled_first_frame.png" } });
     expect(vace.inputs).not.toHaveProperty("start_image");
-    const map = onEngine(m, "cloud").routes.find((r) => r.op === "v2v")!.map!;
-    expect(map.images).toBe("ref_image_urls");
-    expect(map.image).toBeUndefined();
   });
 
   it("a direct cloud run (Edit video, the API) asks no length: the clip's own frames are made and priced; the GPU keeps its 5 s default", () => {
@@ -128,17 +122,17 @@ describe("Fuobe Evolution: the model on both engines", () => {
     const withFrame = { ...req, inputs: { ...req.inputs, images: ["https://x/frame.png"] } };
     expect(planGeneration(withFrame, (id) => (id === m.id ? open : getModel(id)), getPreset).params.duration).toBe(5);
     expect(open.options.durations).toEqual([3, 4, 5]);
-    // frames ÷ 16 × $0.10 at 720p: 4 s at 30 fps = 7.5 video seconds; 8 s at 16 fps = 8; an unknown rate counts as 30 fps.
-    expect(estimateCost(cloud, { resolution: "720p", sourceDuration: 4, sourceFps: 30 }, 1, "v2v")).toBeCloseTo(0.75, 5);
-    expect(estimateCost(cloud, { resolution: "720p", sourceDuration: 8, sourceFps: 16 }, 1, "v2v")).toBeCloseTo(0.8, 5);
-    expect(estimateCost(cloud, { resolution: "480p", sourceDuration: 4 }, 1, "v2v")).toBeCloseTo(0.375, 5);
+    // frames ÷ 24 × $0.0355 at 720p: 4 s at 30 fps = 5 of those seconds; 9 s at 16 fps = 6; an unknown rate counts as 30 fps.
+    expect(estimateCost(cloud, { resolution: "720p", sourceDuration: 4, sourceFps: 30 }, 1, "v2v")).toBeCloseTo(0.178, 5);
+    expect(estimateCost(cloud, { resolution: "720p", sourceDuration: 9, sourceFps: 16 }, 1, "v2v")).toBeCloseTo(0.213, 5);
+    expect(estimateCost(cloud, { resolution: "480p", sourceDuration: 4 }, 1, "v2v")).toBeCloseTo(0.079, 5);
     // The price follows the clip (it was a flat $0.50 whatever the clip).
     expect(estimateCost(cloud, { resolution: "720p", sourceDuration: 2, sourceFps: 30 }, 1, "v2v")).not.toBe(estimateCost(cloud, { resolution: "720p", sourceDuration: 6, sourceFps: 30 }, 1, "v2v"));
   });
 });
 
 describe("Fuobe Evolution: the plan", () => {
-  it("cloud, the whole clip in one piece: its first frame toward the direction on Qwen-Image-Edit 2511, VACE from the upload, then the sound", () => {
+  it("cloud, the whole clip in one piece: its first frame toward the direction on Qwen-Image-Edit 2511, LTX 2.3 from the upload, then the sound", () => {
     const short = { ...clip, duration: 8 };
     const p = plan({ source: short, range: { start: 0, end: 8 } });
     expect(p.pieces).toBe(1);
@@ -156,8 +150,8 @@ describe("Fuobe Evolution: the plan", () => {
     expect(frame.request.prompt).toBe(directionFramePrompt("A neon-lit night market in the rain.", "medium", 3));
     expect(frame).toMatchObject({ after: ["still0"], chain: [{ slot: "images", position: "first" }] });
     const e = step(p, "evolve0");
-    // 8 s at 30 fps = 240 frames, billed as 240 ÷ 16 = 15 video seconds.
-    expect(e.request).toMatchObject({ engine: "cloud", op: "v2v", feature: "evolution-step", inputs: { video: clip.url }, params: { resolution: "720p", duration: 15, sourceDuration: 8 } });
+    // 8 s at 30 fps = 240 frames, billed as 240 ÷ 24 = 10 seconds.
+    expect(e.request).toMatchObject({ engine: "cloud", op: "v2v", feature: "evolution-step", inputs: { video: clip.url }, params: { resolution: "720p", duration: 10, sourceDuration: 8 } });
     expect(e.request.params?.aspectRatio).toBeUndefined();
     expect(e.request.params?.extra).toBeUndefined();
     expect(e).toMatchObject({ after: ["frame0"], chain: [{ slot: "images", position: "first" }] });
@@ -166,14 +160,14 @@ describe("Fuobe Evolution: the plan", () => {
     expect(p.referencesUsed).toBe(3);
   });
 
-  it("cloud, 30 s at 30 fps: four ≤8 s pieces, each cut, its own direction frame, evolved, joined, the sound back", () => {
+  it("cloud, 30 s at 30 fps: four pieces of 225 frames, each cut, its own direction frame, evolved, joined, the sound back", () => {
     const long = { ...clip, duration: 30 };
     const p = plan({ source: long, range: { start: 0, end: 30 }, intensity: "high", resolution: "480p" });
     expect(p.pieces).toBe(4);
     expect(p.steps.filter((s) => s.request.modelId === "qwen-image-edit-2511-cloud")).toHaveLength(4);
     expect(p.steps.slice(0, 4).map((s) => s.key)).toEqual(["cut0", "still0", "frame0", "evolve0"]);
     expect(step(p, "frame1").request.prompt).toMatch(/^Reimagine image 1 boldly in this direction/);
-    expect(step(p, "evolve1").request.params).toMatchObject({ resolution: "480p", sourceDuration: 7.5, duration: 14.0625 });
+    expect(step(p, "evolve1").request.params).toMatchObject({ resolution: "480p", sourceDuration: 7.5, duration: 9.375 });
     expect(step(p, "evolve1")).toMatchObject({ after: ["cut1", "frame1"], chain: [{ slot: "video" }, { slot: "images", position: "first" }] });
     expect(step(p, "still1")).toMatchObject({ after: ["cut1"], chain: [{ slot: "video" }] });
     expect(p.steps.at(-1)!.key).toBe("final");
@@ -182,11 +176,13 @@ describe("Fuobe Evolution: the plan", () => {
     expect(step(silent, "join").request).toMatchObject({ feature: "evolution", title: "Evolution" });
   });
 
-  it("cloud: a clip above 30 fps is worked at a fraction of its rate, as fal's VACE takes it", () => {
-    const p = plan({ source: { ...clip, fps: 60, duration: 8 }, range: { start: 0, end: 8 } });
-    expect(step(p, "evolve0").request.params?.extra).toEqual({ temporal_downsample_factor: 1 });
-    expect(evolutionProblem({ engine: "cloud", source: { duration: 12, fps: 4 }, range: { start: 0, end: 12 }, references: 0 })).toMatch(/at least 5 fps/);
-    expect(evolutionProblem({ engine: "open", source: { duration: 12, fps: 4 }, range: { start: 0, end: 12 }, references: 0 })).toBeNull();
+  it("cloud: a 60 fps clip keeps its rate; a faster one comes back at the 60 fps LTX 2.3 makes", () => {
+    const at = (fps: number) => step(plan({ source: { ...clip, fps, duration: 8 }, range: { start: 0, end: 8 } }), "evolve0").request.params;
+    expect(at(60)).toMatchObject({ duration: 20, sourceDuration: 8 });
+    expect(at(60)?.extra).toBeUndefined();
+    expect(at(120)).toMatchObject({ duration: 20, extra: { match_input_fps: false, fps: 60 } });
+    expect(evolutionProblem({ engine: "cloud", source: { duration: 12, fps: 2 }, range: { start: 0, end: 4 }, references: 0 })).toMatch(/at least 9 frames/);
+    expect(evolutionProblem({ engine: "open", source: { duration: 12, fps: 2 }, range: { start: 0, end: 4 }, references: 0 })).toBeNull();
   });
 
   it("GPU: per ≤81-frame segment, cut at 16 fps, the direction frame with three references, the graph at the intensity's denoise", () => {

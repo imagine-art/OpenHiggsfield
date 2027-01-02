@@ -3,7 +3,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import http from "node:http";
 import { CLOUD_NO_LORA } from "@/lib/catalog/character-swap";
-import { CLOUD_CLICK_PROBLEM } from "@/lib/catalog/genjutsu";
+import { CLOUD_CLICK_PROBLEM, CLOUD_TARGET_PROBLEM } from "@/lib/catalog/genjutsu";
 import type { Generation } from "@/lib/catalog/types";
 import { mentionsRetiredName } from "./helpers/retired-name.mjs";
 import { tempDir } from "./helpers/temp-dir";
@@ -96,16 +96,18 @@ describe("Video swap: estimates", () => {
       expect(fast.notes.join(" ")).not.toMatch(/fal bills this clip's/);
     });
 
-    it("Kling O3 swap at its edit price; the hosted VACE per 16-frame second", async () => {
-      const kling = await (await estimateRoute.POST(json(body({ mode: "swap", modelId: "kling-o3", subject: "the red car", source: { url: clip, ...src, duration: 10 }, range: { start: 0, end: 10 } })))).json();
+    it("object swap at Kling O3's edit prices, the Original on its Standard tier; painting is the GPU's, in words", async () => {
+      const swap = { mode: "swap", subject: "the red car", source: { url: clip, ...src, fps: 24, duration: 10 }, range: { start: 0, end: 10 } };
+      const kling = await (await estimateRoute.POST(json(body({ ...swap, modelId: "kling-o3" })))).json();
       expect(kling).toMatchObject({ modelId: "kling-o3", source: "partner", pieces: 1 });
       expect(kling.costUsd).toBeCloseTo(1.68, 3);
       expect(kling.notes.join(" ")).toMatch(/keeps your clip's size/);
-      const vace = await (await estimateRoute.POST(json(body({ mode: "insert", target: "paint", mask: "/api/files/m.png", quality: "480p", source: { url: clip, ...src }, range: { start: 0, end: 10 } })))).json();
-      // 160 frames at 16 fps → one piece of 157 frames, billed as 157 / 16 s at $0.05, then the sound put back.
-      expect(vace).toMatchObject({ modelId: "wan-22-vace-inpaint", source: "open", pieces: 1, quality: "480p" });
-      expect(vace.costUsd).toBeGreaterThanOrEqual((157 / 16) * 0.05);
-      expect(vace.costUsd).toBeLessThan((157 / 16) * 0.05 + 0.01);
+      const original = await (await estimateRoute.POST(json(body(swap)))).json();
+      expect(original).toMatchObject({ modelId: "fuobe-genjutsu-swap-lite", source: "original", pieces: 1 });
+      expect(original.costUsd).toBeCloseTo(1.26, 3);
+      const painted = await estimateRoute.POST(json(body({ mode: "insert", target: "paint", mask: "/api/files/m.png", source: { url: clip, ...src }, range: { start: 0, end: 10 } })));
+      expect(painted.status).toBe(422);
+      expect((await painted.json()).error).toBe(CLOUD_TARGET_PROBLEM.insert);
     });
 
     it("Character swap on fal: H3 with the swap LoRA per second, the first frame on its own price (or said when billed by tokens), the limits", async () => {
@@ -190,7 +192,7 @@ describe("Video swap: estimates", () => {
     expect(await say(body({ source: { url: clip, ...src }, range: { start: 0, end: 3 } }))).toMatch(/between 4 and 30 seconds/);
     // Painting on your GPU is Scene edit's (the owner sees it before it opens to everyone).
     expect(await say(body({ mode: "swap", target: "paint", engine: "open", source: { url: clip, ...src } }))).toBe("Paint over what changes");
-    expect(await say(body({ mode: "swap", modelId: "kling-o3", source: { url: clip, ...src, duration: 10 }, range: { start: 0, end: 10 } }))).toMatch(/Say what to swap/);
+    expect(await say(body({ mode: "swap", modelId: "kling-o3", source: { url: clip, ...src, fps: 24, duration: 10 }, range: { start: 0, end: 10 } }))).toMatch(/Say what to swap/);
     expect(await say(body({ mode: "restyle", references: [], source: { url: clip, ...src } }))).toBe("Pick a look");
     // Character swap: a part of 5–15 s, a click only on the open engine.
     expect(await say(body({ mode: "character", source: { url: clip, ...src }, range: { start: 0, end: 4.5 } }))).toMatch(/Pick a part of 5–15 seconds/);
@@ -347,13 +349,14 @@ describe("Video swap: runs (demo)", () => {
     expect((await settle(final.id)).status).toBe("succeeded");
   });
 
-  it("cloud swap by paint on one hosted VACE piece: the paint itself, no track", async () => {
-    const { final } = await run(body({ mode: "swap", modelId: "wan-22-vace-inpaint", target: "paint", mask, range: { start: 0, end: 12 } }));
-    const rows = batchOf(final.id);
-    expect(rows.some((r) => r.model_id === "sam-3-1-video-mask")).toBe(false);
-    // 12 s at 16 fps is one hosted VACE piece (≤241 frames): the paint itself, no track.
-    expect(rows.filter((r) => r.op === "video-swap").map((r) => r.model_id)).toEqual(["wan-22-vace-inpaint"]);
-    expect((await settle(final.id)).status).toBe("succeeded");
+  it("cloud swap: painting is refused in words, and so is a clip smaller than Kling O3 takes, before anything is made", async () => {
+    const refused = async (over: Record<string, unknown>) => {
+      const res = await createRoute.POST(json(body({ mode: "swap", source: { url: clip, ...src, fps: 24, width: 640, height: 360 }, range: { start: 0, end: 12 }, ...over })));
+      expect(res.status).toBe(422);
+      return (await res.json()).error as string;
+    };
+    expect(await refused({ target: "paint", mask })).toBe(CLOUD_TARGET_PROBLEM.swap);
+    expect(await refused({ subject: "the skateboard" })).toMatch(/at least 720 px/);
   });
 
   it("insert on the open engine and restyle on a Fuobe look run through", async () => {

@@ -4,20 +4,18 @@ import { describe, expect, it } from "vitest";
 import { getModel, MODELS } from "@/lib/catalog";
 import { MOTION_MODELS } from "@/lib/av/katana";
 import { onEngine } from "@/lib/catalog/engines";
-import { chooseMaker, getMaker, makersFor, MAKERS, ORIGINALS, planGenjutsu, type GenjutsuPlanInput, type Maker } from "@/lib/catalog/genjutsu";
+import { chooseMaker, getMaker, MAKERS, ORIGINALS, planGenjutsu, type GenjutsuPlanInput, type Maker } from "@/lib/catalog/genjutsu";
 import { isHostedUntested } from "@/lib/catalog/hosted-untested";
 import { fitLoras } from "@/lib/catalog/loras";
 import { buildPayload } from "@/lib/catalog/payload";
 import { estimateCost } from "@/lib/catalog/plan";
 import { currentModelId, migrateRequest, replacementOf } from "@/lib/catalog/replaced";
-import { WAN_VACE_ENDS } from "@/lib/catalog/shorts";
 import type { LoraRef, ModelRoute } from "@/lib/catalog/types";
 
 /*
  * fal removes its Wan 2.1 / 2.2 line on 2027-01-04 and names a successor on each endpoint's page: Wan 2.7 text to image
  * for Wan 2.2 A14B stills, MiniMax H3 Max Recast for Wan 2.2 Animate (move and replace), H3 Max Reframe for Wan VACE
- * reframe. Wan VACE's masked inpainting and depth routes have no successor that does the same job: they stay, and say
- * when they end before a run.
+ * reframe. Its Wan VACE depth routes now run on LTX 2.3, and its masked inpainting on Kling O3's edit.
  */
 
 const ROOT = path.resolve(__dirname, "..");
@@ -142,33 +140,40 @@ describe("the routes fal names a successor for", () => {
   });
 });
 
-describe("the Wan VACE routes with no successor that does the same job", () => {
-  const KEPT: [string, string][] = [
-    ["fuobe-genjutsu-swap", "video-swap"],
-    ["fuobe-genjutsu-swap-lite", "video-swap"],
-    ["fuobe-genjutsu-restyle", "v2v"],
-    ["fuobe-shorts", "v2v"],
-    ["fuobe-evolution", "v2v"],
-    ["wan-22-vace-inpaint", "remove-object"],
-    ["wan-22-vace-inpaint", "video-swap"],
-    ["wan-22-vace-inpaint", "video-insert"],
-  ];
-
-  it("stay on Wan VACE and say when it ends", () => {
-    for (const [id, op] of KEPT) {
-      const r = cloudRoute(id, op);
-      expect(r.endpoint, id).toMatch(/^fal-ai\/wan-(22-)?vace/);
-      expect(r.note, `${id} ${op}`).toBe(WAN_VACE_ENDS);
-    }
-    expect(getModel("wan-22-vace-inpaint")!.tagline).toContain(WAN_VACE_ENDS);
+describe("the Wan VACE and Wan Motion routes", () => {
+  it("no route or LoRA endpoint calls them any more", () => {
+    const gone = /^fal-ai\/wan-(22-)?(vace|motion)/;
+    expect(MODELS.flatMap((m) => m.routes.filter((r) => gone.test(r.endpoint) || gone.test(r.loraEndpoint ?? "")).map((r) => `${m.id} ${r.op} ${r.endpoint}`))).toEqual([]);
+    expect(MAKERS.filter((m) => !getModel(m.id)).map((m) => m.id)).toEqual([]);
   });
 
-  it("say so in Video swap's picker before a run", () => {
-    const cloudVace = MAKERS.filter((m) => m.engine === "cloud" && m.window);
-    expect(cloudVace.map((m) => m.id).sort()).toEqual(["fuobe-genjutsu-restyle", "fuobe-genjutsu-swap", "fuobe-genjutsu-swap-lite", "wan-22-vace-inpaint"]);
-    for (const m of cloudVace) expect(m.note, m.id).toContain(WAN_VACE_ENDS);
-    // The open engine's makers don't: their graphs run on your GPU.
-    for (const m of MAKERS.filter((x) => x.engine === "open")) expect(m.note, m.id).not.toContain(WAN_VACE_ENDS);
-    expect(makersFor("cloud", "motion").every((m) => !m.note.includes(WAN_VACE_ENDS))).toBe(true);
+  it("the depth restyles run on LTX 2.3, in requests its live schema takes", () => {
+    const schema = liveSchema("fal-ai/ltx-2.3-22b/reference-video-to-video");
+    for (const id of ["fuobe-shorts", "fuobe-evolution", "fuobe-genjutsu-restyle"]) {
+      const r = cloudRoute(id, "v2v");
+      expect(r.endpoint, id).toBe("fal-ai/ltx-2.3-22b/reference-video-to-video");
+      for (const resolution of onEngine(getModel(id)!, "cloud").options.resolutions!) {
+        const p = buildPayload(r.map!, { prompt: "claymation", video: "https://x/c.mp4", images: ["https://x/f.png"], resolution, seed: 7, sourceSize: { width: 1918, height: 1078 }, extra: { match_input_fps: false, fps: 60 } });
+        for (const k of Object.keys(p)) expect(Object.keys(schema.properties), `${id} ${k}`).toContain(k);
+        for (const k of schema.required) expect(p, id).toHaveProperty(k);
+        expect(schema.properties.preprocessor.enum).toContain(p.preprocessor);
+        const size = p.video_size as { width: number; height: number };
+        expect([size.width % 2, size.height % 2, `${size.height}p`]).toEqual([0, 0, resolution]);
+      }
+    }
+  });
+
+  it("stored Wan 2.2 VACE Inpaint and Wan Motion runs open on Kling, with the reason", () => {
+    const inpaint = ["wan", "22", "vace", "inpaint"].join("-");
+    const motion = ["wan", "motion"].join("-");
+    expect([currentModelId(inpaint), currentModelId(motion)]).toEqual(["kling-o3", "kling-motion-control"]);
+    for (const op of ["remove-object", "video-swap", "video-insert"] as const) {
+      const moved = migrateRequest({ modelId: inpaint, op, inputs: { videos: ["/api/files/c.mp4"] } });
+      expect(moved.request).toMatchObject({ modelId: "kling-o3", op });
+      expect(moved.note).toMatch(/say what changes in words/);
+      expect(cloudRoute("kling-o3", op)).toBeTruthy();
+    }
+    expect(cloudRoute("kling-motion-control", "motion-transfer")).toBeTruthy();
+    expect(chooseMaker({ engine: "cloud", mode: "motion", modelId: motion })).toMatchObject({ maker: { id: "kling-motion-control" } });
   });
 });

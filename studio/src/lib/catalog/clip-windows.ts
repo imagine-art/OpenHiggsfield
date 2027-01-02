@@ -47,6 +47,13 @@ const SOURCE_SECONDS: Record<string, { min?: number; max?: number }> = {
 };
 
 /**
+ * The model whose clip limits a hosted run is held to. Genjutsu's object swap runs on Kling O3's edit in the cloud; its GPU
+ * graph takes any clip.
+ */
+const RUNS_ON: Record<string, string> = { "fuobe-genjutsu-swap": "kling-o3", "fuobe-genjutsu-swap-lite": "kling-o3" };
+const limitsOf = (model: { id: string; engine?: string }): string => (model.engine === "open" ? model.id : (RUNS_ON[model.id] ?? model.id));
+
+/**
  * How long a voice a talking-avatar model takes (fal's H3 Max lip sync: "at least 5 seconds long. Supports up to 15 minutes";
  * OmniHuman 2: "Duration between 4 and 300 seconds"; OmniHuman 1.5: "under 30s long for 1080p generation and under 60s long
  * for 720p generation", 1080p when no resolution is sent).
@@ -100,8 +107,8 @@ const CLIP_FILE: Record<string, { video?: { types: string[]; bytes: number; word
 };
 
 /** Why a clip or voice file (its stored type and size) is one the endpoint documents it refuses, in Generate's words, or null. */
-export function clipFileProblem(model: { id: string; name: string }, _op: string, kind: "video" | "audio", contentType: string, bytes: number): string | null {
-  const rule = CLIP_FILE[model.id]?.[kind];
+export function clipFileProblem(model: { id: string; name: string; engine?: string }, _op: string, kind: "video" | "audio", contentType: string, bytes: number): string | null {
+  const rule = CLIP_FILE[limitsOf(model)]?.[kind];
   if (!rule) return null;
   if (!rule.types.includes(contentType) || bytes > rule.bytes) return `${model.name} takes ${rule.words}: save it as one first`;
   return null;
@@ -202,9 +209,9 @@ const SOURCE_RATIO: Record<string, [number, number]> = { "minimax-h3-max-turbo-e
 const SOURCE_BYTES: Record<string, number> = { "minimax-h3-max-turbo-extend": 50_000_000 };
 
 /** Why a clip `width`×`height` is outside the sides or shape the model takes, in Generate's words, or null. */
-export function clipSizeProblem(model: { id: string; name: string }, width: number, height: number): string | null {
+export function clipSizeProblem(model: { id: string; name: string; engine?: string }, width: number, height: number): string | null {
   const shape = SOURCE_RATIO[model.id];
-  const s = SOURCE_FRAME[model.id] ?? (shape && { min: 0, max: Infinity, ratio: shape });
+  const s = SOURCE_FRAME[limitsOf(model)] ?? (shape && { min: 0, max: Infinity, ratio: shape });
   if (!s || !(width > 0) || !(height > 0)) return null;
   if (Math.min(width, height) < s.min) return `${model.name} needs a clip at least ${s.min} px on each side, and this one is ${width}×${height}: upscale it first or pick another model`;
   if (Math.max(width, height) > s.max) return `${model.name} takes clips up to ${s.max} px on a side, and this one is ${width}×${height}: scale it down first`;
@@ -216,8 +223,8 @@ export function clipSizeProblem(model: { id: string; name: string }, width: numb
 }
 
 /** Why a clip at `fps` frames a second is outside the frame rates the model takes (Kling 4.0: 24–60 fps), or null. */
-export function clipFpsProblem(model: { id: string; name: string }, fps: number): string | null {
-  const s = SOURCE_FRAME[model.id];
+export function clipFpsProblem(model: { id: string; name: string; engine?: string }, fps: number): string | null {
+  const s = SOURCE_FRAME[limitsOf(model)];
   if (!s || !(fps > 0) || (fps >= s.fps[0] && fps <= s.fps[1])) return null;
   const range = `${Math.round(s.fps[0])}–${Math.round(s.fps[1])} fps`;
   return `${model.name} takes clips at ${range}, and this one is ${Math.round(fps * 100) / 100} fps: save it at ${fps < s.fps[0] ? Math.round(s.fps[0]) : Math.round(s.fps[1])} fps first`;
@@ -307,18 +314,18 @@ export function clipTotalProblem(model: { id: string; name: string }, seconds: n
 }
 
 /**
- * Cloud clip edits that keep every frame of a clip sent whole (Edit video, an API call): fal's Wan 2.2 Fun VACE depth
- * route (Fuobe Shorts, Evolution and Genjutsu Restyle in the cloud, match_input_num_frames on) takes 17–241 frames and
- * bills them ÷ 16 as "video seconds"; a clip whose rate isn't known counts as 30 fps (the fastest it works unhalved).
- * Their studios cut their own pieces (src/lib/catalog/shorts.ts) and say the seconds they bill. Cloud only: the GPU
- * graphs load the clip at 16 fps and keep to their own frame caps.
+ * Cloud clip edits that keep every frame of a clip sent whole (Edit video, an API call): fal's LTX 2.3 reference video to
+ * video (Fuobe Shorts, Evolution and Genjutsu Restyle in the cloud) makes 9–481 frames at the clip's rate and bills each
+ * one; the catalog's price is for a second of 24, and a clip whose rate isn't known counts as 30 fps. Their studios cut
+ * their own pieces (src/lib/catalog/shorts.ts) and say the seconds they bill. Cloud only: the GPU graphs load the clip at
+ * 16 fps and keep to their own frame caps.
  */
-const VACE_FRAMES = { minFrames: 17, maxFrames: 241, billFps: 16, assumeFps: 30 } as const;
+const LTX_FRAMES = { minFrames: 9, maxFrames: 481, billFps: 24, assumeFps: 30 } as const;
 type FrameWindow = { minFrames: number; maxFrames: number; billFps: number; assumeFps: number; studio: string };
 const SOURCE_FRAMES: Record<string, FrameWindow> = {
-  "fuobe-shorts": { ...VACE_FRAMES, studio: "Shorts" },
-  "fuobe-evolution": { ...VACE_FRAMES, studio: "Video tools → Evolution" },
-  "fuobe-genjutsu-restyle": { ...VACE_FRAMES, studio: "Video swap" },
+  "fuobe-shorts": { ...LTX_FRAMES, studio: "Shorts" },
+  "fuobe-evolution": { ...LTX_FRAMES, studio: "Video tools → Evolution" },
+  "fuobe-genjutsu-restyle": { ...LTX_FRAMES, studio: "Video swap" },
 };
 
 /** The frame window and billing of a cloud clip edit that is billed by its frames, or undefined. */
@@ -326,7 +333,7 @@ export function sourceFrames(modelId: string, engine?: string): FrameWindow | un
   return engine === "open" ? undefined : SOURCE_FRAMES[modelId];
 }
 
-/** The seconds a clip `seconds` long is billed for: its frames ÷ 16 on a frame-billed route, else its seconds. */
+/** The seconds a clip `seconds` long is billed for: its frames ÷ 24 on a frame-billed route, else its seconds. */
 export function billedClipSeconds(modelId: string, seconds: number, fps?: number, engine?: string): number {
   const f = sourceFrames(modelId, engine);
   if (!f) return seconds;
@@ -351,7 +358,7 @@ export function clipWindowProblem(model: { id: string; name: string; engine?: st
     if (frames > f.maxFrames) return `${model.name} in the cloud takes up to ${f.maxFrames} frames (${secs(f.maxFrames / rate)} at ${at}), and this clip is ${secs(seconds)}: trim it first, or use ${f.studio}, which cuts a long clip into pieces`;
     if (frames < f.minFrames) return `${model.name} in the cloud needs at least ${f.minFrames} frames (${secs(f.minFrames / rate)} at ${at}), and this clip is ${secs(seconds)}: use a longer one`;
   }
-  const { min, max } = sourceSeconds(model.id, facing);
+  const { min, max } = sourceSeconds(limitsOf(model), facing);
   const long = max !== undefined && seconds > max + 0.05;
   const short = min !== undefined && seconds < min - 0.05;
   if (!long && !short) return null;

@@ -1322,7 +1322,7 @@ const AUDIO_LENGTH_OPS = new Set<Operation>(["enhance-voice"]);
 /**
  * The seconds a clip edit that keeps the clip's length is billed for (Happy Horse, Runway Aleph, Lucy Edit, Kling O3 4K
  * edit…: a v2v model with no length to ask for): the clip's (params.sourceDuration, when the caller knows it), up to the
- * most its window takes (./clip-windows), or its frames ÷ 16 on fal's Wan 2.2 Fun VACE (params.sourceFps; 30 fps when
+ * most its window takes (./clip-windows), or its frames ÷ 24 on fal's LTX 2.3 (params.sourceFps; 30 fps when
  * not known). Undefined for a model asked for a length, or when the clip's length isn't known.
  */
 export function clipEditSeconds(model: Pick<ModelDef, "id" | "options" | "routes"> & Partial<Pick<ModelDef, "engine">>, params: Pick<GenParams, "sourceDuration" | "sourceFps">, op?: Operation): number | undefined {
@@ -1331,7 +1331,7 @@ export function clipEditSeconds(model: Pick<ModelDef, "id" | "options" | "routes
   const routes = model.routes.filter((r) => r.op === "v2v");
   if (!routes.length || routes.some((r) => r.map?.duration)) return undefined;
   const max = sourceSeconds(model.id).max;
-  // fal's Wan 2.2 Fun VACE bills a clip's frames ÷ 16 (a 30 fps clip about 1.9× its length): clip-windows.ts.
+  // fal's LTX 2.3 bills every frame of a clip (a 30 fps clip 1.25× what it is at 24): clip-windows.ts.
   return billedClipSeconds(model.id, max !== undefined ? Math.min(seconds, max) : seconds, params.sourceFps, model.engine);
 }
 

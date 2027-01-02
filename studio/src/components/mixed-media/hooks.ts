@@ -121,7 +121,7 @@ function stepLabel(g: Generation): string {
       return g.status === "queued" && !g.progress ? "Redrawing the frames" : "Putting the frames together";
     case "concat":
       return "Joining the clips";
-    // Smooth: each piece's first frame, drawn in the look, then carried through by Wan 2.2 Fun VACE.
+    // Smooth: each piece's first frame, drawn in the look, then carried through by depth.
     case "frame":
       return "Taking the first frame";
     case "edit":

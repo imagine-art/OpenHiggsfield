@@ -19433,133 +19433,6 @@ export const CLOUD_MODELS: ModelDef[] = [
     }
   },
   {
-    "id": "wan-22-vace-inpaint",
-    "added": "2026-10-23",
-    "name": "Wan 2.2 VACE Fun Inpaint (hosted)",
-    "vendor": "Alibaba Wan",
-    "family": "wan",
-    "engine": "cloud",
-    "kind": "video",
-    "tagline": "Paint an area on the first frame: erase it, or swap or add something from a reference image \u00b7 Wan VACE runs on fal until 4 January 2027",
-    "routes": [
-      {
-        "op": "remove-object",
-        "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
-        "map": {
-          "prompt": false,
-          "negativePrompt": "negative_prompt",
-          "mask": "mask_image_url",
-          "video": "video_url",
-          "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": "aspect_ratio",
-          "resolution": "resolution",
-          "ranges": {
-            "frames_per_second": {
-              "min": 5,
-              "max": 30,
-              "integer": true
-            }
-          },
-          "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true,
-            "prompt": "The same shot with nothing there: the background continues naturally, matching the light, texture and motion around it"
-          }
-        },
-        "note": "Wan VACE runs on fal until 4 January 2027"
-      },
-      {
-        "op": "video-swap",
-        "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
-        "map": {
-          "negativePrompt": "negative_prompt",
-          "images": "ref_image_urls",
-          "mask": "mask_image_url",
-          "video": "video_url",
-          "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": "aspect_ratio",
-          "resolution": "resolution",
-          "ranges": {
-            "frames_per_second": {
-              "min": 5,
-              "max": 30,
-              "integer": true
-            }
-          },
-          "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
-          }
-        },
-        "note": "Wan VACE runs on fal until 4 January 2027"
-      },
-      {
-        "op": "video-insert",
-        "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/inpainting",
-        "map": {
-          "negativePrompt": "negative_prompt",
-          "images": "ref_image_urls",
-          "mask": "mask_image_url",
-          "video": "video_url",
-          "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": "aspect_ratio",
-          "resolution": "resolution",
-          "ranges": {
-            "frames_per_second": {
-              "min": 5,
-              "max": 30,
-              "integer": true
-            }
-          },
-          "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
-          }
-        },
-        "note": "Wan VACE runs on fal until 4 January 2027"
-      }
-    ],
-    "options": {
-      "negativePrompt": true,
-      "seed": true,
-      "aspectRatios": [
-        "auto",
-        "16:9",
-        "1:1",
-        "9:16"
-      ],
-      "resolutions": [
-        "auto",
-        "240p",
-        "360p",
-        "480p",
-        "580p",
-        "720p"
-      ],
-      "maxImages": 4,
-      "requires": {
-        "mask": true,
-        "msg": "Paint the area to change on the first frame"
-      }
-    },
-    "pricing": {
-      "unit": "second",
-      "usd": 0.1,
-      "note": "720p, billed as frames \u00f7 16 (a 30 fps clip costs about 1.9\u00d7 its length); 580p $0.075, 480p $0.05",
-      "byResolution": {
-        "720p": 0.1,
-        "580p": 0.075,
-        "480p": 0.05
-      }
-    }
-  },
-  {
     "id": "sam-3-1-video-mask",
     "added": "2026-10-23",
     "name": "SAM 3.1 video mask",
@@ -19725,37 +19598,6 @@ export const CLOUD_MODELS: ModelDef[] = [
       "unit": "second",
       "usd": 0.2,
       "note": "512p or 704p; output at 16 fps, up to 10 s a call"
-    }
-  },
-  {
-    "id": "wan-motion",
-    "added": "2026-10-28",
-    "name": "Wan Motion (hosted)",
-    "vendor": "Alibaba Wan",
-    "family": "wan",
-    "engine": "cloud",
-    "kind": "video",
-    "tagline": "Wan-Animate with pose retargeting: the motion fitted to your character's proportions",
-    "routes": [
-      {
-        "op": "motion-transfer",
-        "provider": "fal",
-        "endpoint": "fal-ai/wan-motion",
-        "map": {
-          "image": "image_url",
-          "video": "video_url",
-          "seed": "seed"
-        }
-      }
-    ],
-    "options": {
-      "seed": true,
-      "maxImages": 1
-    },
-    "pricing": {
-      "unit": "second",
-      "usd": 0.06,
-      "note": "720p; billed as frames \u00f7 24 (a 30 fps clip costs 1.25\u00d7 its length); +$0.08 with identity enhancement"
     }
   },
   {
@@ -24957,85 +24799,27 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-genjutsu",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "A thing, a person or an outfit becomes your reference: SAM 3.1 follows it, Wan VACE paints it in",
+    "tagline": "A thing, a person or an outfit becomes your reference: Kling O3's edit finds what you name",
     "routes": [
       {
         "op": "video-swap",
         "provider": "fal",
-        "endpoint": "fal-ai/wan-vace-14b/inpainting",
+        "endpoint": "fal-ai/kling-video/o3/pro/video-to-video/edit",
         "map": {
-          "negativePrompt": "negative_prompt",
-          "images": "ref_image_urls",
-          "mask": "mask_video_url",
+          "images": "image_urls",
           "video": "video_url",
-          "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": {
-            "key": "aspect_ratio",
-            "accepts": [
-              "auto",
-              "16:9",
-              "1:1",
-              "9:16"
-            ]
-          },
-          "resolution": {
-            "key": "resolution",
-            "accepts": [
-              "auto",
-              "240p",
-              "360p",
-              "480p",
-              "580p",
-              "720p"
-            ]
-          },
-          "ranges": {
-            "frames_per_second": {
-              "min": 5,
-              "max": 30,
-              "integer": true
-            }
-          },
-          "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
-          }
+          "promptMax": 2500
         },
-        "note": "Wan VACE runs on fal until 4 January 2027"
+        "note": "Kling O3 Pro edit: finds what you name in the clip; 3\u201315 s, 720\u20133840 px a side, 23\u201360 fps"
       }
     ],
     "options": {
-      "negativePrompt": true,
-      "seed": true,
-      "aspectRatios": [
-        "auto",
-        "16:9",
-        "1:1",
-        "9:16"
-      ],
-      "resolutions": [
-        "auto",
-        "240p",
-        "360p",
-        "480p",
-        "580p",
-        "720p"
-      ],
       "maxImages": 4
-    },
-    "defaults": {
-      "resolution": "720p"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.08,
-      "note": "720p; 580p $0.06, 480p $0.04 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; SAM 3.1's mask $0.01 per 16 frames",
-      "byResolution": {
-        "720p": 0.08,
-        "580p": 0.06,
-        "480p": 0.04
-      }
+      "usd": 0.168,
+      "note": "the clip's own size and length"
     }
   },
   {
@@ -25046,61 +24830,27 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-genjutsu",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "The quick tier: Wan VACE at 480p with fal's accelerated sampling",
+    "tagline": "The quick tier: Kling O3 Standard edit",
     "routes": [
       {
         "op": "video-swap",
         "provider": "fal",
-        "endpoint": "fal-ai/wan-vace-14b/inpainting",
+        "endpoint": "fal-ai/kling-video/o3/standard/video-to-video/edit",
         "map": {
-          "negativePrompt": "negative_prompt",
-          "images": "ref_image_urls",
-          "mask": "mask_video_url",
+          "images": "image_urls",
           "video": "video_url",
-          "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": "aspect_ratio",
-          "resolution": "resolution",
-          "ranges": {
-            "frames_per_second": {
-              "min": 5,
-              "max": 30,
-              "integer": true
-            }
-          },
-          "fixed": {
-            "resolution": "480p",
-            "acceleration": "regular"
-          },
-          "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
-          }
+          "promptMax": 2500
         },
-        "note": "Wan VACE runs on fal until 4 January 2027"
+        "note": "Kling O3 Standard edit: finds what you name in the clip; 3\u201315 s, 720\u20133840 px a side, 23\u201360 fps"
       }
     ],
     "options": {
-      "negativePrompt": true,
-      "seed": true,
-      "aspectRatios": [
-        "auto",
-        "16:9",
-        "1:1",
-        "9:16"
-      ],
-      "resolutions": [
-        "480p"
-      ],
       "maxImages": 4
-    },
-    "defaults": {
-      "resolution": "480p"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.04,
-      "note": "480p \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length"
+      "usd": 0.126,
+      "note": "the clip's own size and length"
     }
   },
   {
@@ -25111,85 +24861,63 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-genjutsu",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "Every frame takes the look of a restyled first frame, motion kept by depth: Wan 2.2 Fun VACE",
+    "tagline": "Every frame takes the look of a restyled first frame, motion kept by depth: LTX 2.3",
     "routes": [
       {
         "op": "v2v",
         "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "endpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video",
         "map": {
           "negativePrompt": "negative_prompt",
-          "image": "first_frame_url",
-          "images": "ref_image_urls",
+          "image": "image_url",
           "video": "video_url",
           "seed": "seed",
-          "fps": "frames_per_second",
-          "aspectRatio": {
-            "key": "aspect_ratio",
-            "accepts": [
-              "auto",
-              "16:9",
-              "1:1",
-              "9:16"
-            ]
-          },
-          "resolution": {
-            "key": "resolution",
-            "accepts": [
-              "auto",
-              "240p",
-              "360p",
-              "480p",
-              "580p",
-              "720p"
-            ]
+          "clipSize": {
+            "key": "video_size",
+            "sides": {
+              "480p": 480,
+              "580p": 580,
+              "720p": 720
+            }
           },
           "fixed": {
-            "preprocess": true
+            "preprocessor": "depth",
+            "generate_audio": false
           },
           "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
+            "negative_prompt": "blurry, low quality, distorted, flickering, watermark",
+            "enable_prompt_expansion": false
           }
         },
-        "note": "Wan VACE runs on fal until 4 January 2027"
+        "note": "LTX 2.3 starts from the restyled first frame and follows the clip's depth"
       }
     ],
     "options": {
       "negativePrompt": true,
       "seed": true,
-      "aspectRatios": [
-        "auto",
-        "16:9",
-        "1:1",
-        "9:16"
-      ],
       "resolutions": [
-        "auto",
-        "240p",
-        "360p",
         "480p",
         "580p",
         "720p"
       ],
-      "maxImages": 4
+      "maxImages": 1
     },
     "licence": {
-      "licence": "Apache-2.0",
+      "licence": "Apache-2.0 on your GPU, LTX-2 Community License in the cloud",
       "commercial": true,
-      "note": "Wan 2.2 Fun VACE A14B weights are Apache-2.0 (the first frame's model has its own licence)"
+      "note": "On your GPU Wan 2.2 Fun VACE A14B is Apache-2.0 (the first frame's model has its own licence). In the cloud LTX-2.3 is free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)"
     },
     "defaults": {
       "resolution": "720p"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.1,
-      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; the first frame's restyle is priced on its own",
+      "usd": 0.0355,
+      "note": "720p at 24 fps; 580p $0.0231, 480p $0.0158 \u00b7 fal bills $0.001605 per megapixel of video, so a 30 fps clip costs 1.25\u00d7 as much; the first frame's restyle is priced on its own",
       "byResolution": {
-        "720p": 0.1,
-        "580p": 0.075,
-        "480p": 0.05
+        "720p": 0.0355,
+        "580p": 0.0231,
+        "480p": 0.0158
       }
     }
   },
@@ -25345,47 +25073,41 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-shorts",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "Your footage in a new look, motion kept: a restyled first frame carried through every frame by depth (Wan 2.2 Fun VACE)",
+    "tagline": "Your footage in a new look, motion kept: a restyled first frame carried through every frame by depth (LTX 2.3)",
     "routes": [
       {
         "op": "v2v",
         "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "endpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video",
         "map": {
           "negativePrompt": "negative_prompt",
-          "image": "first_frame_url",
+          "image": "image_url",
           "video": "video_url",
           "seed": "seed",
-          "fps": "frames_per_second",
-          "resolution": {
-            "key": "resolution",
-            "accepts": [
-              "auto",
-              "240p",
-              "360p",
-              "480p",
-              "580p",
-              "720p"
-            ]
+          "clipSize": {
+            "key": "video_size",
+            "sides": {
+              "480p": 480,
+              "580p": 580,
+              "720p": 720
+            }
           },
           "fixed": {
-            "preprocess": true
+            "preprocessor": "depth",
+            "generate_audio": false
           },
           "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
+            "negative_prompt": "blurry, low quality, distorted, flickering, watermark",
+            "enable_prompt_expansion": false
           }
         },
-        "note": "Wan VACE runs on fal until 4 January 2027"
+        "note": "LTX 2.3 starts from the restyled first frame and follows the clip's depth"
       }
     ],
     "options": {
       "negativePrompt": true,
       "seed": true,
       "resolutions": [
-        "auto",
-        "240p",
-        "360p",
         "480p",
         "580p",
         "720p"
@@ -25393,21 +25115,21 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
       "maxImages": 1
     },
     "licence": {
-      "licence": "Apache-2.0",
+      "licence": "Apache-2.0 on your GPU, LTX-2 Community License in the cloud",
       "commercial": true,
-      "note": "Wan 2.2 Fun VACE A14B (the restyle) and Qwen-Image-Edit 2511 (the first frame) are Apache-2.0; on the open engine Depth Anything 3 mono-large and lightx2v too"
+      "note": "On your GPU Wan 2.2 Fun VACE A14B is Apache-2.0 (Qwen-Image-Edit 2511, Depth Anything 3 mono-large and lightx2v too). In the cloud LTX-2.3 is free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)"
     },
     "defaults": {
       "resolution": "720p"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.1,
-      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; the first frame's Qwen edit is priced on its own",
+      "usd": 0.0355,
+      "note": "720p at 24 fps; 580p $0.0231, 480p $0.0158 \u00b7 fal bills $0.001605 per megapixel of video, so a 30 fps clip costs 1.25\u00d7 as much; the first frame's Qwen edit is priced on its own",
       "byResolution": {
-        "720p": 0.1,
-        "580p": 0.075,
-        "480p": 0.05
+        "720p": 0.0355,
+        "580p": 0.0231,
+        "480p": 0.0158
       }
     }
   },
@@ -25419,38 +25141,35 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-evolution",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "Takes your clip further in a direction an LLM writes from your references: a direction frame per piece carried through it by depth (Wan 2.2 Fun VACE)",
+    "tagline": "Takes your clip further in a direction an LLM writes from your references: a direction frame per piece carried through it by depth (LTX 2.3)",
     "routes": [
       {
         "op": "v2v",
         "provider": "fal",
-        "endpoint": "fal-ai/wan-22-vace-fun-a14b/depth",
+        "endpoint": "fal-ai/ltx-2.3-22b/reference-video-to-video",
         "map": {
           "negativePrompt": "negative_prompt",
-          "images": "ref_image_urls",
+          "image": "image_url",
           "video": "video_url",
           "seed": "seed",
-          "fps": "frames_per_second",
-          "resolution": {
-            "key": "resolution",
-            "accepts": [
-              "auto",
-              "240p",
-              "360p",
-              "480p",
-              "580p",
-              "720p"
-            ]
+          "clipSize": {
+            "key": "video_size",
+            "sides": {
+              "480p": 480,
+              "580p": 580,
+              "720p": 720
+            }
           },
           "fixed": {
-            "preprocess": true
+            "preprocessor": "depth",
+            "generate_audio": false
           },
           "defaults": {
-            "match_input_num_frames": true,
-            "match_input_frames_per_second": true
+            "negative_prompt": "blurry, low quality, distorted, flickering, watermark",
+            "enable_prompt_expansion": false
           }
         },
-        "note": "Wan VACE runs on fal until 4 January 2027"
+        "note": "LTX 2.3 starts from the direction frame and follows the clip's depth"
       }
     ],
     "options": {
@@ -25461,24 +25180,24 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
         "580p",
         "720p"
       ],
-      "maxImages": 4
+      "maxImages": 1
     },
     "licence": {
-      "licence": "Apache-2.0",
+      "licence": "Apache-2.0 on your GPU, LTX-2 Community License in the cloud",
       "commercial": true,
-      "note": "Wan 2.2 Fun VACE A14B and Qwen-Image-Edit 2511 (the direction frames) are Apache-2.0"
+      "note": "On your GPU Wan 2.2 Fun VACE A14B is Apache-2.0 (Qwen-Image-Edit 2511 too). In the cloud LTX-2.3 is free for companies under US$10M annual revenue; above that a paid licence (github.com/Lightricks/LTX-2 LICENSE-2, LICENSE-2_x, section 2.1)"
     },
     "defaults": {
       "resolution": "720p"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.1,
-      "note": "720p; 580p $0.075, 480p $0.05 \u00b7 fal bills frames \u00f7 16 as video seconds: a 30 fps clip costs about 1.9\u00d7 its length; each direction frame's Qwen edit is priced on its own",
+      "usd": 0.0355,
+      "note": "720p at 24 fps; 580p $0.0231, 480p $0.0158 \u00b7 fal bills $0.001605 per megapixel of video, so a 30 fps clip costs 1.25\u00d7 as much; each direction frame's Qwen edit is priced on its own",
       "byResolution": {
-        "720p": 0.1,
-        "580p": 0.075,
-        "480p": 0.05
+        "720p": 0.0355,
+        "580p": 0.0231,
+        "480p": 0.0158
       }
     }
   },

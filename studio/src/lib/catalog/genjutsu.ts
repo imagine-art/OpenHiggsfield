@@ -5,9 +5,9 @@
  * an outfit becomes your reference), Restyle (every frame takes a look) and Insert (your reference is added where you
  * say). Each mode's default is a Fuobe Original — open weights on your GPU (ComfyUI) and hosted models on fal in the
  * cloud: Wan Animate 2 for motion on your GPU and MiniMax H3 Max Recast in the cloud (fal's successor to Wan 2.2 Animate),
- * MiniMax H3 + the Character Swap LoRA for characters, SAM 3.1 + Wan VACE for swaps, a restyled first frame + Wan Fun VACE
- * for looks. Lite is the cheaper, faster tier of the same Original. Other hosted open models (SCAIL-2, Wan Motion, hosted
- * Wan 2.2 VACE) and partner models (Kling, P-Video, H3 Max Recast, Gemini Omni, Happy Horse) stay as labelled
+ * MiniMax H3 + the Character Swap LoRA for characters, SAM 3.1 + Wan VACE for swaps on your GPU and Kling O3's edit in the
+ * cloud, a restyled first frame carried by depth for looks (Wan Fun VACE on your GPU, LTX 2.3 in the cloud). Lite is the
+ * cheaper, faster tier of the same Original. SCAIL-2 and partner models (Kling, P-Video, H3 Max Recast, Gemini Omni, Happy Horse) stay as labelled
  * alternatives. No retired provider's model or look.
  *
  * Every model takes a part of the clip (Kling 3–15 s, VACE 81 or 241 frames, H3 5–15 s…), so longer selections are cut
@@ -46,7 +46,6 @@ import {
 } from "./character-swap";
 import {
   joinWithSound,
-  MASK_TRACKER,
   planCloudPieces,
   planFrameCuts,
   planWindows,
@@ -60,7 +59,7 @@ import {
   type RemoveRange,
   type RemoveSource,
 } from "./remove-object";
-import { firstFramePrompt, getShortsPreset, lookFromPreset, planShorts, segmentPrompt, SHORTS_TOOLS, WAN_VACE_ENDS, type PlanStep, type ShortsLook } from "./shorts";
+import { firstFramePrompt, getShortsPreset, lookFromPreset, planShorts, segmentPrompt, SHORTS, SHORTS_TOOLS, type PlanStep, type ShortsLook } from "./shorts";
 import { getModel } from "./index";
 import { REPLACED_BY } from "./replaced";
 import { LOOK_IDS, lightWords, type LookId, type PaintKeyframe } from "../openjutsu-graphs";
@@ -126,7 +125,7 @@ export const GENJUTSU_MODES: { id: GenjutsuMode; label: string; hint: string; re
 export const getMode = (id: GenjutsuMode) => GENJUTSU_MODES.find((m) => m.id === id)!;
 
 /** The ways of saying what changes, per mode (Motion transfer and Restyle change the whole shot; Character swap says who). */
-export const MODE_TARGETS: Record<GenjutsuMode, GenjutsuTarget[]> = { motion: [], restyle: [], character: ["type", "click"], swap: ["type", "click", "paint"], insert: ["type", "paint"], picture: [], finish: [], reshoot: [] };
+export const MODE_TARGETS: Record<GenjutsuMode, GenjutsuTarget[]> = { motion: [], restyle: [], character: ["type", "click"], swap: ["type", "paint"], insert: ["type", "paint"], picture: [], finish: [], reshoot: [] };
 
 export const TARGET_LABELS: Record<GenjutsuMode, Partial<Record<GenjutsuTarget, { label: string; hint: string }>>> = {
   motion: {},
@@ -140,7 +139,6 @@ export const TARGET_LABELS: Record<GenjutsuMode, Partial<Record<GenjutsuTarget, 
   },
   swap: {
     type: { label: "Type it", hint: "Name what to swap" },
-    click: { label: "Click it", hint: "Click it on the first frame" },
     paint: { label: "Paint it", hint: "Brush over it on the first frame" },
   },
   insert: {
@@ -370,11 +368,13 @@ export interface Maker {
   people?: boolean;
   /** Each side of the picture must be within this many pixels (Kling O3 edit: 720–3840). */
   sides?: { min: number; max: number };
+  /** The slowest clip it takes, in frames a second (Kling O3 edit: 23). */
+  minFps?: number;
   /** Restyle: it takes Fuobe's looks (presets, Soul looks, your own images). */
   looks?: "fuobe";
   /** Restyle: how many of a look's reference images it reads. */
   readsLookImages?: number;
-  /** fal bills frames ÷ this as "video seconds" (Wan Animate and VACE count 16 a second, Wan Motion 24). */
+  /** fal bills frames ÷ this as "video seconds" (the restyle's price is for 24 a second). */
   billFps?: number;
   /** params.extra its open route gets (Lite: Wan Animate 2 in 4 steps). */
   extra?: Record<string, unknown>;
@@ -399,10 +399,10 @@ export interface Maker {
   reshoot?: boolean;
 }
 
-/** fal's hosted Wan VACE (2.1 14B and 2.2 Fun): 17–241 frames (4n+1, the clip's own count and rate), at most 30 fps. */
-const VACE_CLOUD_WINDOW: FrameWindow = { cap: 241, step: 4, base: 1, min: 17 };
-const VACE_FUN_CLOUD = "wan-22-vace-inpaint";
-const FAL_RES = ["480p", "580p", "720p"];
+/** LTX 2.3 on fal (the cloud restyle): 8n+1 frames at the clip's own rate, up to 60 fps. */
+const LTX_WINDOW: FrameWindow = { cap: 241, step: 8, base: 1, min: SHORTS.original.minFrames };
+/** Kling O3's video edit on fal: 3–15 s, 720–3840 px a side, 23 fps or more, the piece's size and sound kept. */
+const KLING_EDIT = { minSeconds: 3, maxSeconds: 15, minFps: 23, sides: { min: 720, max: 3840 }, keepsSound: true, renders: "keeps your clip's size" } as const;
 /**
  * MiniMax H3 Max Recast on fal: "5 to 30 seconds long, with no single shot longer than 15 seconds"; 768P or 1080P. Motion
  * transfer cuts 15 s pieces (`shot`), so a long take in one shot still fits.
@@ -474,20 +474,6 @@ export const MAKERS: Maker[] = [
     minSeconds: 1,
     keepsSound: false,
     qualities: ["512p", "704p"],
-    promptOptional: true,
-  },
-  {
-    id: "wan-motion",
-    engine: "cloud",
-    modes: ["motion"],
-    label: "Wan Motion",
-    note: "The moves fitted to your character's proportions · 720p",
-    source: "open",
-    refs: { min: 1, max: 1 },
-    maxSeconds: 30,
-    keepsSound: false,
-    renders: "renders 720p",
-    billFps: 24,
     promptOptional: true,
   },
   {
@@ -609,38 +595,33 @@ export const MAKERS: Maker[] = [
     promptOptional: true,
   },
 
-  // Object swap.
+  // Object swap. In the cloud on Kling O3's edit (fal runs no masked video model that reads references): it finds what you
+  // name in the clip itself.
   {
     id: ORIGINALS.swapLite,
     engine: "cloud",
     modes: ["swap"],
-    targets: ["type", "click", "paint"],
+    targets: ["type"],
     label: "OpenHiggsfield Video swap",
-    note: `Paints your reference in place of what you name · 480p, fast · up to 4 references · ${WAN_VACE_ENDS}`,
+    note: "Puts your reference in place of what you name · up to 4 references · 3–15 s a part · $0.126/s",
     source: "original",
     tier: "standard",
     pair: ORIGINALS.swap,
     refs: { min: 1, max: 4 },
-    window: VACE_CLOUD_WINDOW,
-    maxFps: 30,
-    keepsSound: false,
-    qualities: ["480p"],
+    ...KLING_EDIT,
   },
   {
     id: ORIGINALS.swap,
     engine: "cloud",
     modes: ["swap"],
-    targets: ["type", "click", "paint"],
+    targets: ["type"],
     label: "OpenHiggsfield Video swap",
-    note: `Paints your reference in place of what you name · up to 720p · up to 4 references · ${WAN_VACE_ENDS}`,
+    note: "Puts your reference in place of what you name, in finer detail · up to 4 references · 3–15 s a part · $0.168/s",
     source: "original",
     tier: "high",
     pair: ORIGINALS.swapLite,
     refs: { min: 1, max: 4 },
-    window: VACE_CLOUD_WINDOW,
-    maxFps: 30,
-    keepsSound: false,
-    qualities: FAL_RES,
+    ...KLING_EDIT,
   },
   {
     id: "kling-o3",
@@ -651,11 +632,7 @@ export const MAKERS: Maker[] = [
     note: "Up to 4 references as @Image · 3–15 s a part · keeps the clip's size",
     source: "partner",
     refs: { min: 1, max: 4 },
-    maxSeconds: 15,
-    minSeconds: 3,
-    keepsSound: true,
-    sides: { min: 720, max: 3840 },
-    renders: "keeps your clip's size",
+    ...KLING_EDIT,
   },
   {
     // Kling 4.0's edit (fal, nm10-kling-4): @Video1 is the piece, @Image1.. what goes in. Billed on the seconds in plus out,
@@ -687,20 +664,6 @@ export const MAKERS: Maker[] = [
     qualities: ["720p", "1080p"],
     promptOptional: true,
     people: true,
-  },
-  {
-    id: VACE_FUN_CLOUD,
-    engine: "cloud",
-    modes: ["swap", "insert"],
-    targets: ["click", "paint"],
-    label: "Wan 2.2 VACE (hosted)",
-    note: `Changes only the area you mark on the first frame · up to 4 references · 241 frames a part · ${WAN_VACE_ENDS}`,
-    source: "open",
-    refs: { min: 1, max: 4 },
-    window: VACE_CLOUD_WINDOW,
-    maxFps: 30,
-    keepsSound: false,
-    qualities: FAL_RES,
   },
   {
     id: ORIGINALS.swapLite,
@@ -739,13 +702,14 @@ export const MAKERS: Maker[] = [
     engine: "cloud",
     modes: ["restyle"],
     label: "OpenHiggsfield Video swap",
-    note: `The first frame takes the look, then every frame follows it · 241 frames a part · ${WAN_VACE_ENDS}`,
+    note: "The first frame takes the look, then every frame follows it · 241 frames a part",
     source: "original",
     refs: { min: 0, max: 0 },
-    window: VACE_CLOUD_WINDOW,
-    maxFps: 30,
+    window: LTX_WINDOW,
+    maxFps: SHORTS.original.maxFps,
+    billFps: SHORTS.original.billFps,
     keepsSound: false,
-    qualities: FAL_RES,
+    qualities: ["480p", "580p", "720p"],
     looks: "fuobe",
     readsLookImages: 2,
   },
@@ -949,8 +913,14 @@ export function makersFor(engine: Engine, mode: GenjutsuMode, target?: GenjutsuT
 }
 
 export const OPEN_TARGET_PROBLEM: Partial<Record<GenjutsuMode, string>> = {
-  swap: "On your ComfyUI, name what to swap — clicking and painting are on the cloud engine",
+  swap: "On your ComfyUI, name what to swap in words",
   insert: "On your ComfyUI, paint where it goes — saying it in words is on the cloud engine",
+};
+
+/** No hosted model takes a mask and references: in the cloud, words say what changes. */
+export const CLOUD_TARGET_PROBLEM: Partial<Record<GenjutsuMode, string>> = {
+  swap: "In the cloud, name what to swap in words — painting over it runs on your GPU",
+  insert: "In the cloud, say where it goes — painting the spot runs on your GPU",
 };
 
 /** Clicking who to swap needs SAM 3.1's mask, which only the open graph has. */
@@ -999,7 +969,7 @@ export function chooseMaker(o: {
   const options = on ? keepOffered(all, (m) => makerOffered(m, on)) : all;
   if (!options.length) {
     if (o.engine === "cloud" && o.mode === "character" && target === "click") return { problem: CLOUD_CLICK_PROBLEM };
-    return { problem: (o.engine === "open" && OPEN_TARGET_PROBLEM[o.mode]) || "Nothing on this engine does that yet" };
+    return { problem: (o.engine === "open" ? OPEN_TARGET_PROBLEM : CLOUD_TARGET_PROBLEM)[o.mode] ?? "Nothing on this engine does that yet" };
   }
   // A tier switched off while the other one is on: the one that is on.
   const usable = (m: Maker) => {
@@ -1200,7 +1170,10 @@ export function swapTarget(text: string): string {
   return targetPhrase(swapParts(text).what);
 }
 
-const isVace = (id: string) => id === VACE_FUN_CLOUD || id === ORIGINALS.swap || id === ORIGINALS.swapLite || id === "oss-vace-insert";
+const isSwap = (id: string) => id === ORIGINALS.swap || id === ORIGINALS.swapLite;
+const isVace = (m: Maker) => m.engine === "open" && (isSwap(m.id) || m.id === "oss-vace-insert");
+/** Kling's edits, and the Original's swap in the cloud (Kling O3). */
+const isKlingEdit = (m: Maker) => m.id === "kling-o3" || m.id === "kling-4" || (m.engine === "cloud" && isSwap(m.id));
 
 export interface PromptInput {
   mode: GenjutsuMode;
@@ -1233,12 +1206,12 @@ export function makerPrompt(p: PromptInput): string | undefined {
     return out || undefined;
   }
   // Kling O3 and Kling 4.0 edit: the clip is @Video1, the references @Image1...
-  if (m.id === "kling-o3" || m.id === "kling-4") {
+  if (isKlingEdit(m)) {
     const refs = imageTags(Math.max(1, p.refs));
     if (p.mode === "insert") return `Add ${refs} to @Video1${words ? `: ${words}` : ""}. Keep everything else the same: the motion, camera, framing and light.`;
     return `Replace ${what || "the main subject"} in @Video1 with ${refs}${also}${words ? `. ${cap(words)}` : ""}. Keep everything else the same: the motion, camera, framing and light.`;
   }
-  if (isVace(m.id)) {
+  if (isVace(m)) {
     // VACE's prompt describes the result; the mask (or SAM's track) says where.
     if (words) return `${cap(words)}, matching the light, perspective and motion of the shot.`;
     if (p.mode === "insert") return "The object from the reference image in the marked area, matching the light, perspective and motion of the shot.";
@@ -1360,6 +1333,7 @@ export function genjutsuProblem(c: GenjutsuCheck): string | null {
     if (Math.min(w, h) < m.sides.min) return `${m.label} needs a clip at least ${m.sides.min} px on each side (this one is ${w}×${h}) — pick another model`;
     if (Math.max(w, h) > m.sides.max) return `${m.label} takes clips up to ${m.sides.max} px on a side (this one is ${w}×${h})`;
   }
+  if (m.minFps && c.source.fps && c.source.fps < m.minFps - 0.01) return `${m.label} needs a clip of at least ${m.minFps} fps (this one is ${+c.source.fps.toFixed(2)} fps) — pick another model`;
   if (m.window && !c.source.fps && !c.unread) return "Couldn't read this clip's frame rate — save it as an MP4 (H.264) and try again";
   if (m.maxFps && c.source.fps && c.source.fps > m.maxFps + 0.01) {
     const others = makersFor(m.engine, c.mode, target).filter((x) => x.id !== m.id);
@@ -1386,7 +1360,6 @@ export function genjutsuProblem(c: GenjutsuCheck): string | null {
     if (c.mode === "swap" && !m.promptOptional && !c.subject?.trim()) return "Say what to swap, e.g. “the red car”";
     if (c.mode === "insert" && !c.prompt?.trim()) return "Say where it goes, e.g. “on the table, next to the cup”";
   }
-  if (target === "click" && !c.points) return "Click what to swap on the first frame";
   if (target === "paint" && !c.mask) return c.mode === "insert" ? "Paint where it goes on the first frame" : "Paint over what to swap";
   return null;
 }
@@ -1404,9 +1377,9 @@ export function planMakerPieces(m: Maker, source: RemoveSource, range: RemoveRan
   return [{ index: 0, start: range.start, end: range.end }];
 }
 
-/** The seconds a step is billed for: fal's "video seconds" are frames ÷ 16 (or 24), the clip keeping its own rate. */
+/** The seconds a step is billed for: its own, or its frames ÷ the rate its price is for (billFps), the clip keeping its own rate. */
 export function billedSeconds(m: Maker, piece: Piece, fps: number | undefined): number {
-  if (piece.frames && m.window) return r6(piece.frames / (m.billFps ?? 16));
+  if (piece.frames && m.window) return m.billFps ? r6(piece.frames / m.billFps) : r3(piece.end - piece.start);
   const secs = piece.end - piece.start;
   if (m.billFps && fps) return r6((secs * fps) / m.billFps);
   return r3(secs);
@@ -1428,7 +1401,7 @@ export interface GenjutsuPlanInput {
   target?: GenjutsuTarget;
   subject?: string;
   prompt?: string;
-  /** Click it: points on the range's first frame, in the clip's pixels (paint on the cloud: points found in the paint). */
+  /** Click it: points on the range's first frame, in the clip's pixels. */
   points?: PixelPoint[];
   /** Paint it: the mask of the range's first frame (white = what changes, or where it goes). */
   mask?: string;
@@ -1455,8 +1428,6 @@ export interface GenjutsuPlan {
   pieces: number;
   /** The clip's own sound is put back on the joined result. */
   sound: boolean;
-  /** Cloud swaps: SAM 3.1 follows the object (or the person) through the selection first. */
-  tracked: boolean;
   /** Character swap: the anchor first frame is made (and the swap goes on without it if it can't be). */
   anchors?: number;
 }
@@ -1476,12 +1447,10 @@ function pinEngines(steps: PlanStep[], engine: Engine): PlanStep[] {
  * The whole job, as steps for createPipeline (src/server/chains.ts):
  * - Character swap on MiniMax H3: the anchor first frame (the part's first frame with the character in it), then the
  *   swap with the anchor as Picture 2 — or without it when it couldn't be made; the cloud cuts 15 s pieces;
- * - Restyle: a restyled first frame and Wan Fun VACE per segment (the Original), or the Shorts chain (partners);
+ * - Restyle: a restyled first frame carried through each segment by depth (the Original), or the Shorts chain (partners);
  * - open VACE swap / insert: one window per job straight from the upload (the graph reads its own window); Wan
  *   Animate 2: the selection in one job (it loops its own fragments);
- * - cloud: the selection cut into pieces, each made with the references; Fuobe Genjutsu's swap follows the object
- *   with SAM 3.1 (words, clicks or the paint's points) and paints into its mask video; the hosted Wan 2.2 VACE reads a
- *   still mask of each piece's first frame;
+ * - cloud: the selection cut into pieces, each made with the references;
  * - then the pieces joined and the clip's own sound put back.
  */
 export function planGenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
@@ -1516,7 +1485,6 @@ function planSteps(input: GenjutsuPlanInput): GenjutsuPlan {
   const resolution = qualityFor(m, input.quality);
   const prompt = makerPrompt({ mode: input.mode, maker: m, subject: input.subject, prompt: input.prompt, refs: refs.length, character: input.character });
   const words = prompt ? { prompt } : {};
-  const target = MODE_TARGETS[input.mode].length ? (input.target ?? MODE_TARGETS[input.mode][0]) : undefined;
   const keys = pieces.map((_, i) => `make${i}`);
   const extra = m.extra ? { extra: { ...m.extra } } : {};
 
@@ -1561,65 +1529,16 @@ function planSteps(input: GenjutsuPlanInput): GenjutsuPlan {
       ...(cut ? { after: ["cut0"], chain: [{ slot: "video" as const }] } : {}),
     });
   } else {
-    // Cloud. Fuobe Genjutsu's swap reads a mask video: SAM 3.1's track of what you named, clicked or painted, cut like
-    // the clip. The hosted Wan 2.2 VACE reads a still mask of its piece's first frame: the paint for one piece, else the
-    // first frame of the track.
-    const original = m.id === ORIGINALS.swap || m.id === ORIGINALS.swapLite;
-    const tracked = input.mode === "swap" && (original || (m.id === VACE_FUN_CLOUD && (target === "click" || n > 1)));
-    const cutRange = tracked && !whole;
-    if (cutRange) {
-      steps.push({ key: "range", request: { ...helper, modelId: t.cut, op: "trim", inputs: { video: input.source.url }, params: { startTime: input.range.start, endTime: input.range.end }, step: { label: "Cut the selection", index: 0, of: 1 } } });
-    }
-    if (tracked) {
-      const named = target === "type" && input.subject?.trim() ? swapTarget(input.subject) : undefined;
-      steps.push({
-        key: "track",
-        request: {
-          ...helper,
-          modelId: MASK_TRACKER,
-          op: "bg-remove-video",
-          ...(named ? { prompt: named } : {}),
-          ...(cutRange ? {} : { inputs: { video: input.source.url } }),
-          params: { ...(named ? {} : { points: input.points }), duration: r3(input.range.end - input.range.start) },
-          step: { label: named ? `Follow ${named} (SAM 3.1)` : "Follow what you marked (SAM 3.1)", index: 0, of: 1 },
-        },
-        ...(cutRange ? { after: ["range"], chain: [{ slot: "video" as const }] } : {}),
-      });
-    }
     pieces.forEach((p, i) => {
-      // One piece that is the whole upload is read as it is (a frame-count piece only when it is every frame).
-      const one = n === 1 && whole && (!p.frames || p.end >= (input.source.duration ?? 0) - 0.05);
+      // One piece that is the whole upload is read as it is.
+      const one = n === 1 && whole;
       const after: string[] = [];
       const chain: ChainSlot[] = [];
-      if (n === 1 && cutRange) {
-        after.push("range");
-        chain.push({ slot: "video" });
-      } else if (!one) {
+      if (!one) {
         steps.push({ key: `cut${i}`, request: { ...helper, modelId: t.cut, op: "trim", inputs: { video: input.source.url }, params: { startTime: p.start, endTime: p.end }, step: pieceLabel(p, n, "cut") } });
         after.push(`cut${i}`);
         chain.push({ slot: "video" });
       }
-      let mask: string | undefined;
-      if (tracked) {
-        // The track covers the selection: each piece takes its own part of it.
-        let from = "track";
-        if (n > 1) {
-          const at = { startTime: r3(p.start - input.range.start), endTime: r3(p.end - input.range.start) };
-          steps.push({ key: `mcut${i}`, request: { ...helper, modelId: t.cut, op: "trim", params: at, step: pieceLabel(p, n, "cut the mask") }, after: ["track"], chain: [{ slot: "video" }] });
-          from = `mcut${i}`;
-        }
-        if (original) {
-          after.push(from);
-          chain.push({ slot: "mask" });
-        } else if (i === 0 && target === "paint" && input.mask) mask = input.mask;
-        else {
-          steps.push({ key: `mframe${i}`, request: { ...helper, modelId: "extract-frame", op: "frame", params: { extra: { frame_type: "first" } }, step: pieceLabel(p, n, "mask's first frame") }, after: [from], chain: [{ slot: "video" }] });
-          after.push(`mframe${i}`);
-          chain.push({ slot: "mask" });
-        }
-      } else if (m.id === VACE_FUN_CLOUD && input.mask) mask = input.mask;
-      // What per-second prices count: the piece's seconds, or fal's video seconds (frames ÷ 16).
-      const secs = billedSeconds(m, p, input.source.fps);
       steps.push({
         key: keys[i],
         request: {
@@ -1627,19 +1546,16 @@ function planSteps(input: GenjutsuPlanInput): GenjutsuPlan {
           modelId: m.id,
           op,
           ...words,
-          inputs: { ...(one ? { video: input.source.url } : {}), ...images, ...(mask ? { mask } : {}) },
-          params: { duration: secs, sourceDuration: r3(p.end - p.start), ...(resolution ? { resolution } : {}), ...(m.window ? { aspectRatio: "auto" } : {}), ...(input.source.fps ? { fps: input.source.fps } : {}), ...seed },
+          inputs: { ...(one ? { video: input.source.url } : {}), ...images },
+          params: { duration: billedSeconds(m, p, input.source.fps), sourceDuration: r3(p.end - p.start), ...(resolution ? { resolution } : {}), ...(input.source.fps ? { fps: input.source.fps } : {}), ...seed },
           step: pieceLabel(p, n, input.mode === "motion" ? "transfer the motion" : input.mode === "insert" ? "add it" : "swap it"),
         },
         ...(after.length ? { after, chain } : {}),
       });
     });
-    const end = m.window ? pieces[n - 1].end : input.range.end;
-    const final = n === 1 && !sound ? keys[0] : joinWithSound(steps, { engine: m.engine, title: input.title, base, helper, source: input.source, range: input.range, pieces: keys, sound, end });
-    return { steps, final, pieces: n, sound, tracked };
   }
   const final = n === 1 && !sound ? keys[0] : joinWithSound(steps, { engine: m.engine, title: input.title, base, helper, source: input.source, range: input.range, pieces: keys, sound });
-  return { steps, final, pieces: n, sound, tracked: false };
+  return { steps, final, pieces: n, sound };
 }
 
 // ---------------------------------------------------------------------------
@@ -1817,9 +1733,9 @@ function planCharacterSwap(input: GenjutsuPlanInput): GenjutsuPlan {
       },
       ...(anchorOn ? { after: ["anchor"], chain: [anchorSlot()] } : {}),
     });
-    if (!sharpen) return { steps, final: "swap", pieces: 1, sound: false, tracked: false, anchors: anchorOn ? 1 : 0 };
+    if (!sharpen) return { steps, final: "swap", pieces: 1, sound: false, anchors: anchorOn ? 1 : 0 };
     const done = sharpen(steps, promptWith(anchorOn));
-    return { steps, final: done.final, pieces: 1, sound: done.sound, tracked: false, anchors: anchorOn ? 1 : 0 };
+    return { steps, final: done.final, pieces: 1, sound: done.sound, anchors: anchorOn ? 1 : 0 };
   }
 
   // Cloud: fal's H3 takes 5–15 s of reference video and whole seconds of output, and needs a swap LoRA.
@@ -1868,7 +1784,7 @@ function planCharacterSwap(input: GenjutsuPlanInput): GenjutsuPlan {
   });
   if (sound) {
     const final = joinWithSound(steps, { engine: "cloud", title: input.title, base, helper, source: input.source, range: input.range, pieces: keys, sound });
-    return { steps, final, pieces: n, sound, tracked: false, anchors: anchorOn ? n : 0 };
+    return { steps, final, pieces: n, sound, anchors: anchorOn ? n : 0 };
   }
   // A silent clip: fal's H3 (reference to video and audio) makes a soundtrack of its own, so the result gets the clip's
   // silence instead (a silent track the server writes as the run starts, as Canvas mutes a clip).
@@ -1879,7 +1795,7 @@ function planCharacterSwap(input: GenjutsuPlanInput): GenjutsuPlan {
     after: [picture],
     chain: [{ slot: "video" }],
   });
-  return { steps, final: "mute", pieces: n, sound, tracked: false, anchors: anchorOn ? n : 0 };
+  return { steps, final: "mute", pieces: n, sound, anchors: anchorOn ? n : 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -1977,7 +1893,7 @@ function planReshoot(input: GenjutsuPlanInput): GenjutsuPlan {
     after,
     chain,
   });
-  return { steps, final: "reshoot", pieces: 1, sound: false, tracked: false };
+  return { steps, final: "reshoot", pieces: 1, sound: false };
 }
 
 /** Remake's canvas for a clip: the short edge at `short`, both sides on 32 px steps (the nodes keep such a canvas as it is). */
@@ -2027,7 +1943,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
         ...(c.onePerPerson && refs.length === 2 ? { onePerPerson: true } : {}),
       }),
     );
-    return { steps, final: "swap", pieces: 1, sound: false, tracked: false };
+    return { steps, final: "swap", pieces: 1, sound: false };
   }
   if (m.actions) {
     const o = input.object ?? { action: "change" as const };
@@ -2048,7 +1964,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
         ...(o.action === "change" && input.paint?.length ? { paint: input.paint } : {}),
       }),
     );
-    return { steps, final: "edit", pieces: 1, sound: false, tracked: false };
+    return { steps, final: "edit", pieces: 1, sound: false };
   }
   if (m.id === MOTION_H3) {
     // The character photo is H3's look reference (not a first frame), so there is nothing to approve first.
@@ -2063,7 +1979,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
         scene: (input.prompt ?? "").trim().slice(0, OPENJUTSU_LIMITS.sceneChars),
       }),
     );
-    return { steps, final: "motion", pieces: 1, sound: false, tracked: false };
+    return { steps, final: "motion", pieces: 1, sound: false };
   }
   if (m.review) {
     const p = input.picture ?? { stage: "frame" as const };
@@ -2080,7 +1996,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
           step: { label: "The first frame", index: 0, of: 1 },
         },
       });
-      return { steps, final: "frame", pieces: 1, sound: false, tracked: false };
+      return { steps, final: "frame", pieces: 1, sound: false };
     }
     if (!p.frame) throw new Error("Make and pick the first frame first");
     const preset = quality === "720p" ? 736 : 480;
@@ -2094,7 +2010,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
         ...(p.renderer === "h3" ? { renderer: "h3" } : {}),
       }),
     );
-    return { steps, final: "video", pieces: 1, sound: false, tracked: false };
+    return { steps, final: "video", pieces: 1, sound: false };
   }
   // Finish: the part, fitted only when it isn't the whole clip or is over 1080p.
   const f = input.finish ?? { tool: m.tool ?? "colours" };
@@ -2112,7 +2028,7 @@ function planOpenjutsu(input: GenjutsuPlanInput): GenjutsuPlan {
     step.request = { ...step.request, inputs: { ...step.request.inputs, video: input.source.url } };
   }
   steps.push(step);
-  return { steps, final: "fix", pieces: 1, sound: false, tracked: false };
+  return { steps, final: "fix", pieces: 1, sound: false };
 }
 
 /** How many sections Fix faces renders (for the estimate's note). */
@@ -2169,13 +2085,13 @@ function planFuobeRestyle(input: GenjutsuPlanInput): GenjutsuPlan {
     if (input.look?.kind === "soul" && /^frame\d/.test(s.key)) request = { ...request, ...lookFrameRequest(m.engine, input.look, look, [], seed), inputs: undefined };
     return { ...s, request };
   });
-  return { steps, final, pieces: plan.segments.length, sound: !!input.source.hasAudio, tracked: false };
+  return { steps, final, pieces: plan.segments.length, sound: !!input.source.hasAudio };
 }
 
 /**
  * The cloud Original's restyle: per piece of up to 241 frames, cut it, restyle its first frame (a Soul look's LoRAs on
- * Z-Image, or hosted Qwen-Image-Edit 2511 with the look's words and images), then Wan 2.2 Fun VACE carries the look through every
- * frame by depth (fal's first_frame_url); the pieces are joined and the clip's sound put back.
+ * Z-Image, or hosted Qwen-Image-Edit 2511 with the look's words and images), then LTX 2.3 starts from that frame and follows the
+ * clip's depth; the pieces are joined and the clip's sound put back.
  */
 function planCloudRestyle(input: GenjutsuPlanInput): GenjutsuPlan {
   const look = input.look && shortsLook(input.look);
@@ -2206,7 +2122,7 @@ function planCloudRestyle(input: GenjutsuPlanInput): GenjutsuPlan {
         modelId: m.id,
         op: "v2v",
         prompt: segmentPrompt(look),
-        params: { duration: billedSeconds(m, p, input.source.fps), sourceDuration: r3(p.end - p.start), aspectRatio: "auto", ...(resolution ? { resolution } : {}), ...(input.source.fps ? { fps: input.source.fps } : {}), ...seed },
+        params: { duration: billedSeconds(m, p, input.source.fps), sourceDuration: r3(p.end - p.start), ...(resolution ? { resolution } : {}), ...seed },
         step: label("restyle"),
       },
       after: [`cut${i}`, `look${i}`],
@@ -2215,7 +2131,7 @@ function planCloudRestyle(input: GenjutsuPlanInput): GenjutsuPlan {
     keys.push(`restyle${i}`);
   });
   const final = n === 1 && !sound ? keys[0] : joinWithSound(steps, { engine: "cloud", title: input.title, base, helper, source: input.source, range: input.range, pieces: keys, sound, end: pieces[n - 1].end });
-  return { steps, final, pieces: n, sound, tracked: false };
+  return { steps, final, pieces: n, sound };
 }
 
 // ---------------------------------------------------------------------------

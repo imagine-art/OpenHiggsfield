@@ -5,7 +5,7 @@ import { getModel } from "@/lib/catalog";
 import { routeNotes } from "@/lib/catalog/fitted";
 import { maxRefsFor, reframes, resolutionFor, sourceSeconds } from "@/lib/catalog/shorts-models";
 import {
-  WAN_VACE_ENDS,
+  originalRateNote,
   clipLengthProblem,
   ENHANCE_COPY,
   clipShapeProblem,
@@ -26,7 +26,6 @@ import {
   SHORTS,
   SHORTS_MODELS,
   SHORTS_ORIGINAL,
-  vaceDownsample,
   type PlanStep,
   type ShortsCustomPreset,
   type ShortsLook,
@@ -423,9 +422,9 @@ function planWith(body: ShortsBody, info: SourceInfo): { input: ShortsPlanInput;
   const segments = planSegments(body.range, body.engine, { modelId, fps });
   const odd = segments.map((s) => clipLengthProblem({ name: getModel(modelId)?.name ?? modelId, minSeconds: limits.min, maxSeconds: limits.max }, s.end - s.start)).find(Boolean);
   if (odd) throw new ShortsError(`${odd} per segment — pick another model`);
-  // Fuobe Shorts in the cloud: fal's Wan 2.2 Fun VACE takes 17 frames or more, at 5 fps or more.
-  const vace = modelId === SHORTS_ORIGINAL && body.engine === "cloud" ? segments.map((s) => originalSegmentProblem(s.end - s.start, fps)).find(Boolean) : null;
-  if (vace) throw new ShortsError(`${vace} — or pick another model`);
+  // Fuobe Shorts in the cloud: fal's LTX 2.3 takes 9 frames or more.
+  const short = modelId === SHORTS_ORIGINAL && body.engine === "cloud" ? segments.map((s) => originalSegmentProblem(s.end - s.start, fps)).find(Boolean) : null;
+  if (short) throw new ShortsError(`${short} — or pick another model`);
   // A custom preset without words on a words-only model would restyle from nothing but "the look of the reference images".
   if (look.custom && !look.described && body.engine === "cloud" && !maxRefsFor(modelId, "cloud")) {
     const readers = SHORTS_MODELS.cloud.filter((id) => maxRefsFor(id, "cloud") > 0).map((id) => getModel(id)?.name ?? id);
@@ -493,12 +492,10 @@ function notesFor(input: ShortsPlanInput, segments: number): string[] {
   if (refs && input.engine === "cloud" && !input.maxRefs) notes.push(`${getModel(input.modelId)?.name ?? "This model"} restyles from words only — pick Kling O3 4K Edit or Happy Horse to use your reference images`);
   if (refs > SHORTS.openReferences && (input.engine === "open" || original)) notes.push(`${original ? "Shorts" : "The open engine"} uses your first ${SHORTS.openReferences} reference images (on each segment's first frame)`);
   if (original) {
-    const fps = input.source.fps;
     if (input.engine === "cloud") {
-      notes.push(`Shorts draws each segment's first frame in the look (Qwen-Image-Edit 2511), then Wan 2.2 Fun VACE carries it through every frame by depth${segments > 1 ? `: ${segments} segments, joined with the clip's own sound` : ""}`);
-      notes.push(WAN_VACE_ENDS);
-      if (fps && fps > SHORTS.original.billFps + 0.5) notes.push(`fal bills this clip's ${Math.round(fps)} fps as ${(fps / SHORTS.original.billFps).toFixed(1)}× its length (video seconds at ${SHORTS.original.billFps} fps)`);
-      if (vaceDownsample(fps)) notes.push(`Wan 2.2 Fun VACE works this ${Math.round(fps!)} fps clip at ${Math.round(fps! / (vaceDownsample(fps) + 1))} fps and brings it back to its own rate`);
+      notes.push(`Shorts draws each segment's first frame in the look (Qwen-Image-Edit 2511), then LTX 2.3 carries it through every frame by depth${segments > 1 ? `: ${segments} segments, joined with the clip's own sound` : ""}`);
+      const rate = originalRateNote(input.source.fps);
+      if (rate) notes.push(rate);
     } else notes.push("Shorts on your GPU renders 480p at 16 fps, 5 s a segment");
   }
   if (input.engine === "cloud") {

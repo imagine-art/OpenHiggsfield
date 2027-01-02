@@ -16,7 +16,6 @@ const ROUND4: Record<string, Operation> = {
   "bria-video-erase-mask": "remove-object",
   "void-video-inpainting": "remove-object",
   "ltx-2-3-clean-plate": "remove-object",
-  "wan-22-vace-inpaint": "remove-object",
   "sam-3-1-video-mask": "bg-remove-video",
   "p-video-replace": "video-swap",
   "topaz-fps-boost": "interpolate",
@@ -129,7 +128,6 @@ describe("round-4 cloud models", () => {
     expect(ids("video", ["t2v", "i2v", "flf2v", "ref2v"])).toEqual(
       expect.arrayContaining(["flux-3-max", "heygen-video", "grok-imagine-video-1-5", "grok-imagine-video-1-5-lite", "pixverse-v6-max", "p-video-2-pro-reference", "creatify-boreal", "pixelcut-looping-video"]),
     );
-    expect(ids("video", ["t2v", "i2v", "flf2v", "ref2v"])).not.toEqual(expect.arrayContaining(["wan-22-vace-inpaint"]));
     expect(ids("video", ["avatar", "lipsync"])).toContain("p-video-2-pro-avatar");
     expect(ids("video", ["reframe"])).toContain("minimax-h3-max-reframe");
     expect(ids("video", ["motion-transfer"])).toContain("fuobe-genjutsu-motion-lite");
@@ -140,9 +138,9 @@ describe("round-4 cloud models", () => {
     expect(ids("image", ["vectorize"])[0]).toBe("recraft-vectorize");
     expect(ids("audio", ["tts"])).toEqual(expect.arrayContaining(["heygen-voice-turbo", "gemini-3-8-flash-tts"]));
     // The round-4 tools by operation (their studios come with the feature packages).
-    expect(ids("video", ["remove-object"])).toEqual(expect.arrayContaining(["kling-o3", "kling-o3-4k-edit", "bria-video-erase", "void-video-inpainting", "ltx-2-3-clean-plate", "wan-22-vace-inpaint"]));
-    expect(ids("video", ["video-swap"])).toEqual(expect.arrayContaining(["kling-o3", "wan-22-vace-inpaint", "p-video-replace", "fuobe-genjutsu-swap-lite", "fuobe-genjutsu-swap"]));
-    expect(ids("video", ["video-insert"])).toEqual(expect.arrayContaining(["kling-o3", "wan-22-vace-inpaint"]));
+    expect(ids("video", ["remove-object"])).toEqual(expect.arrayContaining(["kling-o3", "kling-o3-4k-edit", "bria-video-erase", "void-video-inpainting", "ltx-2-3-clean-plate"]));
+    expect(ids("video", ["video-swap"])).toEqual(expect.arrayContaining(["kling-o3", "p-video-replace", "fuobe-genjutsu-swap-lite", "fuobe-genjutsu-swap"]));
+    expect(ids("video", ["video-insert"])).toEqual(expect.arrayContaining(["kling-o3"]));
     expect(ids("video", ["interpolate"])).toEqual(["topaz-fps-boost", "rife-video-cloud"]);
     expect(ids("video", ["sdr-to-hdr"])).toEqual(["topaz-sdr-to-hdr", "ltx-2-3-hdr"]);
     expect(ids("text", ["ocr"])).toEqual(["florence-2-ocr"]);
@@ -341,19 +339,6 @@ describe("round-4 payloads", () => {
     expect(voidOut).toMatchObject({ mask_prompt: "the coffee cup", video_url: "v.mp4" });
     expect(String(voidOut.prompt)).toMatch(/background continues/);
     expect(buildPayload(map("void-video-inpainting"), { prompt: "the cup", video: "v.mp4", extra: { prompt: "an empty table" } }).prompt).toBe("an empty table");
-    // VACE: a painted first-frame mask is tracked through the clip; the erase route says what fills it.
-    const erase = buildPayload(map("wan-22-vace-inpaint", "remove-object"), { prompt: "ignored", video: "v.mp4", mask: "m.png", images: ["x.png"] });
-    expect(erase).toMatchObject({ video_url: "v.mp4", mask_image_url: "m.png", match_input_num_frames: true });
-    expect(erase.ref_image_urls).toBeUndefined();
-    expect(String(erase.prompt)).toMatch(/nothing there/);
-    expect(buildPayload(map("wan-22-vace-inpaint", "video-swap"), { prompt: "a red vintage car", video: "v.mp4", mask: "m.png", images: ["car.png"] })).toEqual({
-      match_input_num_frames: true,
-      match_input_frames_per_second: true,
-      prompt: "a red vintage car",
-      video_url: "v.mp4",
-      mask_image_url: "m.png",
-      ref_image_urls: ["car.png"],
-    });
     expect(buildPayload(map("bria-video-erase-mask", "remove-object", "replicate"), { video: "v.mp4", mask: "mask.mp4" })).toEqual({ video_url: "v.mp4", mask_url: "mask.mp4", auto_trim: true });
     // Its instruction is optional: an empty one is left out, not sent as "".
     expect(buildPayload(map("p-video-replace", "video-swap", "replicate"), { prompt: "", video: "v.mp4", images: ["me.png"] })).toEqual({ video: "v.mp4", images: ["me.png"] });
@@ -365,8 +350,6 @@ describe("round-4 planning", () => {
   const video = "/v.mp4";
   it("infers each new operation from what is attached", () => {
     const op = (id: string, inputs: GenerationRequest["inputs"], params?: GenerationRequest["params"]) => inferOperation(getModel(id)!, { inputs, params });
-    expect(op("wan-22-vace-inpaint", { video, images: ["/r.png"] })).toBe("video-swap");
-    expect(op("wan-22-vace-inpaint", { video, mask: "/m.png" })).toBe("remove-object");
     expect(op("bria-video-erase", { video })).toBe("remove-object");
     expect(op("fuobe-genjutsu-swap-lite", { video, images: ["/r.png"] })).toBe("video-swap");
     expect(op("fuobe-genjutsu-motion-lite", { video, images: ["/r.png"] })).toBe("motion-transfer");
@@ -396,7 +379,7 @@ describe("round-4 planning", () => {
   it("asks for each operation's inputs", () => {
     expect(fails({ modelId: "bria-video-erase", prompt: "the cup" })).toBe("Add the video to remove something from");
     expect(fails({ modelId: "p-video-replace", op: "video-swap", inputs: { video } })).toBe("Add the video and a picture of what goes in");
-    expect(fails({ modelId: "wan-22-vace-inpaint", op: "video-insert", prompt: "a lamp", inputs: { video, mask: "/m.png" } })).toBe("Add the video and a picture of what to add");
+    expect(fails({ modelId: "kling-o3", op: "video-insert", prompt: "a lamp", inputs: { video, mask: "/m.png" } })).toBe("Add the video and a picture of what to add");
     expect(fails({ modelId: "topaz-sdr-to-hdr" })).toBe("Add the video to convert");
     expect(fails({ modelId: "florence-2-ocr" })).toBe("Add the image to read");
     expect(fails({ modelId: "ken-burns" })).toBe("Add the still to move over");
@@ -428,8 +411,6 @@ describe("round-4 planning", () => {
     expect(plan({ modelId: "bria-video-erase", prompt: "the cup", inputs: { video } }).op).toBe("remove-object");
     expect(fails({ modelId: "bria-video-erase-points", inputs: { video } })).toBe("Click what to remove on the first frame");
     expect(plan({ modelId: "bria-video-erase-points", inputs: { video }, params: { points: [{ x: 1, y: 2 }] } }).op).toBe("remove-object");
-    expect(fails({ modelId: "wan-22-vace-inpaint", op: "remove-object", inputs: { video } })).toBe("Paint the area to change on the first frame");
-    expect(plan({ modelId: "wan-22-vace-inpaint", op: "remove-object", inputs: { video, mask: "/m.png" } }).op).toBe("remove-object");
     // Kling O3 erases from words only: a mask can't stand in for them.
     expect(fails({ modelId: "kling-o3", op: "remove-object", inputs: { video, mask: "/m.png" } })).toBe("Say what to remove, e.g. “the coffee cup in her hand”");
     expect(plan({ modelId: "kling-o3", op: "remove-object", prompt: "Remove the coffee cup, keep everything else the same", inputs: { video } }).op).toBe("remove-object");
@@ -511,8 +492,6 @@ describe("round-4 review fixes", () => {
     expect(buildPayload(map("void-video-inpainting"), { prompt: "the cup", video: "v.mp4", sourceDuration: 5 }).num_frames).toBe(120);
     // Unknown length: the API's own default.
     expect(buildPayload(map("ltx-2-3-clean-plate"), { video: "v.mp4" }).num_frames).toBeUndefined();
-    // VACE matches the input's frame count itself.
-    expect(map("wan-22-vace-inpaint", "remove-object").numFrames).toBeUndefined();
     expect(route("ltx-2-3-clean-plate").note).toMatch(/480p up to about 15 s/);
   });
 
@@ -550,6 +529,5 @@ describe("round-4 review fixes", () => {
     expect(getModel("void-video-inpainting")!.vendor).toBe("Netflix");
     expect(getModel("rife-video-cloud")!.vendor).toBe("Open source");
     expect(getModel("bria-fibo-2")!.tagline).toMatch(/^Structured prompts; Bria says/);
-    expect(getModel("wan-22-vace-inpaint")!.pricing!.note).toMatch(/frames ÷ 16/);
   });
 });

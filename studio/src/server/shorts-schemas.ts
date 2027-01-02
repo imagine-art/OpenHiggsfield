@@ -57,7 +57,7 @@ export const MixedBodySchema = z.object({
   fps: z.number().finite().min(MIXED.manualFps.min).max(MIXED.manualFps.max).default(MIXED.defaultFps),
   resolution: z.enum(MIXED.resolutions).default("1K"),
   modelId: z.string().max(80).optional(),
-  /** "frames" (frame by frame, the default), "smooth" (the Original's first frame, then Wan 2.2 Fun VACE by depth) or, in the cloud, "fast" (one video-to-video pass). */
+  /** "frames" (frame by frame, the default), "smooth" (the Original's first frame, then its motion by depth) or, in the cloud, "fast" (one video-to-video pass). */
   mode: z.enum(["frames", "smooth", "fast"]).optional(),
   anchor: fileUrl.optional(),
   frameUrl: fileUrl.optional(),

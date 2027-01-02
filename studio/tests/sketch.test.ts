@@ -49,7 +49,7 @@ describe("applySketch", () => {
   });
 
   it("leaves the mask to video erasers, swaps and inserts, which read it themselves", () => {
-    for (const id of ["bria-video-erase-mask", "oss-vace-remove-painted", "wan-22-vace-inpaint"]) {
+    for (const id of ["bria-video-erase-mask", "oss-vace-remove-painted"]) {
       const m = getModel(id)!;
       const req = { feature: "video-tools", modelId: id, inputs: { video: "/v.mp4", mask: "/mask.png" } };
       expect(applySketch(req, m).request, id).toBe(req);

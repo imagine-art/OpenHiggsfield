@@ -4140,7 +4140,7 @@ export const MOTION_EFFECT_LORAS: MotionEffectLoras[] = [
     "loras": [],
     "bothEnginesToday": false,
     "newSinceMid2026": false,
-    "hostedEndpoint": "per-frame fal-ai/z-image/turbo/controlnet/lora, or fal-ai/wan-22-vace-fun-a14b/depth with a restyled first frame"
+    "hostedEndpoint": "per-frame fal-ai/z-image/turbo/controlnet/lora, or fal-ai/ltx-2.3-22b/reference-video-to-video with a restyled first frame"
   },
   {
     "kind": "effect",

@@ -3282,7 +3282,7 @@ const DOP_OPTIONS: ModelOptions = {
   requires: { images: 1, msg: "Add a start frame: DoP moves the camera through your picture" },
 };
 
-/** Fuobe Evolution's change intensity as a composer control on the GPU graph's own field (its denoise; fal's hosted VACE has none). */
+/** Fuobe Evolution's change intensity as a composer control on the GPU graph's own field (its denoise; the cloud's LTX 2.3 has none). */
 function intensityControl(param: string, value: (i: Intensity) => number): NonNullable<ModelOptions["controls"]>[number] {
   return {
     param,
@@ -3440,36 +3440,40 @@ const originals: ModelDef[] = [
     ...original({
       id: "fuobe-genjutsu-swap",
       open: [comfy("video-swap", "video-swap-wan-vace", "SAM 3.1 follows what you name, Wan 2.1 VACE 14B paints your first reference in; 81 frames per window")],
-      tagline: "Swap a thing, a person or an outfit for your reference · Wan VACE + SAM 3.1 free on your GPU (24 GB), or hosted on fal",
+      tagline: "Swap a thing, a person or an outfit for your reference · Wan VACE + SAM 3.1 free on your GPU (24 GB), or Kling O3 in the cloud",
       options: { seed: true, negativePrompt: true, resolutions: ["480p", "720p"], maxImages: 4 },
     }),
-    engineOptions: { open: { maxImages: 1 } },
+    engineDefaults: { open: { resolution: "720p" } },
+    // Kling O3's edit keeps the clip's size, and takes no seed or negative prompt.
+    engineOptions: { open: { maxImages: 1 }, cloud: { resolutions: undefined, seed: undefined, negativePrompt: undefined } },
   },
   {
     ...original({
       id: "fuobe-genjutsu-swap-lite",
       open: [comfy("video-swap", "video-swap-wan-vace", "SAM 3.1 + Wan 2.1 VACE 14B at 480p")],
-      tagline: "The quick tier: 480p · Wan VACE + SAM 3.1 on your GPU, accelerated Wan VACE on fal",
+      tagline: "The quick tier · Wan VACE + SAM 3.1 at 480p on your GPU, Kling O3 Standard in the cloud",
       options: { seed: true, negativePrompt: true, resolutions: ["480p"], maxImages: 4 },
     }),
-    engineOptions: { open: { maxImages: 1 } },
+    engineDefaults: { open: { resolution: "480p" } },
+    // Kling O3's edit keeps the clip's size, and takes no seed or negative prompt.
+    engineOptions: { open: { maxImages: 1 }, cloud: { resolutions: undefined, seed: undefined, negativePrompt: undefined } },
   },
   original({
     id: "fuobe-genjutsu-restyle",
     open: [comfy("v2v", "video-restyle-wan22-fun-vace", "the restyled first frame, then every frame with depth; 5 s segments at 16 fps")],
-    tagline: `Every frame takes an ${BRAND.name} look, motion and framing kept · Wan 2.2 Fun VACE free on your GPU (24 GB), or hosted on fal`,
+    tagline: `Every frame takes an ${BRAND.name} look, motion and framing kept · Wan 2.2 Fun VACE free on your GPU (24 GB), or LTX 2.3 in the cloud`,
     options: { seed: true, negativePrompt: true, resolutions: ["480p", "720p"], maxImages: 4 },
   }),
   // Fuobe Evolution (O13): Evolution's Original (src/lib/catalog/evolution.ts plans the segments, the direction
-  // frame and the sound; Video tools → Evolution is its studio). Wan 2.2 Fun VACE on both engines: the graph on your GPU,
-  // fal's hosted depth route in the cloud (since 2026-10-30; LTX-2.3 before). The change intensity is
-  // the denoise the GPU graph starts from; fal's route has no such field, so in the cloud the change shapes only the
+  // frame and the sound; Video tools → Evolution is its studio). Wan 2.2 Fun VACE on your GPU, LTX 2.3 from the
+  // direction frame and the clip's depth in the cloud (fal removes its Wan 2.2 routes on 2027-01-04). The change intensity is
+  // the denoise the GPU graph starts from; LTX 2.3 sees the clip as depth only, so in the cloud the change shapes only the
   // direction frame Evolution makes, and the composer has no Change control there.
   {
     ...original({
       id: EVOLUTION.model,
       open: [comfy("v2v", "video-evolution-wan22-fun-vace", "Wan 2.2 Fun VACE from the noised segment, depth control, image = the direction frame; ≤81 frames at 16 fps")],
-      tagline: "Takes your clip further in a creative direction · Wan 2.2 Fun VACE free on your GPU (24 GB), or hosted on fal (there the change level shapes the direction frame only)",
+      tagline: "Takes your clip further in a creative direction · Wan 2.2 Fun VACE free on your GPU (24 GB), or LTX 2.3 in the cloud (there the change level shapes the direction frame only)",
       options: {
         seed: true,
         negativePrompt: true,
@@ -3481,7 +3485,7 @@ const originals: ModelDef[] = [
     // The cloud half renders the clip's own frames (match_input_num_frames) and is priced on them (clip-windows.ts):
     // only the GPU half asks for a length.
     defaults: { resolution: EVOLUTION_DEFAULT_RESOLUTION.cloud },
-    engineNote: "Both engines run Wan 2.2 Fun VACE with a direction frame per segment; in the cloud the change level shapes the direction frame only, and how much of the clip's own look stays is set on your GPU only",
+    engineNote: "Your GPU runs Wan 2.2 Fun VACE and the cloud LTX 2.3, each with a direction frame per segment; in the cloud the change level shapes the direction frame only, and how much of the clip's own look stays is set on your GPU only",
     engineDefaults: { open: { resolution: EVOLUTION_DEFAULT_RESOLUTION.open, aspectRatio: "auto", duration: 5 } },
     engineOptions: {
       open: {
@@ -3544,7 +3548,7 @@ const originals: ModelDef[] = [
   // again in the look (its LoRA from the research's looks map) at one seed. On your GPU the whole selection is one
   // per-frame job (v2v); in the cloud src/lib/catalog/mixed-media.ts fans the frame route out over every frame and puts
   // them back together. "edit" is one frame in the look on both engines: the preview, Smooth's first frame and DoP's
-  // Mixed Media effects (Smooth then carries that frame through the clip on Fuobe Shorts' Wan 2.2 Fun VACE pass).
+  // Mixed Media effects (Smooth then carries that frame through the clip on Fuobe Shorts' depth pass).
   {
     ...original({
       id: "fuobe-mixed-media",
@@ -3559,13 +3563,13 @@ const originals: ModelDef[] = [
     engineOptions: { open: { resolutions: ["1K"] } },
   },
   // Fuobe Shorts (O9): Shorts Studio's Original, the open Shorts chain on both engines: each segment's first frame in the
-  // look (Qwen-Image-Edit 2511 with up to two reference images), then Wan 2.2 Fun VACE carries it through every frame by
-  // depth; the segments are joined and the clip's own sound put back (src/lib/catalog/shorts.ts plans the steps).
+  // look (Qwen-Image-Edit 2511 with up to two reference images), then Wan 2.2 Fun VACE (your GPU) or LTX 2.3 (the
+  // cloud) carries it through every frame by depth; the segments are joined and the clip's own sound put back (src/lib/catalog/shorts.ts plans the steps).
   {
     ...original({
       id: "fuobe-shorts",
       open: [comfy("v2v", "video-restyle-wan22-fun-vace", "the restyled first frame, then every frame with depth; 81 frames at 16 fps a segment")],
-      tagline: "Your footage in a new look, motion kept · Wan 2.2 Fun VACE free on your GPU (24 GB), or hosted on fal",
+      tagline: "Your footage in a new look, motion kept · Wan 2.2 Fun VACE free on your GPU (24 GB), or LTX 2.3 in the cloud",
       options: { seed: true, negativePrompt: true, resolutions: ["480p", "720p"], maxImages: 1 },
     }),
     // The GPU graph follows a restyled first frame it can't make itself (fal's route runs without one, on the words).

@@ -63,7 +63,7 @@ export const REPLACED_BY: Readonly<Record<string, Replacement>> = {
   "genjutsu-motion-transfer": { id: "fuobe-genjutsu-motion", was: "Video swap Motion Transfer (earlier version)", note: "Motion transfer now runs on OpenHiggsfield Video swap", original: true },
   "genjutsu-lite-motion-transfer": { id: "fuobe-genjutsu-motion-lite", was: "Video swap Lite Motion Transfer (earlier version)", note: "Motion transfer Lite now runs on OpenHiggsfield Video swap Lite", original: true },
   // Its v2v and video-swap routes were the same endpoint.
-  "genjutsu-object-swap": { id: "fuobe-genjutsu-swap", was: "Video swap Object Swap (earlier version)", note: "Object swap now runs on OpenHiggsfield Video swap (SAM 3.1 + Wan VACE)", original: true, ops: { v2v: { op: "video-swap" } } },
+  "genjutsu-object-swap": { id: "fuobe-genjutsu-swap", was: "Video swap Object Swap (earlier version)", note: "Object swap now runs on OpenHiggsfield Video swap", original: true, ops: { v2v: { op: "video-swap" } } },
   "genjutsu-lite-object-swap": { id: "fuobe-genjutsu-swap-lite", was: "Video swap Lite Object Swap (earlier version)", note: "Object swap Lite now runs on OpenHiggsfield Video swap Lite", original: true },
   "genjutsu-restyle": { id: "fuobe-genjutsu-restyle", was: "Video swap Restyle (earlier version)", note: "Restyle now runs on OpenHiggsfield Video swap with a OpenHiggsfield look", original: true },
   // Marketing Studio Image's Original (O10): Qwen-Image-Edit 2511 with Fuobe's format templates on both engines.
@@ -72,7 +72,11 @@ export const REPLACED_BY: Readonly<Record<string, Replacement>> = {
   "ads-studio": { id: "fuobe-marketing-image", was: "Ads Studio (earlier version)", note: `Ads now come from ${BRAND.name}'s Ads pipeline: written copy, a Marketing Image visual and your fonts`, original: true },
   // The AI Influencer sheet runs on Fuobe Soul (O10), as the builder's does: the Realistic look, a wide sheet.
   "ai-influencer": { id: "fuobe-soul", was: "Character builder (earlier version)", note: "The Character builder sheet now runs on OpenHiggsfield Portraits (the Cast sheet on your GPU)", original: true },
-  // fal removes its Wan 2.1 / 2.2 line on 2027-01-04 and names a MiniMax H3 Max successor for each of these.
+  // fal removes its Wan 2.1 / 2.2 line on 2027-01-04. Wan VACE inpaint painted inside a mask; no hosted model takes a mask
+  // and references, so its edits run on Kling O3, which finds what the words name. Wan Motion's moves go to Kling's.
+  "wan-22-vace-inpaint": { id: "kling-o3", was: "Wan 2.2 VACE Fun Inpaint (hosted)", note: "Swaps, inserts and removals in the cloud now run on Kling O3's edit: say what changes in words" },
+  "wan-motion": { id: "kling-motion-control", was: "Wan Motion (hosted)", note: "Motion transfer now runs on Kling 3.0 Motion Control, which follows clips of 3–30 s" },
+  // fal names a MiniMax H3 Max successor for each of these.
   "wan-22-animate-replace": { id: "h3-max-recast", was: "Wan 2.2 Animate Replace (hosted)", note: "Person swaps in the cloud now run on MiniMax H3 Max Recast, which keeps the clip's sound" },
   "wan-vace-reframe": { id: "minimax-h3-max-reframe", was: "Wan VACE Reframe (hosted)", note: "Reframes in the cloud now run on MiniMax H3 Max Reframe, which keeps the clip's sound and timing" },
 };

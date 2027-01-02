@@ -317,15 +317,15 @@ describe("Shorts sessions", () => {
     expect((await refused.json()).error).toMatch(/runs on your GPU \(open source\)/);
   });
 
-  it("runs Fuobe Shorts in the cloud by default: cut → first frame → Qwen edit in the look → Wan Fun VACE by depth → join → sound", async () => {
+  it("runs Fuobe Shorts in the cloud by default: cut → first frame → Qwen edit in the look → LTX 2.3 by depth → join → sound", async () => {
     const rest = { ...body(), modelId: undefined };
     const s = await shorts.createSession(rest as never);
     expect(s.settings).toMatchObject({ modelId: "fuobe-shorts", maxRefs: 2, resolution: "720p", reframes: false });
-    // A 16 fps clip: pieces of up to 240 frames (15 s) and 10 s: two 6 s segments.
+    // A 16 fps clip in two pieces of 8n + 1 frames (97 and 89), as many as LTX 2.3 makes, so the sound stays on the picture.
     expect(s.source).toMatchObject({ fps: expect.closeTo(16, 1) });
     expect(s.segments.map((g) => [g.start, g.end])).toEqual([
-      [0, 6],
-      [6, 12],
+      [0, 6.063],
+      [6.063, 11.625],
     ]);
     const take = s.segments[1].takes[0];
     const still = gens.getGeneration(take.still!)!;
@@ -334,8 +334,8 @@ describe("Shorts sessions", () => {
     expect(gens.getGeneration(take.frame!)).toMatchObject({ modelId: "qwen-image-edit-2511-cloud", op: "edit" });
     expect(dependsOn(take.frame!)).toEqual([take.still]);
     const look = gens.getGeneration(take.look)!;
-    // The Original runs on the cloud engine asked for, billed on frames ÷ 16 (16 fps: the segment's own 6 s).
-    expect(look).toMatchObject({ modelId: "fuobe-shorts", engine: "cloud", op: "v2v", feature: "shorts", request: { params: { duration: 6, sourceDuration: 6, resolution: "720p" } } });
+    // The Original runs on the cloud engine asked for, billed on the segment's 89 frames ÷ 24.
+    expect(look).toMatchObject({ modelId: "fuobe-shorts", engine: "cloud", op: "v2v", feature: "shorts", request: { params: { duration: expect.closeTo(89 / 24, 2), sourceDuration: expect.closeTo(89 / 16, 2), resolution: "720p" } } });
     expect(dependsOn(take.look)).toEqual([take.cut, take.frame]);
     expect(shorts.sessionIds(s)).toEqual(expect.arrayContaining([take.still, take.frame]));
     // A new take makes its own first frame; the stitch joins the takes under the clip's sound.
@@ -348,17 +348,18 @@ describe("Shorts sessions", () => {
     setSetting("falKey", "test-key");
     try {
       const est = await shorts.estimateShorts({ ...rest, source: { url: clip, duration: 12, fps: 16 } } as never);
-      // Wan 2.2 Fun VACE at 720p, $0.10 per video second, two 6 s segments at 16 fps, plus the first frames' Qwen edits.
+      // LTX 2.3 at 720p: 186 frames ÷ 24 × $0.0355, plus the first frames' Qwen edits.
+      const ltx = (186 / 24) * 0.0355;
       expect(est).toMatchObject({ demo: false, segments: 2 });
-      expect(est.costUsd!).toBeGreaterThanOrEqual(1.2);
-      expect(est.costUsd!).toBeLessThan(1.35);
-      // Before the clip's rate is known it is priced as 30 fps (30 ÷ 16 of its length): never less than the run costs.
+      expect(est.costUsd!).toBeGreaterThanOrEqual(ltx);
+      expect(est.costUsd!).toBeLessThan(ltx + 0.1);
+      // Before the clip's rate is known it is priced as 30 fps.
       const unknown = await shorts.estimateShorts(rest as never);
-      expect(unknown.costUsd!).toBeGreaterThan(2.25);
+      expect(unknown.costUsd!).toBeGreaterThan((12 * 30 * 0.0355) / 24);
       expect(est.notes.join(" ")).toMatch(/Shorts draws each segment's first frame in the look/);
-      // A 30 fps clip is billed at 30 ÷ 16 of its length, in pieces of 8 s; a 60 fps one is worked at 30 fps.
+      // fal bills every frame, and the estimate says what a faster clip costs.
       const fast = await shorts.estimateShorts({ ...rest, source: { url: clip, duration: 12, fps: 60 } } as never);
-      expect(fast.notes.join(" ")).toMatch(/works this 60 fps clip at 30 fps/);
+      expect(fast.notes.join(" ")).toMatch(/at 60 fps this clip costs 2\.5× what it would at 24 fps/);
     } finally {
       setSetting("falKey", "");
     }
@@ -649,12 +650,10 @@ describe("Mixed Media renders", () => {
       expect(g.request.loras?.map((l) => l.file)).toEqual(["darkroom-noir.safetensors"]);
       expect(g.prompt).toMatch(/^drkrm style, /);
     }
-    // Smooth: the first frame in the look (the Original), then Fuobe Shorts' Wan 2.2 Fun VACE pass; the cut's sound back.
-    // fal's Wan 2.2 Fun VACE takes 17 frames or more: 1 s of this 16 fps clip is refused before anything is paid for.
-    await expect(mixed.createMixed({ ...noir, mode: "smooth" } as never)).rejects.toThrow(/needs at least 17 frames: select at least 1\.1 s .* or pick Per frame/);
+    // Smooth: the first frame in the look (the Original), then Fuobe Shorts' depth pass; the cut's sound back.
     const smooth = await mixed.createMixed({ ...noir, mode: "smooth", range: { start: 1, end: 3 } } as never);
     const ops = smooth.items.map((g: Generation) => `${g.modelId} ${g.op}`).sort();
-    // The cut, its first frame, that frame in the look, Wan Fun VACE by depth, the selection's sound and the mux.
+    // The cut, its first frame, that frame in the look, LTX 2.3 by depth, the selection's sound and the mux.
     expect(ops).toEqual(["extract-frame frame", "fuobe-mixed-media edit", "fuobe-shorts v2v", "merge-audio-video mux", "trim-video trim", "trim-video trim"]);
     const pass = smooth.items.find((g: Generation) => g.modelId === "fuobe-shorts")!;
     expect(pass.engine).toBe("cloud");

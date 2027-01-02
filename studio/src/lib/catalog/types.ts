@@ -654,6 +654,12 @@ export interface FieldMap {
    * "4x": Kandinsky VSR) is sent as that factor.
    */
   upscaleFactor?: { key: string; min?: number; max?: number };
+  /**
+   * A clip edit that takes a { width, height } instead of a resolution (LTX 2.3's video_size): the clip's own shape
+   * (GenInput.sourceSize) at the resolution asked for, `sides` giving each one's shorter edge in pixels. Nothing is sent
+   * when the clip's size is unknown (the API keeps the clip's).
+   */
+  clipSize?: { key: string; sides: Record<string, number> };
 }
 
 /**
@@ -1158,8 +1164,8 @@ export interface GenParams {
    */
   sourceDuration?: number;
   /**
-   * The input clip's frame rate, when the caller knows it: what a clip edit billed by its frames costs (fal's Wan 2.2
-   * Fun VACE bills frames ÷ 16; src/lib/catalog/clip-windows.ts). The server's header read wins over it.
+   * The input clip's frame rate, when the caller knows it: what a clip edit billed by its frames costs (fal's LTX 2.3
+   * bills every frame; src/lib/catalog/clip-windows.ts). The server's header read wins over it.
    */
   sourceFps?: number;
   /** Extract every Nth frame. */

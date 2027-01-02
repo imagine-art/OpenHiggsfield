@@ -4,8 +4,8 @@ import { tempDir } from "./helpers/temp-dir";
 
 // Fuobe Mixed Media and Fuobe Shorts (build plan O9): the parity studio's Mixed Media and Shorts as Originals on both engines.
 // Frames are floor(seconds × fps) and priced per frame; the cloud fans the Original's frame route out over every frame
-// (no lanes: one seed, the look's LoRA) and splits clips above 200 frames; Smooth and Shorts run the Wan 2.2 Fun VACE
-// pass from a restyled first frame; the fal payloads come through the local catalog's FieldMaps; DoP's 32 Mixed Media effects
+// (no lanes: one seed, the look's LoRA) and splits clips above 200 frames; Smooth and Shorts carry a
+// restyled first frame through the clip by depth (Wan 2.2 Fun VACE on your GPU, LTX 2.3 in the cloud); the fal payloads come through the local catalog's FieldMaps; DoP's 32 Mixed Media effects
 // draw their still on the Original first.
 const dir = tempDir("fuobe-o9-");
 process.env.FUOBE_DATA_DIR = dir;
@@ -84,12 +84,11 @@ describe("Fuobe Mixed Media and Fuobe Shorts in the catalog", () => {
     const shorts = getModel("fuobe-shorts")!;
     expect(shorts.engines).toEqual(["open", "cloud"]);
     expect(view("fuobe-shorts", "open").routes.map((r) => r.endpoint)).toEqual(["video-restyle-wan22-fun-vace"]);
-    expect(view("fuobe-shorts", "cloud").routes.map((r) => r.endpoint)).toEqual(["fal-ai/wan-22-vace-fun-a14b/depth"]);
-    // The cut is cropped to 9:16 / 16:9 first: fal's aspect_ratio is never asked for.
+    expect(view("fuobe-shorts", "cloud").routes.map((r) => r.endpoint)).toEqual(["fal-ai/ltx-2.3-22b/reference-video-to-video"]);
+    // The cut is cropped to 9:16 / 16:9 first: no shape is asked for.
     expect(view("fuobe-shorts", "cloud").routes[0].map?.aspectRatio).toBeUndefined();
-    expect(view("fuobe-shorts", "cloud").routes[0].map?.defaults).toEqual({ match_input_num_frames: true, match_input_frames_per_second: true });
-    // The weights' licence is the model's own data on both Originals (information for Settings → Models & licences).
-    expect(view("fuobe-shorts", "cloud").licence).toMatchObject({ licence: "Apache-2.0", commercial: true });
+    // Each half's weights have their own licence (information for Settings → Models & licences).
+    expect(view("fuobe-shorts", "cloud").licence?.licence).toBe("Apache-2.0 on your GPU, LTX-2 Community License in the cloud");
   });
 
   it("are the studios' defaults, with the partners kept as choices", () => {
@@ -104,7 +103,7 @@ describe("Fuobe Mixed Media and Fuobe Shorts in the catalog", () => {
     const [open] = modelInfos(["fuobe-shorts"], "open");
     const [cloud] = modelInfos(["fuobe-shorts"], "cloud");
     expect(open).toMatchObject({ engine: "open", price: "Free · your GPU", refs: 2, reframes: true });
-    expect(cloud).toMatchObject({ engine: "cloud", price: "$0.19 / s at 30 fps", refs: 2, reframes: false });
+    expect(cloud).toMatchObject({ engine: "cloud", price: "$0.044 / s at 30 fps", refs: 2, reframes: false });
     expect([maxRefsFor("fuobe-shorts", "cloud"), reframes("fuobe-shorts", "cloud"), resolutionFor("fuobe-shorts", "cloud"), resolutionFor("fuobe-shorts", "open")]).toEqual([2, false, "720p", undefined]);
     expect(modelInfos(["fuobe-mixed-media"], "cloud")[0].price).toBe("$0.01 / MP");
   });
@@ -214,17 +213,17 @@ describe("Fuobe Mixed Media frames and cost", () => {
   });
 });
 
-describe("Smooth: the first frame in the look, then Wan 2.2 Fun VACE by depth", () => {
-  it("cloud: pieces of up to 240 frames at the clip's rate, each from its own first frame, joined, the sound put back", () => {
-    const { steps, final } = mm.planMixed(input({ mode: "smooth", sourceFps: 30 }));
-    // 10 s at 30 fps: 300 frames, so two 5 s pieces.
+describe("Smooth: the first frame in the look, carried through the clip by depth", () => {
+  it("cloud: pieces of 8n + 1 frames at the clip's rate, each from its own first frame, joined, the sound put back", () => {
+    const { steps, final } = mm.planMixed(input({ mode: "smooth", sourceFps: 30, source: { url: "/api/files/uploads/street.mp4", duration: 15, hasAudio: true }, range: { start: 0, end: 15 } }));
+    // 15 s at 30 fps: two pieces of 225 frames.
     expect(steps.filter((s) => s.request.op === "v2v")).toHaveLength(2);
     const frame0 = steps.find((s) => s.key === "frame0")!;
     expect(frame0.request).toMatchObject({ engine: "cloud", modelId: "fuobe-mixed-media", op: "edit", params: { seed: mm.FRAME_SEED, extra: { control_scale: 0.75 } } });
     expect(frame0.request.inputs).toBeUndefined();
     expect(frame0.after).toEqual(["still0"]);
     const look0 = steps.find((s) => s.key === "look0")!;
-    expect(look0.request).toMatchObject({ engine: "cloud", modelId: "fuobe-shorts", op: "v2v", feature: mm.MIXED_STEP_FEATURE, params: { resolution: "720p", sourceDuration: 5, duration: 9.375 } });
+    expect(look0.request).toMatchObject({ engine: "cloud", modelId: "fuobe-shorts", op: "v2v", feature: mm.MIXED_STEP_FEATURE, params: { resolution: "720p", sourceDuration: 7.5, duration: 9.375 } });
     expect(look0.after).toEqual(["cut0", "frame0"]);
     expect(steps.find((s) => s.key === final)!.request).toMatchObject({ feature: mm.MIXED_FEATURE, modelId: "merge-audio-video", title: "Noir · street" });
     // In the clip's own shape: nothing cropped.
@@ -253,7 +252,7 @@ describe("Smooth: the first frame in the look, then Wan 2.2 Fun VACE by depth", 
   });
 });
 
-describe("Fuobe Shorts: segment → Qwen edit of frame 0 → Wan Fun VACE depth → merge → mux", () => {
+describe("Fuobe Shorts: segment → Qwen edit of frame 0 → depth pass → merge → mux", () => {
   const shortsInput = (over: Partial<Parameters<typeof sh.planShorts>[0]> = {}): Parameters<typeof sh.planShorts>[0] => ({
     engine: "cloud",
     title: "Claymation · beach",
@@ -268,23 +267,35 @@ describe("Fuobe Shorts: segment → Qwen edit of frame 0 → Wan Fun VACE depth 
     ...over,
   });
 
-  it("cuts frame-limited segments (240 frames as fal works them, at most 10 s) and bills frames ÷ 16", () => {
-    expect(sh.originalSegmentSeconds(30)).toBe(8);
+  it("cuts segments of at most 10 s and 481 frames, and bills frames ÷ 24", () => {
+    expect(sh.originalSegmentSeconds(30)).toBe(10);
     expect(sh.originalSegmentSeconds(24)).toBe(10);
-    expect(sh.originalSegmentSeconds(16)).toBe(10);
-    expect(sh.originalSegmentSeconds(60)).toBe(8);
-    expect(sh.originalSegmentSeconds()).toBe(8);
-    expect(sh.vaceDownsample(30)).toBe(0);
-    expect(sh.vaceDownsample(60)).toBe(1);
-    expect(sh.vaceDownsample(120)).toBe(3);
-    expect(sh.originalBilledSeconds(8, 30)).toBe(15);
-    expect(sh.originalBilledSeconds(6, 16)).toBe(6);
-    expect(sh.planSegments({ start: 0, end: 20 }, "cloud", { modelId: "fuobe-shorts", fps: 30 }).map((s) => s.end - s.start)).toEqual([20 / 3, 20 / 3, 20 / 3].map((x) => expect.closeTo(x, 2)));
+    // 60 fps and up: 481 frames at the 60 fps LTX 2.3 makes. An unknown rate is cut for the fastest clip.
+    for (const fps of [60, 120, undefined]) expect(sh.originalSegmentSeconds(fps)).toBeCloseTo(481 / 60, 1);
+    expect(sh.originalBilledSeconds(8, 30)).toBe(10);
+    expect(sh.originalBilledSeconds(6, 16)).toBe(4);
+    expect(sh.originalBilledSeconds(6, 120)).toBe(15);
     // Partners keep ≤10 s segments.
     expect(sh.planSegments({ start: 0, end: 20 }, "cloud", { modelId: "gemini-omni-flash", fps: 30 })).toHaveLength(2);
   });
 
-  it("plans the hosted-open route per segment: cut → crop → first frame → Qwen edit with references → Fun VACE", () => {
+  it("a joined video stays on its sound: each piece is the 8n + 1 frames LTX 2.3 makes, and the next starts where it ends", () => {
+    for (const [end, fps] of [[20, 30], [30, 24], [17, 25], [30, 60], [12, 23.976]] as const) {
+      const pieces = sh.planSegments({ start: 0, end }, "cloud", { modelId: "fuobe-shorts", fps });
+      expect(pieces.length, `${end} s at ${fps}`).toBeGreaterThan(1);
+      pieces.forEach((p, i) => {
+        const frames = (p.end - p.start) * fps;
+        expect(Math.abs(frames - Math.round(frames)), `${end} s at ${fps}, piece ${i}`).toBeLessThan(0.05);
+        expect((Math.round(frames) - 1) % 8, `${end} s at ${fps}, piece ${i}`).toBe(0);
+        expect(p.start).toBe(i ? pieces[i - 1].end : 0);
+      });
+      // No more than one step of frames is left off the end.
+      expect(end - pieces.at(-1)!.end).toBeLessThan(8 / fps + 0.001);
+      expect(pieces.at(-1)!.end).toBeLessThanOrEqual(end + 0.001);
+    }
+  });
+
+  it("plans the hosted route per segment: cut → crop → first frame → Qwen edit with references → LTX 2.3", () => {
     const refs = ["/api/files/r1.png", "/api/files/r2.png", "/api/files/r3.png"];
     const input = shortsInput({ look: { ...sh.lookFromPreset(sh.getShortsPreset("shorts-claymation")!), references: refs }, source: { ...shortsInput().source, width: 1920, height: 1080 } });
     const plan = sh.planShorts(input);
@@ -294,35 +305,34 @@ describe("Fuobe Shorts: segment → Qwen edit of frame 0 → Wan Fun VACE depth 
     expect(by.still0.after).toEqual(["fit0"]);
     expect(by.frame0.request).toMatchObject({ modelId: "qwen-image-edit-2511-cloud", op: "edit", inputs: { images: refs.slice(0, 2) } });
     expect(by.frame0.request.prompt).toMatch(/images 2 and 3/);
-    expect(by.look0.request).toMatchObject({ engine: "cloud", modelId: "fuobe-shorts", op: "v2v", params: { resolution: "720p", sourceDuration: expect.closeTo(20 / 3, 2), duration: expect.closeTo(12.5, 2) } });
+    expect(by.look0.request).toMatchObject({ engine: "cloud", modelId: "fuobe-shorts", op: "v2v", params: { resolution: "720p", sourceDuration: 6.7, duration: 8.375 } });
     expect(by.look0.after).toEqual(["fit0", "frame0"]);
     expect(by.look0.chain).toEqual([{ slot: "video" }, { slot: "images", position: "first" }]);
     // Joined with fal's merge-videos, then the original sound from the upload.
     expect(by.join.request.modelId).toBe("join-clips");
     expect(plan.final).toBe("final");
-    // A 60 fps clip is worked at 30 fps and brought back.
-    const fast = sh.planShorts(shortsInput({ source: { ...shortsInput().source, fps: 60 } }));
-    expect(fast.steps.find((s) => s.key === "look0")!.request.params?.extra).toEqual({ temporal_downsample_factor: 1 });
+    // LTX 2.3 makes up to 60 fps: a 60 fps clip keeps its rate, a faster one is asked for at 60.
+    const look0 = (fps: number) => sh.planShorts(shortsInput({ source: { ...shortsInput().source, fps } })).steps.find((s) => s.key === "look0")!.request.params;
+    expect(look0(60)?.extra).toBeUndefined();
+    expect(look0(120)?.extra).toEqual({ match_input_fps: false, fps: 60 });
   });
 
-  it("sends fal what the research reads: first_frame_url, match_input_*, no aspect ratio, 720p", async () => {
+  it("sends fal what LTX 2.3 reads: the restyled first frame, the cut's depth, the cut's shape at 720p, no made-up sound", async () => {
     setSetting("falKey", "test-key");
     try {
       const m = view("fuobe-shorts", "cloud");
-      const route = m.routes[0];
-      const { url, body } = await submit(m, route, { prompt: "Claymation.", video: "https://x/cut.mp4", images: ["https://x/frame.png"], resolution: "720p", seed: 7, extra: { temporal_downsample_factor: 1 } });
-      expect(url).toContain("fal-ai/wan-22-vace-fun-a14b/depth");
-      expect(body).toMatchObject({ video_url: "https://x/cut.mp4", first_frame_url: "https://x/frame.png", match_input_num_frames: true, match_input_frames_per_second: true, resolution: "720p", seed: 7, temporal_downsample_factor: 1 });
-      expect(body.aspect_ratio).toBeUndefined();
-      // fal derives the depth from the RGB cut itself (preprocess, else video_url is read as a depth-map video), and the
-      // restyled frame goes only as the first frame: no VACE subject reference copy of it.
-      expect(body.preprocess).toBe(true);
-      expect(body.ref_image_urls).toBeUndefined();
-      expect(route.map?.fixed).toEqual({ preprocess: true });
+      const { url, body } = await submit(m, m.routes[0], { prompt: "Claymation.", video: "https://x/cut.mp4", images: ["https://x/frame.png"], resolution: "720p", seed: 7, sourceSize: { width: 1080, height: 1920 }, extra: { match_input_fps: false, fps: 60 } });
+      expect(url).toContain("fal-ai/ltx-2.3-22b/reference-video-to-video");
+      // Without the preprocessor fal would read the RGB cut as a depth video.
+      expect(body).toMatchObject({ video_url: "https://x/cut.mp4", image_url: "https://x/frame.png", preprocessor: "depth", video_size: { width: 720, height: 1280 }, generate_audio: false, seed: 7, match_input_fps: false, fps: 60 });
+      expect(body.resolution).toBeUndefined();
+      // A cut whose size isn't known is left to fal, which keeps the clip's.
+      const plain = await submit(m, m.routes[0], { prompt: "Claymation.", video: "https://x/cut.mp4", images: ["https://x/frame.png"], resolution: "720p" });
+      expect(plain.body.video_size).toBeUndefined();
       // Genjutsu's restyle runs the same endpoint, so it derives the depth too.
       const restyle = view("fuobe-genjutsu-restyle", "cloud");
       const r = await submit(restyle, restyle.routes[0], { prompt: "Anime.", video: "https://x/cut.mp4", images: ["https://x/frame.png"], resolution: "720p" });
-      expect(r.body).toMatchObject({ video_url: "https://x/cut.mp4", first_frame_url: "https://x/frame.png", preprocess: true });
+      expect(r.body).toMatchObject({ video_url: "https://x/cut.mp4", image_url: "https://x/frame.png", preprocessor: "depth" });
       const frame = view("fuobe-mixed-media", "cloud");
       const sent = await submit(frame, frame.routes[0], {
         prompt: "drkrm style, Noir.",
@@ -455,13 +465,11 @@ describe("DoP's Mixed Media stills, as the run reaches and prices them", () => {
 });
 
 describe("Refused before anything is paid for", () => {
-  it("fal's Wan 2.2 Fun VACE takes 17 frames or more, at 5 fps or more (as it works them)", () => {
-    expect(sh.originalSegmentProblem(1, 16)).toMatch(/needs at least 17 frames: select at least 1\.1 s of this 16 fps clip/);
-    expect(sh.originalSegmentProblem(1.07, 16)).toBeNull();
-    expect(sh.originalSegmentProblem(4, 4)).toMatch(/needs a clip of at least 5 fps \(this one is 4 fps\)/);
-    // A 60 fps clip is worked at 30 fps: 0.5 s is 15 frames there.
-    expect(sh.originalSegmentProblem(0.5, 60)).toMatch(/at least 17 frames/);
-    expect(sh.originalSegmentProblem(0.6, 60)).toBeNull();
+  it("LTX 2.3 takes 9 frames or more", () => {
+    expect(sh.originalSegmentProblem(0.5, 16)).toMatch(/needs at least 9 frames: select at least 0\.6 s of this 16 fps clip/);
+    expect(sh.originalSegmentProblem(0.6, 16)).toBeNull();
+    expect(sh.originalSegmentProblem(0.1, 60)).toMatch(/at least 9 frames/);
+    expect(sh.originalSegmentProblem(0.2, 60)).toBeNull();
     // An unknown rate is left to the header read when the render starts.
     expect(sh.originalSegmentProblem(0.2)).toBeNull();
   });
@@ -471,15 +479,14 @@ describe("Refused before anything is paid for", () => {
       engine: "cloud",
       presetId: "mixed-noir",
       values: {},
-      source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 12 },
+      source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 6 },
       range: { start: 0, end: 1 },
-      fps: 8,
+      fps: 6,
       resolution: "1K",
       mode: "smooth",
       ...over,
     });
-    await expect(estimateMixed(body({}) as never)).rejects.toThrow(/needs at least 17 frames: select at least 1\.5 s of this 12 fps clip — or pick Per frame/);
-    await expect(estimateMixed(body({ source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 4 }, range: { start: 0, end: 6 }, fps: 4 }) as never)).rejects.toThrow(/at least 5 fps/);
+    await expect(estimateMixed(body({}) as never)).rejects.toThrow(/needs at least 9 frames: select at least 1\.5 s of this 6 fps clip — or pick Per frame/);
     expect(await estimateMixed(body({ range: { start: 0, end: 2 } }) as never)).toMatchObject({ mode: "smooth" });
     expect(await estimateMixed(body({ mode: "frames" }) as never)).toMatchObject({ mode: "frames", frames: 6 });
     expect(await estimateMixed(body({ engine: "open" }) as never)).toMatchObject({ mode: "smooth" });
@@ -487,13 +494,13 @@ describe("Refused before anything is paid for", () => {
       engine: "cloud",
       presetId: "shorts-claymation",
       modelId: "fuobe-shorts",
-      source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 4 },
-      range: { start: 0, end: 6 },
+      source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 2 },
+      range: { start: 0, end: 4 },
       aspectRatio: "9:16",
       language: "auto",
       ...over,
     });
-    await expect(estimateShorts(shorts({}) as never)).rejects.toThrow(/Wan 2\.2 Fun VACE needs a clip of at least 5 fps .* — or pick another model/);
+    await expect(estimateShorts(shorts({}) as never)).rejects.toThrow(/LTX 2\.3 needs at least 9 frames.* — or pick another model/);
     expect(await estimateShorts(shorts({ source: { url: "/api/files/placeholder.mp4", duration: 12, fps: 24 } }) as never)).toMatchObject({ segments: 1 });
     // A partner model has its own limits.
     expect(await estimateShorts(shorts({ modelId: "gemini-omni-flash" }) as never)).toMatchObject({ segments: 1 });

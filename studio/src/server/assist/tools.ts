@@ -74,7 +74,7 @@ function summarize(m: ModelDef) {
     name: m.name,
     vendor: m.vendor,
     engine: dualEngine(m)
-      ? "Original: open source on your GPU (ComfyUI) or hosted open weights in the cloud (pass engine to pick one)"
+      ? "Original: open source on your GPU (ComfyUI) or hosted in the cloud (pass engine to pick one)"
       : m.engine === "open"
         ? local
           ? `open source (${llmLabel({ endpoint: "ollama" })}, on this machine)`
@@ -142,10 +142,12 @@ const searchModels = defineTool({
     if (query) {
       const words = query.toLowerCase().split(/\s+/).filter(Boolean);
       const scored = list.map((m) => {
-        const hay = `${m.name} ${m.vendor} ${m.family} ${m.tagline} ${m.id}`.toLowerCase();
-        return { m, s: words.filter((w) => hay.includes(w)).length };
+        const named = `${m.name} ${m.vendor} ${m.family} ${m.id}`.toLowerCase();
+        const about = m.tagline.toLowerCase();
+        return { m, s: words.filter((w) => named.includes(w) || about.includes(w)).length, named: words.filter((w) => named.includes(w)).length };
       });
-      if (scored.some((x) => x.s)) list = scored.filter((x) => x.s).sort((a, b) => b.s - a.s).map((x) => x.m);
+      // As many words matched: the model named so comes before one whose description mentions it.
+      if (scored.some((x) => x.s)) list = scored.filter((x) => x.s).sort((a, b) => b.s - a.s || b.named - a.named).map((x) => x.m);
     }
     // The engine the user picked first, then the rest; on each, the models the GPUs here can't run yet last.
     const rank = (m: ModelDef) => (runsOn(m, ctx.engine) ? 0 : 2) + (ownerGpusRun(m) ? 0 : 1);

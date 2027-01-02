@@ -75,6 +75,24 @@ On a linked timeline, **Pauses** in the **Media** tab finds the silent parts of 
 
 A pause that would remove a whole shot, a caption or an effect, or that has a title on screen, starts cleared. Sound linked to a shot that is cut becomes independent. In a **Multitrack** project, use that editor's own silence removal instead.
 
+## Cut on the beat
+
+With music on a linked timeline, **Cut on the beat** in the **Media** tab trims or extends each shot so that the picture changes with the music. The beat is found in the browser, and nothing is uploaded.
+
+1. If there is more than one sound, choose the music under **Sound with the beat**. Then choose **Find the beat**. Beats appear between the picture and the sound, with arrows at the old cuts and lines at the new ones.
+2. Pick how many beats to leave between possible cuts. If the music was counted at the wrong speed, use **½×** or **2×**, or correct **Tempo** and **First beat** by ear.
+3. Check the new length of each shot and choose **Move cuts onto the beat**. One **Undo** restores the old timing.
+
+| On the timeline | What happens |
+| --- | --- |
+| Shots | End on the nearest beat that their footage reaches. Each keeps its first frame |
+| Transitions | Keep their length. The middle lands on the beat |
+| Titles, captions, Moments and short sounds | Move with the shot they are on |
+| The music, and a sound that runs across several shots, such as a voiceover | Stay in place, with the captions over the voiceover |
+| Shots under a rendered section, and cuts outside the music | Are not put on a beat |
+
+A video clip can only get longer if you trimmed it before. One steady tempo is used for the whole track, so a live recording that speeds up drifts off the beat.
+
 ## Fade a sound and lower music under voices
 
 Select a sound on a linked timeline to shape it in the **Media** tab. The preview and the export use the same levels.

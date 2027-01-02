@@ -200,3 +200,14 @@ export function beatCuts(durations: readonly number[], beat: Pick<Beat, 'bpm' | 
   }
   return { seconds, cuts, beats, spacing };
 }
+
+/** Decode a soundtrack at a low rate and find its beat without sending it anywhere. `from` skips a part that is not used. */
+export async function readBeat(blob: Blob, from = 0): Promise<Beat> {
+  let audio: AudioBuffer;
+  try { audio = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(await blob.arrayBuffer()); }
+  catch { throw Error('This browser could not decode the soundtrack. Try a WAV or MP3 file.'); }
+  await new Promise(resolve => setTimeout(resolve));
+  const skip = Math.round(from * audio.sampleRate);
+  const channels = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i).subarray(skip));
+  return findBeat(onsets(mono(channels, audio.sampleRate, LISTEN), audio.sampleRate));
+}

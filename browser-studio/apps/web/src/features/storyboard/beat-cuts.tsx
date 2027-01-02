@@ -1,22 +1,10 @@
 import type { Shot } from '@openhiggsfield/contracts';
-import { Button, Segments, toast } from '@openhiggsfield/ui';
+import { Button, toast } from '@openhiggsfield/ui';
 import { useEffect, useState } from 'react';
-import { beatCuts, findBeat, LISTEN, mono, onsets, type Beat, type BeatPlan } from './beats.ts';
+import { beatCuts, readBeat, type Beat, type BeatPlan } from '../../kit/beats.ts';
+import { BeatTempo, type BeatGroup } from '../../kit/beat-tempo.tsx';
 import type { DraftSound } from './sound.tsx';
 
-/** Decode a soundtrack at a low rate and find its beat without sending it anywhere. */
-export async function readBeat(blob: Blob): Promise<Beat> {
-  let audio: AudioBuffer;
-  try { audio = await new OfflineAudioContext(1, 1, 22050).decodeAudioData(await blob.arrayBuffer()); }
-  catch { throw Error('This browser could not decode the soundtrack. Try a WAV or MP3 file.'); }
-  await new Promise(resolve => setTimeout(resolve));
-  const channels = Array.from({ length: audio.numberOfChannels }, (_, i) => audio.getChannelData(i));
-  return findBeat(onsets(mono(channels, audio.sampleRate, LISTEN), audio.sampleRate));
-}
-
-const GROUPS = [['1', '1 beat'], ['2', '2 beats'], ['4', '4 beats'], ['8', '8 beats']] as const;
-type Group = (typeof GROUPS)[number][0];
-const tenth = (n: number) => Math.round(n * 10) / 10;
 export const seconds = (n: number) => String(Math.round(n * 100) / 100);
 
 /** Beats, the soundtrack and old and new cuts on one line. */
@@ -42,7 +30,7 @@ export function BeatCuts({ shots, score, apply }: { shots: Shot[]; score?: Draft
   const [beat, setBeat] = useState<Beat>();
   const [bpm, setBpm] = useState('');
   const [first, setFirst] = useState('');
-  const [every, setEvery] = useState<Group>('2');
+  const [every, setEvery] = useState<BeatGroup>('2');
   const [listening, listen] = useState(false);
   const [error, warn] = useState('');
   const source = score?.file.url;
@@ -74,18 +62,7 @@ export function BeatCuts({ shots, score, apply }: { shots: Shot[]; score?: Draft
     </div>
     {error && <p role="alert" className="small">{error}</p>}
     {beat && <>
-      <p className="small" role="status">{beat.steady ? 'Steady beat at ' + beat.bpm + ' BPM' : 'Possible beat at ' + beat.bpm + ' BPM. Check it by ear and adjust the tempo if needed'}
-        {' · first beat ' + beat.first.toFixed(2) + ' s into the track'}</p>
-      <div className="row wrap story-beat-tempo">
-        <label className="field"><span>Tempo (BPM)</span>
-          <input className="input" type="number" min={20} max={400} step={0.1} value={bpm} onChange={e => setBpm(e.target.value)} /></label>
-        <Button size="small" aria-label="Half tempo" onClick={() => setBpm(String(tenth(tempo.bpm / 2)))}>½×</Button>
-        <Button size="small" aria-label="Double tempo" onClick={() => setBpm(String(tenth(tempo.bpm * 2)))}>2×</Button>
-        <label className="field"><span>First beat (s)</span>
-          <input className="input" type="number" min={0} step={0.01} value={first} onChange={e => setFirst(e.target.value)} /></label>
-      </div>
-      <div className="row wrap"><span className="small dim">Cut every</span>
-        <Segments label="Cut every" value={every} onChange={setEvery} options={GROUPS} /></div>
+      <BeatTempo beat={beat} bpm={bpm} setBpm={setBpm} first={first} setFirst={setFirst} every={every} setEvery={setEvery} />
       {problem && <p role="alert" className="small">{problem}</p>}
       {plan && <>
         <BeatStrip plan={plan} before={shots.map(s => s.durationSec)} bpm={tempo.bpm} anchor={track.delay + tempo.first} every={Number(every)} music={[track.delay, musicEnd]} />

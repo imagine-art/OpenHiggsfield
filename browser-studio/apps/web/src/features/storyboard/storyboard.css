@@ -79,8 +79,6 @@
 .story-beat {display:grid;gap:12px;padding:18px 22px;border-radius:18px;background:#111317;border:1px solid var(--line)}
 .story-beat h3 {font-size:17px;letter-spacing:-.02em}
 .story-beat p {margin:4px 0 0;max-width:640px}
-.story-beat-tempo {align-items:end}
-.story-beat-tempo .field {width:130px}
 .story-beat-strip {display:block;width:100%;height:56px;border-radius:10px;background:#08090c}
 .story-beat-strip .music {fill:#6341ff26}
 .story-beat-strip .shot {fill:#ffffff14}
@@ -92,4 +90,4 @@
 .story-beat-list {display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none;font-size:13px;font-variant-numeric:tabular-nums}
 .story-beat-list li {display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:10px;background:#ffffff0d}
 .story-beat-list b {color:var(--lime)}
-@media(max-width:650px){.story-beat{padding:14px}.story-beat-tempo .field{width:110px}}
+@media(max-width:650px){.story-beat{padding:14px}}

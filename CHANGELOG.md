@@ -31,6 +31,10 @@ A linked timeline in Editing Room now exports with its original files as OpenTim
 
 Sounds on a linked timeline in Editing Room can fade in and out, and **Lower under voices** turns music down while someone speaks and back up afterwards. The preview, the export and shared timelines keep the same levels. See [Editing Room](docs/tools/editing-room.md#fade-a-sound-and-lower-music-under-voices).
 
+### Cut footage to the music
+
+On a linked timeline in the Editing Room, **Cut on the beat** finds the tempo of the music, shows the beats on the timeline and trims each shot so that the picture changes with them. Titles, captions and effects move with their shots. See [Editing Room](docs/tools/editing-room.md#cut-on-the-beat).
+
 ### Steady a shaky clip
 
 [Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.

@@ -100,6 +100,22 @@
 .export-format[aria-pressed=true] strong { color:var(--lime) }
 .export-format:disabled { opacity:.55; cursor:default }
 .export-note { margin:0; padding:10px }
+.beat-tools {gap:10px;min-width:0}
+.beat-tools p {margin:0}
+.beat-tools .beat-tempo {display:grid;grid-template-columns:1fr auto auto}
+.beat-tools .beat-tempo .field {width:auto;min-width:0}
+.beat-tools .beat-tempo .field:last-child {grid-column:1/-1}
+.beat-tools .seg button {padding:0 3px;font-size:12px}
+.beat-list {display:grid;gap:2px;max-height:190px;overflow:auto}
+.beat-list button {display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:baseline;min-height:28px;padding:0 4px;border-radius:6px;font-size:12px;text-align:left;font-variant-numeric:tabular-nums}
+.beat-list button:hover {background:#ffffff0d}
+.beat-list small {color:var(--dim)}
+.beat-track {height:24px;pointer-events:none}
+.beat-track svg {position:absolute;left:0;top:0;height:24px}
+.beat-track line {stroke:#ffffff45;stroke-width:1}
+.beat-track .group {stroke:#ffffffb0}
+.beat-track .cut {stroke:var(--lime);stroke-width:3}
+.beat-track path {fill:#9aa0aa}
 .pause-tools,.pause-tools fieldset {gap:8px;min-width:0}
 .pause-tools p {margin:0}
 .pause-list {display:grid;gap:2px;max-height:190px;overflow:auto;margin:0;padding:0;border:0}

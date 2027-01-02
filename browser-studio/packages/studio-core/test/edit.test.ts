@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addClip, changeClip, clipAt, clipVolume, lengthOf, removePauses, soundFades, soundVolume, moveClip, newEdit, parseCaptions, removeItem, setTransition, splitAt, transitionLimit, writeCaptions } from '../src/index.ts';
+import { addClip, changeClip, clipAt, clipVolume, lengthOf, removePauses, soundFades, soundVolume, sourceAt, speedOf, moveClip, newEdit, parseCaptions, removeItem, setTransition, splitAt, transitionLimit, writeCaptions } from '../src/index.ts';
 
 const edit = () => ['a', 'b', 'c'].reduce((e, name) => addClip(e, { assetId: name, kind: 'video', name, length: 4, full: 4 }), newEdit());
 
@@ -35,6 +35,31 @@ describe('picture overlaps', () => {
     expect(moveClip(e, e.clips[0]!.id, 1).clips.some((c) => c.transition)).toBe(false);
     const next = removeItem(e, e.clips[1]!.id);
     expect(next.clips[0]!.transition).toBeUndefined(); expect(lengthOf(next)).toBe(8);
+  });
+});
+
+describe('clip speed', () => {
+  const fast = (speed: number) => { const e = edit(); return changeClip(changeClip(e, e.clips[0]!.id, { from: 1, length: 2 }), e.clips[0]!.id, { speed }); };
+  it('keeps the same part of the source and moves what follows', () => {
+    const e = fast(2); const [a, b] = e.clips;
+    expect([a!.from, a!.length, b!.start]).toEqual([1, 1, 1]);
+    expect([sourceAt(a!, 0), sourceAt(a!, 1)]).toEqual([1, 3]);
+    expect(fast(.5).clips[0]!.length).toBe(4);
+    expect(changeClip(e, a!.id, { speed: 1 }).clips[0]).toEqual({ ...fast(1).clips[0], id: a!.id });
+    expect('speed' in fast(1).clips[0]!).toBe(false);
+  });
+  it('never reads past the end of the source and ignores speeds on pictures', () => {
+    const e = changeClip(fast(4), fast(4).clips[0]!.id, {}); const id = e.clips[0]!.id;
+    const long = changeClip(e, id, { length: 99 }).clips[0]!;
+    expect(long.length).toBe(.75);
+    expect(changeClip(e, id, { length: 99, speed: 3 }).clips[0]!.length).toBe(1);
+    const still = addClip(newEdit(), { assetId: 'p', kind: 'image', name: 'p', length: 3, full: 60 });
+    expect(speedOf(changeClip(still, still.clips[0]!.id, { speed: 2 }).clips[0]!)).toBe(1);
+  });
+  it('continues in the source after a cut or a removed pause', () => {
+    const e = edit(); const id = e.clips[0]!.id; const slow = changeClip(e, id, { speed: .5 });
+    expect(splitAt(slow, id, 3).clips.slice(0, 2).map(c => [c.from, c.length, c.speed])).toEqual([[0, 3, .5], [1.5, 5, .5]]);
+    expect(removePauses(slow, [{ start: 2, end: 4 }], new Set()).clips.slice(0, 2).map(c => [c.from, c.length])).toEqual([[0, 2], [2, 4]]);
   });
 });
 

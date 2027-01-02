@@ -84,7 +84,7 @@ export function movieShape(aspect: Edit['aspect']) {
 export function uninterruptedSource(edit: Edit) {
   const first = edit.clips[0];
   if (!first || first.kind !== 'video') return;
-  if (edit.clips.some(c => c.assetId !== first.assetId || c.transition || Math.abs(c.start - c.from) > .001)) return;
+  if (edit.clips.some(c => c.assetId !== first.assetId || c.speed || c.transition || Math.abs(c.start - c.from) > .001)) return;
   const last = edit.clips.at(-1)!;
   if (Math.abs(last.start + last.length - first.full) > .002) return;
   return first.assetId;

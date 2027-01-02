@@ -3,6 +3,10 @@ import type { Clip, Edit, TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 export const MIN = 0.2; const round = (v: number) => Math.round(v * 1000) / 1000;
 const overlap = (c?: Clip) => c?.transition?.length ?? 0;
+export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 4] as const;
+export const speedOf = (c: Pick<Clip, 'kind' | 'speed'>) => c.kind === 'video' ? c.speed ?? 1 : 1;
+/** The moment of the source that is seen at a moment of the timeline. */
+export const sourceAt = (c: Clip, seconds: number) => c.from + (seconds - c.start) * speedOf(c);
 /** A transition belongs to an ordered pair. Consume the tail and head once.
  * On a trim the earlier overlap has priority, so three pictures never play at once. */
 export function pack(clips: Clip[]): Clip[] {
@@ -71,15 +75,19 @@ const touch = (e: Edit): Edit => syncAnimatic({ ...e, clips: pack(e.clips), upda
 export const addClip = (e: Edit, clip: Omit<Clip, 'id' | 'start' | 'from' | 'volume'>): Edit => (clip.kind === 'audio' ? touch({ ...e, sounds: [...e.sounds, { ...clip, id: newId('clip'), start: 0, from: 0, volume: 1 }] }) : touch({ ...e, clips: [...e.clips, { ...clip, id: newId('clip'), start: 0, from: 0, volume: 1 }] }));
 export function changeClip(e: Edit, id: string, patch: Partial<Clip>): Edit {
   const fix = (c: Clip): Clip => { if (c.id !== id) return c; const next = { ...c, ...patch };
+    if (next.kind !== 'video' || next.speed === 1) delete next.speed;
+    // A new speed keeps the same part of the source, so the clip takes more or less time.
+    const speed = Math.min(4, Math.max(0.25, speedOf(next))); if (next.speed) next.speed = speed;
+    if (patch.speed !== undefined && patch.length === undefined) next.length = c.length * speedOf(c) / speed;
     if (c.follow && (patch.start !== undefined || patch.length !== undefined || patch.from !== undefined)) delete next.follow;
-    const from = Math.min(Math.max(0, next.from), Math.max(0, next.full - MIN)); const room = next.kind === 'image' ? Infinity : next.full - from; return { ...next, from: round(from), length: round(Math.min(room, Math.max(MIN, next.length))), start: round(Math.max(0, next.start)), volume: Math.min(1, Math.max(0, next.volume)) }; };
+    const from = Math.min(Math.max(0, next.from), Math.max(0, next.full - MIN * speed)); const room = next.kind === 'image' ? Infinity : speed === 1 ? next.full - from : Math.floor((next.full - from) / speed * 1000) / 1000; return { ...next, from: round(from), length: round(Math.min(room, Math.max(MIN, next.length))), start: round(Math.max(0, next.start)), volume: Math.min(1, Math.max(0, next.volume)) }; };
   return touch({ ...e, clips: e.clips.map(fix), sounds: e.sounds.map(fix) });
 }
 export function splitAt(e: Edit, id: string, seconds: number): Edit {
   const cut = (list: Clip[]) => list.flatMap((c, i) => {
     const at = round(seconds - c.start); const rest = round(c.length - at);
     if (c.id !== id || at < Math.max(MIN, overlap(list[i - 1])) || rest < Math.max(MIN, overlap(c))) return [c];
-    return [{ ...c, follow: undefined, transition: undefined, fadeOut: undefined, length: at }, { ...c, follow: undefined, fadeIn: undefined, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at), length: rest }];
+    return [{ ...c, follow: undefined, transition: undefined, fadeOut: undefined, length: at }, { ...c, follow: undefined, fadeIn: undefined, id: newId('clip'), start: round(seconds), from: c.kind === 'image' ? 0 : round(c.from + at * speedOf(c)), length: rest }];
   });
   const clips = cut(e.clips);
   // A split creates two independent pictures. Keep the original cue intact across the cut.

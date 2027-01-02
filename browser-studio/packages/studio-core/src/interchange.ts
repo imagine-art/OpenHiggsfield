@@ -6,7 +6,7 @@
  * nothing moves: the cut goes halfway through the overlap and each side keeps its hidden half as a handle.
  */
 import { writeCaptions } from './captions.ts';
-import { lengthOf } from './edit.ts';
+import { lengthOf, speedOf } from './edit.ts';
 import type { Clip, Edit, TransitionKind } from './library.ts';
 
 export const FPS = 30;
@@ -38,7 +38,7 @@ function place(clip: Clip, media: InterchangeMedia): Placed {
   const start = frame(clip.start); const end = frame(clip.start + clip.length);
   const still = clip.kind === 'image';
   const source = still ? 0 : frame(clip.from);
-  const sourceEnd = source + end - start;
+  const sourceEnd = source + Math.round((end - start) * speedOf(clip));
   return { clip, media, start, end, from: start, to: end, source, sourceEnd, full: Math.max(sourceEnd, still ? 0 : frame(clip.full)) };
 }
 
@@ -91,7 +91,8 @@ function otioTrack({ name, kind, items }: Track) {
     children.push(item('Clip.2', p.clip.name, {
       enabled: kind === 'Video' || p.clip.volume > 0,
       metadata: { openhiggsfield: { volume: p.clip.volume } },
-      source_range: range(p.source + p.from - p.start, p.to - p.from),
+      source_range: range(p.source + Math.round((p.from - p.start) * speedOf(p.clip)), p.to - p.from),
+      ...(speedOf(p.clip) !== 1 && { effects: [{ OTIO_SCHEMA: 'LinearTimeWarp.1', name: 'Speed', metadata: {}, effect_name: 'LinearTimeWarp', time_scalar: speedOf(p.clip) }] }),
       active_media_reference_key: 'DEFAULT_MEDIA',
       media_references: { DEFAULT_MEDIA: {
         OTIO_SCHEMA: 'ExternalReference.1', name: p.media.path.split('/').at(-1), metadata: {},
@@ -155,6 +156,12 @@ function xmeml(name: string, width: number, height: number, total: number, track
     return `<transitionitem>${tag('start', span.start)}${tag('end', span.end)}${tag('alignment', alignment)}${rate}`
       + `<effect>${tag('name', effect.name)}${tag('effectid', effect.name)}${effect.category && tag('effectcategory', effect.category)}<effecttype>transition</effecttype>${tag('mediatype', effect.media)}</effect></transitionitem>`;
   };
+  // A clip at another speed counts its frames after the change, so they still match the timeline.
+  const remap = (p: Placed, kind: Track['kind']) => {
+    const parameter = (id: string, value: string | number) => `<parameter><parameterid>${id}</parameterid><name>${id}</name>${tag('value', value)}</parameter>`;
+    return speedOf(p.clip) === 1 ? '' : `<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype>${tag('mediatype', kind.toLowerCase())}`
+      + `${parameter('variablespeed', 0)}${parameter('speed', speedOf(p.clip) * 100)}${parameter('reverse', 'FALSE')}${parameter('frameblending', 'FALSE')}</effect></filter>`;
+  };
   const track = ({ kind, items }: Track) => '<track>' + items.map(p => {
     const before = p.into && !items.some(other => other.out === p.into) ? transition(p.into, kind, 'start-black') : '';
     const level = kind === 'Audio' && p.clip.volume !== 1
@@ -162,9 +169,9 @@ function xmeml(name: string, width: number, height: number, total: number, track
         + `<parameter><parameterid>level</parameterid><name>Level</name><valuemin>0</valuemin><valuemax>3.98107</valuemax>${tag('value', p.clip.volume)}</parameter></effect></filter>` : '';
     const after = p.out ? transition(p.out, kind, items.some(other => other.into === p.out) ? 'center' : 'end-black') : '';
     return before + `<clipitem id="clipitem-${++count}">${tag('name', p.clip.name)}${tag('enabled', kind === 'Video' || p.clip.volume > 0 ? 'TRUE' : 'FALSE')}`
-      + `${tag('duration', files.get(p.media.path)!.duration)}${rate}${tag('start', p.into ? -1 : p.start)}${tag('end', p.out ? -1 : p.end)}`
-      + `${tag('in', p.source)}${tag('out', p.sourceEnd)}${fileNode(p.media)}`
-      + `${kind === 'Audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : ''}${level}</clipitem>` + after;
+      + `${tag('duration', Math.round(files.get(p.media.path)!.duration / speedOf(p.clip)))}${rate}${tag('start', p.into ? -1 : p.start)}${tag('end', p.out ? -1 : p.end)}`
+      + `${tag('in', Math.round(p.source / speedOf(p.clip)))}${tag('out', Math.round(p.source / speedOf(p.clip)) + p.end - p.start)}${fileNode(p.media)}`
+      + `${kind === 'Audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : ''}${remap(p, kind)}${level}</clipitem>` + after;
   }).join('\n') + '</track>';
   const of = (kind: Track['kind']) => tracks.filter(t => t.kind === kind).map(track).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE xmeml>\n<xmeml version="5">\n<sequence id="sequence-1">${tag('name', name)}${tag('duration', total)}${rate}\n<media>\n`
@@ -203,11 +210,14 @@ export function interchange(edit: Edit, sources: ReadonlyMap<string, Interchange
     notes.push({ start: frame(start), length: Math.max(1, frame(length)), name, comment });
   for (const title of titles) marker(title.start, title.length, `Title: ${title.text.replace(/\s+/g, ' ').slice(0, 60)}`, title.text);
   for (const moment of edit.moments ?? []) marker(moment.start, moment.length, `Moment: ${moment.kind}`, 'This effect is drawn by the studio and is not in the timeline.');
+  const changed = pictures.filter(p => speedOf(p.clip) !== 1);
+  for (const p of changed) notes.push({ start: p.start, length: p.end - p.start, name: `Speed: ${speedOf(p.clip) * 100}%`, comment: `Set the speed of ${p.clip.name} to ${speedOf(p.clip) * 100}% if your editor shows it at normal speed.` });
   const approximated = pictures.flatMap(p => p.out && p.out.kind !== 'fade' && p.out.kind !== 'black' ? [p.out] : []);
   for (const span of approximated) notes.push({ start: span.start, length: span.end - span.start, name: `Transition: ${span.kind}`, comment: 'Shown as a dissolve. Apply a similar transition in your editor.' });
 
   const caveats: string[] = [];
   if (approximated.length) caveats.push(`${approximated.length === 1 ? 'One transition is' : `${approximated.length} transitions are`} shown as a dissolve and marked.`);
+  if (changed.length) caveats.push('Some editors ignore a changed clip speed. Check the clips at the speed markers.');
   if (titles.length) caveats.push('Titles are markers and titles.srt. Their look is not carried over.');
   if (captions.length) caveats.push('Import captions.srt to add the captions.');
   if (edit.clips.some(c => c.framing)) caveats.push('Framing (crop, pan and zoom) is not carried over. Adjust it in your editor.');

@@ -1,7 +1,7 @@
 import type { Creation } from '@openhiggsfield/contracts';
 import { providerById } from '@openhiggsfield/providers';
 import {
-  asset, changeClip, creations, edits, isBusy, isRunning, lengthOf, live, newId, sources, stop, studioTool,
+  asset, changeClip, speedOf, creations, edits, isBusy, isRunning, lengthOf, live, newId, sources, stop, studioTool,
   type Edit, type ToolArgs,
 } from '@openhiggsfield/studio-core';
 import { deleteMemory, listMemories, saveMemory } from './agent-memory.ts';
@@ -116,11 +116,11 @@ export async function execute(name: string, args: Inputs, signal: AbortSignal, e
         }
         const clips = [...edit.clips, ...edit.sounds];
         if (name === 'read_timeline') return answer({ ...timeline(edit), clips: page(clips.map(c => ({
-          id: c.id, name: c.name, kind: c.kind, start: c.start, sourceStart: c.from, length: c.length, full: c.full,
+          id: c.id, name: c.name, kind: c.kind, start: c.start, sourceStart: c.from, length: c.length, full: c.full, speed: speedOf(c),
         })), args.offset) });
         const clip = clips.find(c => c.id === args.clipId);
         if (!clip) return fail('Choose a clip in this edit.');
-        if (clip.kind === 'image' ? args.start !== 0 : args.start! + args.durationSec! > clip.full) {
+        if (clip.kind === 'image' ? args.start !== 0 : args.start! + args.durationSec! * speedOf(clip) > clip.full) {
           return fail('Keep the trim inside the source. Pictures start at zero.');
         }
         const copy = { ...changeClip(edit, clip.id, { from: args.start, length: args.durationSec }),

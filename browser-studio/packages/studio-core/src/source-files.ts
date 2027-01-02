@@ -2,6 +2,7 @@
 import type { MediaKind, Project } from '@openhiggsfield/contracts';
 import { references } from './bundle.ts';
 import { asset, type Clip, type Edit } from './library.ts';
+import { speedOf } from './edit.ts';
 import { takesOf } from './project.ts';
 
 /** One appearance of a source on a timeline, in seconds of the original. */
@@ -39,7 +40,7 @@ export async function editSources(edit: Edit): Promise<SourceFile[]> {
     row.uses.push(use);
     found.set(id, row);
   };
-  const clip = (c: Clip) => add(c.assetId, c.name, c.kind, c.full, { from: c.from, to: c.from + c.length, silent: c.volume === 0 });
+  const clip = (c: Clip) => add(c.assetId, c.name, c.kind, c.full, { from: c.from, to: c.from + c.length * speedOf(c), silent: c.volume === 0 });
   edit.clips.forEach(clip);
   edit.sounds.forEach(clip);
   for (const { render, length } of edit.moments ?? [])

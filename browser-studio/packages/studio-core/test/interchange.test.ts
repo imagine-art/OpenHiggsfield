@@ -33,6 +33,19 @@ describe('timeline interchange', () => {
     expect(out.xml).toMatch(/<start>-1<\/start><end>180<\/end><in>60<\/in><out>150<\/out>/);
   });
 
+  it('carries a clip speed without moving the cut or reading past the file', () => {
+    const e = edit({ clips: pack([clip('slow', 4, { from: 1, full: 3, speed: .5 }), clip('next', 2)]) });
+    const out = interchange(e, sources(e), size);
+    const [slow, next] = tracks(out.otio)[0]!.children as (Item & { effects: { time_scalar: number }[]; media_references: { DEFAULT_MEDIA: { available_range: { duration: { value: number } } } } })[];
+    expect(shape([slow!, next!])).toEqual([['slow', 120, 30], ['next', 60, 0]]);
+    expect(slow!.effects).toMatchObject([{ OTIO_SCHEMA: 'LinearTimeWarp.1', time_scalar: .5 }]); expect(next!.effects).toEqual([]);
+    expect(slow!.media_references.DEFAULT_MEDIA.available_range.duration.value).toBe(90);
+    // Half speed: frame 30 of the file is frame 60 of the slowed clip, which is 180 frames long.
+    expect(out.xml).toMatch(/<duration>180<\/duration>.{0,80}<start>0<\/start><end>120<\/end><in>60<\/in><out>180<\/out>/);
+    expect(out.xml.match(/<effectid>timeremap<\/effectid>/g)).toHaveLength(2);
+    expect(out.xml).toContain('Speed: 50%'); expect(out.notes.join()).toContain('speed');
+  });
+
   it('keeps every track exactly as long as the timeline says, across awkward times', () => {
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;

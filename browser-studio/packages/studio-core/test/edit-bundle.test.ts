@@ -55,6 +55,17 @@ it('round-trips subject tracking with corrections and rejects unordered or out-o
   await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
 });
 
+it('keeps a clip speed and refuses one that reads past the source', async () => {
+  const edit = await example(); const clip = edit.clips[2]!;
+  Object.assign(clip, { speed: 2, length: 2.5 });
+  const copy = await (await readEditBundle(await exportEditBundle(edit))).importCopy();
+  expect(copy.clips[2]).toMatchObject({ speed: 2, length: 2.5 });
+  clip.length = 3;
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+  Object.assign(clip, { speed: 9, length: .1 });
+  await expect(exportEditBundle(edit)).rejects.toThrow('incomplete');
+});
+
 it('keeps fades and lowering on sounds, and refuses them elsewhere', async () => {
   const edit = await example();
   const shape = { fadeIn: 1, fadeOut: 0.5, lower: 12 };

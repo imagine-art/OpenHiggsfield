@@ -31,3 +31,4 @@ export { channelsOf, matchLoudness, measureLoudness, PEAK_CEILING, type Level, t
 export { movieSource, audioForMix } from './movie-source.ts';
 export { pauseLevel, quietRanges, soundLevels } from './pauses.ts';
 export { lowered, voiceRanges } from './lower.ts';
+export { stretch } from './stretch.ts';

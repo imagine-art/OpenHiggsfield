@@ -1,5 +1,5 @@
 /** Cutting time out of a whole timeline: every track closes up together, so what was in sync stays in sync. */
-import { lengthOf, MIN, pack, syncAnimatic } from './edit.ts';
+import { lengthOf, MIN, pack, speedOf, syncAnimatic } from './edit.ts';
 import type { Clip, Edit } from './library.ts';
 import { newId } from './store.ts';
 
@@ -80,7 +80,7 @@ export function removePauses(edit: Edit, cuts: TimeRange[], heard: ReadonlySet<s
       // The first piece keeps the name that a transition or a linked sound refers to.
       id: i ? newId('clip') : clip.id,
       start: timeAfter(cuts, part.start / 1000), length: (part.end - part.start) / 1000,
-      from: (ms(clip.from) + part.start - whole.start) / 1000,
+      from: Math.round(ms(clip.from) + (part.start - whole.start) * speedOf(clip)) / 1000,
       transition: i === parts.length - 1 ? clip.transition : undefined,
       fadeIn: i ? undefined : clip.fadeIn, fadeOut: i === parts.length - 1 ? clip.fadeOut : undefined,
     }));

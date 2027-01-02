@@ -1,7 +1,7 @@
 import { momentKinds, type Moment } from './moments.ts';
 import { canShare } from './bundle.ts';
 import { writeBundle } from './database.ts';
-import { newEdit, pack, syncAnimatic } from './edit.ts';
+import { newEdit, pack, speedOf, syncAnimatic } from './edit.ts';
 import { asset, edits, exportLoudness, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
 
@@ -39,7 +39,7 @@ export async function exportEditBundle(edit: Edit) {
   }
   const clip = (c: Clip) => ({
     source: ids.indexOf(c.assetId), name: c.name, kind: c.kind, start: c.start, from: c.from,
-    full: c.full, length: c.length, volume: c.volume, framing: c.framing,
+    full: c.full, length: c.length, volume: c.volume, framing: c.framing, speed: c.speed,
     fadeIn: c.fadeIn, fadeOut: c.fadeOut, lower: c.lower,
     follow: c.follow && { delay: c.follow.delay, shot: c.follow.shotId ? edit.clips.findIndex(s => s.id === c.follow!.shotId) : null },
     transition: c.transition && { kind: c.transition.kind, length: c.transition.length }
@@ -126,11 +126,14 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
       const full = positive(c.full, 0.001);
       const from = positive(c.from);
       const length = positive(c.length, c.follow !== undefined ? 0 : 0.001);
-      if (kind !== 'image' && from + length > full + 0.002) throw invalid();
+      const speed = c.speed === undefined ? undefined : positive(c.speed, 0.25, 4);
+      if (speed !== undefined && kind !== 'video') throw invalid();
+      if (kind !== 'image' && from + length * speedOf({ kind, speed }) > full + 0.002) throw invalid();
       const item: Clip = {
         id: ids[i]!, name: text(c.name), kind, assetId: String(index), full, from, length,
         volume: positive(c.volume, 0, 1), start: positive(c.start), framing: framing(c.framing, full, kind === 'video')
       };
+      if (speed !== undefined) item.speed = speed;
       for (const key of ['fadeIn', 'fadeOut', 'lower'] as const) if (c[key] !== undefined) {
         if (!audio) throw invalid();
         item[key] = positive(c[key], 0, key === 'lower' ? 40 : undefined);

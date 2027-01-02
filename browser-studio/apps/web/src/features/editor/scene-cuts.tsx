@@ -1,4 +1,4 @@
-import { asset, splitAt, type Clip, type Edit } from '@openhiggsfield/studio-core';
+import { asset, speedOf, splitAt, type Clip, type Edit } from '@openhiggsfield/studio-core';
 import { Button, Range } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 
@@ -28,7 +28,7 @@ export function SceneCuts({ edit, clip, apply, jump }: {
       if (!file) throw Error('This clip is missing. Add the video again to find cuts.');
       const {frames} = await scanCuts(file, controller.signal, report);
       controller.signal.throwIfAborted();
-      const trimmed = frames.map(({time, score}) => ({time: time - clip.from, score}));
+      const trimmed = frames.map(({time, score}) => ({time: (time - clip.from) / speedOf(clip), score}));
       review({find: sensitivity => selectCuts(trimmed, clip.length, sensitivity)});
     } catch (e) {
       if (!controller.signal.aborted) warn((e as Error).message || 'The clip could not be read. Try an MP4.');

@@ -197,6 +197,8 @@ export interface Framing { mode: 'fill' | 'fit' | 'blur'; x: number; y: number; 
 /** Linked audio follows a picture or, with no shotId, the entire picture track. */
 export interface SoundLink { shotId?: string; delay: number }
 export interface Clip { follow?: SoundLink; framing?: Framing; transition?: Transition; id: string; assetId: string; kind: MediaKind; name: string; /** Seconds. */ start: number; from: number; length: number; full: number; volume: number;
+  /** Video clips only. 2 plays twice as fast. `length` is always timeline time, `from` and `full` are source time. */
+  speed?: number;
   /** Sounds only. Seconds of fade at each end, and how many dB to go down while voices are heard. */
   fadeIn?: number; fadeOut?: number; lower?: number }
 export interface Title { id: string; text: string; start: number; length: number }

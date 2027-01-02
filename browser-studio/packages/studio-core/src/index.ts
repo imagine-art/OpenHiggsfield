@@ -10,7 +10,7 @@ export { buildPrompt, cameraWords, lookWords, toCsv, toMarkdown } from './prompt
 export { canShare, exportBundle, importBundle, readBundle, deleteFilmForever } from './bundle.ts';
 export { mainColours, rate } from './colours.ts';
 export { BOXES, boxOf, canConnect, connect, order, runFlow, type BoxKind, type StepState, type Value } from './flow.ts';
-export { syncAnimatic, setTransition, transitionLimit, clipVolume, soundFades, soundVolume, addClip, changeClip, clipAt, lengthOf, MIN, moveClip, newEdit, removeItem, splitAt } from './edit.ts';
+export { syncAnimatic, setTransition, transitionLimit, clipVolume, soundFades, soundVolume, sourceAt, speedOf, SPEEDS, addClip, changeClip, clipAt, lengthOf, MIN, moveClip, newEdit, removeItem, splitAt } from './edit.ts';
 export { parseCaptions, writeCaptions } from './captions.ts';
 export * from './assistant.ts';
 export * from './queue.ts';

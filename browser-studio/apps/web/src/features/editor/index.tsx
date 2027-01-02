@@ -17,7 +17,7 @@ const Linked = lazy(() => import('./linked-edit.tsx'));
 const message = (error: unknown) => (error as Error)?.message || 'The operation failed. Check browser storage and try again.';
 const pathFor = (id: string) => 'editor/' + encodeURIComponent(id);
 const flatten = (e: Edit) => !!(e.titles.length || e.captions?.length || e.moments?.length ||
-  e.clips.some(c => c.framing || c.transition) || e.sounds.some(s => s.follow || s.fadeIn || s.fadeOut || s.lower));
+  e.clips.some(c => c.framing || c.transition || c.speed) || e.sounds.some(s => s.follow || s.fadeIn || s.fadeOut || s.lower));
 function summary(project: RoomSummary, id: string, sourceId?: string): Edit {
   const { width, height, title, clips, duration, updatedAt } = project;
   const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : a;

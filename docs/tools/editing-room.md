@@ -47,7 +47,7 @@ Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolv
 
 | Carried over | Not carried over |
 | --- | --- |
-| Clip order, trims and timing at 30 frames per second | Framing: crop, pan and zoom |
+| Clip order, trims, clip speed and timing at 30 frames per second | Framing: crop, pan and zoom |
 | Fades and dips to black, as transitions with handles | Slide, push, zoom and blur transitions, which become marked dissolves |
 | Clip sound and separate sounds on their own tracks | Moments, which leave a marker |
 | Volume and mute (volume in the XML only), but not fades or **Lower under voices** | The look of titles, which become markers and `titles.srt` |
@@ -86,6 +86,14 @@ Select a sound on a linked timeline to shape it in the **Media** tab. The previe
 
 Use **Lower under voices** on the music, not on the voice. The music is already down when the first word starts, stays down through pauses shorter than a second and then comes back up. It listens for any sound, not only speech, so turn down the **Volume** of clips with constant background noise. The sound is measured in the browser, so the first **Play** can take a moment on a long timeline.
 
+## Play a clip slower or faster
+
+Select a video clip on a linked timeline and choose its **Speed**, from 0.25× to 4×. The clip keeps the same part of its file, so it gets longer or shorter and the clips after it move. Its sound keeps the same pitch, and a badge on the timeline shows the speed.
+
+To play only one part at another speed, press **S** on both sides of it and change the piece in between. Titles, captions, Moments and separate sounds stay where they are, so set the speed before you place them.
+
+Slow motion repeats frames and can look uneven below 0.5×. For a smoother result, run the original through [**Smoother video**](video-edit.md#convert-in-the-browser) at 60 fps first, then slow down the result.
+
 ## Copy a linked timeline into a multitrack project
 
-Choose **Edits → All projects**. Next to your linked timeline, **Copy tracks** keeps simple cuts and sound tracks separate. If the timeline uses titles, captions, framing, transitions, linked sound or Moments, **Copy as one clip** renders the changes into a single clip. Use **Original timeline** in the copy to return to the editable source.
+Choose **Edits → All projects**. Next to your linked timeline, **Copy tracks** keeps simple cuts and sound tracks separate. If the timeline uses titles, captions, framing, transitions, clip speeds, linked sound or Moments, **Copy as one clip** renders the changes into a single clip. Use **Original timeline** in the copy to return to the editable source.

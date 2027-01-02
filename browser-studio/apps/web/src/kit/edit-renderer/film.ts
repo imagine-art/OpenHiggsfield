@@ -1,7 +1,7 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
 import { EffectPass } from './effects.ts';
 import { paintFramed } from '../framing.tsx';
-import { asset, clipAt, clipVolume, momentAt, momentClip, soundFades, soundVolume, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
+import { asset, clipAt, clipVolume, momentAt, momentClip, soundFades, soundVolume, sourceAt, speedOf, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
 const playerKey = (clip: Clip) => clip.id + '/' + clip.assetId;
 /** Keeps one player per clip, and one bitmap per picture. */
 export class Pictures {
@@ -87,7 +87,8 @@ export class Pictures {
         if (!inside) { if (el && !el.paused) el.pause(); return; }
         if (!el) throw Error('Missing media');
         el.volume = volume;
-        const want = c.from + t - c.start;
+        const want = sourceAt(c, t);
+        if (el.playbackRate !== speedOf(c)) el.playbackRate = speedOf(c);
         if (Math.abs(el.currentTime - want) > (el.paused ? .02 : .3)) el.currentTime = want;
         if (el.paused) return el.play();
       }).catch(error => {
@@ -143,7 +144,7 @@ async function picture(c: Clip | undefined, t: number, pictures: Pictures, exact
   if (c?.kind === 'video') {
     const v = await pictures.video(c);
     if (v) {
-      if (exact && !await seekTo(v, c.from + t - c.start) && pictures.exporting)
+      if (exact && !await seekTo(v, sourceAt(c, t)) && pictures.exporting)
         throw Error('A video frame did not load in time. Retry or replace ' + c.name + '.');
       source = v; w = v.videoWidth; h = v.videoHeight;
     }
@@ -154,7 +155,7 @@ async function picture(c: Clip | undefined, t: number, pictures: Pictures, exact
   return (g) => {
     const { width: W, height: H } = g.canvas; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
     if (!source || !w) return;
-    paintFramed(g, source, w, h, c?.framing, c ? c.from + t - c.start : 0);
+    paintFramed(g, source, w, h, c?.framing, c ? sourceAt(c, t) : 0);
   };
 }
 /** Baked edits are independent silent layers between live effects. */
@@ -270,7 +271,9 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
   const captions = drawCaptions(g, e, t);
   for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => wrapLine(line, W * 0.86, (row) => g.measureText(row).width)); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }
+/** Decoded sound by source, and by clip where a clip plays at its own speed. */
 type Files = Map<string, AudioBuffer | null>;
+const soundKey = (c: Clip) => speedOf(c) === 1 ? c.assetId : c.id + '@' + speedOf(c);
 const audible = (e: Edit, seconds: number) => [...e.clips.filter((c) => c.kind === 'video'), ...e.sounds].filter((c) => c.volume > 0 && c.length > 0 && c.start < seconds);
 async function decode(list: Clip[], context: OfflineAudioContext, files: Files, signal?: AbortSignal) {
   for (const c of list) {
@@ -290,13 +293,22 @@ async function decode(list: Clip[], context: OfflineAudioContext, files: Files, 
       }
       files.set(c.assetId, track);
     }
+    const normal = files.get(c.assetId);
+    if (normal && speedOf(c) !== 1 && !files.has(soundKey(c))) {
+      const { stretch } = await import('@openhiggsfield/on-device');
+      const from = Math.round(c.from * normal.sampleRate); const length = Math.ceil(c.length * normal.sampleRate);
+      const parts = Array.from({ length: normal.numberOfChannels }, (_, i) => normal.getChannelData(i).subarray(from, from + Math.ceil(length * speedOf(c))));
+      const result = context.createBuffer(parts.length, length, normal.sampleRate);
+      (await stretch(parts, normal.sampleRate, speedOf(c), length, signal)).forEach((samples, i) => result.copyToChannel(samples, i));
+      files.set(soundKey(c), result);
+    }
     if (!files.get(c.assetId) && c.kind === 'audio') throw new Error('A sound file could not be read. Replace it or mute it.');
   }
 }
 /** Schedules one clip with its volume, transitions and fades. */
 function place(mix: OfflineAudioContext, out: AudioNode, e: Edit, c: Clip, files: Files) {
-  const buffer = files.get(c.assetId);
-  if (!buffer || c.from >= buffer.duration) return false;
+  const buffer = files.get(soundKey(c)); const from = speedOf(c) === 1 ? c.from : 0;
+  if (!buffer || from >= buffer.duration) return false;
   const s = mix.createBufferSource(); const v = mix.createGain(); s.buffer = buffer;
   const i = e.clips.indexOf(c); const fades = soundFades(c);
   const enter = e.clips[i - 1]?.transition?.length || fades.enter; const leave = c.transition?.length || fades.leave;
@@ -306,7 +318,7 @@ function place(mix: OfflineAudioContext, out: AudioNode, e: Edit, c: Clip, files
     if (!enter || c.length - leave > enter + 1e-6) v.gain.setValueAtTime(c.volume, c.start + c.length - leave);
     v.gain.linearRampToValueAtTime(0, c.start + c.length);
   }
-  s.connect(v).connect(out); s.start(c.start, c.from, c.length);
+  s.connect(v).connect(out); s.start(c.start, from, c.length);
   return true;
 }
 type Ranges = { start: number; end: number }[];
@@ -314,7 +326,7 @@ let heardBefore: { key: string; ranges: Ranges } | undefined;
 /** When something other than the lowered sounds is heard. Kept for the next Play, because finding out reads every file. */
 async function voicesIn(e: Edit, seconds: number, files: Files, signal?: AbortSignal): Promise<Ranges> {
   const voices = audible(e, seconds).filter(c => !c.lower);
-  const key = JSON.stringify([seconds, voices.map(c => [c.assetId, c.start, c.from, c.length, c.volume, soundFades(c), c.transition?.length, e.clips[e.clips.indexOf(c) - 1]?.transition?.length])]);
+  const key = JSON.stringify([seconds, voices.map(c => [c.assetId, c.start, c.from, c.length, c.speed, c.volume, soundFades(c), c.transition?.length, e.clips[e.clips.indexOf(c) - 1]?.transition?.length])]);
   if (heardBefore?.key === key) return heardBefore.ranges;
   let ranges: Ranges = [];
   if (voices.length) {

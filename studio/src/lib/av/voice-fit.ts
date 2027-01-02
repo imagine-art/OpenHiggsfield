@@ -17,8 +17,8 @@ const ANY = ["*"];
 const SOUND_CAP = 50 * 1024 * 1024;
 
 /** A talking avatar's voice, or null when its model has no window or file rule. */
-export function voiceFitRule(model: { id: string; name: string }): AudioFitRule | null {
-  const w = voiceWindow(model.id);
+export function voiceFitRule(model: { id: string; name: string; engine?: string }): AudioFitRule | null {
+  const w = voiceWindow(model.id, model.engine);
   const file = voiceFile(model.id);
   if (!w && !file) return null;
   return {

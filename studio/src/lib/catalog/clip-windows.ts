@@ -46,6 +46,9 @@ const SOURCE_SECONDS: Record<string, { min?: number; max?: number }> = {
   "heygen-translate-fast": { max: 480 },
 };
 
+/** Speak · Motion runs on H3 Max Lip Sync in the cloud and is held to its limits there; its GPU graph takes any voice and picture. */
+const hostedLimits = (model: { id: string; engine?: string }): string => (model.id === "fuobe-speak-motion" && model.engine !== "open" ? "minimax-h3-max-lipsync" : model.id);
+
 /**
  * How long a voice a talking-avatar model takes (fal's H3 Max lip sync: "at least 5 seconds long. Supports up to 15 minutes";
  * OmniHuman 2: "Duration between 4 and 300 seconds"; OmniHuman 1.5: "under 30s long for 1080p generation and under 60s long
@@ -66,8 +69,8 @@ const span = (n: number) => (n >= 120 ? `${n / 60} minutes` : `${n} s`);
  * Why a voice `seconds` long is outside what the model takes (at `resolution`, when its limit depends on it: pass the API's
  * default, "1080p" for OmniHuman 1.5, when the run sends none), or null.
  */
-export function voiceWindowProblem(model: { id: string; name: string }, seconds: number, resolution?: string): string | null {
-  const w = VOICE_SECONDS[model.id];
+export function voiceWindowProblem(model: { id: string; name: string; engine?: string }, seconds: number, resolution?: string): string | null {
+  const w = VOICE_SECONDS[hostedLimits(model)];
   if (!w || !(seconds > 0)) return null;
   // A caller that doesn't know the run's size (the composer) gets the longest any size takes; the hand-over passes the size sent.
   const max = resolution ? w.byResolution?.[resolution] || w.max : Math.max(w.max, ...Object.values(w.byResolution ?? {}));
@@ -129,8 +132,8 @@ export function referenceVoiceProblem(model: { id: string; name: string }, secon
 const PORTRAIT_RATIO: Record<string, [number, number]> = { "minimax-h3-max-lipsync": [0.4, 2.5], "kling-motion-control": [0.4, 2.5] };
 
 /** Why a picture `width`×`height` is too tall or wide for the model, or null. */
-export function portraitShapeProblem(model: { id: string; name: string }, width: number, height: number): string | null {
-  const r = PORTRAIT_RATIO[model.id];
+export function portraitShapeProblem(model: { id: string; name: string; engine?: string }, width: number, height: number): string | null {
+  const r = PORTRAIT_RATIO[hostedLimits(model)];
   if (!r || !(width > 0) || !(height > 0)) return null;
   if (model.id === "kling-motion-control" && Math.min(width, height) < 340)
     return `${model.name} needs a character picture at least 340 px on each side. Choose a larger picture.`;
@@ -363,8 +366,8 @@ export function clipWindowProblem(model: { id: string; name: string; engine?: st
 // The same windows, for the browser's fitting step (src/components/av): what a sound, clip or picture is fitted to.
 
 /** The voice length a model takes (the longest any size takes), or undefined. */
-export function voiceWindow(modelId: string): { min: number; max: number } | undefined {
-  const w = VOICE_SECONDS[modelId];
+export function voiceWindow(modelId: string, engine?: string): { min: number; max: number } | undefined {
+  const w = VOICE_SECONDS[hostedLimits({ id: modelId, engine })];
   return w && { min: w.min, max: Math.max(w.max, ...Object.values(w.byResolution ?? {})) };
 }
 
@@ -377,7 +380,7 @@ export function voiceFile(modelId: string): { formats: string[]; bytes: number }
 }
 
 /** The picture shape a model takes (width ÷ height), or undefined. */
-export const portraitRatio = (modelId: string): [number, number] | undefined => PORTRAIT_RATIO[modelId];
+export const portraitRatio = (modelId: string, engine?: string): [number, number] | undefined => PORTRAIT_RATIO[hostedLimits({ id: modelId, engine })];
 
 /** The voice-clip length a model's references take, or undefined. */
 export const referenceVoiceWindow = (modelId: string): { min: number; max: number } | undefined => REFERENCE_VOICE_SECONDS[modelId];

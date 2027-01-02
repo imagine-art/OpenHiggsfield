@@ -1126,7 +1126,7 @@ export function Composer({ docked }: { docked: boolean }) {
   const songRule = useMemo(() => {
     if (!config.voiceFacts || !model) return null;
     if (model.family === "mureka") return murekaSongRule(fitOp);
-    return (op ?? studioOp) === "avatar" ? voiceFitRule({ id: model.id, name: shortName(model.name) }) : null;
+    return (op ?? studioOp) === "avatar" ? voiceFitRule({ id: model.id, name: shortName(model.name), engine: model.engine }) : null;
   }, [config.voiceFacts, model, fitOp, op, studioOp]);
   const songFit = useFitUpload({
     rule: songRule,
@@ -1151,7 +1151,7 @@ export function Composer({ docked }: { docked: boolean }) {
   });
   // A portrait outside the shapes its model takes (H3 Max lip sync: 0.4:1 to 2.5:1): a crop offered.
   const cropRule = useMemo(() => {
-    const ratio = model && (op ?? studioOp) === "avatar" ? portraitRatio(model.id) : undefined;
+    const ratio = model && (op ?? studioOp) === "avatar" ? portraitRatio(model.id, model.engine) : undefined;
     return ratio && model ? { tool: shortName(model.name), ratio } : null;
   }, [model, op, studioOp]);
   const cropFit = useCropFit({ rule: cropRule, value: draft.slots.image, setValue: (v) => attach.setSlotValue("image", v) });

@@ -8,7 +8,8 @@
  *   writes them ({@link anglesWords}), the instructions the LoRA was trained on, in Chinese with English.
  * - Fuobe Speak: InfiniteTalk with the parity studio's Infinite Talk settings on the GPU (the FusioniX LoRA, 15 motion
  *   frames, 25 steps, shift 10, text and audio guidance 5, colour correction), fal's InfiniteTalk in the cloud.
- *   Fuobe Speak · Motion is Wan 2.2 S2V on both engines (a Speak v1-like route: the body and the scene move).
+ *   Fuobe Speak · Motion is Wan 2.2 S2V on the GPU (a Speak v1-like route: the body and the scene move) and
+ *   MiniMax H3 Max Lip Sync in the cloud.
  * - The face mosaic (Fuobe Soul's Mosaic Veil look): SAM 3.1 finds the faces, a mosaic covers them. On the GPU one
  *   graph does both; in the cloud fal's SAM 3.1 answers with the masks and the server pixelates under them (the browser,
  *   for a picture the server can't decode).

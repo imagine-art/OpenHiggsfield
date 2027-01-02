@@ -25768,57 +25768,60 @@ export const ORIGINAL_CLOUD: ModelDef[] = [
     "family": "fuobe-speak",
     "engine": "cloud",
     "kind": "video",
-    "tagline": "Speech with the body and the scene moving: Wan 2.2 S2V",
+    "tagline": "A portrait speaks your audio: MiniMax H3 Max Lip Sync",
     "routes": [
       {
         "op": "avatar",
         "provider": "fal",
-        "endpoint": "fal-ai/wan/v2.2-14b/speech-to-video",
+        "endpoint": "minimax/h3-max/lip-sync/image-to-video",
         "map": {
-          "negativePrompt": "negative_prompt",
+          "prompt": false,
           "image": "image_url",
           "audio": "audio_url",
           "seed": "seed",
-          "fps": "frames_per_second",
-          "numFrames": {
-            "key": "num_frames",
-            "fps": 16,
-            "min": 40,
-            "max": 120,
-            "multiple": 4
-          },
+          "seedRange": [
+            0,
+            2147483647
+          ],
           "resolution": {
             "key": "resolution",
             "accepts": [
-              "480p",
-              "580p",
-              "720p"
+              "480P",
+              "768P",
+              "1080P",
+              "2K"
             ]
           }
         }
       }
     ],
     "options": {
-      "negativePrompt": true,
       "seed": true,
       "resolutions": [
-        "480p",
-        "580p",
-        "720p"
+        "480P",
+        "768P",
+        "1080P",
+        "2K"
       ],
-      "maxImages": 1
+      "maxImages": 1,
+      "promptless": true
     },
     "defaults": {
-      "resolution": "480p"
+      "resolution": "768P"
     },
     "pricing": {
       "unit": "second",
-      "usd": 0.1,
-      "note": "480p; 580p $0.15, 720p $0.20 a video second (frames \u00f7 16), up to 7.5 s a call",
+      "usd": 0.08,
+      "note": "768P; 480P $0.05, 1080P $0.16, 2K $0.32; 1.2\u00d7 for audio over 15 s",
       "byResolution": {
-        "480p": 0.1,
-        "580p": 0.15,
-        "720p": 0.2
+        "480P": 0.05,
+        "768P": 0.08,
+        "1080P": 0.16,
+        "2K": 0.32
+      },
+      "longFactor": {
+        "over": 15,
+        "factor": 1.2
       }
     }
   }

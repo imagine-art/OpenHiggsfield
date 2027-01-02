@@ -1534,8 +1534,8 @@ function prepare(original: GenerationRequest) {
     const span = f.min !== undefined && f.max !== undefined ? ` makes ${half(f.min / fps)}–${half(f.max / fps)} s clips,` : "";
     notes.push(`${plan.model.name} on ${provider(route.provider).label}${span} so this one is about ${half(made)} s, not ${seconds} s`);
   }
-  // A talking avatar is as long as its voice, up to what a frame-count route makes a call (fal's InfiniteTalk about 29 s, Wan
-  // 2.2 S2V 7.5 s): a longer voice is cut there, and said.
+  // A talking avatar is as long as its voice, up to what a frame-count route makes a call (fal's InfiniteTalk about 29
+  // s): a longer voice is cut there, and said.
   const voice = !demo && plan.op === "avatar" && route.map?.numFrames ? plan.params.sourceDuration : undefined;
   if (voice && voice > 0) {
     const reach = avatarSeconds({ routes: [route] }, voice, plan.params.fps);
@@ -3838,7 +3838,7 @@ async function handOver(id: string, route: ModelRoute, providerId: ProviderId, p
         return upload(`file:${ref}`, f.data, f.contentType, f.name);
       });
     };
-    // A talking avatar is as long as its voice (fal's InfiniteTalk and Wan 2.2 S2V take a frame count): the voice's header.
+    // A talking avatar is as long as its voice (fal's InfiniteTalk takes a frame count): the voice's header.
     const prepVoice = async (ref?: string) => {
       if (!ref) return undefined;
       return gate(async () => {

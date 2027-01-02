@@ -7,7 +7,7 @@ import { tempDir } from "./helpers/temp-dir";
 
 // Build plan O11 (rebranded open tools, Speak and finishing): Fuobe Angles (Qwen-Image-Edit 2509 + dx8152's
 // Multiple-angles LoRA on both engines, the Angles app's controls from the parity research), Fuobe Speak (InfiniteTalk with
-// The parity studio's Infinite Talk settings on the GPU, fal's InfiniteTalk) and Fuobe Speak · Motion (Wan 2.2 S2V), Depth
+// The parity studio's Infinite Talk settings on the GPU, fal's InfiniteTalk) and Fuobe Speak · Motion (Wan 2.2 S2V, H3 Max Lip Sync in the cloud), Depth
 // Map's Large model as a labelled alternative, the HDR route's LoRA endpoint, and Soul's face mosaic (SAM 3.1 + a
 // mosaic on the GPU, fal's SAM 3.1 masks pixelated in the browser).
 const dir = tempDir("fuobe-o11-");
@@ -26,7 +26,9 @@ const { prepareWorkflow, getWorkflow } = await import("@/server/providers/comfyu
 const { getModel, getPreset } = await import("@/lib/catalog");
 const { onEngine } = await import("@/lib/catalog/engines");
 const { planGeneration, estimateCost } = await import("@/lib/catalog/plan");
-const { extractOutputs, numFramesValue } = await import("@/lib/catalog/payload");
+const { buildPayload, extractOutputs, numFramesValue } = await import("@/lib/catalog/payload");
+const { portraitRatio, portraitShapeProblem, voiceWindowProblem } = await import("@/lib/catalog/clip-windows");
+const { voiceFitRule } = await import("@/lib/av/voice-fit");
 const { soulPostStep, soulLook } = await import("@/lib/catalog/soul");
 const tools = await import("@/lib/catalog/open-tools");
 const { finishSteps, mosaicPixels, unionMasks } = await import("@/lib/soul-post");
@@ -201,25 +203,44 @@ describe("Fuobe Angles", () => {
 });
 
 describe("Fuobe Speak", () => {
-  it("is InfiniteTalk on both engines and Speak · Motion is Wan 2.2 S2V, each as long as the voice", () => {
+  it("is InfiniteTalk on both engines and Speak · Motion is Wan 2.2 S2V on the GPU and H3 Max Lip Sync in the cloud, each as long as the voice", () => {
     expect(view("fuobe-speak", "open").routes.map((r) => r.endpoint)).toEqual(["infinitetalk-wanwrapper"]);
     expect(view("fuobe-speak", "cloud").routes.map((r) => r.endpoint)).toEqual(["fal-ai/infinitalk"]);
     expect(view("fuobe-speak-motion", "open").routes.map((r) => r.endpoint)).toEqual(["wan22-s2v-14b"]);
-    expect(view("fuobe-speak-motion", "cloud").routes.map((r) => r.endpoint)).toEqual(["fal-ai/wan/v2.2-14b/speech-to-video"]);
-    // fal's InfiniteTalk renders 25 fps frames (41–721): 6 s of voice is 150; S2V 16 fps, a multiple of 4 up to 120.
+    expect(view("fuobe-speak-motion", "cloud").routes.map((r) => r.endpoint)).toEqual(["minimax/h3-max/lip-sync/image-to-video"]);
+    // fal's InfiniteTalk renders 25 fps frames (41–721): 6 s of voice is 150.
     const it = view("fuobe-speak", "cloud").routes[0].map!.numFrames!;
     expect(numFramesValue(it, { sourceDuration: 6 })).toBe(150);
     expect(numFramesValue(it, { sourceDuration: 60 })).toBe(721);
-    const s2v = view("fuobe-speak-motion", "cloud").routes[0].map!.numFrames!;
-    expect(numFramesValue(s2v, { sourceDuration: 5.1 })).toBe(80);
-    expect(numFramesValue(s2v, { sourceDuration: 1 })).toBe(40);
-    expect(numFramesValue(s2v, { sourceDuration: 30 })).toBe(120);
     // The hosted InfiniteTalk used to be sent seconds as num_frames: it follows the voice now too.
     expect(getModel("infinitetalk-cloud")!.routes[0].map?.numFrames).toMatchObject({ key: "num_frames", fps: 25 });
-    // Prices before a run: $0.20 a second (InfiniteTalk); $0.10 / $0.15 / $0.20 by resolution (S2V).
+    // Prices before a run: $0.20 a second (InfiniteTalk); by resolution on H3 Max Lip Sync.
     expect(estimateCost(view("fuobe-speak", "cloud"), { duration: 10 })).toBeCloseTo(2, 5);
-    expect(estimateCost(view("fuobe-speak-motion", "cloud"), { duration: 5, resolution: "720p" })).toBeCloseTo(1, 5);
+    expect(estimateCost(view("fuobe-speak-motion", "cloud"), { duration: 5, resolution: "1080P" })).toBeCloseTo(0.8, 5);
     expect(estimateCost(view("fuobe-speak", "open"), { duration: 10 })).toBe(0);
+  });
+
+  it("Speak · Motion in the cloud sends H3 Max Lip Sync its picture, voice and size; older runs' sizes still go", () => {
+    const cloud = view("fuobe-speak-motion", "cloud");
+    const send = (params: object) =>
+      buildPayload(cloud.routes[0].map!, { ...planGeneration({ feature: "lipsync", modelId: cloud.id, op: "avatar", prompt: "waves", inputs: { images: ["/a.png"], audio: "/v.wav" }, params }, () => cloud, () => undefined).params, prompt: "waves", images: ["https://x/a.png"], audio: "https://x/v.wav" });
+    expect(send({ seed: 7 })).toEqual({ image_url: "https://x/a.png", audio_url: "https://x/v.wav", resolution: "768P", seed: 7 });
+    for (const [asked, sent] of [["480p", "480P"], ["580p", "480P"], ["720p", "480P"], ["2K", "2K"]]) expect(send({ resolution: asked }).resolution, asked).toBe(sent);
+    // The largest it makes that isn't above the one asked for, as everywhere, with the reason on the run.
+    expect(planGeneration({ feature: "lipsync", modelId: cloud.id, op: "avatar", prompt: "", inputs: { images: ["/a.png"], audio: "/v.wav" }, params: { resolution: "720p" } }, () => cloud, () => undefined).notes?.join(" ")).toMatch(/makes 480P.*, not 720p/);
+    expect(cloud.options).toMatchObject({ promptless: true, resolutions: ["480P", "768P", "1080P", "2K"] });
+    expect(view("fuobe-speak-motion", "open").options).toMatchObject({ promptOptional: true, negativePrompt: true, resolutions: ["480p", "720p"] });
+    expect(view("fuobe-speak-motion", "open").defaults).toMatchObject({ resolution: "480p", aspectRatio: "9:16" });
+  });
+
+  it("Speak · Motion is held to H3's voice and picture limits in the cloud only", () => {
+    const [cloud, open] = (["cloud", "open"] as const).map((e) => view("fuobe-speak-motion", e));
+    expect(voiceWindowProblem(cloud, 3)).toMatch(/needs at least 5 s of audio/);
+    expect(voiceWindowProblem(cloud, 600)).toBeNull();
+    expect(portraitShapeProblem(cloud, 1000, 3000)).toMatch(/0\.4:1 \(tall\)/);
+    expect(voiceFitRule(cloud)).toMatchObject({ minSeconds: 5, maxSeconds: 900 });
+    expect(portraitRatio(cloud.id, "cloud")).toEqual([0.4, 2.5]);
+    expect([voiceWindowProblem(open, 3), portraitShapeProblem(open, 1000, 3000), voiceFitRule(open), portraitRatio(open.id, "open") ?? null]).toEqual([null, null, null, null]);
   });
 
   it("prices a talking avatar for its voice, as fal bills the frames it renders", () => {
@@ -229,10 +250,10 @@ describe("Fuobe Speak", () => {
     expect(estimateCost(speak, { sourceDuration: 25 }, 1, "avatar")).toBeCloseTo(5, 5);
     // Past fal's 721 frames (28.84 s) it renders, and bills, 721.
     expect(estimateCost(speak, { sourceDuration: 40 }, 1, "avatar")).toBeCloseTo(5.768, 3);
-    // Wan 2.2 S2V: frames ÷ 16 video seconds, a multiple of 4 frames, 120 at most (7.5 s).
+    // H3 Max Lip Sync: the voice's seconds, all of them, 1.2× past 15 s.
     const motion = view("fuobe-speak-motion", "cloud");
-    expect(estimateCost(motion, { sourceDuration: 7.5, resolution: "720p" }, 1, "avatar")).toBeCloseTo(1.5, 5);
-    expect(estimateCost(motion, { sourceDuration: 30, resolution: "480p" }, 1, "avatar")).toBeCloseTo(0.75, 5);
+    expect(estimateCost(motion, { sourceDuration: 7.5 }, 1, "avatar")).toBeCloseTo(0.6, 5);
+    expect(estimateCost(motion, { sourceDuration: 30, resolution: "480P" }, 1, "avatar")).toBeCloseTo(1.8, 5);
     // Partner avatars bill the voice's seconds too.
     expect(estimateCost(getModel("kling-avatar-2")!, { sourceDuration: 12 }, 1, "avatar")).toBeCloseTo(1.38, 5);
     // Lip re-sync of a clip isn't priced by the voice.
@@ -368,10 +389,10 @@ describe("Fuobe Speak", () => {
     expect(entry.engineNote).toBe("Your GPU adds FusioniX to InfiniteTalk; the cloud runs InfiniteTalk without it");
     expect(view("fuobe-speak", "cloud").routes[0].map?.loras).toBeUndefined();
     expect(view("fuobe-speak", "cloud").routes[0].loraEndpoint).toBeUndefined();
-    // Evolution and Marketing Image say theirs too; a model whose engines match says nothing.
+    // Evolution and Marketing Image say theirs too; so does Speak · Motion.
     expect(accessList().models.find((m) => m.id === "fuobe-evolution")?.engineNote).toMatch(/^Both engines run Wan 2\.2 Fun VACE/);
     expect(accessList().models.find((m) => m.id === "fuobe-marketing-image")?.engineNote).toMatch(/Standalone shot .* on your GPU only/);
-    expect(accessList().models.find((m) => m.id === "fuobe-speak-motion")?.engineNote).toBeUndefined();
+    expect(accessList().models.find((m) => m.id === "fuobe-speak-motion")?.engineNote).toMatch(/the cloud runs MiniMax H3 Max Lip Sync/);
   });
 });
 

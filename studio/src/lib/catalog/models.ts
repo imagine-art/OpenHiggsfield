@@ -3601,17 +3601,22 @@ const originals: ModelDef[] = [
     // The GPU graph frames the portrait itself (its shape by default); the LoRA is the recipe's, downloaded before a run.
     engineOptions: { open: { aspectRatios: ["auto", ...VID_AR], negativePrompt: true, ...(SPEAK_LORA && { loras: [SPEAK_LORA] }) } },
   },
-  // Fuobe Speak · Motion (O11): a Speak v1-like route, Wan 2.2 Speech-to-Video. The body and the scene move with the speech; fal
-  // makes 2.5–7.5 s a call (num_frames 40–120), the GPU graph up to about 14 s.
+  // Fuobe Speak · Motion (O11): a Speak v1-like route. On your GPU Wan 2.2 Speech-to-Video, where the body and the scene move with
+  // the speech, up to about 14 s. In the cloud MiniMax H3 Max Lip Sync (fal removes its Wan 2.2 routes on 2027-01-04): 5 s to
+  // 15 min of voice, no words and no negative prompt.
   {
     ...original({
       id: "fuobe-speak-motion",
       open: [comfy("avatar", "wan22-s2v-14b", "Wan 2.2 S2V 14B with the lightx2v 4-step LoRA, up to about 14 s")],
-      tagline: "Speech with the body and the scene moving · Wan 2.2 S2V free on your GPU (24 GB), or hosted on fal (up to 7.5 s)",
-      options: { resolutions: ["480p", "580p", "720p"], seed: true, negativePrompt: true, maxImages: 1, promptOptional: true, defaultPrompt: SPEAK_PROMPT },
+      tagline: "Speech with the body and the scene moving · Wan 2.2 S2V free on your GPU (24 GB), or MiniMax H3 Max Lip Sync in the cloud (5 s to 15 min, no prompt)",
+      options: { resolutions: ["480P", "768P", "1080P", "2K"], seed: true, negativePrompt: true, maxImages: 1, promptOptional: true, defaultPrompt: SPEAK_PROMPT },
     }),
-    engineDefaults: { open: { aspectRatio: "9:16" } },
-    engineOptions: { open: { aspectRatios: VID_AR, resolutions: ["480p", "720p"] } },
+    engineNote: "Your GPU runs Wan 2.2 Speech-to-Video, which reads your words; the cloud runs MiniMax H3 Max Lip Sync, which follows the voice alone",
+    engineDefaults: { open: { aspectRatio: "9:16", resolution: "480p" } },
+    engineOptions: {
+      open: { aspectRatios: VID_AR, resolutions: ["480p", "720p"] },
+      cloud: { negativePrompt: undefined, promptOptional: undefined, defaultPrompt: undefined, promptless: true },
+    },
   },
   // Fuobe Restore (package archive-restore): Restore & colourise archive footage with Lightricks' Restore IC-LoRA. On your GPU
   // LTX-2.5 22B distilled with per-step tiled fusion (src/lib/restore-graph.ts: a whole clip in one pass up to 20 s; Video

@@ -20,6 +20,7 @@ import { Results, useMade } from '../../kit/results.tsx';
 import { go } from '../../kit/router.ts';
 import { Art } from '../../kit/scene.tsx';
 import { PortraitStudio } from './lip-sync.tsx';
+import { SideBySide } from './side-by-side.tsx';
 import { Steady } from './steady.tsx';
 import { ClipTools, LipSync, VideoTools } from './tools.tsx';
 import './video.css';
@@ -45,6 +46,7 @@ export default function VideoPage({ path, query }: PageProps) {
     return <Upscale path={[]} query={params}/>;
   }
   if (path[0] === 'extend') return <Extend query={query}/>;
+  if (path[0] === 'side-by-side') return <SideBySide key={query.toString()} query={query}/>;
   if (path[0] === 'steady') return <Steady key={query.toString()} query={query}/>;
   const frame = ['imagineart-frame-1.0', 'imagineart/imagineart-frame-1.0'].includes(query.get('model') ?? '');
   if (path[0] === 'lip-sync' || frame) return <PortraitStudio key={query.toString()} id={query.get('ref') ?? query.get('start')} frame={frame}/>;
@@ -82,6 +84,7 @@ function Composer({ path, query }: PageProps) {
         <a className="chip" href="#/video/lip-sync?model=imagineart%2Fimagineart-frame-1.0">Frame 1.0 · Talking portrait</a>
         <a className="chip" href="#/upscale?kind=video">Upscale video</a>
         <a className="chip" href="#/video/steady">Steady a clip</a>
+        <a className="chip" href="#/video/side-by-side">Clips side by side</a>
         <button className="chip" type="button" onClick={() => draft.setPrompt('The camera glides past a moored sailboat as the first sun breaks through the fog.')}>Try a harbor shot</button>
       </div>}
       {tab === 'recreate' && <a className="chip" href="#/genjutsu">Transfer motion and animate</a>}

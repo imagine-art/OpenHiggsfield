@@ -6,7 +6,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {launcher} from '../../kit/launcher.ts';
 import {useKept} from '../../kit/live.ts';
 import {save} from '../../kit/media.ts';
-import {movePauses, turns} from './dialogue-script.ts';
+import {movePauses, readConversation, turns} from './dialogue-script.ts';
 import './dialogue.css';
 
 const initial={
@@ -28,9 +28,11 @@ export function Dialogue(){
   const validation=error||(!lines.some(l=>l.speaker===0)||!lines.some(l=>l.speaker===1)?'Include a line from both speakers.':
     voices[0]===voices[1]?'Choose a different voice for each speaker.':'');
   const [active,start]=useState(false);
+  const [importing,reading]=useState(false);
   const [message,report]=useState('');
   const [failure,fail]=useState(false);
   const [result,finish]=useState<Result>();
+  const fileInput=useRef<HTMLInputElement>(null);
   const audio=useRef<HTMLAudioElement>(null);
   const stop=useRef<AbortController>(null);
   const render=useRef<Renderer>(undefined);
@@ -43,6 +45,20 @@ export function Dialogue(){
   useEffect(()=>()=>stop.current?.abort(),[]);
   useEffect(()=>()=>{if(result)URL.revokeObjectURL(result.url)},[result]);
   const gap=(index:number)=>pauses[index]??300;
+  async function load(file: File) {
+    reading(true);
+    try {
+      const text = await readConversation(file);
+      if (script.trim() && !window.confirm('Replace the current conversation and its pauses?')) return;
+      change({script:text, pauses:[]});
+      report('Conversation imported. Check the lines before making audio.');
+    } catch (error) {
+      fail(true);
+      report((error as Error).message);
+    } finally {
+      reading(false);
+    }
+  }
   async function make(){
     if(stop.current||validation)return;
     const task=new AbortController();
@@ -76,7 +92,7 @@ export function Dialogue(){
     </header>
     <div className="talk-grid">
       <section className="talk-script">
-        <fieldset disabled={active}>
+        <fieldset disabled={active || importing}>
           <div className="talk-voices">
             {people.map((person,i)=><div key={person}>
               <h2><AudioLines size={18}/>{person}</h2>
@@ -98,14 +114,21 @@ export function Dialogue(){
                 change({script:e.target.value,...(next.length?{pauses:movePauses(spoken.current,next,pauses)}:{})});
               }}/>
           </label>
-          <div className="row between"><small>{script.length} / 5000 characters</small>
+          <div className="row between wrap"><small>{script.length} / 5000 characters</small>
+            <Button size="small" onClick={()=>fileInput.current?.click()}>Import text</Button>
+            <input ref={fileInput} type="file" hidden aria-label="Import conversation text" accept=".txt,text/plain"
+                onChange={event=>{
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) void load(file);
+                }}/>
             <button type="button" onClick={()=>change({...initial,script:''})}>Clear draft</button>
           </div>
         </fieldset>
         <p className="dim small">Kokoro runs here. First use needs up to 125 MB. This browser remembers the script and voices. Clear the draft on a shared computer.</p>
         {validation?<p className="note" role="alert">{validation}</p>:null}
         {active?<Button onClick={()=>stop.current?.abort()}>Stop</Button>:
-          <Button tone="lime" disabled={!!validation||!!current} onClick={()=>void make()}>{failure?'Retry':result?'Update conversation':'Make conversation'}</Button>}
+          <Button tone="lime" disabled={importing||!!validation||!!current} onClick={()=>void make()}>{failure?'Retry':result?'Update conversation':'Make conversation'}</Button>}
         <p role={failure?'alert':'status'}>{message}</p>
       </section>
       <section className="talk-time">

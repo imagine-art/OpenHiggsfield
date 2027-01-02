@@ -22,14 +22,18 @@ function Preview({ items, settings }: { items: Item[]; settings: GridSettings })
   const players = useRef(new Map<number, HTMLVideoElement>());
   const [kit, load] = useState<Kit>();
   const [failed, fail] = useState(false);
+  const [stuck, hold] = useState(false);
   const [round, again] = useState(0);
   const now = useRef({ items, settings }); now.current = { items, settings };
   useEffect(() => { void import('@openhiggsfield/on-device').then(load, () => fail(true)); }, []);
   const stamp = JSON.stringify([items.map(i => [i.id, i.from, i.full]), settings.end, settings.sound]);
   useEffect(() => {
     if (!kit) return;
-    const start = performance.now(); let frame = 0;
-    for (const { id, from } of items) { const v = players.current.get(id); if (v) { v.currentTime = from; void v.play()?.catch(() => {}); } }
+    const start = performance.now(); let frame = 0, active = true;
+    // A newer start interrupts an older one, which is not a problem.
+    const play = (v: HTMLVideoElement) => void v.play()?.catch(error => { if (active && error?.name !== 'AbortError') hold(true); });
+    hold(false);
+    for (const { id, from } of items) { const v = players.current.get(id); if (v) { v.currentTime = from; play(v); } }
     const step = () => {
       const { items, settings } = now.current, g = canvas.current?.getContext('2d');
       const videos = items.map(i => players.current.get(i.id)), first = videos[0];
@@ -41,17 +45,18 @@ function Preview({ items, settings }: { items: Item[]; settings: GridSettings })
           if (!v) return;
           const want = items[i]!.from + kit.gridMoment(at, lengths[i]!, settings.end);
           if (over) v.pause();
-          else if (Math.abs(v.currentTime - want) > .25 && !v.seeking) { v.currentTime = Math.min(want, items[i]!.full - .01); if (v.paused && want < items[i]!.full - .05) void v.play()?.catch(() => {}); }
+          else if (Math.abs(v.currentTime - want) > .25 && !v.seeking) { v.currentTime = Math.min(want, items[i]!.full - .01); if (v.paused && want < items[i]!.full - .05) play(v); }
         });
         kit.drawGrid(g, plan, items.map((i, n) => ({ picture: videos[n], name: i.name })), settings.fill);
       }
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
+    return () => { active = false; cancelAnimationFrame(frame); };
   }, [kit, stamp, round]);
   return <>
     {failed ? <p role="alert">The preview could not be opened. Reload the page and try again.</p> : <canvas ref={canvas} role="img" aria-label={'Preview of ' + items.map(i => i.name || 'a clip').join(', ')}/>}
+    {stuck && <p role="alert">A clip could not play in the preview. Press Play again.</p>}
     {items.map((i, n) => <video key={i.id} className="beside-source" src={i.media.url} muted={settings.sound !== n} playsInline preload="auto"
       ref={v => { if (v) players.current.set(i.id, v); else players.current.delete(i.id); }}/>)}
     <Button size="small" onClick={() => again(n => n + 1)}><Play size={14}/>Play again</Button>

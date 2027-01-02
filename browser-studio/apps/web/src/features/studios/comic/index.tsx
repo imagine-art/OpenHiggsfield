@@ -84,7 +84,7 @@ export default function ComicStudio() {
     report(0);explain('');
     try {
       await output(book,here.id,format,control.signal,report);
-      if (!control.signal.aborted) toast(format==='Page PNG'?'Page saved to Library.':'Book exported.');
+      if (!control.signal.aborted) toast(format==='Page PNG'?'Page saved to Library.':format==='Script TXT'?'Script downloaded.':'Book exported.');
     } catch (reason) { if (!control.signal.aborted) explain((reason as Error).message); }
     finally { report(undefined);operation.current=undefined; }
   }
@@ -195,7 +195,7 @@ export default function ComicStudio() {
         <hr/>
         <strong>Export</strong>
         <div className="row wrap">
-          {(['Page PNG','PDF','CBZ','Webtoon'] as const).map(name=><Button key={name} tone={name==='Page PNG'?'lime':'soft'}
+          {(['Page PNG','PDF','CBZ','Webtoon','Script TXT'] as const).map(name=><Button key={name} tone={name==='Page PNG'?'lime':'soft'}
             disabled={pending || !!preview} onClick={()=>void publish(name)}>{name}</Button>)}
         </div>
         <small className="dim">PNG saves one page. Other formats include all chapters. Long webtoons download as numbered strips in a ZIP file.</small>

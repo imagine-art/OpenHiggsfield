@@ -10,6 +10,7 @@ import type { Mode } from '../../kit/convert.ts';
 const TOOLS = {
   reframe: ['Reframe in browser','Crop and position without a model'],
   upscale: ['Upscale','Enlarge your clip'],
+  'video/gif': ['Save as GIF','A short loop for chats and documents'],
   'video/steady': ['Steady in browser','Smooth out a shaky handheld clip'],
 } as const;
 

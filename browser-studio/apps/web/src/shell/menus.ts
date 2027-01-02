@@ -83,6 +83,7 @@ export const menus: Record<string, () => Menu> = {
         { name: 'Lip sync', href: '#/video/lip-sync' },
         { name: 'Talking photo', href: '#/apps/talking' },
         { name: 'Animate a photo', href: '#/apps/animate' },
+        { name: 'Clip to GIF', href: '#/video/gif' },
         { name: 'Video tools', href: '#/video' }
       ] },
       { title: 'Models', links: makers('video', 9) }

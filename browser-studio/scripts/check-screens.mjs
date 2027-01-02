@@ -16,7 +16,7 @@ const output = process.env.STUDIO_SCREEN_DIR || join(root, 'screenshots');
 const origin = 'http://127.0.0.1:' + (process.env.PORT || 4747);
 const screens = [
   '', ...FEATURES.map(f => f.id), ...STUDIOS.map(s => 'studios/' + s.id),
-  ...studioDestinations.map(([slug]) => slug), ...pluginLinks.map(p => p.route),
+  ...studioDestinations.map(([slug]) => slug), ...pluginLinks.map(p => p.route), 'video/gif',
   'ai/image', 'ai/video', 'video/edit', 'video/recreate', 'video/lip-sync', 'video/extend', 'video/steady',
   'audio/dialogue', 'audio/translate', 'audio/voice', 'audio/qwen', 'audio/sound', 'audio/change', 'audio/music',
   'studios/comic', 'studios/series', 'influencer/studio', 'canvas/room', 'editor/new', 'editor?tool=moments',

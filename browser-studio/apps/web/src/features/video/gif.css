@@ -1,0 +1,16 @@
+.clip-gif { display:grid; gap:14px }
+.clip-gif p { margin:0 }
+.clip-gif-view { padding:14px; border:1px solid var(--line-2); border-radius:24px; background:var(--page) }
+.clip-gif-view > * { display:block; width:100%; height:clamp(220px,46dvh,460px); border-radius:14px; background:#000; object-fit:contain }
+.clip-gif-bar { display:flex; flex-wrap:wrap; align-items:end; gap:14px 18px; min-width:0; margin:0; padding:14px; border:1px solid var(--line); border-radius:20px; background:var(--raised) }
+.clip-gif-bar .stack { gap:6px; min-width:0 }
+.clip-gif-trim { display:grid; grid-template-columns:1fr 1fr; gap:18px; flex:1 1 100% }
+.clip-gif-go { flex:1; justify-content:flex-end }
+.clip-gif-busy { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-variant-numeric:tabular-nums }
+.clip-gif-busy progress { flex:1 1 160px; accent-color:var(--lime) }
+.clip-gif [role=alert] { color:#ffbd92 }
+@media (max-width:700px) {
+  .clip-gif-view { padding:8px; border-radius:18px }
+  .clip-gif-bar > .stack,.clip-gif-go { flex:1 1 100% }
+  .clip-gif-go .btn { flex:1 1 100%; min-height:44px }
+}

@@ -2,6 +2,7 @@ import { Launch } from '../../kit/launch.tsx';
 import type { ModelSpec } from '@openhiggsfield/contracts';
 import { CameraControls, cameraFrom, cameraPrompt } from './camera.tsx';
 import { Frames } from './frames.tsx';
+import { ClipToGif } from './gif.tsx';
 import { Extend } from './extend.tsx';
 import { ShotDraft, useShotFileLifetime, VideoSource, type DraftSource } from './draft.tsx';
 import { DraftInput, FinalButton } from './final.tsx';
@@ -44,6 +45,7 @@ export default function VideoPage({ path, query }: PageProps) {
     if (clip) params.set('use',clip);
     return <Upscale path={[]} query={params}/>;
   }
+  if (path[0] === 'gif') return <ClipToGif key={query.toString()} query={query}/>;
   if (path[0] === 'extend') return <Extend query={query}/>;
   if (path[0] === 'steady') return <Steady key={query.toString()} query={query}/>;
   const frame = ['imagineart-frame-1.0', 'imagineart/imagineart-frame-1.0'].includes(query.get('model') ?? '');
@@ -81,6 +83,7 @@ function Composer({ path, query }: PageProps) {
       {tab === 'create' && <div className="row wrap"><a className="chip" href="#/video/extend">Extend a clip</a>
         <a className="chip" href="#/video/lip-sync?model=imagineart%2Fimagineart-frame-1.0">Frame 1.0 · Talking portrait</a>
         <a className="chip" href="#/upscale?kind=video">Upscale video</a>
+        <a className="chip" href="#/video/gif">Save as GIF</a>
         <a className="chip" href="#/video/steady">Steady a clip</a>
         <button className="chip" type="button" onClick={() => draft.setPrompt('The camera glides past a moored sailboat as the first sun breaks through the fog.')}>Try a harbor shot</button>
       </div>}

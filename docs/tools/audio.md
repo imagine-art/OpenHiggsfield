@@ -16,6 +16,10 @@ Open **Clone a voice** in the [local studio](../local-model.md#install-a-python-
 
 Choose the script language, enter a short line and select **Make a local recording** after installation. Listen to the WAV and download a copy. **Clone with fal** sends the sample to a paid service.
 
+## Clean up a recording
+
+[Remove background noise](clean-sound.md) lowers hiss, fans and hum in a recording or a video. It runs in the browser without a model or key.
+
 ## Generate other sounds
 
 [Connect a provider](../provider.md) such as ElevenLabs. Review its charges before choosing **Generate**.

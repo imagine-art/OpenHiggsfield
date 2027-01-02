@@ -18,6 +18,7 @@ const ALL: Hit[] = [
   { name: 'Create Video', about: 'Generate a video', href: '#/ai/video', kind: 'Tool' },
   { name: 'Edit Video', about: 'Change an existing clip', href: '#/video/edit', kind: 'Tool' },
   { name: 'Steady a clip', about: 'Stabilize shaky handheld video in the browser', href: '#/video/steady', kind: 'Tool' },
+  { name: 'Remove background noise', about: 'Clean hiss, fans and hum from a recording or video in the browser', href: '#/audio/clean', kind: 'Tool' },
   { name: 'Animatic audio', about: 'Storyboard soundtrack, shot narration and video export', href: '#/storyboard-generator?mode=animatic', kind: 'Tool' },
   { name: 'Edit a moment', about: 'Relight, colour, move camera, change angle or focus on the timeline', href: '#/editing-room?tool=moments', kind: 'Tool' },
   { name: 'Live Canvas', about: 'Collaborate on a shared graph', href: '#/canvas/room', kind: 'Tool' },

@@ -10,6 +10,10 @@ This is a selection of changes from [the commit history](https://github.com/imag
 
 Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list shows what your browser can write. In browsers without H.264, movies across the studio are now encoded frame by frame as VP9 instead of being recorded while they play. See [Editing Room](docs/tools/editing-room.md#choose-an-export-format).
 
+### Remove background noise
+
+**Remove background noise** in Audio takes hiss, fans and mains hum out of a recording or a video, in the browser and without a model or key. See [the guide](docs/tools/clean-sound.md).
+
 ### Back up the whole studio
 
 **Library → Back up** downloads everything the studio keeps in this browser as one file and restores it in another browser, computer or address, without provider keys. The same page can ask the browser to keep the studio's storage.

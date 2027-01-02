@@ -166,6 +166,7 @@ export function VoiceStudio({clone=false}:{clone?:boolean}) {
               {['Auto','English','Chinese','Spanish','French','German','Italian','Japanese','Korean','Portuguese','Russian'].map(l=><option key={l}>{l}</option>)}
             </select></Field>
           </>}
+          {mode==='clean'&&<p className="small">For steady noise such as hiss, a fan or hum, <a href="#/audio/clean">Remove background noise</a> runs in this browser without setup and also takes videos.</p>}
           {model&&<>
             <Field label="Where to run"><select value={remote?'remote':'local'} onChange={e=>change({remote:e.target.value==='remote'})}>
               <option value="local">This computer · {mode==='clean'?'DeepFilterNet':'Qwen3-TTS'}</option>

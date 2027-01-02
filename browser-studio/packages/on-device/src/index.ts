@@ -22,6 +22,7 @@ export { levelSpeech } from './voice/kokoro.ts';
 export { convert, mediaEvent, readCadence, type Mode } from './convert.ts';
 export { followSubject } from './follow.ts';
 export { steadyClip, type Strength } from './steady.ts';
+export { cleanSound, type Cleaned, type CleanStrength } from './clean.ts';
 export { scanCuts, selectCuts, type CutAnalysis } from './cuts.ts';
 export type { MixSettings } from './sound-mix.ts';
 export { dialogueRenderer, type DialogueLine } from './voice/dialogue.ts';

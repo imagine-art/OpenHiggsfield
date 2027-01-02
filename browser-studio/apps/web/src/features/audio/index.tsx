@@ -19,6 +19,7 @@ import { Cards } from './cards.tsx';
 import { VoiceStudio } from './voice-studio.tsx';
 import { VoiceClone } from './voice-clone.tsx';
 import { Dialogue } from './dialogue.tsx';
+import { CleanSound } from './clean-sound.tsx';
 import { Audition, ConnectSound, LatestSound, SCRIPT } from './speech-controls.tsx';
 import './audio.css';
 
@@ -37,6 +38,7 @@ export default function AudioPage({ path, query }: PageProps) {
   if (path[0] === 'lip-sync') return <VoiceSync key={query.toString()} query={query}/>;
   if (path[0] === 'clone') return <VoiceClone key={query.toString()} initial={query.get('prompt') ?? ''}/>;
   if (path[0] === 'dialogue') return <Dialogue/>;
+  if (path[0] === 'clean') return <CleanSound key={query.toString()} query={query}/>;
   return <SoundEditor key={path[0] + '?' + query.toString()} path={path} query={query}/>;
 }
 
@@ -94,6 +96,7 @@ function SoundEditor({ path, query }: PageProps) {
       {(tab === 'speech' || tab === 'change') && <nav className="voice-links" aria-label="Voice tools">
         <a href="#/audio/dialogue">Two speakers</a>
         <a href="#/audio/voice">Record and edit</a>
+        <a href="#/audio/clean">Remove noise</a>
         <a href="#/audio/qwen">Local clone or design</a>
         <a href="#/voice-cloning">Clone a voice</a>
         <a href="#/lipsync-studio">Lip sync</a>

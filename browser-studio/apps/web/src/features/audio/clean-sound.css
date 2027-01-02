@@ -1,0 +1,19 @@
+.clean { display:grid; gap:14px }
+.clean > * { min-width:0 }
+.clean p { margin:0 }
+.clean-view { display:grid; gap:12px; padding:14px; border:1px solid var(--line-2); border-radius:24px; background:var(--page) }
+.clean-view > .slot { height:clamp(160px,34dvh,340px); border-radius:14px }
+.clean-view > .seg,.clean-listen > .seg { justify-self:start }
+.clean-listen { display:grid; gap:12px }
+.clean-view :is(audio,video) { display:block; width:100% }
+.clean-listen video { height:clamp(220px,50dvh,500px); border-radius:14px; background:#000; object-fit:contain }
+.clean-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; min-width:0; margin:0; padding:12px; border:1px solid var(--line); border-radius:20px; background:var(--raised) }
+.clean-bar .stack { gap:6px; min-width:0 }
+.clean-busy { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-variant-numeric:tabular-nums }
+.clean-busy progress { flex:1 1 160px; accent-color:var(--lime) }
+.clean [role=alert] { color:#ffbd92 }
+@media (max-width:700px) {
+  .clean-view { padding:8px; border-radius:18px }
+  .clean-bar > .grow { display:none }
+  .clean-bar > :is(.btn,.stack) { flex:1 1 100%; min-height:44px }
+}

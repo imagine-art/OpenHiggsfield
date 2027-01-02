@@ -1,6 +1,7 @@
 import type { Shot } from '@openhiggsfield/contracts';
 import { Button, toast } from '@openhiggsfield/ui';
 import { useMemo, useState } from 'react';
+import { seconds } from './beat-cuts.tsx';
 import {
   fitRuntime,
   MAX_SHOT_SEC,
@@ -17,8 +18,9 @@ export interface RuntimeFitProps {
 }
 
 function formatDelta(delta: number) {
-  if (delta === 0) return 'same';
-  return (delta > 0 ? '+' : '') + delta + 's';
+  const change = seconds(delta);
+  if (change === '0') return 'same';
+  return (delta > 0 ? '+' : '') + change + 's';
 }
 
 export function RuntimeFit({ shots, apply }: RuntimeFitProps) {
@@ -76,7 +78,7 @@ export function RuntimeFit({ shots, apply }: RuntimeFitProps) {
           </p>
         </div>
         <div className="story-runtime-totals" aria-live="polite">
-          <span>Current <strong>{result.currentTotal}s</strong></span>
+          <span>Current <strong>{seconds(result.currentTotal)}s</strong></span>
           <span className="dim" aria-hidden="true">→</span>
           <span>
             {result.reachable ? 'Target' : 'Closest'}{' '}

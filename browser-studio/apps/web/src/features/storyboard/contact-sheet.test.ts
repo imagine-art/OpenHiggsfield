@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
-import { contain, lines, sheetLayout } from './contact-sheet.ts';
+import { newShot } from '@openhiggsfield/studio-core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { contactSheet, contain, lines, sheetLayout } from './contact-sheet.ts';
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe('storyboard contact sheet', () => {
   it('allocates cards in timeline order with bounded dimensions', () => {
@@ -23,5 +26,19 @@ describe('storyboard contact sheet', () => {
     expect(lines('你好世界你好世界', width, 4, 2)).toEqual(['你好世界', '你好世界']);
     expect(lines('abcdefghijkl', width, 4, 2)).toEqual(['abcd', 'efg…']);
     expect(lines('👩‍🚀👩‍🚀👩‍🚀', width, 2, 2)).toEqual(['👩‍🚀👩‍🚀', '👩‍🚀']);
+  });
+  it.each([
+    [[3, 3, 3], '3 shots · 9s · 16:9'],
+    [[1.5, 2], '2 shots · 3.5s · 16:9'],
+    [[2.6, 2.4, 4.8, 2.4], '4 shots · 12.2s · 16:9'],
+    [[3.63, 1.71, 3.43, 3.43, 3.43], '5 shots · 15.63s · 16:9'],
+  ])('writes the total of %j without extra decimals', async (lengths, header) => {
+    const drawn: string[] = [];
+    vi.stubGlobal('document', { createElement: () => ({
+      getContext: () => ({ fillRect() {}, measureText: (text: string) => ({ width: text.length }), fillText: (text: string) => drawn.push(text) }),
+      toBlob: (done: (blob: Blob) => void) => done(new Blob(['png'])),
+    }) });
+    await contactSheet({ title: 'Test', aspect: '16:9', images: {}, shots: lengths.map(durationSec => newShot({ durationSec })) });
+    expect(drawn[1]).toBe(header);
   });
 });

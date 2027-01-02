@@ -19,13 +19,15 @@ const NAMES: Record<string, RegExp> = {
   sound: /^(generate_audio|with_audio|enable_audio|sound)$/,
   seed: /^seed$/,
   voice: /^(voice|voice_id)$/,
-  start: /^(image_url|start_image_url|first_frame_url|first_frame_image|start_image|image)$/,
-  end: /^(end_image_url|tail_image_url|last_frame_url|last_frame_image|end_image)$/,
-  references: /^(image_urls|reference_image_urls|reference_images|input_image_urls|images)$/,
-  video: /^(video_url|input_video_url|source_video_url|reference_video_urls|video_urls)$/,
-  audio: /^(audio_url|driving_audio_url|reference_audio_urls|audio_urls)$/,
+  start: /^(image_url|start_image_url|first_frame_url|first_frame_image|start_image|input_image|image)$/,
+  end: /^(end_image_url|tail_image_url|last_frame_url|last_frame_image|last_frame|end_image)$/,
+  references: /^(image_urls|reference_image_urls|reference_image_url|reference_images|input_image_urls|input_images|image_input|images|character_image)$/,
+  video: /^(video_url|input_video_url|source_video_url|reference_video_urls|video_urls|video|reference_videos)$/,
+  audio: /^(audio_url|driving_audio_url|reference_audio_urls|audio_urls|audio|reference_audios)$/,
 };
 const role = (name: string) => Object.keys(NAMES).find((key) => NAMES[key]!.test(name));
+/** Some services use the same names for switches, such as `audio` for a soundtrack on or off. */
+const holdsFiles = (field: Field) => field.kind === 'url' || field.kind === 'urls' || field.kind === 'text';
 const label = (name: string) => { const words = name.replace(/_/g, ' '); return words[0]!.toUpperCase() + words.slice(1); };
 
 function choice(field: Field): Choice | undefined {
@@ -40,6 +42,8 @@ const slot = (field: Field, accept: MediaKind): Slot => ({ key: field.name, acce
 
 export function specFrom(base: Pick<ModelSpec, 'id' | 'provider' | 'name' | 'maker' | 'output' | 'about'>, fields: Field[]): ModelSpec {
   const spec: ModelSpec = { ...base, promptRequired: false, extras: [], slots: {} };
+  /** The first field gets the slot, unless a later one is what the model cannot run without. */
+  const take = (key: keyof ModelSpec['slots'], field: Field, accept: MediaKind) => { if (!spec.slots[key] || (field.required && !spec.slots[key].required)) spec.slots[key] = slot(field, accept); };
   for (const field of fields) {
     const found = role(field.name);
     if (found === 'prompt') {
@@ -55,12 +59,12 @@ export function specFrom(base: Pick<ModelSpec, 'id' | 'provider' | 'name' | 'mak
       const c = choice(field);
       if (c && !spec[found]) spec[found] = c;
       else if (c) spec.extras.push({ ...c, label: label(field.name) });
-    } else if (found === 'start' && (field.kind === 'url' || field.kind === 'text')) {
-      // For pictures the single image is what gets edited, so it belongs with the references.
-      if (base.output === 'image') spec.slots.references ??= slot(field, 'image'); else spec.slots.start ??= slot(field, 'image');
-    } else if (found === 'end' || found === 'references') spec.slots[found] ??= slot(field, 'image');
-    else if (found === 'video') spec.slots.video ??= slot(field, 'video');
-    else if (found === 'audio') spec.slots.audio ??= slot(field, 'audio');
+    } else if (found && holdsFiles(field)) {
+      // For pictures the single image is what gets edited, so it belongs with the references. A list of images never is one start frame.
+      if (found === 'start') take(base.output === 'image' || field.kind === 'urls' ? 'references' : 'start', field, 'image');
+      else if (found === 'end' || found === 'references') take(found, field, 'image');
+      else if (found === 'video' || found === 'audio') take(found, field, found);
+    }
     else if (field.kind === 'enum') { const c = choice(field); if (c && c.values.length > 1) spec.extras.push({ ...c, label: label(field.name) }); }
   }
   return spec;

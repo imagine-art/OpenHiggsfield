@@ -1027,7 +1027,7 @@ export interface StatusInfo {
   cloudProvider: string;
   /** The text LLM: Settings → AI helper, whether Claude takes text steps, and the local model server in use. */
   llm?: {
-    helper: "auto" | "anthropic" | "local" | "free" | "none";
+    helper: "auto" | "anthropic" | "hosted" | "local" | "free" | "none";
     /** The free helper on the workers' text slots: answering now, seen today, and the name for it. */
     free?: { live: boolean; known: boolean; label: string };
     claude: boolean;

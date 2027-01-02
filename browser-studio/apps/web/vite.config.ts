@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import studio from '../../vendor/freecut/patches/studio.mjs';
@@ -69,9 +70,19 @@ function notebookFiles(): Plugin {
   };
 }
 
+// Sample clips keep their filenames between releases. Version each URL by its file contents.
+const reel = new URL('./public/reel/', import.meta.url);
+const clipVersions = Object.fromEntries(readdirSync(reel).filter(file => file.endsWith('.mp4')).map(file =>
+  [file, createHash('sha256').update(readFileSync(new URL(file, reel))).digest('hex').slice(0, 12)]
+));
+
 export default defineConfig({
   // Relative links, so the same build works on GitHub Pages, on the local helper and from any folder.
-  define: { 'import.meta.env.VITE_HELPER_PORT': JSON.stringify(process.env.PORT ?? '4747'), 'import.meta.env.STUDIO_COMMUNITY_ORIGIN': JSON.stringify(community) },
+  define: {
+    'import.meta.env.VITE_HELPER_PORT': JSON.stringify(process.env.PORT ?? '4747'),
+    'import.meta.env.STUDIO_COMMUNITY_ORIGIN': JSON.stringify(community),
+    'import.meta.env.STUDIO_CLIP_VERSIONS': JSON.stringify(clipVersions),
+  },
   base: './', plugins: [studio(), offline(), timing(), react(), tailwindcss(), contentPolicy(), notebookFiles()],
   resolve: {
     alias: { '@': fileURLToPath(new URL('../../vendor/freecut/src', import.meta.url)) },

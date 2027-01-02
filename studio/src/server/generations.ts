@@ -139,7 +139,7 @@ import { restoreGraphLoras } from "@/lib/restore-graph";
 import { ensureLorasOnComfy, prepareCloudLoras, withoutUnreachableCivitai } from "./loras";
 import { ACCESS_PLACE } from "@/lib/model-access";
 import { offeredLoras, offeredRoutes, requireOffered } from "./model-access";
-import { llmBackends, llmLabel, llmMissing, llmUsesClaude, probeLocal } from "./providers/llm";
+import { llmBackends, llmLabel, llmMissing, llmUsesApi, probeLocal } from "./providers/llm";
 import type { PollContext, PollResult, ProviderAdapter, RemoteOutput } from "./providers/types";
 import { mediaFacts } from "./media-facts";
 import { fitStill } from "./fit-still";
@@ -1559,8 +1559,8 @@ function prepare(original: GenerationRequest) {
       notes.push(`${plan.model.name} on ${provider(route.provider).label} doesn't make ${s.asked}: this run is made at ${s.made}`);
   const notice = shortfalls.length ? shortfallNote(plan.model, route.provider, shortfalls) : undefined;
   const providerId: ProviderId = demo ? "mock" : route.provider;
-  // A text step that runs on a local model is free; only Claude costs money.
-  const free = demo || (route.provider === "llm" && !llmUsesClaude(route));
+  // A text step that runs on a local model is free.
+  const free = demo || (route.provider === "llm" && !llmUsesApi(route));
   const withLoras = fitted.loras.length > 0 && !!route.loraEndpoint;
   const unreachable = asked.filter((l) => !reachable.loras.includes(l));
   // Priced for the clip the route makes: Replicate's Wan 2.2 fast makes 5 s when 3 s was asked.

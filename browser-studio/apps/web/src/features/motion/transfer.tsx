@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { del, get, set } from 'idb-keyval';
 import { followSubject, scanCuts, selectCuts } from '@openhiggsfield/on-device';
 import { creations, sources } from '@openhiggsfield/studio-core';
@@ -155,7 +156,7 @@ export default function Transfer({ mode, query }: { mode:Mode; query:URLSearchPa
   function example(id:keyof typeof examples) {
     void perform(async (signal,report) => {
       report('Opening the example');
-      const res = await fetch('./reel/' + id + '.mp4',{signal});
+      const res = await fetch(sampleClip(id),{signal});
       if (!res.ok) throw Error('The example could not be opened. Choose another or add your own clip.');
       const blob = await res.blob();
       signal.throwIfAborted();

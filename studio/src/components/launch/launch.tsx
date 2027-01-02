@@ -3,7 +3,7 @@ import { ArrowUpRight, ChevronDown, Menu } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import type { LaunchMode } from "@/lib/launch-draft";
 import { Scene } from "./art";
-import { Brief } from "./brief";
+import { Brief, SetupLink } from "./brief";
 import css from "./launch.module.css";
 
 const routes = [
@@ -56,7 +56,7 @@ export function LaunchHeader() {
     <nav className={css.links} aria-label="Creative tools">
       {routes.map(([href, name]) => <Link key={href} href={href}>{name}</Link>)}
     </nav>
-    <Link href="/connect" className={css.setup}>Set up <ArrowUpRight size={14} /></Link>
+    <SetupLink />
     <details className={css.menu}>
       <summary aria-label="Show tools"><Menu size={19} /></summary>
       <nav aria-label="Creative tools">
@@ -99,7 +99,7 @@ export function Launch({ mode }: { mode: LaunchMode }) {
         <div className={css.faq}>
           <h2>Before you start</h2>
           {[
-            ["What runs on this computer?", "The browser can draw pixel art and make English speech. For large images and video, open Set up and connect a local GPU or a Google notebook."],
+            ["What runs on this computer?", "The browser can draw pixel art and make English speech. For large images and video, open Set up and choose Use API or Run on your own GPU."],
             ["When does a job start?", "Opening a studio fills the draft. Review your model and settings before you choose Generate. A connected paid provider requires approval."],
             ["Where are my pictures stored?", "When you continue with a picture, it is saved to this studio’s Library. A model running on a separate machine receives the inputs it needs to make the result."],
           ].map(([question,answer]) => <details key={question}>

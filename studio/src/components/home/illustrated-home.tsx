@@ -72,18 +72,18 @@ function FeatureStrip() {
 }
 
 /** An owner without a configured engine gets the actual local check in the same space. */
-export function IllustratedHome({ setup, cloudOnly }: { setup?: ReactNode; cloudOnly: boolean }) {
+export function IllustratedHome({ setup, cloudOnly, owner }: { owner: boolean; setup?: ReactNode; cloudOnly: boolean }) {
   return (
     <div className="mx-auto w-full max-w-[1800px] min-w-0 px-4 pt-6 md:px-5">
       <FeatureStrip />
       <div data-studio-setup="" className="mt-7">
         {setup || (
-          <Link href={cloudOnly ? "/settings#cloud" : "/connect"} prefetch={false}
+          <Link href={owner ? cloudOnly ? "/settings#cloud" : "/settings#get-started" : "/connect"} prefetch={false}
             className="group relative isolate flex min-h-[216px] flex-col justify-center gap-4 overflow-hidden rounded-[20px] border bg-muted px-6 py-4 md:min-h-[104px] md:flex-row md:items-center md:justify-between">
             <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-r from-primary/5 via-primary/10 to-primary/25" />
             <div className="space-y-1">
-              <h2 className="font-heading text-2xl leading-7 tracking-tight md:text-[28px] md:leading-8">{cloudOnly ? "Choose a model provider" : "Set up your own GPU"}</h2>
-              <p className="text-sm leading-5 text-muted-foreground">{cloudOnly ? "Review API connections and set a preferred service." : "Check your local connection and see which models are ready."}</p>
+              <h2 className="font-heading text-2xl leading-7 tracking-tight md:text-[28px] md:leading-8">{owner ? "Generation settings" : "Set up your own GPU"}</h2>
+              <p className="text-sm leading-5 text-muted-foreground">{owner ? cloudOnly ? "Review your API keys and preferred provider." : "Use an API or run models on your GPU." : "Check your local connection and see which models are ready."}</p>
             </div>
             <span className="inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-xl bg-foreground px-5 text-sm font-medium text-background">
               {cloudOnly ? "Open settings" : "View setup"}<ArrowRight className="size-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden />

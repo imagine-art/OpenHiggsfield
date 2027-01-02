@@ -257,12 +257,12 @@ function Review({ draft, refusals, source, onClose, dirty, onSaved, header }: { 
                 </div>
                 {draft.llm && naming !== "asking" && !(naming && typeof naming === "object") && (
                   <Button size="sm" variant="outline" onClick={() => void suggest()}>
-                    <Sparkles /> Suggest names · {draft.llm === "ollama" ? "Ollama" : "Claude"}
+                    <Sparkles /> Suggest names · {draft.llm === "hosted" ? "Text provider" : draft.llm === "ollama" ? "Ollama" : "Claude"}
                   </Button>
                 )}
                 {naming === "asking" && (
                   <span className="inline-flex h-8 items-center gap-1.5 text-[12px] text-muted-foreground">
-                    <Loader2 className="size-3.5 animate-spin" /> Asking {draft.llm === "claude" ? "Claude" : "Ollama"}…
+                    <Loader2 className="size-3.5 animate-spin" /> Asking {draft.llm === "hosted" ? "your text provider" : draft.llm === "claude" ? "Claude" : "Ollama"}…
                   </span>
                 )}
               </div>

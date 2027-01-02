@@ -7,3 +7,5 @@ export { STYLES } from './data/styles.ts';
 export * from './setup.ts';
 export { APPS, APP_GROUPS, fillPrompt } from './apps.ts';
 export { STUDIOS } from './studios.ts';
+
+export {rateExample, providerRates, videoRates, videoRateExample} from './provider-rates.ts';

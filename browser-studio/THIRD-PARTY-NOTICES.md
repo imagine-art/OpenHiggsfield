@@ -57,6 +57,7 @@ The full licence texts ship with the page as `third-party-notices.txt` and are k
 | @floating-ui/utils 0.2.13 | MIT |
 | @fontsource-variable/inter 6.0.1 | OFL-1.1 |
 | @fontsource-variable/space-grotesk 6.0.1 | OFL-1.1 |
+| @fontsource/anton 6.0.2 | OFL-1.1 |
 | @hookform/resolvers 5.2.2 | MIT |
 | @iconify/types 2.0.0 | MIT |
 | @iconify/utils 3.1.8 | MIT |

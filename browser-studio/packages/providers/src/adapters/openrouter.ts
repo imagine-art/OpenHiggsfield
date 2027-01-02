@@ -74,7 +74,11 @@ export const openrouter: Provider = {
   id: 'openrouter', name: NAME, about: 'Images, video, speech and chat from most big models on one key.', needs: 'key', local: false, inBrowser: true,
   keyPage: 'https://openrouter.ai/settings/keys', makes: ['image', 'video', 'audio', 'text'], chatModel: 'openrouter/auto',
   async models(c) {
-    const [images, videos, speech] = await Promise.all(['images/models', 'videos/models', 'audio/speech/models'].map((p) => callJson(NAME, `${API}/${p}`, c)));
+    // Public model lists are not an authentication check. A text key can still work
+    // if a media catalog is unavailable.
+    await callJson(NAME, API + '/key', c, { headers: auth(c) });
+    const [images, videos, speech] = await Promise.all(['images/models', 'videos/models', 'audio/speech/models']
+      .map(p => callJson(NAME, API + '/' + p, c).catch(() => ({ data: [] }))));
     return [
       ...videos.data.map(readVideoModel),
       ...images.data.filter((m: any) => !m.id.endsWith(':batch')).map(readImageModel),

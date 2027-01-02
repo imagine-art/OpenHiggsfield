@@ -446,7 +446,7 @@ async function world(ready?: Ready | null, studio = false): Promise<World> {
     local: info ? { kind: info.kind ?? "custom", label: info.label, ok: info.ok, model: info.model, models: info.models.map((id) => ({ id })) } : null,
     openOnly: engineMode() === "open",
     helper: aiHelper(),
-    smartPlan: getSetting("smartPlan") || "auto",
+    smartPlan: aiHelper() === "hosted" && getSetting("smartPlan") === "auto" ? getSetting("helperModel") : getSetting("smartPlan") || "auto",
     freeOrder: getSetting("freeOrder") === "local" ? "local" : "best",
     today: new Date().toISOString().slice(0, 10),
     checker: false,

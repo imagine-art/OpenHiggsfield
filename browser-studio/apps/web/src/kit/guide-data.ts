@@ -33,12 +33,12 @@ export const cases = [
   ['Interiors','interior','A green velvet reading nook in an old railway carriage']
 ] as const;
 export const movieCases = [
-  ['Independent film','night-crossing','A night bus drives through the shallow sea as the camera pulls back'],
-  ['Advertising','product-spin','A bentwood chair spins on a turntable in a black studio'],
-  ['Short videos','game-intro','A knight steers a small boat through a flooded cathedral'],
-  ['Product demos','unbox','A parcel opens and an alpine meadow grows out of it'],
-  ['Animation','violet-gate','A round violet gate opens in the snow and warm light spills out'],
-  ['Travel films','amber-dunes','The camera follows two hikers along the edge of a huge dune']
+  ['Independent film','night-crossing','A red double-decker bus drives through shallow water under the moon'],
+  ['Product advertising','studio-arc','Water arcs over a red kettle on a rotating red pedestal'],
+  ['Suspense','ember-tide','Waves crash against a lighthouse as a keeper grips the railing'],
+  ['Night scenes','after-hours','A pelican perches on a mint coupe under petrol station lights'],
+  ['Fantasy','violet-gate','Snow falls around a woman and a fox at a glowing violet gate'],
+  ['Travel films','amber-dunes','Two hikers cross an orange dune above a deep blue lake']
 ] as const;
 export const questions = [
   ['Where do my results go?', 'Open Library in this browser. Download finished media before clearing site data or changing browsers.'],

@@ -2,7 +2,7 @@ import { sources } from '@openhiggsfield/studio-core';
 import { Button, Field, toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useLive } from '../../kit/live.ts';
-import { askForSource, chat, talkers } from '../../kit/studio.ts';
+import { askForSetup, chat, talkers } from '../../kit/studio.ts';
 import { directions, suggestion, type Project } from './project.ts';
 
 export function Brief({project,patch}: {project:Project;patch:(value:Partial<Project>)=>void}) {
@@ -44,7 +44,7 @@ export function Brief({project,patch}: {project:Project;patch:(value:Partial<Pro
           <Button disabled={!project.brief.trim()} onClick={request}>{error?'Try again':'Adapt the template'}</Button>}
       </> : <>
         <p className="small dim">Written requests need a text model. You can edit everything below for free.</p>
-        <Button onClick={()=>askForSource('Choose a text model for your Playables request.')}>Connect a text model</Button>
+        <Button onClick={()=>askForSetup('text')}>Connect a text model</Button>
       </>}
       {error && <p role="alert">{error}</p>}
     </div>

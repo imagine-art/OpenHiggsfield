@@ -727,5 +727,455 @@
     "height": 810,
     "bytes": 91675,
     "sha256": "9709953869f102c287ca3b8b15339d658db16e6f9a3b629cce773b0f45c636b7"
+  },
+  {
+    "path": "reel/effects/earth-zoom-out.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A close portrait of an adult female astronaut in a white EVA helmet in low orbit above a huge and unmistakable curved blue Earth. Sunlight catches one side of her face through a clear visor. A breathtaking view of clouds over blue oceans curves off behind the helmet against deep space. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 66450,
+    "sha256": "7e5d60945a9d1f1d828b1c7e65394ba761e32825584ec6af7e5aaa3ea921c8c5"
+  },
+  {
+    "path": "reel/effects/eyes-in.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Film still of an optical visual effect, an extreme macro photographic shot of a single human eye with an entire spiral galaxy visible INSIDE the iris. The pinpoint gold galactic core at center of the pupil, delicate violet and indigo spiral arms, glints of reflected starlight on the wet cornea, skin pores and individual real eyelashes. Fills the frame, perfectly centered, warm brown skin, filmic falloff, dramatic dark shadows, breathtakingly detailed. One eye only. No text or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 62551,
+    "sha256": "b8ad865238c9e7d61c1409e5b21399a3370aa4b39fa73a4eea52840db74941ee"
+  },
+  {
+    "path": "reel/effects/turning-metal.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Impossible practical special effect, high fashion close-up portrait of an adult woman with slicked dark hair. Half of her face is being transformed into flowing liquid silver CHROME with a clean irregular edge, highly reflective mirror metallic droplets down one cheek and the neck of her black jacket. Half of face is still real dark skin. Silver strip light reflections on liquid metal, storm grey studio. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 58550,
+    "sha256": "6539133c3d41ab5391b8945244de534a3c12a28219e126e06041c99f1e3995af"
+  },
+  {
+    "path": "reel/effects/melting.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A sculptural Greek-style human head made of warm ivory wax, a small single burning candle wick at the top, dozens of long rivulets of glowing honey wax visibly melting its cheek and jaw. Isolated against a velvet deep oxblood wall. Warm candlelight. Contemporary luxury art direction. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 46420,
+    "sha256": "c6ccafdae1486f8fbc6da33ea21fc6f56fc13ebfcbe164f98da884771f070071"
+  },
+  {
+    "path": "reel/effects/building-explosion.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Slow motion action movie shot, a rugged adult man with close cropped hair in a dark suit walking toward the lens, calm and unflinching, a gigantic billowing ball of fire and black smoke erupts out of an empty industrial building far behind him. Heroic confident silhouette fully intact. Orange glow behind, cool blue key light on face, movie stunt set. No weapons or injuries. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 58369,
+    "sha256": "f58dbd202cbe3f2118d58b5ab03bc5769b0dfce0c771f81e7b6d5739a88d6e75"
+  },
+  {
+    "path": "reel/effects/angel-wings.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "An ethereal woman with long dark hair in a flowing white high-necked gown standing on a cliff in bright clouds. Two enormous realistic layered white feather angel wings are fully spread from her back, symmetrically filling the frame in a high V. Pale blue sky, radiant backlight on the edges of each feather, low angle. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 66710,
+    "sha256": "f9cdaf003e63c0716bc65768ec032e24a80c7551a94502477b59e9dc4bbad105"
+  },
+  {
+    "path": "reel/effects/disintegration.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Arresting fantasy visual effect. Close profile of a calm adult man with curly hair and a black turtleneck facing left, with the right half of his head seamlessly turning into a cloud of fine bright golden sand blowing to the right in a gust of wind. Warm light, crisp flying particles against a plain dark grey background. Poetic surrealism, no injury. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 67096,
+    "sha256": "308a145b7dc324c6ae48b172959cfd85a6a021bda0b3164066af48795819455e"
+  },
+  {
+    "path": "reel/effects/thunder-god.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Young adult action heroine in a textured dark blue cloak holding her two palms facing each other on either side of the frame, a small, intensely bright branching bolt of electric blue lightning arcs between the palms. Her determined eyes are centered behind the lightning. Stormy blue environment, crisp electric filaments light up her face. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 82414,
+    "sha256": "790c0f47d667672d3107a511d98e2276f507456ef0017aa64531e9914f26df67"
+  },
+  {
+    "path": "reel/effects/money-rain.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "An elated adult businesswoman with curly hair wearing a black pinstriped suit, head thrown back laughing with arms open as a shower of loose green fictional banknotes flutters down around her. Sunlit downtown avenue in soft focus. Several crisp paper bills flying in midair, no legible details, irrepressible joy. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 74882,
+    "sha256": "24b2e1d8b499e75f0ec43794eaefdcf0d96e125ee9a4ebc591ee969fe87c9b3f"
+  },
+  {
+    "path": "reel/effects/outfit-switch.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A surreal haute couture outfit change frozen in a spin. One single woman in the center twirls in a dramatic hybrid outfit: the left half is a billowing red couture dress, the right half a sharp cobalt blue pantsuit, split cleanly down the center of her body. Blurred red and blue fabric flies behind in a spiral, face in crisp focus, concrete studio. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 47808,
+    "sha256": "fa91845542a4c06f9277bc59adc1d73c6b9137c0232ea5eae3204978ee480ff1"
+  },
+  {
+    "path": "reel/effects/raven-transition.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Surreal dark fantasy VFX. Side profile of a mysterious adult man in a black wool coat facing left, the back of his head magically dissolving into a flock of black ravens with flapping wings sweeping across the pale grey sky. Several sharply detailed ravens in silhouette, powerful contrast, wind and feathers, no injury. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 56504,
+    "sha256": "31176ed6427ca1050288e0c67b87115bf3db92b02594f9cae548771923187011"
+  },
+  {
+    "path": "reel/effects/levitation.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Photographic impossible levitation on an early morning European street. A solitary adult man wearing a russet bomber jacket, navy trousers and sneakers is physically suspended vertically a full meter above the cobblestone street, arms hanging loosely and toes pointing down. Full figure with both feet clearly high above his separate shadow and a large empty gap underneath. Low camera at street level, warm autumn bokeh. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 75110,
+    "sha256": "6fd9011d691513ba4465dbd63626ba0a4a342faf49d97c5f430ba2ca99c12fe3"
+  },
+  {
+    "path": "reel/effects/portal.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Wide back view of an adult traveler in a long dark coat taking a first step through a giant circular glowing ring portal of blazing amber light surrounded by flying incandescent sparks. Within the ring a sunlit mountain world, outside it a dark moody coastal plain. Perfectly centered silhouette. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 79023,
+    "sha256": "12d24bee59164229c5ac42daff8d9756da8d911026c62fe3165ef8108d45015e"
+  },
+  {
+    "path": "reel/effects/werewolf.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Fantasy monster movie, powerful profile of a realistic movie creature werewolf, wolf head and thick grey fur, head raised, muzzle howling with the large luminous silver full moon immediately behind its head. Midnight blue clouds, cold moon rim lighting on individual strands of fur. No gore or blood. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 79334,
+    "sha256": "4b4dd66ae0631d6bb3a3261f05835882ec82aa366905b83badc7998116cdf1a5"
+  },
+  {
+    "path": "reel/effects/cyborg.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Close-up android woman, one half of her face natural, the other half reveals intricate mechanical panels with polished steel micro servos, tiny cables, a single glowing red camera lens in place of one eye. Realistic science fiction silicone and metallic prosthetic makeup, no injury. Cool slate grey with sharp crimson highlights. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 56913,
+    "sha256": "3973164e356f1d36c3b13a8921e29b5c9ef53384924fb04342b336ff6a76745b"
+  },
+  {
+    "path": "reel/effects/water-bending.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A fantasy martial artist on a beach wearing a dark indigo tunic. A huge flowing ring of transparent turquoise ocean water levitates in a spiral around him between his extended palms, liquid strands with crystal clear splashes and droplets, daylight frozen in extreme high speed. A striking circular composition around his face. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 115404,
+    "sha256": "f80992fdc9ded75bd0c5d80ec270cbfff2f1caacdbca5345de7dece11afec85a"
+  },
+  {
+    "path": "reel/styles/2000s-cam.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "2003 celebrity street style paparazzi photograph. A fashionable fictional adult woman wearing oversized black sunglasses, silver sequins and a pale fluffy winter jacket steps out of a black limousine at night. On-camera compact digicam flash, bright highlights, warm grain, glossy lips, chaotic background of the entrance to a club. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 62944,
+    "sha256": "dbef7380d47b389508d2f73b9d40a37a451a0790058200953157cff4ffc344fc"
+  },
+  {
+    "path": "reel/styles/90s-grain.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Early 1990s analog photo of a young adult guy in baggy jeans and a faded ochre t-shirt crouching on his skateboard mid-turn at a California skate park, low angle fisheye view, palm trees and faded golden afternoon light behind. Heavy warm nostalgic grain and subtle light leak, scanned from a real old 35mm print. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 77726,
+    "sha256": "2ac3a2ced3a3beda7c40776c5c3254c6e6e33ddb64e85a736acc165de205b0c3"
+  },
+  {
+    "path": "reel/styles/photo-booth.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Product still of ONE long, narrow vintage photo booth strip lying flat at a slight angle on a rich dark brown walnut tabletop. Three square black-and-white flash photographs of the same playful young adult couple stacked vertically in a single column separated by narrow white paper borders. Different faces in every frame: laughing, pulling funny faces, looking at each other. Show the whole strip inside the portrait frame. No other objects, no words or numbers. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 62860,
+    "sha256": "99264ba65ab26b9f7faf12318ba436acf37276c69632d2cbf0439a010d8db61e"
+  },
+  {
+    "path": "reel/styles/disposable.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "1998 disposable waterproof camera snapshot. Three happy adult friends in colorful rashguards laughing together in a turquoise swimming pool at night, bright pink inflatable flamingo behind, spontaneous cheap direct flash, punchy saturated color, water glints and film grain. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 116860,
+    "sha256": "85f5bef745a57eb72c37507dc0405f01c4be0cd5a0ca017bc5b123a558be405d"
+  },
+  {
+    "path": "reel/styles/movie.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Moody cinema frame of a thoughtful adult detective sitting in a dark diner by a window with raindrops at midnight. Moody teal city reflections in rain-streaked glass, amber practical tungsten lamp casting a shaft across his eyes, warm coffee cup, an intimate quiet mystery, rich film color. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 60163,
+    "sha256": "f19537a4547895e0e89ad33ac8b502b3a2df2d0d06b2b9cdcdf762db0c1401b0"
+  },
+  {
+    "path": "reel/styles/y2k.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Authentic glossy 2001 Y2K fashion editorial photograph. A stylish adult woman with glossy lips and pink tinted narrow rimless sunglasses, shiny pink jacket, holding an iconic silver early-2000s open clamshell flip phone next to her face. Bubblegum pink backdrop, direct camera flash. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 56958,
+    "sha256": "9b38f7e0988f7eac8e30e0bb8ccc5c9018520562adf682acccb04d47d7614969"
+  },
+  {
+    "path": "reel/styles/y2k-posters.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Early 2000s glossy Y2K music poster artwork without words. Airbrushed fashion portrait of a confident Black female pop star with braids in a metallic silver jacket against a bright cyan seamless sky background, surrounded by large floating 3D inflated chrome stars and silver orbital swooshes. Bright graphic, immaculate commercial lighting. No letters or typography. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 73338,
+    "sha256": "854623b1cd7e92fcce02c579b4268e0de9ca2996db5b379bbb1ac31e87907d38"
+  },
+  {
+    "path": "reel/styles/indie-sleaze.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "2008 indie sleaze concert snapshot. Adult woman in a black leather jacket with smudged black eyeliner and disheveled blonde hair glances back toward camera, sweaty noisy basemen­t rock band and crowded dance floor behind. Streaky shutter drag with hard direct flash, night club reds and blacks. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 70695,
+    "sha256": "438b862463be89e47e5a275cd5b5c7475f0d559a7651ba29ff30e8190c55e31e"
+  },
+  {
+    "path": "reel/styles/coquette.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Luxurious coquette fashion portrait of an elegant adult woman in a pink lace high-neck blouse, big pale pink silk hair bows and ribbon tails cascading through her long wavy hair. Soft luminous focus, blush, radiant window light, pastel rose wall, delicate powdery texture. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 78520,
+    "sha256": "d45b09f00b957ca3587fc79cafe504827ceb3e6f53d80cdc691a027c7c5d1118"
+  },
+  {
+    "path": "reel/styles/grunge.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Early 1990s grunge album cover photograph of a scruffy adult male musician with messy shoulder length hair, faded denim jacket, red plaid flannel shirt and black electric guitar, concrete garage wall. Desaturated distressed grain, honest and gritty, a fictional performer. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 91964,
+    "sha256": "4211facc2820d7b4af5384d4e5511752e0359bc5694f2d3db4c1fa6990b5d11e"
+  },
+  {
+    "path": "reel/styles/gorpcore.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A female mountaineer in vivid orange technical waterproof shell jacket zipped to her chin and cobalt blue mirrored wraparound mountain sunglasses, black backpack harness. Low angle outdoor fashion portrait with brilliant snow-covered alpine mountains and saturated blue sky behind. Crisp cold air and intense sun. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 67571,
+    "sha256": "5bf9dedcc02ff4780a74a1130f1246a7d71a6770ca60eefaa437e3cf61a2f659"
+  },
+  {
+    "path": "reel/styles/afterparty.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Direct flash candid fashion photo in the aftermath of a glamorous party. Two exhausted stylish adult friends, evening suit and silver sequin dress, slouched on a worn velvet sofa with a mirrored disco ball and streamers. Metallic silver fringe curtains, harsh glamorous film flash, tired half-smiles. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 106942,
+    "sha256": "ac47aba401e3d2e3e2dfa547d9e2765bf39ce911370fe8c65de21177fc991819"
+  },
+  {
+    "path": "reel/styles/birthday-mess.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Candid flash photograph of a chaotic surprise birthday. Joyful adult woman laughing with a tiny smudge of white frosting on her nose, lit birthday candles on a messy cake in the foreground, lots of confetti suspended in mid air, paper party hat, saturated reds and yellows, direct flash, grainy film. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 54565,
+    "sha256": "4d7affb1a2d96e015589d98532bd3f6970c224d80a81c38455b7bbc9457964f0"
+  },
+  {
+    "path": "reel/styles/elevator-mirror.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A stylish adult man wearing a black bomber jacket and sunglasses photographing himself with a smartphone in a stainless steel elevator MIRROR. Close mirrored selfie portrait, visible phone camera pointing at the viewer and steel elevator button panel at the side. Cinematic warm brushed metal reflections. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 62683,
+    "sha256": "307136d29f93de00e0801cff38e76b8708325d55fe2916c91562f19f03f46df0"
+  },
+  {
+    "path": "reel/styles/sunset-beach.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Backlit silhouette of an adult woman with her hair in a loose bun in a long linen dress standing on a beach facing the ocean. Stunning pink lavender to peach sunset filling the frame, glowing round orange sun near the horizon, wave foam reflecting sunset hues, wisps of windblown hair. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 67631,
+    "sha256": "6e919296921ce663b073ea8f19397e672143b67149611371266ac65f7a0af43f"
+  },
+  {
+    "path": "reel/styles/flight-mode.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Side view at the airport, a stylish adult traveler in a long black coat walking with wheeled carry-on suitcase in a glass terminal, an airliner clearly visible through huge windows behind her in bright late afternoon sun. Dramatic long shadows, minimalist strong silhouette and jet wing. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 768,
+    "height": 960,
+    "bytes": 56548,
+    "sha256": "e3df343e15f9a5f5fa3a940dfb0b33defa1201f6292bddef75917b64d37a3159"
+  },
+  {
+    "path": "reel/studio/text-to-speech.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Side profile in an amber-lit professional recording studio, a focused adult Black woman voice actor wearing large black studio headphones reading aloud from a white sheet of paper into a clearly visible elegant brass condenser microphone and black pop filter. Close candid shot from her side looking across her toward the microphone, face on left, microphone on right, script held in lower center, mouth open mid sentence. Premium photographic still for an original feature film. Golden edge lighting, true skin texture, warm wood, dark shadows, velvety bokeh. No text, logo, subtitles, watermark or legible writing.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 47557,
+    "sha256": "ae1f02a303ffbb458e9c8a2757a534c952d40f6e5cfc4c7d2c9e73db1ef3a7dc"
+  },
+  {
+    "path": "reel/studio/voice-cloning.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Expressive concept art of voice cloning. Two precisely identical male face profiles, a young adult man facing right on the left side, and his perfect luminous holographic duplicate also facing right on the right side, made of thousands of thin violet scanning lines. A single purple audio waveform connects them running across the midnight purple background. Dramatic side lighting. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 50694,
+    "sha256": "74d9ebbdcf5d7381341fc3df874a236615e9493bc2bc5aa79763b7076a3ea1e3"
+  },
+  {
+    "path": "reel/studio/lip-sync.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Dramatic close side view of red-lit adult singer lips about to speak on the left of the frame facing right. A brilliant crimson audio waveform made of hundreds of narrow sound frequency bars carries her voice horizontally out into the darkness along the center of the frame to the right. Striking minimalist black and crimson cover artwork for a lip sync tool. No text, no microphone. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 25026,
+    "sha256": "7d04df32ce193a59d9222a6872a6b2ae669d05bcce6cc15274e9806f5540d3b9"
+  },
+  {
+    "path": "reel/studio/anime.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "An original hand-painted Japanese anime film still. A determined adult female courier with short windswept black hair wearing a dark blue flight jacket, bag and a long bright red scarf blowing dramatically behind her. Medium profile as she looks out over a magnificent floating harbor city with bright clouds and distant airships at sunset. Strong cel animation ink linework, blue sky, detailed painterly fantasy background, golden rim lighting, breathtaking sense of scale. No writing or watermark.",
+    "width": 2304,
+    "height": 1296,
+    "bytes": 305600,
+    "sha256": "172e661c6eb6ff484cb282789c37ad329925c83d846df92bae37e48b1befc0b2"
+  },
+  {
+    "path": "reel/studio/short-drama.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Original psychological drama on a night shift. Tense symmetrical close two shot, an adult nurse wearing teal scrubs on left locks eyes with a middle-aged man in a dark overcoat on right, confronting each other in a teal hospital corridor. Intense expressions in profile, horizontal fluorescent practicals, rich skin tones against blue walls. Close tight composition. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 2304,
+    "height": 1296,
+    "bytes": 159835,
+    "sha256": "afdc0ce5d1460ee440c19b959911e576718ddf27ad251f3318e8bc006d7df353"
+  },
+  {
+    "path": "reel/studio/shorts.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Close-up of a smartphone, vertical portrait orientation, mounted on a tripod recording an adult smiling coffee shop barista in a brown apron pouring latte art. The same smiling barista appears on the large clear phone screen in foreground and softly in the background. Cozy sunlit modern cafe, golden light, no text on screen. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 2304,
+    "height": 1296,
+    "bytes": 139546,
+    "sha256": "39e532748ff657106792dcf95615edf14bce4c3236d738557e9ff2d563b8fada"
+  },
+  {
+    "path": "reel/studio/url-to-video.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "High end packshot. Close-up of a rectangular translucent tangerine orange perfume bottle on an orange cyclorama beside a single angled upright smartphone with the exact same orange perfume bottle shown on its screen as an online product image. Warm caustic shadows, pristine shiny black caps and glass, clean amber tone on tone, no writing anywhere. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 41831,
+    "sha256": "3f4542e4eed78469a315d174ed370bfa846b816edec4e2c35cc2a7464b4ea7e5"
+  },
+  {
+    "path": "reel/studio/motion-transfer.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A dancer wearing an elegant black athletic jumpsuit striking a dynamic sweeping modern dance pose in a dark studio against a navy backdrop. Full-length pose with both arms outstretched. Superimposed precisely along the dancers spine arms and legs is a luminous blue motion capture skeleton of thin straight lines and brilliant tracking points at wrists, elbows, shoulders, knees, ankles. A clear compelling performance capture demonstration, cool rim light. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 24963,
+    "sha256": "f500c911cdff15f573982eb79dd9c322a64ce46ed7dee1b63a54145c0923855d"
+  },
+  {
+    "path": "reel/studio/series.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Behind the scenes on an original feature film at dusk. Low angle close-up black and white striped movie clapperboard in focus in the foreground, professional cinema camera on left and a small cast of three adults and a female director in headphones behind it, hazy sunset city skyline in the distance. No writing on slate. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 55616,
+    "sha256": "8d460b6fcd64f8a5e6f4d0d07a448beef6517d9913a3d11b91a6124cb09be51b"
+  },
+  {
+    "path": "reel/studio/editing-room.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Cinematic photograph of a professional editing monitor in a dark color suite seen nearly straight on. The whole picture is a gorgeous close-up of a VIDEO EDITING TIMELINE, rows of jewel-like filmstrip stills of a mountain sunset across an upper track, staggered bright cyan clip blocks, bright fine turquoise AUDIO WAVEFORMS across two lower tracks and a thin bright amber vertical playhead with a yellow marker running through the center. Clean midnight interface. Fill entire frame with tracks. Abstract dark control bars, no words, no text, no logos.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 51282,
+    "sha256": "c775f5f174ba87452ff020e79ca39a7bcd22cf09de1ca3f327f357b132df8441"
+  },
+  {
+    "path": "reel/studio/mcp.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Beautiful minimal studio 3D illustration of a software connection. A single glossy glass violet chat bubble containing a crisp white code brackets icon </> on the left is connected via three glowing curved purple cables to a square AI microchip with a glowing four point star on the right. Blue violet lighting, deep black navy plain background, striking minimal centered composition, large precise symbols. No written words, numbers, titles or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 13696,
+    "sha256": "3e6b0c016efec7b81ed2f297d8ae455b47d288490dc161334b5c221d43de883c"
+  },
+  {
+    "path": "reel/studio/live-canvas.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Design team collaborative moodboard overhead view, dark charcoal dotted grid canvas with three overlapping angled vibrant photo prints, one is an adult in pink fashion, one a yellow sports car, one a coral architectural building. Two large clean 3D computer mouse arrow cursor shapes, one lime and one hot pink, hovering above pointing at different photos. Colorful, bold, playful, premium UI key visual, no writing or watermark.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 41266,
+    "sha256": "ca4443a225df4bdc158dce59e843c2639fe9fc34dc33307e837e85141cdb6666"
+  },
+  {
+    "path": "reel/studio/arena.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A highly graphic cinematic face-off. Two adult astronauts in colorful glossy helmets facing each other closely in side profile with a narrow black gap between their faces. The astronaut on left in vivid orange spacesuit bathed in warm amber against an orange background. The astronaut on right in icy blue suit against a blue background. Perfect symmetry, high contrast, detailed reflections in the clear visors, dramatic realistic premium sci-fi movie production. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 1152,
+    "height": 648,
+    "bytes": 85939,
+    "sha256": "5ed5696f03e4f74c30f5c7cd0f456a761970dc68fe16f787d3ad866ce58c1304"
+  },
+  {
+    "path": "reel/home/create-image.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A startling close, head-on beauty portrait of a fictional adult woman with dark wet hair wearing a high neck black wetsuit underwater, suspended in the stillness of deep teal water. Her gaze meets lens, both eyes in sharp focus. Bright scalloped sunlight caustics fall across her face and nose. A scatter of sparkling tiny silver air bubbles, inky black background. Skin pores, crisp lashes, unretouched, a luxurious beauty campaign. Centered eyes about 40 percent from top. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 960,
+    "height": 960,
+    "bytes": 156819,
+    "sha256": "649706e389066a15c31f29d26806c07e87db305aee7709175df7600dcf7ae896"
+  },
+  {
+    "path": "reel/home/edit-image.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Bold luxury fashion campaign beauty portrait of an elegant adult Black female model with deep red lipstick and a black high collar. A sculpted oversized textured crimson red hat slopes over one eye, its wide curved brim makes a dramatic diagonal across the top half of the square image. The other eye peers out of the shadow. Centered face. A slight upward angle, hard key light and deep shadows, rich red seamless studio backdrop. Monochrome crimson and onyx color palette, arrestingly graphic and tactile. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 960,
+    "height": 960,
+    "bytes": 84107,
+    "sha256": "349b275e8faa71d4f31cd0a18a831782f9e7e4e14d042106e153f30373e0ec19"
+  },
+  {
+    "path": "reel/home/create-audio.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Side profile, handsome twenty-eight-year-old adult man in dark shirt with short wavy dark hair, eyes closed and face tilted up, wearing LARGE unmistakable matte black over-ear studio headphones. Vivid violet and magenta rim lighting outlines the big circular ear cups, hair and jaw. A quiet moment immersed in sound, pristine luxury lifestyle photography on a dark plum seamless background. Bold, minimal, centered tight head crop. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 960,
+    "height": 960,
+    "bytes": 65317,
+    "sha256": "ced7d629e099f7514a6764e3bf51dd90b1d415c958e1b0da6508f9af5031b675"
+  },
+  {
+    "path": "reel/home/effects.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "A graceful adult contemporary dancer in a black high neck fitted long sleeve jumpsuit leaping in midair on a black studio stage, body arched back and arms reaching far out in a balletic pose, sharp side view. A spectacular sweeping arc of thousands of luminous flowing amber gold sparks and fine gold dust follows the line of both arms and traces the torso. Frozen high speed photography, graphic backlit full silhouette perfectly clear against the pitch black backdrop. No fire, no explosions. A single full-bleed, impeccably composed photographic movie still from an original production. Detailed real materials, an unforgettable color palette, dramatic practical lighting, subtle 35mm texture, deep shadows, sharp focal detail. Strong silhouette readable at thumbnail size. Fully clothed adults only. No lettering, logos, writing, typography, framing, watermark, captions or border.",
+    "width": 960,
+    "height": 960,
+    "bytes": 169431,
+    "sha256": "85d8a2acde79a2202f77bcb4ab9582943ceac7af383025d2944086d1a94a32e6"
+  },
+  {
+    "path": "reel/home/apex.avif",
+    "model": "ImagineArt 2.0",
+    "prompt": "Extreme cinematic anamorphic close up, a powerful quiet moment from an original motor racing feature film at night. A fictional adult female endurance racing driver, dark brown eyes with sharp warm catchlights, a few damp dark strands of hair, fine freckles, intense focused expression, looking to the left past camera. Her face is enclosed by a glossy, lacquered scarlet red racing helmet with a clear slightly scratched transparent visor, a strong black lower chin bar. Three-quarter view, BOTH eyes visible and utterly sharp, eye line about 40 percent from top. Her eyes and bridge of nose are the visual center of the RIGHT TWO THIRDS of this ultra-wide shot, her scarlet helmet cropped by the top right and bottom right edges. The left third of the photograph falls to a nearly black pit lane with just one amber streak of light reflected along the curving visor. Dramatic deep shadows, glossy carmine highlights, burnt orange sodium-vapor light raking across real skin texture, tactile sweat, defined eyelashes. High contrast big budget 65mm motion picture still, no beauty retouching. A real adult performer on a set, not illustration. No lettering, writing, racing logos, decals, numbers, badges, watermarks, typography, borders or graphics.",
+    "width": 3136,
+    "height": 1344,
+    "bytes": 281119,
+    "sha256": "634e84d5f7a03ce2b4018237dff7b7300cf9d4c7815622220350419984bad7f2"
   }
 ]

@@ -1,6 +1,7 @@
 import { ILLUSTRATED } from "@/lib/illustrated";
 import "server-only";
 import { open, seal } from "./secret-box";
+import { getLlmModel } from "@/lib/catalog/llm-providers";
 import { CLOUD_PROVIDERS } from "@/lib/cloud-providers";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { PLACE_NAME_MAX } from "@/lib/place-name";
@@ -125,7 +126,8 @@ export const SETTINGS = {
    */
   demoMode: { key: "demo.mode", env: "FUOBE_DEMO_MODE", default: "off", options: ["off", "on", "auto"] },
   /** Settings → AI helper: Claude, a local model, or offline. "ollama" is the old name of "local" and still means it. */
-  enhanceProvider: { key: "enhance.provider", env: "FUOBE_ENHANCE_PROVIDER", default: "auto", options: ["auto", "anthropic", "local", "ollama", "free", "none"] },
+  helperModel: { key: "enhance.model", default: "" },
+  enhanceProvider: { key: "enhance.provider", env: "FUOBE_ENHANCE_PROVIDER", default: "auto", options: ["auto", "anthropic", "hosted", "local", "ollama", "free", "none"] },
   /** Which local model server: "auto" uses the first that answers (Ollama, LM Studio, Unsloth Studio, then the custom URL). */
   llmProvider: { key: "llm.provider", env: "FUOBE_LLM_PROVIDER", default: "auto", options: ["auto", "ollama", "lmstudio", "unsloth", "custom"] },
   ollamaUrl: { key: "ollama.url", env: "OLLAMA_URL", default: "http://127.0.0.1:11434" },
@@ -296,6 +298,10 @@ export function validateSetting(name: SettingName, value: string, from: "api" | 
   // A whole number of GB, as the page's box and the admin API send it.
   if (name === "accountSpaceGb" && value !== "" && !(/^\d{1,6}$/.test(value) && Number(value) >= 1)) {
     throw new Error("accountSpaceGb must be a whole number of GB, 1 or more");
+  }
+  if (name === "helperModel" && value) {
+    const [provider, model, extra] = value.split("|");
+    if (extra != null || !getLlmModel(provider, model)) throw new Error("Choose a listed text model.");
   }
   if (name === "smartPlan" && value !== "" && value !== "auto" && !/^[a-z0-9-]{2,32}\|[\w.:/@+-]{1,200}$/.test(value)) {
     throw new Error("smartPlan must be auto, or a provider and model as provider|model");

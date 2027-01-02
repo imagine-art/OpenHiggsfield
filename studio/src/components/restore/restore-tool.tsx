@@ -34,7 +34,7 @@ import { RunShortcutHint, useRunShortcut } from "@/components/run-shortcut";
 import { OpenButton, useOpenInViewer } from "@/components/studio/open-in-viewer";
 
 const LIMITS = `MP4, MOV, WebM, MKV or AVI · up to ${RESTORE.maxSeconds / 60} minutes · ${RESTORE.maxBytes / 1024 / 1024 / 1024} GB`;
-const BY: Record<string, string> = { claude: "Written by Claude from your frames", local: "Written by a local model", free: "Written from your frames", offline: `${BRAND.name}'s template: edit it to fit your footage`, you: "Your words" };
+const BY: Record<string, string> = { hosted: "Written by your text provider", claude: "Written by Claude from your frames", local: "Written by a local model", free: "Written from your frames", offline: `${BRAND.name}'s template: edit it to fit your footage`, you: "Your words" };
 const DEFAULT_NEGATIVE = restoreNegative();
 
 interface Run {

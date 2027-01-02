@@ -49,7 +49,8 @@ try {
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await page.screenshot({path:join(output,name+'.jpg'),quality:87,animations:'disabled'});
   };
-  await page.goto(url);
+  await page.goto(url + '#/gpu');
+  await button('Advanced').click();
   await button('Use browser tools').click();
   await page.getByRole('link',{name:/Remove a background/}).click();
   await page.locator('.slot-ask').click();

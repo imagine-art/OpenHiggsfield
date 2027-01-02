@@ -5,14 +5,14 @@ import { Badge, Dialog, SearchBox } from '@openhiggsfield/ui';
 import { AudioLines, Check, ChevronDown, Clock, Image as ImageIcon, Maximize, Video, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLive } from './live.ts';
-import { askForSource, LISTED_ON } from './studio.ts';
+import { askForSetup, LISTED_ON } from './studio.ts';
 import type { Draft } from './draft.ts';
 
 /** A round mark with the maker's first letters. Real logos belong to their owners and are not copied here. */
 export function MakerMark({ name, size = 32 }: { name: string; size?: number }) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360; return <span className="maker" aria-hidden style={{ width: size, height: size, fontSize: size * 0.36, background: `linear-gradient(140deg, hsl(${h} 45% 34%), hsl(${(h + 40) % 360} 50% 18%))` }}>{(name.match(/[\p{L}\p{N}]/gu) ?? ['?']).slice(0, 2).join('')}</span>; }
 export const facts = (m: ModelSpec) => [m.resolution?.values.at(-1), m.duration && `${m.duration.values[0]}–${m.duration.values.at(-1)} s`, m.sound && 'Sound', m.slots.start && (m.slots.end ? 'First + last frames' : 'Start frame'), m.slots.references && `${m.slots.references.max} ref${m.slots.references.max > 1 ? 's' : ''}`].filter(Boolean) as string[];
 const KINDS = { image: ImageIcon, video: Video, audio: AudioLines };
-export function ModelDialog({ open, onClose, draft }: { open: boolean; onClose: () => void; draft: Pick<Draft, 'models' | 'model' | 'choose' | 'kind'> & Partial<Pick<Draft,'automatic'>> }) {
+export function ModelDialog({ open, onClose, draft }: { open: boolean; onClose: () => void; draft: Pick<Draft, 'models' | 'model' | 'choose' | 'kind'> & Partial<Pick<Draft,'automatic'|'selectProvider'>> }) {
   const [find, setFind] = useState(''); const on = useLive(sources); const Icon = KINDS[draft.kind];
   const [mode, filter] = useState('All');
   const filters = ['All', 'Local', 'Connected', ...(draft.kind === 'audio' ? [] : ['References']),
@@ -39,10 +39,10 @@ export function ModelDialog({ open, onClose, draft }: { open: boolean; onClose: 
         {draft.automatic&&!find&&mode==='All'&&<button type="button" className="big-row" onClick={()=>{
           onClose();
           if(automatic)draft.choose(automatic);
-          else askForSource('Choose a compatible local model for this draft.');
+          else askForSetup(draft.kind, draft.selectProvider);
         }}>
           <Icon size={20}/><span className="grow"><strong>Choose automatically</strong>
-            <small>{automatic?'Use '+automatic.name+' on this device':'Open local setup to find a compatible model'}</small>
+            <small>{automatic?'Use '+automatic.name+' on this device':'Connect an API or find a model on your computer'}</small>
           </span>
         </button>}
         <div role="group" aria-label="Model filters" className="row wrap">

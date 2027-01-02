@@ -7,6 +7,7 @@ import type { PageProps } from '../../features.ts';
 import { useFormMemory } from '../../kit/form-memory.ts';
 import { go, to } from '../../kit/router.ts';
 import { Results, useMade } from '../../kit/results.tsx';
+import { effectPhoto } from '../../kit/featured-covers.ts';
 import { photosFor } from '../../kit/photos.ts';
 import { Art } from '../../kit/scene.tsx';
 import './effects.css';
@@ -56,7 +57,7 @@ function Example({effect}:{effect:EffectData}) {
       {related.map((item,index)=><a key={item.id} className="effect hover-play"
         style={{aspectRatio:['4/3','3/4','1/1','4/5','16/9'][index%5]}}
         href={to('effects/use',{preset:item.id})}>
-        <Art name={item.name} about={item.about} photo={relatedPhotos[index]}/>
+        <Art name={item.name} about={item.about} photo={effectPhoto(item.id) ?? relatedPhotos[index]}/>
         <span><strong>{item.name}</strong><small>{item.about}</small></span>
       </a>)}
     </section>
@@ -83,6 +84,6 @@ function Catalog({query}:PageProps) {
   const photos = useMemo(() => photosFor(list), [group, find]);
   return <div className="page"><h1 className="display effects-title">Effects</h1><p className="center dim">Mix a look here for free, or choose one of {EFFECTS.length} ideas for a video model.</p><div className="cloud"><a href={to('effects/use')} className="pill local-look-link">Mix a look</a>{GROUPS.map((g) => <button key={g} type="button" className="pill" aria-pressed={g === group} onClick={()=>filter(find,g)}>{g}</button>)}</div><div className="effects-find"><SearchBox value={find} onChange={q=>filter(q,group)} label="Search effects" /></div>
     {made.length > 0 && <section style={{ marginBottom: 32 }}><div className="section-head"><h2>Yours</h2></div><Results list={made.slice(0, 8)} /></section>}
-    <div className="masonry">{list.slice(0, count).map((e, i) => <button key={e.id} type="button" className="effect" onFocus={event=>{if(event.currentTarget.matches(':focus-visible'))focus(e.id);}} onBlur={()=>focus(undefined)} style={{ aspectRatio: ['3/4', '1/1', '4/5', '2/3'][(e.name.length + i) % 4] }} onClick={()=>go('effects',{...params(find,group),use:e.id})}><Art name={e.name} about={e.about} photo={photos[i]} live={focused===e.id} /><span><strong>{e.name}</strong><small>{e.about}</small></span></button>)}</div>{count < list.length && <div className="center" style={{ marginTop: 24 }}><Button onClick={() => setCount(count + 40)}>Show more ({list.length - count})</Button></div>}{!list.length && <p className="center dim">No matching effects. <button type="button" className="effect-setup" onClick={()=>filter('','All')}>Clear filters</button></p>}
+    <div className="masonry">{list.slice(0, count).map((e, i) => <button key={e.id} type="button" className="effect" onFocus={event=>{if(event.currentTarget.matches(':focus-visible'))focus(e.id);}} onBlur={()=>focus(undefined)} style={{ aspectRatio: ['3/4', '1/1', '4/5', '2/3'][(e.name.length + i) % 4] }} onClick={()=>go('effects',{...params(find,group),use:e.id})}><Art name={e.name} about={e.about} photo={effectPhoto(e.id) ?? photos[i]} live={focused===e.id} /><span><strong>{e.name}</strong><small>{e.about}</small></span></button>)}</div>{count < list.length && <div className="center" style={{ marginTop: 24 }}><Button onClick={() => setCount(count + 40)}>Show more ({list.length - count})</Button></div>}{!list.length && <p className="center dim">No matching effects. <button type="button" className="effect-setup" onClick={()=>filter('','All')}>Clear filters</button></p>}
     <Dialog open={Boolean(open)} onClose={close} title={open?.name ?? ''} width={820}>{open && <EffectForm key={open.id} effect={open} />}</Dialog></div>;
 }

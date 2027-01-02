@@ -1,5 +1,7 @@
 "use client";
 
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { connectedEngines } from "@/lib/connections";
 import { RunReview, type Review } from "./run-review";
 import { OrbitPad, orbitOptions } from "@/components/studio/orbit-pad";
 import { ArrowLeftRight, ArrowUp, AtSign, Check, Cloud, Cpu, GalleryHorizontalEnd, LayoutDashboard, Library, Loader2, Sparkles, X } from "lucide-react";
@@ -224,6 +226,8 @@ const PresetChips = dynamic(() => import("./preset-chips"), {
 const LayoutEditor = dynamic(() => import("./layout-editor").then((m) => m.LayoutEditor));
 
 /** The model Layout mode suggests where the picked one reads boxes as words: MOSS-Image on each engine. */
+const GenerationSetup = dynamic(() => import("@/components/gpu/generation-setup").then(m => m.GenerationSetup));
+
 const BOX_MODELS: Record<Engine, string> = { open: "oss-moss-image", cloud: "moss-image" };
 
 /** Fuobe Soul's Look picker (the look cards): its own chunk. */
@@ -483,7 +487,9 @@ export function Composer({ docked }: { docked: boolean }) {
   const liveStatus = useStatus().data;
   const status = hydrated ? liveStatus : undefined;
   // A hosted studio: the owner connects a GPU from the dialog ("Connect your GPU"), not with an address in Settings.
-  const hostedPage = usePagePlace() === "hosted";
+  const place = usePagePlace();
+  const hostedPage = place === "hosted";
+  const [setupOpen, showSetup] = useState(false);
   // The day a launch price is read on: the browser's, once hydrated (none while the page prerenders: no price shown then).
   const today = useToday();
   // Upscale hub: the attached clip's header (length, size, frame rate). Its length prices per-second tools and
@@ -1386,6 +1392,13 @@ export function Composer({ docked }: { docked: boolean }) {
   };
   const submit = (skip?: unknown, withKey?: TroubleAction, once?: "own" | "pool", signedUp?: boolean, picked?: { prefer?: CloudProvider }): void => {
     const skipGpu = skip === true;
+    if (owner && place === "here" && status && !status.viewer && !status.pool && !status.ownerPlace &&
+        !status.ownerGpu && (!status.remote || status.remote.state === "none") && !placeholdersOn(status.demoMode) &&
+        !withKey && !once && !skipGpu && !exact && model && (model.kind === "image" || model.kind === "video") &&
+        !connectedEngines(status)[engine] && (!blocker || comfyBlock)) {
+      showSetup(true);
+      return;
+    }
     setKeyChoice(false);
     setRouteChoice(false);
     if (exact) {
@@ -2136,6 +2149,22 @@ export function Composer({ docked }: { docked: boolean }) {
   return (
     // Files pasted or dropped on the page come here (studio-page.tsx, onPaste): its tiles stay out of the page-wide paste.
     <OwnFilesCtx.Provider value>
+    {setupOpen && owner && status && <Dialog open onOpenChange={showSetup}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogTitle>How do you want to run it?</DialogTitle>
+        <DialogDescription>Your draft stays here. Review the model before generating.</DialogDescription>
+        <GenerationSetup status={status} video={config.kind === "video"} onReady={(next, id, provider) => {
+          const candidates = lockedModel && preset ? appModels(preset, next, has) : undefined;
+          const compatible = models.filter(m => m.engine === next && catalog.offered(m.id, next) &&
+            (!candidates || candidates.includes(m.id)) && (id ? m.id === id : m.routes.some(r => r.provider === provider && pickerOps.includes(r.op))));
+          const match = compatible.find(m => m.id === model?.id) ??
+            compatible.find(m => m.routes.some(r => r.op === effectiveOp && r.provider === provider)) ?? compatible[0];
+          if (!match) toast("Connected. Choose a compatible model for this tool.");
+          else if (match.id !== model?.id) (lockedModel ? pickAppModel : pickModel)(match);
+          showSetup(false);
+        }} />
+      </DialogContent>
+    </Dialog>}
     <div
       ref={root}
       className={cn(

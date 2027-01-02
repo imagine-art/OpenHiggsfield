@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Archive, FolderOpen, Film, ImagePlus, Music, Plus, Save, Video } from 'lucide-react';
 import { addClip, addCreation, asset, creations, editDraftUpdates, edits, getEditDrafts, lengthOf, newEdit, notesFor, type Edit } from '@openhiggsfield/studio-core';
@@ -142,7 +143,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
         } else initial = { ...initial, clips: source.clips, sounds: source.sounds };
       }
       if (query.get('example') === 'car') {
-        const response = await fetch('./reel/after-hours.mp4', {signal:control.signal});
+        const response = await fetch(sampleClip('after-hours'), {signal:control.signal});
         if (!response.ok) throw Error('Could not open the example. Try a file from your Library.');
         await clip(await response.blob(), 'Night drive.mp4');
       }

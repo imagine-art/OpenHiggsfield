@@ -123,7 +123,7 @@ export interface PromptAnswer {
   prompt: string;
   negative: string;
   /** Claude, a local model (Settings → AI helper: Ollama, LM Studio, Unsloth Studio or another server), or the template. */
-  by: "claude" | "local" | "free" | "offline";
+  by: "hosted" | "claude" | "local" | "free" | "offline";
   why?: string;
 }
 
@@ -139,7 +139,7 @@ export async function writeRestorePrompt(body: z.infer<typeof PromptSchema>): Pr
   const textModel = getModel(body.engine === "open" ? "oss-text-llm" : "text-llm");
   if (!textModel || !offeredModel(textModel)) return offline(`the text model is switched off in ${ACCESS_PLACE}`);
   const backend = llmTextBackend();
-  const local = backend === "ollama" || (backend === "claude" && body.engine === "open");
+  const local = backend === "ollama" || ((backend === "claude" || backend === "hosted") && body.engine === "open");
   // The free helper on the workers' text slots, when its model sees pictures (or, with no frames, any).
   const free = !!backend && freeHelperFallback({ vision: body.frames.length > 0 });
   if (!backend) return offline("no AI helper is set up (Settings → AI helper)");

@@ -38,8 +38,8 @@ const placeholderOf = (p: LlmProviderDef) => {
   return start ? `${start}…` : "Paste the key";
 };
 
-function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedInfo["providers"][number]; get: (n: string) => PublicSetting | undefined; set: (n: string) => (v: string) => void }) {
-  const [open, setOpen] = useState(false);
+function ProviderRow({ p, info, get, set, expanded = false }: { expanded?: boolean; p: LlmProviderDef; info?: HostedInfo["providers"][number]; get: (n: string) => PublicSetting | undefined; set: (n: string) => (v: string) => void }) {
+  const [open, setOpen] = useState(expanded);
   const keySet = !!(p.keySetting && get(p.keySetting)?.isSet);
   const status = info ? info.status : keySet && p.workspaceSetting ? "Needs the workspace id" : keySet ? "Key set" : "Not set";
   const tick = p.freePlan?.kind === "plan" && p.freePlan.setting ? p.freePlan.setting : null;
@@ -51,10 +51,11 @@ function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedIn
       (await (await fetch("/api/llm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "try", provider: p.id }) })).json()) as { ok: boolean; detail: string },
     onSuccess: (r) => (r.ok ? toast.success(r.detail) : toast.error(r.detail)),
   });
-  const bodyId = `llm-${p.id}-body`;
+  const rowId = `llm-${p.id}${expanded ? "-selected" : ""}`;
+  const bodyId = rowId + "-body";
 
   return (
-    <li id={`llm-${p.id}`} className="scroll-mt-28 md:scroll-mt-20">
+    <li id={rowId} className="scroll-mt-28 md:scroll-mt-20">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -92,11 +93,11 @@ function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedIn
           )}
           {region && p.regions && (
             <div className="space-y-1.5">
-              <Label htmlFor={`${p.id}-region`} className="text-[13px]">
+              <Label htmlFor={`${rowId}-region`} className="text-[13px]">
                 Region
               </Label>
               <Select value={regionValue ?? undefined} onValueChange={set(region)}>
-                <SelectTrigger id={`${p.id}-region`} className="w-full sm:w-auto sm:min-w-56">
+                <SelectTrigger id={`${rowId}-region`} className="w-full sm:w-auto sm:min-w-56">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -110,7 +111,7 @@ function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedIn
               {note && <p className="text-[12px] text-muted-foreground">{note}</p>}
             </div>
           )}
-          {tick && p.freePlan && (
+          {!expanded && tick && p.freePlan && (
             <label className="flex items-start gap-2 text-[13px]">
               <input type="checkbox" className="mt-0.5" checked={get(tick)?.value === "1"} onChange={(e) => set(tick)(e.target.checked ? "1" : "0")} />
               <span>
@@ -122,12 +123,12 @@ function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedIn
               </span>
             </label>
           )}
-          {p.freeLimits && (
+          {!expanded && p.freeLimits && (
             <p className="text-[12px] text-muted-foreground">
               Free models: {p.freeLimits.text}.{p.freeLimits.caveat ? ` ${p.freeLimits.caveat}` : ""}
             </p>
           )}
-          {p.freePlan?.kind === "trial" && <p className="text-[12px] text-muted-foreground">Trial: {p.freePlan.limits}. A trial isn&apos;t counted as free.</p>}
+          {!expanded && p.freePlan?.kind === "trial" && <p className="text-[12px] text-muted-foreground">Trial: {p.freePlan.limits}. A trial isn&apos;t counted as free.</p>}
           <div className="flex flex-wrap items-center gap-2">
             {p.keysUrl && (
               <Button asChild variant="outline" size="sm" className="h-8 text-[12px]">
@@ -136,10 +137,10 @@ function ProviderRow({ p, info, get, set }: { p: LlmProviderDef; info?: HostedIn
                 </a>
               </Button>
             )}
-            <Button variant="outline" size="sm" className="h-8 text-[12px]" disabled={!info || tryIt.isPending} onClick={() => tryIt.mutate()}>
+            {!expanded && <><Button variant="outline" size="sm" className="h-8 text-[12px]" disabled={!info || tryIt.isPending} onClick={() => tryIt.mutate()}>
               {tryIt.isPending && <Loader2 className="animate-spin" />} Try a reply
             </Button>
-            <span className="text-[11px] text-muted-foreground">One tiny message, timed. On a paid model it costs a fraction of a cent.</span>
+            <span className="text-[11px] text-muted-foreground">One tiny message, timed. On a paid model it costs a fraction of a cent.</span></>}
           </div>
         </div>
       )}
@@ -221,4 +222,51 @@ export function LlmProviderSettings({ get, set }: { get: (n: string) => PublicSe
       </div>
     </div>
   );
+}
+
+
+export function TextProviderPicker({ get, set, save, openOnly, free }: {
+  get: (name: string) => PublicSetting | undefined;
+  set: (name: string) => (value: string) => void;
+  save: (values: Record<string, string>) => void;
+  openOnly: boolean;
+  free?: string;
+}) {
+  const mode = (get("enhanceProvider")?.value || "auto").replace(/^ollama$/, "local");
+  const [service, model] = (get("helperModel")?.value || "").split("|");
+  const selected = mode === "hosted" ? service : mode;
+  const provider = ROWS.find(p => p.id === selected);
+  const choose = (id: string) => {
+    const p = ROWS.find(row => row.id === id);
+    if (!p) return set("enhanceProvider")(id);
+    const available = p.models.filter(m => !m.manualOnly && !m.router && (!m.expires || m.expires >= new Date().toISOString().slice(0, 10)));
+    const first = available.find(m => m.speed === "fast" && m.vision) ?? available.find(m => m.speed === "fast") ?? available[0];
+    if (!first) return toast.error("No current text model is available from that provider.");
+    save({ enhanceProvider: "hosted", helperModel: id + "|" + first.id });
+  };
+  const control = "mt-1 block h-10 w-full rounded-lg border bg-background px-3 text-sm";
+  return <div className="min-w-0 space-y-4">
+    <label className="block text-sm font-medium">Text provider
+      <select id="setting-enhancer" className={control} value={selected} onChange={event => choose(event.target.value)}>
+        <option value="auto">Automatic</option>
+        <option value="local">Local model</option>
+        {(free || mode === "free") && <option value="free">{free ?? "Workers"} (free)</option>}
+        <option value="none">Offline rewriter</option>
+        <option value="anthropic">Anthropic · Claude</option>
+        {ROWS.map(p => <option key={p.id} value={p.id} disabled={openOnly}>{p.label}</option>)}
+      </select>
+    </label>
+    {mode === "auto" && <p className="text-sm text-muted-foreground">Automatic uses {openOnly ? "a local model" : "Claude when connected, then a local model"} or the offline rewriter.</p>}
+    {mode === "none" && <p className="text-sm text-muted-foreground">Writing and translation steps are off.</p>}
+    {mode === "anthropic" && <ConnectField name="anthropicKey" setting={get("anthropicKey")} provider="llm" label="Anthropic API key" placeholder="sk-ant-…" />}
+    {provider && <>
+      <label className="block text-sm font-medium">Text model
+        <select value={model} className={control} disabled={openOnly} onChange={event => set("helperModel")(provider.id + "|" + event.target.value)}>
+          {provider.models.map(m => <option key={m.id} value={m.id} disabled={!!m.expires && m.expires < new Date().toISOString().slice(0,10)}>{m.name}{m.vision ? " · vision" : ""}</option>)}
+        </select>
+      </label>
+      <p className="text-xs text-muted-foreground">{openOnly ? "Only local text tools can run in this engine mode." : "Text and supported reference images go to this provider. API charges may apply."}</p>
+      <ul><ProviderRow key={provider.id} p={provider} get={get} set={set} expanded /></ul>
+    </>}
+  </div>;
 }

@@ -92,15 +92,15 @@ try {
       return route.abort();
     });
     const button = name => page.getByRole('button', { name, exact: true });
-    await page.goto(base);
-    await button('Choose a model').waitFor();
+    await page.goto(base + '/#/gpu');
+    await button('Use API').waitFor();
     assert.equal(await page.getByLabel('Pairing token').count(), 0);
     await take('first-start');
-    await button('Pick the best available model').click();
+    await button('Run on your own GPU').click();
     await button('Make an image').click();
     const start = button('Start ComfyUI Desktop');
-    const install = page.getByRole('link',{name:'Get ComfyUI Desktop'});
-    assert.equal(await install.getAttribute('href'), 'https://www.comfy.org/download');
+    await page.getByText('node runtime/setup-gpu.mjs image').waitFor();
+    await button('Copy command').waitFor();
     assert.equal(await start.count(), 0);
     await take('desktop-download');
     desktop = 'manual';
@@ -159,6 +159,7 @@ try {
     assert.equal(requests, 2);
     assert.ok(await page.evaluate(t => !JSON.stringify([localStorage, sessionStorage]).includes(t), token));
     await page.goto(base + '/#/gpu');
+    await button('Advanced').click();
     await button('Choose a model').click();
     await page.getByText('SDXL Base').waitFor();
     assert.equal(await page.getByText('Z-Image Turbo', { exact: true }).count(), 1);
@@ -166,7 +167,8 @@ try {
     await page.getByRole('button', { name: /Z-Image Turbo.*Open/ }).click();
     await button('Model: Z-Image Turbo').waitFor();
     await page.goto(base + '/#/gpu');
-    await button('Pick the best available model').click();
+    await button('Advanced').click();
+    await button('Other GPU tasks').click();
     await button('Edit a picture').click();
     await button('Open Image editor').waitFor();
     await page.getByText('Z-Image Turbo', {exact:true}).waitFor();
@@ -174,7 +176,7 @@ try {
     await button('Edit it now').waitFor();
     assert.equal(new URL(page.url()).hash,'#/image-editing');
     await page.goto(base + '/#/gpu');
-    await button('Pick the best available model').click();
+    await button('Run on your own GPU').click();
     await button('Make a video').click();
     await page.getByText(/11 GB download/).waitFor();
     assert.equal(videoDownloads, 0);

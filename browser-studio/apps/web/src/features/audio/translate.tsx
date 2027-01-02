@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import type { MixSettings } from '@openhiggsfield/on-device';
 import { dub } from '@openhiggsfield/providers';
 import { addCreation, exportLoudness, sourceIds, sources } from '@openhiggsfield/studio-core';
@@ -102,7 +103,7 @@ export function Translate({ effects = false }: { effects?: boolean }) {
   function example() {
     void submit(async(signal,report)=>{
       report('Opening the example');
-      const response=await fetch('./reel/after-hours.mp4',{signal});
+      const response=await fetch(sampleClip('after-hours'),{signal});
       if(!response.ok)throw Error('Could not open the example. Choose a clip from this device.');
       const file=await response.blob();
       signal.throwIfAborted();

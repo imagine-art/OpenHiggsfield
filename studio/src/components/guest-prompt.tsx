@@ -2,7 +2,7 @@
 
 import { BRAND } from "@/lib/brand";
 import { useQueryClient } from "@tanstack/react-query";
-import { Cpu, ExternalLink, KeyRound, LogIn, Shuffle, Sparkles } from "lucide-react";
+import { Cpu, KeyRound, LogIn, Shuffle, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -29,8 +29,8 @@ import {
   type RefusalCard,
 } from "@/lib/api";
 import { placeOf } from "@/lib/place-name";
-import { ConnectField, useSettings } from "@/components/connect-field";
-import { CLOUD_KEY, CLOUD_PROVIDERS } from "@/lib/your-keys";
+import { ApiProviders } from "@/components/keys/api-providers";
+import { CLOUD_KEY } from "@/lib/your-keys";
 import { RUNS_CHANGED_EVENT } from "@/lib/guest-access";
 import { refreshPriceChecks } from "@/lib/hosted";
 import { ownSetupLabel, type OwnSetup } from "@/lib/own-setup";
@@ -332,33 +332,10 @@ function CloseOnNavigation({ close }: { close: () => void }) {
  * Test the owner's chosen key before starting the pending run.
  */
 function OwnerKey({ alone, onConnected }: { alone: boolean; onConnected: () => void }) {
-  const settings = useSettings().data;
-  const [provider, setProvider] = useState<(typeof CLOUD_PROVIDERS)[number]>(CLOUD_PROVIDERS[0]);
-  const p = CLOUD_KEY[provider];
   return (
     <div className={alone ? "space-y-2" : "space-y-2 rounded-2xl border border-dashed p-4"}>
       {!alone && <p className="text-[13px] font-medium">Or add an API key</p>}
-      <div className="flex gap-3 text-[13px]">
-        {CLOUD_PROVIDERS.map((id) => (
-          <button key={id} type="button" aria-pressed={id === provider} className="aria-pressed:underline" onClick={() => setProvider(id)}>
-            {CLOUD_KEY[id].label}
-          </button>
-        ))}
-      </div>
-      <ConnectField
-        key={provider}
-        name={p.setting}
-        setting={settings?.find((s) => s.name === p.setting)}
-        provider={provider}
-        label={p.field}
-        placeholder={p.placeholder}
-        onConnected={onConnected}
-        hint={
-          <a href={p.keysUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text underline-offset-2 hover:underline">
-            {p.getKey} <ExternalLink className="size-3" />
-          </a>
-        }
-      />
+      <ApiProviders onUse={onConnected} />
     </div>
   );
 }

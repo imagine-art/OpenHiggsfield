@@ -14,7 +14,7 @@ import { cameraClip } from '../../kit/local.ts';
 import { ModelChip } from '../../kit/model-pick.tsx';
 import { go } from '../../kit/router.ts';
 import { useFilmHistory } from './history.ts';
-import { askForSource, isOn } from '../../kit/studio.ts';
+import { askForSetup, isOn } from '../../kit/studio.ts';
 import { useAsset, useKept, useLive } from '../../kit/live.ts';
 import { Previz } from './previz.tsx';
 import { shotPictures } from './shot-pictures.ts';
@@ -132,7 +132,7 @@ export function Board({ project }: { project: Project }) {
   const guide = useAsset(shot?.guideId);
   const generate = async () => {
     if (!shot) return;
-    if (!draft.model || !isOn(draft.model.provider)) { askForSource('Connect an image or video model to make this shot.'); return; }
+    if (!draft.model || !isOn(draft.model.provider)) { askForSetup(draft.kind, draft.selectProvider); return; }
     say(shot.id, 'Generating');
     try {
       const pictures = await shotPictures(project, shot, make, draft.model?.slots ?? {});

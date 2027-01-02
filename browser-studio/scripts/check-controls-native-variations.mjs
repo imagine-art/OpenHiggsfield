@@ -133,8 +133,8 @@ async function capture(browser){
       return route.abort();
     });
 
-    await page.goto(url);
-    await button('Pick the best available model').click();
+    await page.goto(url + '#/gpu');
+    await button('Run on your own GPU').click();
     await button('Make an image').click();
     await button('Open Image').click();
     await button('Model: '+model).click();

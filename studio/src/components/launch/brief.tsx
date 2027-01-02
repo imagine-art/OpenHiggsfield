@@ -1,15 +1,26 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Film, ImagePlus, Loader2, X } from "lucide-react";
-import { engineForNextPage } from "@/lib/api";
+import { connectedEngines } from "@/lib/connections";
+import { engineForNextPage, useEngine, useStatus, useViewer } from "@/lib/api";
 import { startClipPath, startModels, startOptions, startPath, type LaunchMode } from "@/lib/launch-draft";
 import { postFileWithProgress } from "@/lib/upload";
 import css from "./launch.module.css";
 
+export function SetupLink() {
+  const viewer = useViewer();
+  if (viewer.isPending) return <span aria-busy className={css.setup}>Set up</span>;
+  return <Link href={viewer.data?.owner ? "/settings#get-started" : "/connect"} className={css.setup}>Set up <ArrowUpRight size={14} /></Link>;
+}
+
 export function Brief({ mode, example, starter }: { mode: LaunchMode; example: string; starter?: { aspect: string; model?: string; clip?: "clip" | "remove" } }) {
   const router = useRouter();
+  const status = useStatus().data;
+  const [engine] = useEngine();
+  const [explicit, setExplicit] = useState(!!starter?.model);
   const inputId = useId();
   const picker = useRef<HTMLInputElement>(null);
   const job = useRef<AbortController | null>(null);
@@ -24,6 +35,8 @@ export function Brief({ mode, example, starter }: { mode: LaunchMode; example: s
   const [expanded, setExpanded] = useState(!!starter);
   const [preview, setPreview] = useState("");
   const clip = starter?.clip;
+  const canUseApi = !clip && !!status && !status.viewer && status.engineMode !== "open" && connectedEngines(status).cloud;
+  const useApi = canUseApi && !explicit && engine === "cloud";
   const video = mode === "video";
   const editing = mode === "edit" || (mode === "image" && !!photo);
   const active = editing ? "edit" : mode;
@@ -68,9 +81,9 @@ export function Brief({ mode, example, starter }: { mode: LaunchMode; example: s
         task.signal.throwIfAborted();
         uploaded.current = { file: photo, url: asset.url };
       }
-      const path = clip ? startClipPath(clip, prompt, uploaded.current?.url) : startPath({ mode: active, prompt, id: options.model.id, aspect, seconds,
+      const path = clip ? startClipPath(clip, prompt, uploaded.current?.url) : startPath({ mode: active, prompt, id: options.model.id, api: useApi, aspect, seconds,
         image: photo ? uploaded.current?.url : undefined });
-      engineForNextPage("open");
+      engineForNextPage(useApi ? "cloud" : "open");
       router.push(path);
     } catch (e) {
       if (!task.signal.aborted) setError(e instanceof Error ? e.message : "Could not open the studio. Please try again.");
@@ -121,11 +134,14 @@ export function Brief({ mode, example, starter }: { mode: LaunchMode; example: s
                   if (!prompt.trim()) { setPrompt(example); setError(""); }
                   document.getElementById(inputId)?.focus();
                 }}>{prompt.trim() ? "Edit" : "Sample"}</button>
-              </> : <select aria-label="Model" value={options.model.id} disabled={busy || editing}
+              </> : <select aria-label="Model" value={useApi ? "api" : options.model.id} disabled={busy || (editing && !useApi)}
                 onChange={e => {
+                  setExplicit(e.target.value !== "api");
+                  if (e.target.value === "api") return;
                   setModel(e.target.value);
                   if (!startOptions(mode, e.target.value).lengths.includes(seconds)) setSeconds(5);
                 }}>
+                {canUseApi && engine === "cloud" && <option value="api">Connected API</option>}
                 {options.family.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
               </select>}
               {video && <select aria-label="Duration" value={seconds} disabled={busy} onChange={e => setSeconds(Number(e.target.value))}>
@@ -148,7 +164,7 @@ export function Brief({ mode, example, starter }: { mode: LaunchMode; example: s
         </form>
       </>}
       {error ? <p role="alert" className={css.notice}>{error}</p> :
-        photo && <p className={css.notice} role="status">{clip ? "Selected " + photo.name + "." : editing ? "Qwen Edit uses your picture as the original." : "This picture is your opening frame."} Continue to save it in this studio.</p>}
+        photo && <p className={css.notice} role="status">{clip ? "Selected " + photo.name + "." : editing ? "Your picture will be the original." : "This picture is your opening frame."} Continue to save it in this studio.</p>}
     </div>
   );
 }

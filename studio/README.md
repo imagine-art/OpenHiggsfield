@@ -6,11 +6,10 @@ Plan scenes, make images and video, then cut clips with sound and captions. The 
 
 [Open the browser studio](../browser-studio/README.md) · [Check your GPU](../runtime/README.md) · [Read the manual](docs/FEATURES.md)
 
-## Let your Mac or PC pick the first image model
+## Set up generation
 
-**Check your computer once. See the model, download size and licence before spending a byte on weights.** The [local image runner](../runtime/README.md) checks GPU memory, Apple unified memory, disk space and existing checkpoints. It recommends SDXL Base or SD 1.5 when one fits. Approve the download and it verifies the file and installs it into ComfyUI.
-
-For the **browser studio**, run `cd browser-studio` and `npm start` from this checkout. In **Sources → Find a model for my computer**, paste the runner token and choose **Check computer**. Review the suggestion, then choose **Accept license and download → Open Image** once the checkpoint is ready.
+- **Use API** compares example prices and saves a provider for compatible tools. Choose **Settings → Text provider** to configure the language model and its API key separately.
+- **Run on your own GPU** checks for an installed model. To set up a new one, leave the studio running and run `node runtime/setup-gpu.mjs image --full` or `node runtime/setup-gpu.mjs video --full` from the repository root, one level above `studio/`. Review the [requirements, licences and download sizes](../runtime/README.md#automatic-setup) first. When setup is ready, choose **Connect GPU**.
 
 <h3>24 studios, 134 apps, 363 effects and moves</h3>
 
@@ -34,7 +33,7 @@ pnpm dev
 
 If your shell cannot find `pnpm` and Corepack is available, use `corepack pnpm install --frozen-lockfile` and `corepack pnpm dev`.
 
-Open [localhost:3000](http://localhost:3000). Choose **Best model for my computer** to check for a local model or **Choose a model** to pick one. Review the download size and licence before installing weights. [Local setup and model sizes](docs/full-studio/open-models.md)
+Open [localhost:3000](http://localhost:3000) and choose **Use API** or **Run on your own GPU**. [Local setup and model sizes](docs/full-studio/open-models.md)
 
 The server listens on this computer only. For deliberate network access, see [self-hosting](docs/SELF-HOSTING.md) before using `pnpm dev:network`, `pnpm start:network` or `start.bat network`.
 

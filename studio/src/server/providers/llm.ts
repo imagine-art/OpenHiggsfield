@@ -6,6 +6,7 @@ import { cueText, parseCues, toSrt, type Cue } from "@/lib/cues";
 import type { GenInput, ModelRoute, Operation } from "@/lib/catalog/types";
 import { GUEST_RUN_MESSAGE } from "@/lib/guest-access";
 import { copyLine } from "@/lib/service-copy";
+import { selectedWriter, writeHosted } from "../llm/writer";
 import { HOSTED_PROVIDERS, testHosted } from "../llm/hosted";
 import { aiHelper, chatLocal, checkLocal, emptyReply, LOCAL_LABELS, localLabel, localProblem, localReady, localServers, localWhat, pinnedKind, probeLocal, type JsonSpec, type LocalKind, type Ready } from "../llm";
 import { placeName } from "../place-name";
@@ -27,7 +28,7 @@ import type { PollResult, ProviderAdapter, RemoteOutput } from "./types";
  * loses a job that was still writing (it fails as interrupted and can be retried).
  */
 
-type Backend = "claude" | "local" | "free" | "comfyui";
+type Backend = "hosted" | "claude" | "local" | "free" | "comfyui";
 
 /** The ComfyUI model and workflow open-source translations fall back to without Ollama. */
 export const COMFY_TRANSLATE_MODEL = "oss-qwen35-translate";
@@ -68,6 +69,8 @@ type LlmRoute = Pick<ModelRoute, "endpoint"> & { op?: Operation };
 export function llmBackends(route: LlmRoute): Backend[] {
   const choice = aiHelper();
   if (choice === "none") return [];
+  if (choice === "hosted" && route.endpoint !== "ollama" && engineMode() !== "open" && !tenant())
+    return selectedWriter() ? ["hosted"] : [];
   const out: Backend[] = [];
   const claude = route.endpoint !== "ollama" && !!getSetting("anthropicKey") && (choice === "anthropic" || (choice === "auto" && engineMode() !== "open"));
   if (claude) out.push("claude");
@@ -83,6 +86,8 @@ export function llmBackends(route: LlmRoute): Backend[] {
 
 /** What to tell the user when no LLM can run a route (demo mode off), with the local server's own reason when it gives one. */
 export function llmMissing(route: LlmRoute): string {
+  if (route.endpoint !== "ollama" && aiHelper() === "hosted" && !tenant() && engineMode() !== "open")
+    return "Connect the selected text provider in Settings → Text provider.";
   const what = localWhat();
   const base =
     route.endpoint !== "ollama"
@@ -95,15 +100,16 @@ export function llmMissing(route: LlmRoute): string {
 }
 
 /** Who runs a route's text, as Settings names them: "Claude or LM Studio"; the open model never uses Claude. */
-export const llmLabel = (route: Pick<ModelRoute, "endpoint">) => (route.endpoint === "ollama" ? localLabel() : `Claude or ${localLabel()}`);
+export const llmLabel = (route: Pick<ModelRoute, "endpoint">) => (route.endpoint === "ollama" ? localLabel() : selectedWriter()?.endpoint.provider.label ?? `Claude or ${localLabel()}`);
 
-/** Claude is the one that costs money. */
+/** Local and worker text jobs have no hosted API charge. */
+export const llmUsesApi = (route: Pick<ModelRoute, "endpoint">) => ["claude", "hosted"].includes(llmBackends(route)[0]);
 export const llmUsesClaude = (route: Pick<ModelRoute, "endpoint">) => llmBackends(route)[0] === "claude";
 
 // ---------------------------------------------------------------------------
 // Calls
 
-const BACKEND_LABEL: Record<Exclude<Backend, "local" | "free">, string> = { claude: "Claude", comfyui: "Qwen3.5 on ComfyUI" };
+const BACKEND_LABEL: Record<Exclude<Backend, "local" | "free">, string> = { hosted: "your text provider", claude: "Claude", comfyui: "Qwen3.5 on ComfyUI" };
 const backendLabel = (b: Backend, job?: LlmJob) => (b === "local" ? (job?.local?.server.label ?? localLabel()) : b === "free" ? placeName() : BACKEND_LABEL[b]);
 
 async function viaClaude(system: string, user: string, signal: AbortSignal): Promise<string> {
@@ -221,6 +227,7 @@ async function viaFree(system: string, user: string, job: LlmJob, json?: JsonSpe
 }
 
 const CALL: Record<Backend, (system: string, user: string, job: LlmJob, json?: JsonSpec) => Promise<string>> = {
+  hosted: (system, user, job) => writeHosted(system, user, [], job.abort.signal),
   claude: (system, user, job) => viaClaude(system, user, job.abort.signal),
   local: viaLocal,
   free: viaFree,
@@ -506,6 +513,10 @@ export const llmProvider: ProviderAdapter = {
     const hosted = opts?.focus ? HOSTED_FOCUS[opts.focus] : undefined;
     if (hosted) return testHosted(hosted);
     if (aiHelper() === "none") return { ok: false, detail: "Text steps are off (AI helper: Offline rewriter)" };
+    if (aiHelper() === "hosted" && !tenant() && engineMode() !== "open") {
+      const selected = selectedWriter();
+      return selected ? testHosted(selected.endpoint.provider.id) : { ok: false, detail: llmMissing({ endpoint: "auto" }) };
+    }
     await probeLocal(true);
     const b = llmBackends({ endpoint: "auto" });
     if (!b.length) {

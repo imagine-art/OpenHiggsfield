@@ -5,10 +5,11 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {checkBrowser, root} from './check-browser.mjs';
 
-const image=join(root,'docs/local-runs/image.png');
+const sample=JSON.parse(await readFile(join(root,'docs/local-runs/cutout.json')));
+const image=join(root,sample.file);
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const original=digest(await readFile(image));
-assert.equal(original,JSON.parse(await readFile(join(root,'docs/local-runs/image.json'))).nativeSha256);
+assert.equal(original,sample.sha256);
 
 await checkBrowser(async ({page,base,mobile,width,goto,capture,route,write,button})=>{
   page.setDefaultNavigationTimeout(30000);
@@ -27,7 +28,7 @@ await checkBrowser(async ({page,base,mobile,width,goto,capture,route,write,butto
   await page.evaluate(()=>document.fonts.ready);
   const geometry=JSON.parse(await readFile(join(root,'docs/navigation/geometry-'+width+'.json')));
   const boxes={};
-  for(const key of ['.top','.launch-wrap','.launch-card','.gpu-banner','.wall-promo','.wall-tile']){
+  for(const key of ['.top','.spotlight','.tool-cover','.launch-wrap','.launch-card','.gpu-banner','.wall-promo','.wall-tile']){
     const box=await page.locator(key).first().boundingBox();
     boxes[key]=[box.x,box.y,box.width,box.height].map(Math.round);
     assert.deepEqual(boxes[key],geometry[key],key+' differs from the recorded comparison');
@@ -57,7 +58,7 @@ await checkBrowser(async ({page,base,mobile,width,goto,capture,route,write,butto
   }
   await goto('#/library');
   await page.getByLabel('Library files').setInputFiles(image);
-  await button('Select image.png').waitFor();
+  await button('Select example-cutout.png').waitFor();
   await home();
   const latest=page.locator('.home article.made .made-open');
   await latest.waitFor();

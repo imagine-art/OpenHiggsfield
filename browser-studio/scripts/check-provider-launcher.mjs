@@ -35,8 +35,8 @@ await checkBrowser(async({page,base,goto,button,capture,write,width})=>{
   });
   const open=async()=>{
     await goto('#/gpu');
-    await button('Choose a model').click();
-    await button('Use a provider').click();
+    await button('Use API').click();
+    await button('Private launcher').click();
     assert.equal(await page.getByLabel('Pairing token').count(),0);
     assert.equal(await page.locator('input[type=password]').count(),0);
   };
@@ -47,7 +47,7 @@ await checkBrowser(async({page,base,goto,button,capture,write,width})=>{
   await page.getByText(/Use the arrow keys/).waitFor();
   await capture('instructions');
   await button('Back').click();
-  await button('Use a provider').waitFor();
+  await button('Private launcher').waitFor();
   await button('Back').click();
   assert.equal(calls.length,0);
   for(const [id,name,model] of services){

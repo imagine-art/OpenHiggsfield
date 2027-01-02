@@ -8,16 +8,16 @@ import { modelRoute } from '../kit/model-route.ts';
 import { modelsOf } from '../kit/studio.ts';
 export interface Link { name: string; href: string; about?: string; isNew?: boolean; scene?: string; art?: Partial<Scene> }
 export const covers: Record<string, string> = {
-  '#/ai/image': 'headshot', '#/ai/video': 'video-scene', '#/influencer': 'older',
-  '#/video/edit': 'video-restyle', '#/generate': 'start-end',
-  '#/image': 'headshot', '#/image-editing': 'relight', '#/character': 'character-sheet', '#/layers': 'packshots', '#/upscale': 'repair',
-  '#/video': 'video-scene', '#/motion': 'after-hours', '#/effects': 'amber-dunes', '#/video/recreate': 'video-face',
-  '#/cinema': 'start-end', '#/studios/anime': 'violet-gate', '#/studios/ads': 'product-shot',
-  '#/studios/marketing': 'billboard', '#/studios/musical': 'soundscape', '#/studios/short-drama': 'night-crossing',
-  '#/studios/shorts': 'ugc', '#/editor': 'storyboard-sheet',
+  '#/ai/image': 'headshot', '#/ai/video': 'violet-gate', '#/influencer': 'ugc',
+  '#/video/edit': 'studio/editing-room', '#/generate': 'studio/series',
+  '#/image': 'headshot', '#/image-editing': 'colourise', '#/character': 'character-sheet', '#/layers': 'packshots', '#/upscale': 'repair',
+  '#/video': 'video-scene', '#/motion': 'world-tunnel-2', '#/effects': 'effects/turning-metal', '#/video/recreate': 'video-face',
+  '#/cinema': 'studio/series', '#/studios/anime': 'studio/anime', '#/studios/ads': 'studio-arc',
+  '#/studios/marketing': 'billboard', '#/studios/musical': 'world-stage', '#/studios/short-drama': 'studio/short-drama',
+  '#/studios/shorts': 'studio/shorts', '#/editor': 'studio/editing-room',
   '#/studios/property': 'interior', '#/studios/content-factory': 'poster', '#/studios/faceless': 'voxel',
-  '#/community/creators': 'character-sheet', '#/community/generations': 'night-crossing', '#/community/projects': 'poster',
-  '#/editing-room': 'studio-arc', '#/mcp': 'retro-3d', '#/canvas/room': 'figurine', '#/arena': 'violet-gate'
+  '#/community/creators': 'ugc', '#/community/generations': 'night-crossing', '#/community/projects': 'storyboard-sheet',
+  '#/editing-room': 'studio/editing-room', '#/mcp': 'studio/mcp', '#/canvas/room': 'studio/live-canvas', '#/arena': 'studio/arena'
 };
 export interface Menu { cards: Link[]; columns: { title: string; links: Link[] }[] }
 export function makers(kind:'image'|'video', count:number, catalogueOnly=false): Link[] {
@@ -130,6 +130,8 @@ export const menus: Record<string, () => Menu> = {
         {name:'Sources',href:'#/sources'}, {name:'Library',href:'#/library'},
         {name:'Profile',href:'#/profile'}, {name:'Projects',href:'#/community/projects'},
         {name:'Languages',href:'#/languages'}, {name:'Studio tools',href:'#/todo'},
+        {name:'Rates',href:'#/rates'}, {name:'Agentic',href:'#/supercomputer'},
+        {name:'Learn',href:'#/academy'},
         {name:'GitHub',href:'https://github.com/imagine-art/OpenHiggsfield'},
         {name:'Discord',href:'https://discord.gg/ETFn9MzWvG'}
       ]}

@@ -80,14 +80,13 @@ it('opens on two plain-language choices without probing or showing the advanced 
   vi.stubGlobal('fetch', request);
   render(<QuickSetup><input placeholder="Pairing token" /></QuickSetup>);
   const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
-  expect(screen.getByRole('button', { name: 'Choose a model' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Run on your own GPU' })).toBeTruthy();
   expect(screen.queryByPlaceholderText('Pairing token')).toBeNull();
-  click('Pick the best available model');
-  expect(screen.getByText('Make an image')).toBeTruthy();
-  click('Use browser tools');
-  expect(screen.getByText('Make an animatic').closest('a')?.hash).toBe('#/storyboard-generator?mode=animatic');
-  click('Use the cloud');
-  expect(screen.getByText(/may charge/)).toBeTruthy();
+  click('Use API');
+  const names = screen.getAllByRole('button').map(b => b.textContent).join(' ');
+  expect(names).toMatch(/ImagineArt.*40% less than fal.*OpenRouter.*fal.*Replicate/);
+  click('Text provider & API key');
+  expect(screen.getByLabelText('Text provider')).toBeTruthy();
   expect(request).not.toHaveBeenCalled();
   click('Advanced');
   expect(screen.getByPlaceholderText('Pairing token')).toBeTruthy();
@@ -108,4 +107,16 @@ it('never selects manual checkpoints automatically, even when an older runner re
   expect(options.find(opt => opt.model.id === older.name)).toMatchObject({ available: true, manual: true });
   expect(bestMatch(options)?.model.id).toBe(current.name);
   expect(bestMatch(runnerOptions({ ...installed, recommendation: { ...current, installed: false } }))).toBeUndefined();
+});
+it('compares matching video rates and offers the video setup command', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('No GPU server')));
+  render(<QuickSetup kind="video">{null}</QuickSetup>);
+  const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+  click('Use API');
+  expect(screen.getByText(/Kling 2.6 Pro/)).toBeTruthy();
+  const rows = screen.getAllByRole('button').map(b => b.textContent).join(' ');
+  expect(rows).toMatch(/ImagineArt.*\$0.042.*40% less than fal.*fal.*\$0.07.*Replicate/);
+  click('Back');
+  click('Run on your own GPU');
+  expect(await screen.findByText('node runtime/setup-gpu.mjs video')).toBeTruthy();
 });

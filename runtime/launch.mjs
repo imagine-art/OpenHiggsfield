@@ -224,7 +224,7 @@ export function serve({ directory, html, token, origin, comfyOrigin, modelDirect
   })
 }
 
-export async function launch({ localPort = port, withProvider = false } = {}) {
+export async function launch({ localPort = port, withProvider = false, initialPage } = {}) {
   const { providerStart, sessionEnvironment } = await import('./provider-prompt.mjs')
   const choice = withProvider ? await providerStart() : undefined
   if (withProvider && !choice) return
@@ -258,7 +258,8 @@ export async function launch({ localPort = port, withProvider = false } = {}) {
     })
     ui.listen(localPort, host)
     await once(ui, 'listening')
-    const url = 'http://' + host + ':' + ui.address().port + '/'
+    const route = initialPage === 'video' ? '#/ai/video?model=device/wan-t2v' : initialPage === 'image' ? '#/ai/image?model=device/Z-Image%20Turbo' : ''
+    const url = 'http://' + host + ':' + ui.address().port + '/' + route
     desktop.origin = () => new URL(url).origin
     console.log(
       studio +

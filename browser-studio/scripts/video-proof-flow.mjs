@@ -82,7 +82,8 @@ export async function makeVideo(page, url, capture, timeout) {
     await button('More settings').click();
     return page.getByPlaceholder('Random');
   };
-  await button('Pick the best available model').click();
+  await page.goto(url + '#/gpu');
+  await button('Run on your own GPU').click();
   await button('Make a video').click();
   await button('Open Video').waitFor();
   await capture('video-ready');

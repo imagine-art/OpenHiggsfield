@@ -41,6 +41,7 @@ for (const [path, p] of [...seen].sort((a, b) => a[1].name.localeCompare(b[1].na
   if (!allowed.test(license) && !pako && !source) wrong.push(`${p.name} has the licence "${license}", which is not on the allowed list.`);
   const file = readdirSync(join(root, path)).find((n) => /^licen[cs]e/i.test(n));
   let text = file ? read(join(path,file)).trim() : separate[title] && read(join('licenses',separate[title])).trim();
+  if (license === 'OFL-1.1' && text) text = text.replace(/[ \t]+$/gm, '');
   // Earlier Radix tarballs omit the monorepo's shared MIT licence.
   if (license === 'MIT' && p.name.startsWith('@radix-ui/') && meta.repository?.url === 'git+https://github.com/radix-ui/primitives.git') {
     text ??= read('licenses/radix-primitives.txt').trim();

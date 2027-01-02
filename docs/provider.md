@@ -16,7 +16,7 @@ npm start -- --imagineart
 ```
 
 1. Paste the key at the hidden terminal prompt and press Enter. If the shell already supplies `IMAGINE_API_KEY`, the helper uses it and skips the prompt.
-2. Keep the terminal open. In the local tab it opens, go to **Sources → Advanced → With your own key**. Choose **Connect** on ImagineArt, then **Test and connect**. The key stays with the helper.
+2. Keep the terminal open. In the local tab it opens, go to **Sources → Use API → ImagineArt**. Choose **Test and connect**. The key stays with the helper.
 3. In **Image** or **Video**, choose an ImagineArt model. Check which inputs it accepts and review the price. Each uploaded reference must be at most 100 MB.
 4. Generate and check **Library** for the result. If you lose the connection, reopen the local studio at the same address and check for the existing job before submitting again.
 
@@ -36,12 +36,14 @@ The **Start with provider** shortcut accepts a text prompt of up to 2,000 charac
 
 1. [Download and unzip the launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest). Close any running launcher and open **Start with provider**. The file ends in `.command` on macOS, `.cmd` on Windows or `.sh` on Linux.
 2. Choose a service with the arrow keys and press Enter. Paste your key into the masked terminal prompt. Keep the window open. Opening the studio does not validate your balance or submit a job.
-3. In the tab that opens, choose **Choose a model → Use a provider**. Check the service name, then select **Open Image** for that service.
+3. In the tab that opens, choose **Sources → Use API → Private launcher**. Check the service name, then select **Open Image** for that service.
 4. Write a prompt, choose **Generate** and review the service and text before confirming. Each approved request asks for one image and may incur a charge. If no image arrives, check your provider's job history before retrying.
 
 Close the launcher to end the session. To switch services, reopen **Start with provider**.
 
 ## Choose from a provider's models
+
+Choose **Sources → Use API** to compare example prices and connect once across compatible tools. Choose **Text provider & API key** on the same screen for Agent, Improve prompt, Canvas writing steps and Playables.
 
 For [ImagineArt models](#use-imagineart-for-images-and-video), start the local helper with your key. For other providers, open [Sources](https://imagine-art.github.io/OpenHiggsfield/#/sources) and expand **Advanced → With your own key**. Available inputs depend on the model.
 

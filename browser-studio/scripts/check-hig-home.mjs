@@ -6,11 +6,11 @@ import { delta, exportMovie, frame } from './editor-output.mjs';
 await checkBrowser(async context => {
   const {page, width, goto, route, capture, button} = context;
   await goto('');
-  await page.locator('.starter-film').click();
+  await page.getByRole('link',{name:'Make a film with two pictures'}).click();
   await route('#/home?start=film');
   await page.getByRole('dialog',{name:'Make a four-second film'}).getByRole('button',{name:'Close'}).click();
   await route('#/home');
-  await page.getByRole('heading', {name:'Make pictures, videos and sound in your browser.'}).waitFor();
+  await page.locator('.spotlight').getByRole('heading', {name:'Cinema Studio'}).waitFor();
   await button('Hide setup tips').click();
   await page.reload();
   await button('Show setup tips').waitFor();
@@ -30,7 +30,9 @@ await checkBrowser(async context => {
     await capture('home-'+kind+'-ideas');
     const text = await pick.locator('span').innerText();
     const href = await pick.getAttribute('href');
-    assert.equal(new URLSearchParams(href.split('?')[1]).get('prompt'), text);
+    const query = new URLSearchParams(href.split('?')[1]);
+    assert.equal(query.get('prompt'), text);
+    assert.equal(query.has('model'), false, 'idea cards should preserve the editor model preference');
     await pick.click();
     await route(href);
     const prompt = page.getByRole('textbox', {name:'Prompt',exact:true});
@@ -55,8 +57,8 @@ await checkBrowser(async context => {
   const modal = page.getByRole('dialog',{name:'Make a four-second film'});
   await modal.getByRole('button',{name:'Choose picture 1'}).click();
   await page.getByRole('dialog',{name:'Choose picture 1'}).locator('input[type=file]')
-    .setInputFiles(join(root,'docs/local-runs/image.png'));
-  await modal.getByAltText('image.png').waitFor();
+    .setInputFiles(join(root,'apps/web/public/example-cutout.png'));
+  await modal.getByAltText('example-cutout.png').waitFor();
   const name = modal.getByLabel('Film title');
   await name.fill(title);
   await modal.getByRole('button',{name:'Undo'}).click();

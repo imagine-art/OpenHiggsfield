@@ -10,6 +10,7 @@ import { FIRST_MODEL_NAME, starterSize, type FirstModel as Model } from "@/lib/a
 import { engineForNextPage, type StatusInfo } from "@/lib/api";
 import { bestFirstModel, MODEL_TERMS, modelOptions, type ModelOption } from "./first-model-choice";
 import { compactBytes, installSize } from "@/lib/ai-setup/starter-install";
+import { GenerationSetup } from "./generation-setup";
 import { StarterInstall } from "./starter-install";
 
 const DISMISSED = "openhiggsfield:first-model";
@@ -101,7 +102,7 @@ function ModelCheck({ status, back }: { status: StatusInfo; back: () => void }) 
           {mode && (
             <Button type="button" variant="ghost" className="-mt-3 -ml-2 h-11 text-brand-text" onClick={() => setMode(null)}><ChevronLeft />Back</Button>
           )}
-          <h2 id="first-model-title" className="pr-6 font-heading text-2xl leading-7 tracking-tight text-balance md:text-[28px] md:leading-8">
+          <h2 className="pr-6 font-heading text-2xl leading-7 tracking-tight text-balance md:text-[28px] md:leading-8">
             {mode ? (mode === "choose" ? "Choose an image model" : "Your image model") : "Make your first image"}
           </h2>
           {!mode && <p className="mt-1 text-sm leading-5 text-pretty text-muted-foreground">Check what fits. Review the size before downloading.</p>}
@@ -205,18 +206,20 @@ export function FirstModel({ status, returning = false }: { status: StatusInfo; 
   if (dismissed) return (
     <section className="flex min-h-[216px] flex-col justify-center gap-3 rounded-[20px] border bg-linear-to-br from-primary/10 to-card px-5 py-4 md:min-h-[104px] md:flex-row md:items-center md:justify-between md:px-6">
       <div>
-        <h2 className="font-heading text-2xl leading-7 tracking-tight md:text-[28px] md:leading-8">Your local models</h2>
+        <h2 className="font-heading text-2xl leading-7 tracking-tight md:text-[28px] md:leading-8">Generation settings</h2>
         <p className="mt-1 text-sm text-muted-foreground">Choose a model for images or video, or check your connection.</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <Button type="button" className={action} onClick={() => dismiss(false)}><Cpu aria-hidden />Set up a local model</Button>
-        <Link href="/connect" prefetch={false} className={textLink}>View setup</Link>
+        <Button type="button" className={action} onClick={() => dismiss(false)}><Cpu aria-hidden />Set up generation</Button>
+        <Link href="/settings#get-started" prefetch={false} className={textLink}>View settings</Link>
       </div>
     </section>
   );
   return (
     <section aria-labelledby="first-model-title" className="relative flex min-h-[216px] flex-col justify-center rounded-[20px] border border-primary/25 bg-linear-to-br from-primary/10 to-card px-5 py-4 md:min-h-[104px] md:px-6">
-      <ModelCheck status={status} back={() => dismiss(true)} />
+      <h2 id="first-model-title" className="pr-10 text-center font-heading text-2xl">How do you want to run it?</h2>
+      <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1" aria-label="Dismiss setup" onClick={() => dismiss(true)}><X /></Button>
+      <GenerationSetup status={status} advanced={<ModelCheck status={status} back={() => dismiss(true)} />} />
     </section>
   );
 }

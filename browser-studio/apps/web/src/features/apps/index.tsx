@@ -12,7 +12,7 @@ import { useFormMemory } from '../../kit/form-memory.ts';
 import { fromCreation, type Media } from '../../kit/media.ts';
 import { libraryReference } from '../../kit/reference-media.ts';
 import { go } from '../../kit/router.ts';
-import { askForSource } from '../../kit/studio.ts';
+import { askForSetup } from '../../kit/studio.ts';
 import { fitsApp,appFiles } from './inputs.ts';
 import { ModelChip } from '../../kit/model-pick.tsx';
 import { Results, useMade } from '../../kit/results.tsx';
@@ -76,7 +76,7 @@ function AppPage({ app, back, portrait }: { app: AppData; back: string; portrait
   const fileName=firstFile?.type==='video'?'a clip':firstFile?.type==='audio'?'audio':'a picture';
   const send = () => {
     const lack = app.inputs.find((i) => !i.optional && (i.type === 'text' ? !answers[i.id]?.trim() : i.type !== 'choice' && !media[i.id])); if (lack) { toast(`Add this first: ${lack.label.toLowerCase()}.`, { bad: true }); return; }
-    if (!draft.model) { askForSource('Choose a model that accepts the files in this app. Your inputs will stay here.'); return; }
+    if (!draft.model) { askForSetup(draft.kind, draft.selectProvider); return; }
     void draft.send(instructions,appFiles(app,draft.model,media));
   };
   const layout=presentation(app);

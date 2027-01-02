@@ -33,10 +33,12 @@ def desktop_guide(platform, site):
     return f"""# {title}
 
 1. Extract the whole folder. Open **Start {NAME}.{suffix}** and keep its window open.
-2. Choose a browser tool to get started. For local AI images, open ComfyUI and review the model size before downloading.
+2. Choose a browser tool or **Use API** to connect your provider.
 3. To finish, save or download your work and close the launcher window.
 
-For a paid provider, close the launcher first. Open **Start with provider.{suffix}**, choose the service and enter your key only in the private prompt. Check the selected model and costs before running a job.
+To run on your GPU, close the launcher and open **Set up image GPU.{suffix}** (12.2 GB of models) or **Set up video GPU.{suffix}** (4.4 GB). These commands require Git and Python or uv. They check your hardware, install ComfyUI, download the model and open the studio. Use the same file to start again.
+
+To keep a provider key in the launcher, close the launcher first. Open **Start with provider.{suffix}**, choose the service and enter your key only in the private prompt. Check the selected model and costs before running a job.
 
 [Launcher and model setup](runtime/README.md){screens} · [Source guide]({guide})
 
@@ -114,6 +116,13 @@ def create(directory, platform, cache):
             add(f'Start {NAME}.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./node runtime/launch.mjs\n', True)
             add('Start with provider.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./node runtime/launch.mjs --with-provider\n', True)
             add('Check setup.'+suffix, b'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\n./node runtime/launch.mjs --doctor\nprintf "\\nPress Enter to close. "\nread -r _\n', True)
+        if NAME+'/runtime/setup-gpu.mjs' in source.namelist():
+            for kind in ['image', 'video']:
+                label = 'Set up ' + kind + ' GPU.'
+                if windows:
+                    add(label+'cmd', f'@echo off\r\ncd /d "%~dp0"\r\n"%~dp0node.exe" runtime\\setup-gpu.mjs {kind}\r\nif errorlevel 1 pause\r\n'.encode())
+                else:
+                    add(label+suffix, f'#!/bin/sh\ncd "$(dirname "$0")" || exit 1\nexec ./node runtime/setup-gpu.mjs {kind}\n'.encode(), True)
         for name in sorted(site.namelist()):
             if not name.endswith('/'):
                 add('site/'+name, site.read(name))

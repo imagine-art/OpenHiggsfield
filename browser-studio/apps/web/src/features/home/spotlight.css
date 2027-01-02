@@ -1,0 +1,105 @@
+.spotlight {
+  position: relative; isolation: isolate; display: grid; align-items: center;
+  margin-inline: calc(-1 * var(--gutter));
+  padding: clamp(108px,7.8vw,154px) var(--gutter) clamp(40px,3.8vw,82px);
+  min-height: clamp(490px,min(43vw,67svh),864px);
+  background: #0f0a07; color: #fff;
+}
+.spotlight-art { position: absolute; inset: 0; z-index: -1; overflow: hidden }
+.spotlight-art img {
+  position: absolute; right: 0; bottom: 0; width: 100%; height: 112%;
+  object-fit: cover; object-position: 65% 85%;
+}
+.spotlight-art::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(#060504c9, transparent 27%),
+    linear-gradient(0deg, var(--canvas), #08090a66 11%, transparent 32%),
+    linear-gradient(90deg, #080808cd, #1009049c 29%, transparent 57%);
+}
+.spotlight:dir(rtl) .spotlight-art { transform: scaleX(-1) }
+.spotlight-content { position: relative; width: fit-content }
+.spotlight-kicker {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; row-gap: 2px;
+  color: var(--lime); font-size: 11px; line-height: 16px;
+  font-weight: 670; letter-spacing: .165em; text-transform: uppercase;
+}
+.spotlight-kicker i {
+  width: 6px; height: 15px; margin-inline: 11px; background: currentColor;
+  transform: skew(-24deg); box-shadow: -9px 0,9px 0;
+}
+.spotlight-signup { color: #fbf9f5db; display: inline-flex; align-items: center; gap: 12px }
+.spotlight-signup::before { content: ''; width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .65 }
+.spotlight h1[translate] {
+  font: 400 clamp(95px,min(9.25vw,14svh),184px)/.97 Anton, Impact, sans-serif;
+  color: #fff9ef; letter-spacing: -.016em; text-transform: uppercase;
+  margin: 22px 0; margin-inline-start: -.026em; direction: ltr; text-align: left;
+}
+.spotlight:dir(rtl) h1 { text-align: right }
+.spotlight h1 span { display: block }
+.spotlight-content p {
+  font-size: clamp(15px,1.12vw,20px); line-height: 1.5; font-weight: 430;
+  letter-spacing: -.011em; color: #e8e3df; max-width: 27em; text-wrap: pretty;
+}
+.spotlight-actions { display: flex; align-items: center; gap: 13px; margin-top: 26px }
+.spotlight-actions > * {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  height: 49px; padding-inline: 22px; font-size: 14px; font-weight: 620; letter-spacing: -.01em;
+  border-radius: 12px; transition: background .2s, transform .2s var(--ease);
+}
+.spotlight-actions a { color: #101400; background: var(--lime) }
+.spotlight-actions a svg { transition: transform .22s var(--ease) }
+.spotlight-actions a:hover { background: #e1ff65 }
+.spotlight-actions a:hover svg { transform: translate(2px,-2px) }
+.spotlight-actions button { background: #fff1; border: 1px solid #fff4; backdrop-filter: blur(18px); font-weight: 530 }
+.spotlight-actions button:hover { background: #fff3 }
+.spotlight-actions > *:active { transform: scale(.98) }
+.reel-controls { display: flex; align-items: center }
+.reel-controls button {
+  height: 34px; width: 34px; display: grid; place-items: center; border-radius: 50%; flex: none;
+}
+.reel-controls button:hover { color: var(--lime) }
+.reel-controls button:dir(rtl) { transform: scaleX(-1) }
+.studio-reel { background: var(--canvas,#090909); max-height: calc(88dvh - 62px); overflow: auto }
+.studio-reel video { width: 100%; aspect-ratio: 16/9; max-height: max(140px, 88dvh - 238px); background: #000 }
+.studio-reel p { text-align: center; padding: 10px }
+.reel-controls { gap: 14px; padding: 14px 22px }
+.reel-controls > strong { min-width: 13ch; text-align: center; font-weight: 560 }
+.reel-controls button { border: 1px solid #fff3 }
+.reel-controls a { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; color: var(--lime); font-weight: 550 }
+.shot-picker { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; padding: 4px 22px 22px }
+.shot-thumb { aspect-ratio: 16/9; border-radius: 7px; overflow: hidden; opacity: .7; transition: opacity .25s }
+.shot-thumb img { width: 100%; height: 100%; object-fit: cover }
+.shot-thumb[aria-pressed=true] { opacity: 1; box-shadow: 0 0 0 2px #08090a, 0 0 0 3.5px var(--lime) }
+.shot-thumb:hover { opacity: 1 }
+@media (max-width: 1000px) {
+  .spotlight { min-height: 494px; padding-top: 95px }
+  .spotlight-content p { width: 38vw; font-size: 14px }
+  .spotlight-actions > * { height: 45px; padding-inline: 17px }
+  .spotlight-art img { object-position: 66% center; height: 115% }
+  .spotlight h1[translate] { font-size: 10.7vw }
+  .spotlight-art::after { background: linear-gradient(#080605b5,transparent 30%),linear-gradient(0deg,var(--canvas),transparent 28%),linear-gradient(90deg,#100904cc 12%,#10090494 35%,transparent 59%) }
+  .spotlight-kicker { font-size: 10px }
+}
+@media (max-width: 700px) {
+  .spotlight { display: block; min-height: 0; padding-top: clamp(262px,68vw,385px); padding-bottom: 16px }
+  .spotlight-art { height: clamp(370px,100vw,520px) }
+  .spotlight-art img { object-position: 81% center; height: 130% }
+  .spotlight { background: var(--canvas) }
+  .spotlight-art::after { background: linear-gradient(#060504db,transparent 30%),linear-gradient(0deg, var(--canvas) 1%, #08090a80 31%, transparent 60%) }
+  .spotlight-kicker { gap: 8px; font-size: 10px; text-shadow: 0 1px 5px #000 }
+  .spotlight-kicker i { height: 11px; width: 4px; box-shadow: -6px 0, 6px 0; margin-inline: 8px }
+  .spotlight-signup { gap: 8px }
+  .spotlight h1[translate] { font-size: 15.4vw; line-height: 1.02; margin-block: 14px 15px }
+  .spotlight h1 span { display: inline }
+  .spotlight-content p { width: auto; font-size: 14px; color: #d5d5d5 }
+  .spotlight-actions { margin-top: 20px; gap: 10px }
+  .spotlight-actions > * { padding-inline: 17px; gap: 8px; border-radius: 10px }
+  .shot-picker { gap: 10px; padding: 4px 15px 18px; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .reel-controls { padding: 12px; font-size: 12px; gap: 5px }
+  .reel-controls > strong { min-width: 11ch }
+  .reel-controls a { text-align: end; justify-content: end }
+  .reel-controls a svg { flex: none }
+}
+@media (max-width: 380px) {
+  .spotlight-actions > * { font-size: 13px; padding-inline: 13px }
+}

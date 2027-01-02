@@ -33,7 +33,7 @@ await checkBrowser(async({page,base,goto,button,width,write})=>{
     return route.abort();
   });
   await goto('#/gpu');
-  await button('Pick the best available model').click();
+  await button('Run on your own GPU').click();
   await button('Make an image').click();
   await button('Open Image').click();
   await selectFullImage(page);

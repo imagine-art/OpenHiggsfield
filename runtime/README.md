@@ -1,4 +1,19 @@
-# Run an image model on your hardware
+# Run an image or video model on your GPU
+
+## Automatic setup
+
+Close any running browser studio launcher. You need Git and either Python with venv or uv. In a desktop package with GPU setup shortcuts, open **Set up image GPU** or **Set up video GPU**. From source, install Node.js 22.23+ and use one command from the repository root.
+
+| Task | Command | Model download | Minimum GPU |
+| --- | --- | --- | --- |
+| Images | `node runtime/setup-gpu.mjs image` | Z-Image Turbo · 12.2 GB | Apple silicon with 24 GB unified memory or NVIDIA with 8 GB VRAM |
+| Video | `node runtime/setup-gpu.mjs video` | Wan 2.1 Compact · 4.4 GB | Apple silicon with 24 GB unified memory or NVIDIA with 12 GB VRAM |
+
+NVIDIA systems also need 16 GB RAM and a working driver. Both starter packs use the Apache-2.0 licence. Allow additional space for Python, dependencies and the studio. Append `--check` to check memory and space without installing anything.
+
+Setup creates an isolated environment in `~/.openhiggsfield/gpu`, installs ComfyUI and the video loader when needed, verifies the model files and opens the browser studio on this computer. Keep the terminal open. Press Ctrl+C to stop and use the same command to start again. Setup reuses verified files and resumes interrupted model downloads.
+
+For the full Next.js studio, leave the studio server running and add `--full` to the command. When ready, select **Connect GPU** in the studio. This mode uses the default ComfyUI address on port 8188. The browser launcher uses port 8198 for ComfyUI and 4934 for the studio.
 
 ## Start without a terminal
 

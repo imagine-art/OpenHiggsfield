@@ -109,3 +109,70 @@ main { outline: 0; } .frame-site { background: var(--page); min-height: 80dvh; o
  .foot-lime h2{font-size:clamp(34px,11vw,56px);margin-bottom:36px}
 }
 @media (pointer:coarse) { .top-link,.top .top-go {height:36px;min-height:36px} }
+
+/* Set the header height before the router restores the scroll position, even in reduced motion. */
+.top { transition-property: none }
+
+/* Home leaves room for the wordmark and keeps secondary destinations in More. */
+.top-home {
+  --bar-height: 72px;
+  height: var(--bar-height);
+  margin-bottom: calc(-1 * var(--bar-height));
+  padding-inline: clamp(28px, 4.2vw, 96px);
+  background: rgb(8 9 11 / 94%);
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid #ffffff12;
+}
+.top-home:not([data-scrolled],:has(.mega-wrap)) {
+  background: linear-gradient(#060605b3, transparent);
+  backdrop-filter: none;
+  border-color: transparent;
+}
+.top-home .top-logo { gap: 9px; margin: 0; margin-inline-end: clamp(22px, 4vw, 76px) }
+.top-home .top-logo strong { display: block; font: 670 20px/1 var(--font); letter-spacing: -.055em }
+.top-home .top-logo img { clip-path: inset(18% 8% round 5px); transform: scale(1.19); mix-blend-mode: screen }
+.top-home nav { gap: clamp(8px, 1.3vw, 26px) }
+.top-home nav > a { height: 38px; gap: 4px; padding: 0; margin: 0; font-size: 14px; color: #c0c1c4; letter-spacing: -.015em }
+.top-home nav > a:is(:hover,[aria-expanded=true]) { background: transparent; color: white }
+.top-home nav > a svg { color: #96999e; transition: transform .2s }
+.top-home nav > a[aria-expanded=true] svg { transform: rotate(180deg) }
+.top-home nav > a[aria-current=page] { color: white; position: relative }
+.top-home nav > a[aria-current=page]::after {
+  content: ''; position: absolute; inset: auto 0 0; width: 4px; height: 4px; margin: auto;
+  border-radius: 50%; background: var(--lime);
+}
+.top-home nav .icon-btn { margin-inline-start: auto; color: #ddd; margin-inline-end: 13px }
+.top-home .top-end { gap: 18px; margin: 0 }
+.top-home .top-end .top-price, .top-home .top-end .icon-btn.not-small { display: none }
+.top-home .top-link:not(.top-price) { font-size: 14px; min-width: 0; height: 22px; gap: 8px; background: none; padding-inline: 19px 0; border-inline-start: 1px solid #ffffff26; border-radius: 0; color: #e1e1e4 }
+.top-home .top-link:not(.top-price):hover { color: var(--lime) }
+.top-home .top-go { padding-inline: 18px; height: 38px; border-radius: 10px; font-weight: 620; gap: 7px }
+.top-home .mega-wrap, .top-home ~ .mega-shade, .top-home ~ .drawer { top: var(--bar-height, 72px) }
+@media (max-width: 1180px) {
+  .top-home { padding-inline: 22px }
+  .top-home nav { gap: 11px }
+  .top-home nav > a {font-size: 13px}
+  .top-home .top-logo { margin-inline-end: 24px }
+  .top-home .top-logo strong { font-size: 18px }
+  .top-home .top-end { gap: 12px }
+  .top-home .top-link:not(.top-price) { padding-inline-start: 12px }
+  .top-home .top-go { padding-inline: 14px }
+}
+@media (max-width: 1000px) {
+  .top-home { --bar-height: 62px; justify-content: space-between; padding-inline: 4.2vw }
+  .top-home ~ .drawer { top: 62px }
+  .top-home .top-logo { margin: 0; gap: 5px }
+  .top-home .top-logo img { width: 30px; height: 30px }
+  .top-home .top-end { gap: 9px }
+  .top-home .top-go { font-size: 13px; min-height: 34px; height: 34px }
+}
+@media (max-width: 490px) {
+  .top-home .top-logo strong { font-size: 16px }
+  .top-home .top-go { font-size: 12px; padding-inline: 12px }
+  .top-home .top-end { gap: 4px }
+  .top-home .top-end > .icon-btn { color: #eee }
+}
+@media (max-width: 360px) {
+  .top-home .top-logo strong { font-size: 14px }
+  .top-home .top-go svg {display:none}
+}

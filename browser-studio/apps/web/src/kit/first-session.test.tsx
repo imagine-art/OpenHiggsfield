@@ -22,6 +22,7 @@ it('offers an editable browser film before any installation or model probe', () 
   const fetch = vi.fn();
   vi.stubGlobal('fetch',fetch);
   render(<QuickSetup close={close}>{null}</QuickSetup>);
+  fireEvent.click(screen.getByRole('button',{ name: 'Advanced' }));
   const entry = screen.getByRole('link',{name:/Try your first film/});
   expect(entry.getAttribute('href')).toBe('#/home?start=film');
   fireEvent.click(entry);

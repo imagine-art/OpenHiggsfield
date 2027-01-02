@@ -11,6 +11,15 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   const rect=locator=>locator.evaluate(el=>{const b=el.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round)});
   const facts={};
   await goto('#/ai/image');
+  await model.waitFor();
+  assert.doesNotMatch(await model.getAttribute('aria-label'), /Mini Pixel Art/);
+  await prompt.fill('An orange lighthouse');
+  await button('Generate').click();
+  await button('Use API').waitFor();
+  await button('Run on your own GPU').waitFor();
+  await close();
+  assert.equal(await prompt.inputValue(), 'An orange lighthouse');
+  await goto('#/ai/image?model=browser-image/mini-pixel-art');
   await button('Model: Mini Pixel Art').waitFor();
   await page.locator('.image-ideas img').evaluateAll(images=>Promise.all(images.map(i=>i.decode())));
   await capture('image');
@@ -46,13 +55,18 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await dialog.locator('.style-grid button').first().click();
   await button('Remove style').click();
   await button('Add reference pictures').click();
-  await media('new-angle.jpg');
-  await button('Remove new-angle.jpg').waitFor();
+  await media('new-angle.avif');
+  await button('Remove new-angle.avif').waitFor();
   assert.equal(await prompt.inputValue(),'Orange lighthouse');
   await capture('image-reference');
-  await button('Remove new-angle.jpg').click();
+  await button('Remove new-angle.avif').click();
   await model.click();
   await dialog.getByRole('button',{name:/Choose automatically/}).click();
+  await button('Use API').waitFor();
+  await close();
+  await model.click();
+  await search.fill('Mini Pixel Art');
+  await dialog.locator('.model-row').first().click();
   await button('Model: Mini Pixel Art').waitFor();
   await button('More settings').click();
   assert.equal(await page.getByPlaceholder('Random').inputValue(),'137');
@@ -73,7 +87,7 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await prompt.fill('A lantern flickers as the road bends left');
   await model.click();
   await dialog.getByRole('button',{name:/Choose automatically/}).click();
-  await button('Pick the best available model').waitFor();
+  await button('Run on your own GPU').waitFor();
   await close();
   assert.equal(await prompt.inputValue(),'A lantern flickers as the road bends left');
   await model.click();
@@ -81,14 +95,14 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await search.fill('Happy Wan Frames');
   await capture('video-models');
   await dialog.locator('.model-row').first().click();
-  for(const [name,file] of [['Start','amber-dunes.jpg'],['End','violet-gate.jpg']]){
+  for(const [name,file] of [['Start','amber-dunes.avif'],['End','violet-gate.avif']]){
     await page.locator('.slot-ask').filter({hasText:name+' frame'}).click();
     await media(file);
     await page.locator('.slot-media img[alt="'+file+'"]').waitFor();
   }
   await button('Swap frames').click();
   facts.frames=await page.locator('.slot-media img').evaluateAll(images=>images.map(i=>i.alt));
-  assert.deepEqual(facts.frames,['violet-gate.jpg','amber-dunes.jpg']);
+  assert.deepEqual(facts.frames,['violet-gate.avif','amber-dunes.avif']);
   await capture('video-frames');
   for(const [trigger,name] of [['Camera','Dolly In'],['Second move','Pan Left']]){
     await button(trigger).click();

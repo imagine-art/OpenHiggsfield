@@ -52,3 +52,9 @@ describe("public launchers and their studio drafts", () => {
     expect(() => startPath({ mode: "image", image: asset, prompt: text, id: "" })).toThrow();
   });
 });
+
+it("passes an API draft through to the selected cloud engine without pinning a local model", () => {
+  const path = startPath({ mode: "video", id: "oss-wan21-compact", api: true, image: asset, prompt: text, aspect: "9:16", seconds: 5 });
+  const params = new URL(path, "https://studio.invalid").searchParams;
+  expect(Object.fromEntries(params)).toEqual({ image: asset, prompt: text, aspect: "9:16", seconds: "5" });
+});

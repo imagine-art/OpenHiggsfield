@@ -23,15 +23,15 @@ export function startOptions(mode: LaunchMode, id: string) {
   };
 }
 
-export type StartDraft = { mode: LaunchMode; prompt: string; id: string; aspect?: string; seconds?: number; image?: string };
-export function startPath({ mode, prompt, id, aspect, seconds, image }: StartDraft) {
+export type StartDraft = { mode: LaunchMode; prompt: string; id: string; api?: boolean; aspect?: string; seconds?: number; image?: string };
+export function startPath({ mode, prompt, id, api, aspect, seconds, image }: StartDraft) {
   if (image && !/^\/api\/files\/[\w/-]+\.(?:png|jpe?g|webp|avif|heic)$/i.test(image)) {
     throw new Error("Use a photo saved in this studio.");
   }
   if (mode === "edit" && !image) throw new Error("Choose the picture to edit.");
   if (mode === "image" && image) throw new Error("Choose Edit to use a starting picture.");
   const { model, shapes, lengths } = startOptions(mode, id);
-  const params = new URLSearchParams({ model: model.id });
+  const params = new URLSearchParams(api ? undefined : { model: model.id });
   if (prompt.trim()) params.set("prompt", prompt.trim());
   if (image) params.set("image", image);
   if (aspect && shapes.includes(aspect)) params.set("aspect", aspect);

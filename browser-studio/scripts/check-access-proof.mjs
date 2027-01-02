@@ -10,7 +10,7 @@ export const directory=process.env.STUDIO_SCREEN_DIR||join(root,'docs/access');
 const hash=value=>createHash('sha256').update(value).digest('hex');
 export const groups={
   setup:{
-    sources:['kit/usage.ts','kit/notebook.ts','kit/notebook-card.tsx','kit/quick-setup.tsx','kit/source-dialog.tsx','kit/studio.ts','kit/draft.ts','features/gpu/index.tsx','features/gpu/gpu.css','features/agent/agent.css','features/pricing/pricing.css','features/gpu/provider-usage.tsx'],
+    sources:['kit/usage.ts','kit/notebook.ts','kit/notebook-card.tsx','kit/quick-setup.tsx','kit/api-setup.tsx','kit/gpu-command.tsx','kit/source-card.tsx','kit/source-dialog.tsx','kit/studio.ts','kit/draft.ts','features/gpu/index.tsx','features/gpu/gpu.css','features/agent/agent.css','features/pricing/pricing.css','features/gpu/provider-usage.tsx'],
     screenshots:['gpu','notebook','models','import','sources','launcher','limit','pricing','agent'],
   },
   learning:{
@@ -24,7 +24,7 @@ export const groups={
 };
 export async function sourceId(group) {
   const files=groups[group].sources.map(name=>join(root,'apps/web/src',name));
-  if(group==='setup')files.push(join(root,'../runtime/Studio-Colab.ipynb'),...['dubbing','openrouter'].map(s=>join(root,'packages/providers/src/adapters',s+'.ts')));
+  if(group==='setup')files.push(join(root,'packages/catalog/src/provider-rates.ts'),join(root,'../runtime/Studio-Colab.ipynb'),...['dubbing','openrouter'].map(s=>join(root,'packages/providers/src/adapters',s+'.ts')));
   return hash(Buffer.concat(await Promise.all(files.map(f=>readFile(f)))));
 }
 export async function screenId(id,width) {
@@ -53,7 +53,7 @@ export async function verify(group) {
       assert.equal(facts.limit,'2');
       assert.match(facts.preview,/\$0\.30 for 2/);
       assert.ok(facts.noProvider&&facts.retry&&facts.reload);
-      assert.equal(facts.offlineChecks,1);
+      assert.equal(facts.offlineChecks,0);
       assert.equal(facts.screens.agent.route,'#/supercomputer');
       assert.deepEqual(facts.screens.agent.box.slice(0,4),width===390?[40,145,310,41]:[496,213,688,41]);
     } else if(group==='learning'){

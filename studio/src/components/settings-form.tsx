@@ -4,7 +4,7 @@ import { ILLUSTRATED } from "@/lib/illustrated";
 import { BRAND } from "@/lib/brand";
 import { CLOUD_KEY, CLOUD_PROVIDERS } from "@/lib/cloud-providers";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, ChevronDown, CircleAlert, Cloud, Cpu, ExternalLink, Info, Layers, Loader2, RefreshCw, Scale } from "lucide-react";
+import { CheckCircle2, ChevronDown, CircleAlert, Cloud, Cpu, Info, Layers, Loader2, RefreshCw, Scale } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -22,20 +22,21 @@ import { Switch } from "@/components/ui/switch";
 import { PLACEHOLDER_SETTING, placeholdersOn } from "@/lib/demo-mode";
 import { AccountsChip } from "@/components/accounts-admin";
 import { ConnectField, useSettings, type PublicSetting } from "@/components/connect-field";
-import { KeyAccountDetails } from "@/components/keys/key-account-details";
+import { ApiProviders } from "@/components/keys/api-providers";
 import { goToHash, hashId, keepInView } from "@/components/use-hash-anchor";
 import { isPlainClick } from "@/lib/use-tapped-tab";
 import { WhereRunsGo } from "@/components/gpu/where-runs-go";
 import { LinkedAccount } from "@/components/link/linked-fuobe";
 import { GetStarted } from "@/components/get-started";
 import { AboutLinks } from "@/components/owner-settings";
-import { LlmProviderSettings } from "@/components/llm-provider-settings";
+import { getLlmProvider } from "@/lib/catalog/llm-providers";
+import { LlmProviderSettings, TextProviderPicker } from "@/components/llm-provider-settings";
 import { LoraSettings } from "@/components/lora-settings";
 import { useGpuReadiness } from "@/hooks/use-gpu";
 import { saveSettings, useStatus, type StatusInfo } from "@/lib/api";
 import { toastError } from "@/lib/refusals";
 import { WORKFLOWS_ON_GITHUB } from "@/lib/comfy-install";
-import { AI_TOOLKIT_REPO, connectionSummary, DEFAULT_AI_TOOLKIT_URL, ENGINE_MODE_LABEL, FAL_KEYS_URL, showFirstRun } from "@/lib/connections";
+import { AI_TOOLKIT_REPO, connectionSummary, DEFAULT_AI_TOOLKIT_URL, ENGINE_MODE_LABEL, showFirstRun } from "@/lib/connections";
 import { cn } from "@/lib/utils";
 import { ConnectorSettings } from "@/components/assist/connectors-settings";
 import { PreferencesSection } from "@/components/preferences-section";
@@ -52,12 +53,12 @@ import { useConnectors } from "@/components/assist/hooks";
 /** The jump row at the top of the owner's settings: each section's id and a short name, in page order. */
 export const SETTINGS_JUMPS = [
   ["engine", "Engine mode"],
-  ["cloud", "Paid APIs"],
+  ["cloud", "API keys"],
   ["comfyui", "ComfyUI"],
   ["colab", "Google Colab"],
   ["loras", "LoRAs"],
   ["training", "Training"],
-  ["text-ai", "AI helper"],
+  ["text-ai", "Text provider"],
   ["assist-connectors", "Assist connectors"],
   ["preferences", "Preferences"],
   ["security", "Security"],
@@ -652,7 +653,7 @@ export function SettingsForm({ prices }: { prices?: string }) {
   const enhancer = (get("enhanceProvider")?.value || "auto").replace(/^ollama$/, "local");
   // The helper's "Use" as its picker names it.
   const enhancerLabel =
-    enhancer === "free" ? `${status?.llm?.free?.label ?? "Free model"} (free)` : ({ anthropic: "Claude", local: "Local model only", none: "Offline rewriter" } as Record<string, string>)[enhancer] ?? "Automatic";
+    enhancer === "hosted" ? getLlmProvider(get("helperModel")?.value.split("|")[0])?.label ?? "Text provider" : enhancer === "free" ? `${status?.llm?.free?.label ?? "Free model"} (free)` : ({ anthropic: "Claude", local: "Local model only", none: "Offline rewriter" } as Record<string, string>)[enhancer] ?? "Automatic";
   const gpuLine = status ? connectionSummary(status, place).find((c) => c.id === "comfyui") : undefined;
   const sum = settingsSummaries({
     mode: mode as EngineMode,
@@ -714,55 +715,11 @@ export function SettingsForm({ prices }: { prices?: string }) {
       <Section
         id="cloud"
         summary={sum["cloud"]}
-        title="Paid API configuration"
+        title="Paid API configuration · API keys"
         description="Add a key for the service that hosts your model. You pay that service directly. Save & test checks the key without making a generation."
         inactive={mode === "open" ? "Not used in Open source only mode" : undefined}
       >
-        <ConnectField
-          id="fal"
-          name="falKey"
-          setting={get("falKey")}
-          provider="fal"
-          label="fal.ai API key"
-          placeholder="key_id:key_secret"
-          hint={
-            <a href={FAL_KEYS_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text hover:underline">
-              Get a key <ExternalLink className="size-3" />
-            </a>
-          }
-        >
-          {get("falKey")?.isSet && <KeyAccountDetails provider="fal" scope="owner" className="mt-2" />}
-        </ConnectField>
-        <ConnectField
-          id="replicate"
-          name="replicateToken"
-          setting={get("replicateToken")}
-          provider="replicate"
-          label="Replicate API token"
-          placeholder="r8_…"
-          hint={
-            <a href="https://replicate.com/account/api-tokens" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text hover:underline">
-              Get a token <ExternalLink className="size-3" />
-            </a>
-          }
-        >
-          {get("replicateToken")?.isSet && <KeyAccountDetails provider="replicate" scope="owner" className="mt-2" />}
-        </ConnectField>
-        <ConnectField
-          id="imagineart"
-          name="imagineartKey"
-          setting={get("imagineartKey")}
-          provider="imagineart"
-          label="ImagineArt API key"
-          placeholder="API key"
-          hint={
-            <a href={CLOUD_KEY.imagineart.keysUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-brand-text hover:underline">
-              Get a key <ExternalLink className="size-3" />
-            </a>
-          }
-        >
-          {get("imagineartKey")?.isSet && <KeyAccountDetails provider="imagineart" scope="owner" className="mt-2" />}
-        </ConnectField>
+        <div id="fal" className="scroll-mt-28"><ApiProviders /></div>
         <ChoiceField
           id="setting-cloud-provider"
           label="Preferred provider"
@@ -855,36 +812,18 @@ export function SettingsForm({ prices }: { prices?: string }) {
       <Section
         id="text-ai"
         summary={sum["text-ai"]}
-        title="AI helper · models and providers"
-        description={`The LLMs that write for ${BRAND.name}. Use (below) picks the one for the Enhance toggle, storyboards, translations and scripts, ad copy and brand research: Claude, a local model (Ollama, LM Studio, Unsloth Studio or another OpenAI-compatible server: fully open source), or the built-in offline rewriter. The Assist agent can also plan with the providers you add a key for (OpenAI, Gemini, DeepSeek, Kimi, GLM, OpenRouter and more). In Open source only mode, Automatic skips Claude. Save & test checks a key or address before saving it.`}
+        title="AI helper · Text provider"
+        description="Choose the language model for prompt improvement, storyboards, scripts, translations, ad copy and brand research. Assist shares these keys and has its own model controls."
       >
-        <ChoiceField
-          id="setting-enhancer"
-          label="Use"
-          // "ollama" is the old name of "local".
-          value={enhancer}
-          onChange={set("enhanceProvider")}
-          options={[
-            {
-              value: "auto",
-              label: "Automatic",
-              hint: status?.llm?.free?.known
-                ? `Claude when a key is set, then a local model, then ${status.llm.free.label} (free), then the offline rewriter.`
-                : "Claude when a key is set, then a local model, then the offline rewriter.",
-            },
-            ...(status?.llm?.free?.known || get("enhanceProvider")?.value === "free"
-              ? [{ value: "free", label: `${status?.llm?.free?.label ?? "Your workers"} (free)`, hint: "A small open model on your workers' text slots. Nothing goes to a paid API." }]
-              : []),
-            { value: "anthropic", label: "Claude", hint: "Claude through your Anthropic key (paid per use)." },
-            { value: "local", label: "Local model only", hint: "A local, open-source model (Ollama, LM Studio, Unsloth Studio or your own server). Claude is never called." },
-            { value: "none", label: "Offline rewriter", hint: "Built-in rules, no LLM. Text steps (translate, write) are off." },
-          ]}
-        />
-        <ConnectField name="anthropicKey" setting={get("anthropicKey")} provider="llm" label="Anthropic API key" placeholder="sk-ant-…" hint="Test checks the key with a free model list call." />
-        <div id="llm-providers" className="scroll-mt-28 md:scroll-mt-20">
+        <TextProviderPicker get={get} set={set} save={patch => save.mutate(patch)} openOnly={mode === "open"}
+          free={status?.llm?.free?.known ? status.llm.free.label : undefined} />
+        {enhancer === "local" && <LocalLlmSettings get={get} set={set} />}
+        <details id="llm-providers" className="scroll-mt-28 md:scroll-mt-20">
+          <summary className="cursor-pointer py-2 text-sm">Advanced · Assist and other providers</summary>
           <LlmProviderSettings get={get} set={set} />
-        </div>
-        <LocalLlmSettings get={get} set={set} />
+          {enhancer !== "anthropic" && <ConnectField name="anthropicKey" setting={get("anthropicKey")} provider="llm" label="Anthropic API key" placeholder="sk-ant-…" />}
+          {enhancer !== "local" && <LocalLlmSettings get={get} set={set} />}
+        </details>
       </Section>
 
       <Section

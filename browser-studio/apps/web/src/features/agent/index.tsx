@@ -9,7 +9,7 @@ import { PromptBox } from '../../kit/composer.tsx';
 import { useKept, useLive } from '../../kit/live.ts';
 import { save } from '../../kit/media.ts';
 import { Media, Viewer } from '../../kit/results.tsx';
-import { askForSource } from '../../kit/studio.ts';
+import { askForSetup } from '../../kit/studio.ts';
 import { usage } from '../../kit/usage.ts';
 import { AddFiles, Files } from './attachments.tsx';
 import { Conversations } from './conversations.tsx';
@@ -95,7 +95,7 @@ export default function Agent({path}: PageProps) {
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const clear = () => edit({start:'',repeat:'once'});
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [thread, here.length, here.at(-1)?.items.length]);
-  const setup = () => askForSource('Connect OpenRouter or a local chat model for the agent.');
+  const setup = () => askForSetup('text');
   const send = async () => {
     if (!prompt.trim() || saving || error) return;
     if (!skill && !source) { setup(); return; }

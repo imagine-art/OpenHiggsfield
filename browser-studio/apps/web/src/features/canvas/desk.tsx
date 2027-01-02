@@ -1,3 +1,4 @@
+import { askForSetup } from '../../kit/studio.ts';
 import type { Flow, FlowNode } from '@openhiggsfield/contracts';
 import { asset, assetLink, BOXES, boxOf, canConnect, canvasFiles, connect, flows, keep, live, newId, releaseCanvasFiles, runFlow, sources, type BoxKind } from '@openhiggsfield/studio-core';
 import { MOVES } from '@openhiggsfield/catalog';
@@ -115,7 +116,7 @@ function Box({ node, kind, state, onChange: set, onRemove, onRun, busy, loading,
       <IconButton className="nodrag" label={`Delete ${kind.name}`} onClick={onRemove}><Trash2 size={13} /></IconButton>
     </header>
     <div className="box-body nodrag nopan">
-      {node.type === 'write' && !canChat() && <Button size="small" onClick={() => askForSource('Connect a text model to rewrite your prompt.')}>Set up a model</Button>}
+      {node.type === 'write' && !canChat() && <Button size="small" onClick={() => askForSetup('text')}>Set up a model</Button>}
       {node.type === 'speech' && <>
         <select className="input" aria-label="Voice" value={node.data.voice ?? 'af_heart'} onChange={e => set({ voice: e.target.value })}>
           {browserSpeech.voice!.values.map(id => <option key={id} value={id}>{browserSpeech.voice!.labels?.[id]}</option>)}

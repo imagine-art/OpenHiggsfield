@@ -1,6 +1,6 @@
 # Connect a local model
 
-OpenHiggsfield can run [pixel art and speech](getting-started.md#try-a-browser-model) in the browser. For larger images and short video, the desktop launcher connects the studio to ComfyUI on the same computer. The launcher includes the web app and its local runner. Install ComfyUI separately and choose which weights to download.
+OpenHiggsfield can run [pixel art and speech](getting-started.md#try-a-browser-model) in the browser. For larger images and short video, the desktop launcher connects the studio to ComfyUI on the same computer. The launcher includes the web app and its local runner. To install ComfyUI and a starter model together, choose **Run on your own GPU**. Copy the command for image or video and run it in the repository root. Check the [requirements and download sizes](../runtime/README.md#automatic-setup) first. The steps below cover manual setup.
 
 For speech, dubbing and narrated shorts, [install a Python tool](#install-a-python-tool) from the local studio. These tools use their own environments and can run without ComfyUI.
 
@@ -10,11 +10,11 @@ If your download lacks the model installer, [build the web app](self-hosting.md#
 
 1. Install [ComfyUI Desktop](https://www.comfy.org/download), choose local processing and finish setup. If you already use ComfyUI, open your existing installation.
 2. [Download the launcher](https://github.com/imagine-art/OpenHiggsfield/releases/latest) for your computer. Unzip the whole folder, open **Start OpenHiggsfield** and keep its window open. Work in the browser tab it opens.
-3. Select **GPU → Pick the best available model → Make an image**. If prompted, choose **Start ComfyUI Desktop**. For a manual installation, open ComfyUI yourself and select **Check again**.
+3. Select **GPU → Run on your own GPU → Make an image**. If prompted, choose **Start ComfyUI Desktop**. For a manual installation, open ComfyUI yourself and select **Check again**.
 4. Review the model licence and download size. Choose **Download model** for Z-Image Turbo, or **Open Image** if it is ready. The installer checks the size and SHA-256 of downloaded files. If the model is missing after installation, refresh the model list in ComfyUI and check again.
 5. In **Image**, keep **Size** on **Draft** for the first run. Try `a red ceramic mug on a sunny windowsill` and choose **Generate**. For a larger square, switch from a 512 × 512 draft to **Full** at 768 × 768.
 
-For a masked change to a photo, choose **Edit a picture** in step 3. [Edit an image](tools/edit-image.md) explains selecting and blending the result. ComfyUI retains copies of the input and mask in its own input folder.
+For a masked change to a photo, choose **Advanced → Other GPU tasks → Edit a picture** in step 3. [Edit an image](tools/edit-image.md) explains selecting and blending the result. ComfyUI retains copies of the input and mask in its own input folder.
 
 ## Check space and memory
 
@@ -26,11 +26,11 @@ These are the runner's selection thresholds for new installations. Other apps, d
 | [Wan 2.1 VACE 1.3B](../runtime/workflows/wan.files.json) | 11.30 GB | 13 GB | 12 GiB VRAM + 16 GiB RAM | 24 GiB |
 | [Wan compact](../runtime/workflows/wan-compact.files.json) | 4.45 GB | 6 GB | 12 GiB VRAM + 16 GiB RAM | 24 GiB |
 
-**Choose a model** checks installed files and workflow support without rendering. **Sources → Advanced → Find a model for my computer** also lists compatible manual choices. SDXL Base and Stable Diffusion 1.5 have separate use restrictions. Review each licence before choosing **Accept license and download**.
+**Advanced → Choose a model** checks installed files and workflow support without rendering. **Sources → Advanced → Find a model for my computer** also lists compatible manual choices. SDXL Base and Stable Diffusion 1.5 have separate use restrictions. Review each licence before choosing **Accept license and download**.
 
 ## Make a local clip
 
-Choose **Pick the best available model → Make a video**. If the launcher offers Wan, review the pack and choose **Download video model**, then **Open Video**. Start with three seconds and a short motion prompt. Wan makes silent clips of three, four or five seconds. One optional reference image guides the appearance and can differ from the first frame.
+Choose **Run on your own GPU → Make a video**. If the launcher offers Wan, review the pack and choose **Download video model**, then **Open Video**. Start with three seconds and a short motion prompt. Wan makes silent clips of three, four or five seconds. One optional reference image guides the appearance and can differ from the first frame.
 
 The launcher prefers a complete standard installation. It can select the compact pack if compatible ComfyUI-GGUF loaders are already installed. You install extensions yourself. See the [Wan setup notes](../runtime/workflows/VIDEO.md).
 
@@ -76,6 +76,6 @@ The default installation folder is `~/.openhiggsfield/modules`. To use another d
 
 ## Use a Colab session
 
-Choose **Use the cloud → Open notebook** or open the [notebook in Colab](https://colab.research.google.com/github/imagine-art/OpenHiggsfield/blob/main/runtime/Studio-Colab.ipynb). Select a GPU runtime, run the memory check and review costs, downloads and licences before proceeding. Run the remaining cells interactively, download your output and stop the runtime. Return to **Use the cloud → Import a finished file**. GPU availability and fees depend on your account.
+Choose **Advanced → Google Colab → Open notebook** or open the [notebook in Colab](https://colab.research.google.com/github/imagine-art/OpenHiggsfield/blob/main/runtime/Studio-Colab.ipynb). Select a GPU runtime, run the memory check and review costs, downloads and licences before proceeding. Run the remaining cells interactively, download your output and stop the runtime. Return to **Advanced → Google Colab → Import a finished file**. GPU availability and fees depend on your account.
 
 [Connection and download help](troubleshooting.md) · [Local API](api.md) · [Manual](README.md)

@@ -4,6 +4,21 @@ import { useEffect } from 'react';
 import { useLive } from './live.ts';
 
 const labels = {
+  'Free & open source':['Gratis y de código abierto','مجاني ومفتوح المصدر'],
+  'No sign-up':['Sin registro','بدون تسجيل'],
+  'Start for free':['Empieza gratis','ابدأ مجانًا'],
+  Free:['Gratis','مجاني'],
+  'Browser editing is free. AI providers may charge separately.':['La edición en el navegador es gratis. Los proveedores de IA pueden cobrar por separado.','التحرير في المتصفح مجاني. قد يفرض مزوّدو الذكاء الاصطناعي رسومًا منفصلة.'],
+  'Browser editing is free. For AI generation, compare API prices or run a local model.':['La edición en el navegador es gratis. Para generar con IA, compara precios de API o usa un modelo local.','التحرير في المتصفح مجاني. للتوليد بالذكاء الاصطناعي، قارن أسعار الواجهات البرمجية أو استخدم نموذجًا محليًا.'],
+  'How do you want to run it?':['¿Cómo quieres ejecutarlo?', 'كيف تريد تشغيله؟'],
+  'Use API':['Usar una API','استخدام واجهة API'],
+  'Run on your own GPU':['Usar tu propia GPU','التشغيل على معالج الرسومات الخاص بك'],
+  'Compare prices and add your key once.':['Compara precios y añade tu clave una vez.','قارن الأسعار وأضف مفتاحك مرة واحدة.'],
+  'Set up a model on your computer.':['Configura un modelo en tu ordenador.','جهّز نموذجًا على جهازك.'],
+  'Text provider & API key':['Proveedor de texto y clave de API','مزوّد النصوص ومفتاح API'],
+  'Text provider':['Proveedor de texto','مزوّد النصوص'],
+  'Private launcher':['Lanzador privado','المشغّل الخاص'],
+  'Copy command':['Copiar comando','نسخ الأمر'],
   'Live Canvas suggests this name when you enter a room. Change or clear it before joining.':['El lienzo en directo propone este nombre al entrar en una sala. Puedes cambiarlo o borrarlo antes de unirte.','تُقترح هذه التسمية عند دخول غرفة. يمكنك تغييرها أو حذفها قبل الانضمام.'],
   'Your films, edits and canvases will appear here.':['Aquí encontrarás tus películas, ediciones y lienzos.','ستظهر أفلامك وتعديلاتك ولوحاتك هنا.'],
   'Start a canvas':['Crear un lienzo','إنشاء لوحة'],

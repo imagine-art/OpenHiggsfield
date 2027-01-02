@@ -61,8 +61,8 @@ try {
     return route.abort();
   });
   const button = name => page.getByRole('button', { name, exact: true });
-  await page.goto(url);
-  await button('Pick the best available model').click();
+  await page.goto(url + '#/gpu');
+  if (!sprite) await button('Run on your own GPU').click();
   if (mode === '--inspect') {
     const status = await page.evaluate(async () => {
       const { origin, token } = window.__OPEN_STUDIO__;
@@ -83,7 +83,9 @@ try {
   } else {
     await mkdir(output, { recursive: true });
     if (sprite) {
-      await button('Make pixel art').click();
+      await button('Advanced').click();
+      await button('Choose a model').click();
+      await page.getByRole('link',{name:/Mini Pixel Art/}).click();
       await button('Model: Mini Pixel Art').waitFor();
       await button('More settings').click();
       await page.getByPlaceholder('Random').fill('137');

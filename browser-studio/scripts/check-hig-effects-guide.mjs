@@ -39,7 +39,7 @@ await checkBrowser(async({page,width,goto,button,capture})=>{
   await button('Download text').click();
   assert.equal(await readFile(await (await downloaded).path(),'utf8'),finished);
   await button('Connect OpenRouter').click();
-  const setup=page.getByRole('dialog',{name:'Get started'});
+  const setup=page.getByRole('dialog',{name:'Set up generation'});
   await setup.getByLabel('Your key').waitFor();
   assert.match(await setup.innerText(),/Connect OpenRouter/);
   await page.keyboard.press('Escape');

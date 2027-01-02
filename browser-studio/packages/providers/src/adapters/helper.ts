@@ -42,7 +42,9 @@ export const replicate: Provider = {
   async models(c) {
     if (!c.key) throw new PlainError(`Add your ${NAME} key first.`);
     const lists = await Promise.all(Object.entries(PICKS).map(async ([slug, output]) => ((await callJson(NAME, `${base(c)}/api/replicate/collections/${slug}`, c, { headers: auth(c) }).catch(() => ({ models: [] }))).models as any[]).map((m): ModelSpec => ({ ...specFrom({ id: `${m.owner}/${m.name}`, provider: 'replicate', name: m.name, maker: m.owner, output, about: m.description ?? '' }, fieldsOf(m)), ...(m.latest_version ? {} : { partial: true }) }))));
-    const all = lists.flat(); return all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i);
+    const all = lists.flat();
+    if (!all.length) throw new PlainError('No Replicate models found. Start the local helper and check your token.');
+    return all.filter((m, i) => all.findIndex((x) => x.id === m.id) === i);
   },
   async describe(model, c) { const m = await callJson(NAME, `${base(c)}/api/replicate/models/${model.id}`, c, { headers: auth(c) }); return specFrom(model, fieldsOf(m)); },
   async generate(request, c) {

@@ -1,3 +1,4 @@
+import { sampleClip } from '../../../kit/reel.ts';
 import { useEffect, useRef, useState } from 'react';
 import { addCreation } from '@openhiggsfield/studio-core';
 import { missing } from '@openhiggsfield/providers';
@@ -141,7 +142,7 @@ export default function TransformStudio({anime}:{anime:boolean}) {
   }
   function chooseExample(id:string,title:string) {
     void execute(async ({signal})=>{
-      const response=await fetch('./reel/'+id+'.mp4',{signal});
+      const response=await fetch(sampleClip(id),{signal});
       if (!response.ok) throw Error('This example could not load. Reload or choose a video from your computer.');
       await loadClip({id,name:title+'.mp4',blob:await response.blob()},signal,id);
     });

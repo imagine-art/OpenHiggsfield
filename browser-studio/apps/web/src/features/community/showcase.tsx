@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { projects } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Empty, IconButton, LinkButton, toast } from '@openhiggsfield/ui';
 import { ChevronLeft, ChevronRight, Heart, Play } from 'lucide-react';
@@ -37,7 +38,7 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
       </button>)}
       <div className="show-feature">
         <video key={film.id} muted loop playsInline autoPlay={!matchMedia('(prefers-reduced-motion: reduce)').matches}
-          poster={'./reel/' + film.cover + '.avif'} src={'./reel/' + film.cover + '.mp4'}/>
+          poster={'./reel/' + film.cover + '.avif'} src={sampleClip(film.cover)}/>
         <span>Watch a film and make it your own</span>
         <div className="show-description" aria-live="polite">
           <h2>{film.title}</h2><p>{film.description}</p>
@@ -55,7 +56,7 @@ export function Showcase({ films, saved, toggle }: { films: Film[]; saved: strin
     </button>)}</div>
     <Dialog open={preview} title={film.title} onClose={() => watch(false)} width={820}>
       <div className="stack">
-        <Player key={film.id} id={film.id} title={film.title} src={'./reel/' + film.cover + '.mp4'}/>
+        <Player key={film.id} id={film.id} title={film.title} src={sampleClip(film.cover)}/>
         <a className="com-credit" href={exampleRoute(film)} onClick={() => watch(false)}>View project by {STUDIO_NAME}</a>
         <p className="dim">The preview illustrates the mood. Remix the three-shot storyboard in Cinema Studio or recreate one shot in Video.</p>
         <Button tone="lime" busy={busy} onClick={() => void remix()}>Remix in Cinema Studio</Button>

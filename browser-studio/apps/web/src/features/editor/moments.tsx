@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { momentKinds, newMoment, trimMoment, type Edit, type Moment, type MomentKind } from '@openhiggsfield/studio-core';
 import { Button, IconButton, Range, toast } from '@openhiggsfield/ui';
 import { Aperture, Camera, ChevronDown, ChevronUp, Film, Palette, ScanLine, Sun, Trash2 } from 'lucide-react';
@@ -120,7 +121,7 @@ export function Sample({ add }: { add: (source: { blob: Blob; name: string; kind
   async function open() {
     wait(true);
     try {
-      const res = await fetch('./reel/after-hours.mp4');
+      const res = await fetch(sampleClip('after-hours'));
       if (!res.ok) throw new Error('Sample unavailable. Choose your own video.');
       await add({ blob: await res.blob(), name: 'Action run', kind: 'video' });
     } catch (e) { toast((e as Error).message, { bad: true }); }

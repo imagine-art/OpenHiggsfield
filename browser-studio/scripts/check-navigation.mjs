@@ -12,14 +12,19 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await goto('#/home');
   await page.locator('.home .wall-tile').nth(5).waitFor();
   await capture('home');
-  for(const [selector,target] of [
-    ['.top',[0,0,width,52]],['.launch-wrap',mobile?[16,76,358,208]:[20,76,1400,320]],
-    ['.launch-card',mobile?[16,76,312,208]:[20,76,512,320]],['.gpu-banner',mobile?[16,312,358,198]:[20,424,1400,104]],
-    ['.wall-promo',mobile?[16,558,358,212]:[20,576,640,264]],['.wall-tile',mobile?[16,786,171,124]:[676,576,237,124]]
-  ]){
-    const value=await rect(page.locator(selector).first());
-    assert.deepEqual(value,target,selector);
-    measurements[selector]=value;
+  for(const selector of ['.top','.spotlight','.tool-cover','.launch-wrap','.launch-card','.gpu-banner','.wall-promo','.wall-tile']){
+    measurements[selector]=await rect(page.locator(selector).first());
+  }
+  assert.deepEqual(measurements['.top'], [0,0,width,mobile?62:72]);
+  assert.deepEqual(measurements['.spotlight'].slice(0,3), [0,0,width]);
+  const gallery=page.locator('.tool-cover');
+  assert.equal(await gallery.count(),6);
+  const [start,top,,height]=measurements['.tool-cover'];
+  assert.ok(top+height<page.viewportSize().height, 'first tools visible on load');
+  const [last,,cardWidth]=await rect(gallery.nth(mobile?1:5));
+  assert.ok(Math.abs(width-start-last-cardWidth)<=1, 'tool gallery is centred');
+  for (const selector of ['.launch-card','.gpu-banner','.wall-tile']) {
+    assert.equal(measurements[selector][0], start, selector+' aligned with tools');
   }
   const dock=page.getByRole('navigation',{name:'Quick navigation'});
   if(!mobile) {
@@ -36,13 +41,15 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
       measurements[name]=[await rect(list),await rect(list.locator('.mega-card').first())];
       const [panel,card]=measurements[name];
       const expected={
-        Image:[8,786,177,124],Video:[8,786,177,124],Studios:[71,786,194,152],
-        Community:[327,586,174,132],More:[499,786,177,124]
+        Image:[786,177,124],Video:[786,177,124],Studios:[786,194,152],
+        Community:[586,174,132],More:[786,177,124]
       }[name];
-      assert.ok(Math.abs(panel[0]-expected[0])<=4, name+' alignment');
-      assert.equal(panel[1],54);
-      assert.equal(panel[2],expected[1]);
-      assert.deepEqual(card.slice(2),expected.slice(2));
+      const [left,,triggerWidth]=await rect(trigger(name));
+      const aligned=Math.max(8, Math.min(width-8-panel[2], left+(triggerWidth-panel[2])/2));
+      assert.ok(Math.abs(panel[0]-aligned)<=2, name+' alignment');
+      assert.equal(panel[1],measurements['.top'][3]+2);
+      assert.equal(panel[2],expected[0]);
+      assert.deepEqual(card.slice(2),expected.slice(1));
       assert.equal(await list.locator('.mega-card').count(),count);
       assert.equal(await trigger(name).getAttribute('aria-expanded'),'true');
       if(name==='Image'||name==='Video') {
@@ -134,10 +141,11 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await button('Model: Mini Pixel Art').waitFor();
   await home();
   const rail=page.locator('.home .launch');
+  await rail.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   if(mobile){
     const touch=await page.context().newCDPSession(page);
     for(const x of [270,214,151,100,61,28]) {
-      await touch.send('Input.dispatchTouchEvent',{type:x===270?'touchStart':'touchMove',touchPoints:[{x,y:140}]});
+      await touch.send('Input.dispatchTouchEvent',{type:x===270?'touchStart':'touchMove',touchPoints:[{x,y:Math.round(page.viewportSize().height/2)}]});
       await page.waitForTimeout(65);
     }
     await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -149,18 +157,20 @@ await checkBrowser(async ({page,width,mobile,route,goto,capture,write,button})=>
   await page.waitForFunction(()=>document.querySelector('.launch').scrollLeft>220);
   await page.waitForTimeout(500);
   const left=await rail.evaluate(el=>el.scrollLeft);
-  await page.evaluate(()=>scrollTo({top:385,behavior:'instant'}));
-  await page.waitForFunction(()=>scrollY===385);
-  await page.locator('.wall-promo').click();
+  const promo=page.locator('.wall-promo');
+  await promo.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const savedTop=await page.evaluate(()=>scrollY);
+  assert.ok(savedTop>0);
+  await promo.click();
   await route('#/sources');
-  await button('Choose a model').waitFor();
+  await button('Use API').waitFor();
   await home();
-  await page.waitForFunction(left=>Math.abs(document.querySelector('.launch').scrollLeft-left)<=1&&Math.abs(scrollY-385)<=1,left);
+  await page.waitForFunction(([x,y])=>Math.abs(document.querySelector('.launch').scrollLeft-x)<=1&&Math.abs(scrollY-y)<=1,[left,savedTop]);
   await capture('restored');
   await page.evaluate(()=>scrollTo(0,0));
   await page.locator('.gpu-banner').click();
   await route('#/gpu');
-  await button('Choose a model').waitFor();
+  await button('Use API').waitFor();
   await home();
   const tile=page.locator('.wall-tile').filter({hasText:'Mini Pixel Art'});
   await tile.click();

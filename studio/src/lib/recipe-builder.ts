@@ -85,7 +85,7 @@ export interface SkillDraft {
   /** What the review screen says once (a model that moved, a step left as a fixed input). */
   notes: string[];
   /** The LLM the optional naming pass would ask (null: none, so there is none). */
-  llm: "claude" | "ollama" | null;
+  llm: "hosted" | "claude" | "ollama" | null;
 }
 
 /** A picked result the builder couldn't use, and why. */

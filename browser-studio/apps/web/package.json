@@ -13,6 +13,7 @@
     "@excalidraw/excalidraw": "0.18.1",
     "@fontsource-variable/inter": "^6.0.1",
     "@fontsource-variable/space-grotesk": "^6.0.1",
+    "@fontsource/anton": "6.0.2",
     "@openhiggsfield/catalog": "*",
     "@openhiggsfield/contracts": "*",
     "@openhiggsfield/on-device": "*",

@@ -808,7 +808,7 @@ export async function describeCharacter(body: z.infer<typeof DescribeSchema>): P
   if (!textModel || !offeredModel(textModel)) throw new ShortsError(`The text model is switched off in ${ACCESS_PLACE} — describe your character in your own words`, 422);
   // A local model is asked on your GPU's engine (and when no Anthropic key is set): its server has to be running.
   const backend = llmTextBackend();
-  const local = backend === "ollama" || (backend === "claude" && body.engine === "open");
+  const local = backend === "ollama" || ((backend === "claude" || backend === "hosted") && body.engine === "open");
   // The free helper on the workers' text slots, when its model sees pictures.
   const free = !!backend && freeHelperFallback({ vision: true });
   if (getSetting("demoMode") === "on" || ((!backend || (local && !(await probeOllama()))) && !free)) {

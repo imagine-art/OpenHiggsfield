@@ -23,9 +23,9 @@ Multitrack projects use a [separate ZIP archive](tools/projects.md#multitrack-pr
 
 ## Try a browser model
 
-Open **GPU → Pick the best available model**. The first run downloads the files for your choice.
+Open **GPU → Advanced → Choose a model**. The first run downloads the files for your choice.
 
-- **Make pixel art** opens Mini Pixel Art. Try `a blue teapot with a yellow lid` and choose **Generate**. Use up to 12 English words for one object. The preview is enlarged, and the downloaded PNG is 16 × 16 pixels. First use needs up to 50 MB.
-- **Make speech** opens Kokoro. Enter a short US English line, choose a voice and generate the audio. First use needs up to 124 MB. For a finished WAV with level adjustment and fades, open **Canvas → Templates → Local voiceover**, replace the script, select **Run all** and then **Download WAV**.
+- **Mini Pixel Art** makes a small image in your browser. Try `a blue teapot with a yellow lid` and choose **Generate**. Use up to 12 English words for one object. The preview is enlarged, and the downloaded PNG is 16 × 16 pixels. First use needs up to 50 MB.
+- **Kokoro** makes speech in your browser. Enter a short US English line, choose a voice and generate the audio. First use needs up to 124 MB. For a finished WAV with level adjustment and fades, open **Canvas → Templates → Local voiceover**, replace the script, select **Run all** and then **Download WAV**.
 
 For larger images and video, [connect a local model](local-model.md) or [use a provider key](provider.md). For the rest of the studio, see the [tool guides](tools/README.md).

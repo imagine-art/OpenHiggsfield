@@ -391,7 +391,7 @@ export function HomeView({
       <Suspense fallback={null}>
         <NewCreation onNew={startOver} />
       </Suspense>
-      <IllustratedHome cloudOnly={engineMode === "cloud"} setup={connection.isError && !status ? (
+      <IllustratedHome owner={owner} cloudOnly={engineMode === "cloud"} setup={connection.isError && !status ? (
         <div role="status" className="flex min-h-[216px] flex-wrap items-center justify-between gap-3 rounded-[20px] border bg-card px-6 py-4 md:min-h-[104px]">
           <p>Couldn’t check the studio connection. Your draft is still here.</p>
           <button type="button" className="min-h-11 rounded-xl border px-4 text-sm" disabled={connection.isFetching} onClick={() => void connection.refetch()}>Check connection again</button>

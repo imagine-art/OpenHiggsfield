@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { Button, LinkButton, toast } from '@openhiggsfield/ui';
 import { projects } from '@openhiggsfield/studio-core';
 import { useState } from 'react';
@@ -45,7 +46,7 @@ export function ExampleDetail({ film, saved, toggle }: { film: Film; saved: bool
         <Button tone="lime" busy={busy} onClick={() => void remix()}>Remix in Cinema Studio</Button>
       </div>
     </div>
-    <Player key={film.id} id={film.id} title={film.title} src={'./reel/' + film.cover + '.mp4'}/>
+    <Player key={film.id} id={film.id} title={film.title} src={sampleClip(film.cover)}/>
     <p>{film.description}</p>
     <p className="dim">The clip shows the mood. Remix copies the storyboard, camera settings and credit.</p>
     {shots.map((shot, i) => <div className="show-shot panel" key={i}>

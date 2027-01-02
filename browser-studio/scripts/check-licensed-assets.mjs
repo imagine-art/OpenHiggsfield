@@ -17,9 +17,25 @@ const credits = await readFile(join(built,'third-party-notices.txt'),'utf8');
 assert.equal(credits,await readFile(join(root,'apps/web/public/third-party-notices.txt'),'utf8'));
 for(const term of ['oflow ', 'mp4-muxer ', 'mp4box ', 'Copyright (c) Microsoft Corporation', 'CMUdict', 'Kokoro-82M', 'mini-pixel-art', 'massless'])
   assert.ok(credits.includes(term),term);
+// Vite fingerprints the two packaged runtimes. miniPaint ships its own AVIF
+// codec and icons at the fixed paths documented in vendor/minipaint/UPSTREAM.md.
 const wasm = files.filter(f=>f.endsWith('.wasm'));
-assert.equal(wasm.length,1);
-assert.deepEqual(await readFile(join(built,wasm[0])),await readFile(join(root,'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm')));
+const codec = 'vendor/minipaint/assets/4d9c0a1afef994fa383f.wasm';
+const runtimes = [
+  ['assets/ort-wasm-simd-threaded-', 'node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm'],
+  ['assets/dotlottie-player-', 'node_modules/@lottiefiles/dotlottie-web/dist/dotlottie-player.wasm'],
+];
+assert.equal(wasm.length,runtimes.length+1);
+assert.ok(wasm.includes(codec));
+for (const [prefix,source] of runtimes) {
+  const name = wasm.find(file=>file.startsWith(prefix));
+  assert.ok(name,source);
+  assert.deepEqual(await readFile(join(built,name)),await readFile(join(root,source)),name);
+}
+const icons = ['external','gradient','grid'].map(name=>'vendor/minipaint/images/icons/'+name+'.png');
+for (const name of [codec,...icons]) {
+  assert.deepEqual(await readFile(join(built,name)),await readFile(join(root,'apps/web/public',name)),name);
+}
 const manifest = JSON.parse(await readFile(join(root,'docs/preview-media.json'),'utf8'));
 // The comparison tool also ships one transparent derivative of our own product picture.
 // Check both copies, the original input, the model manifest and the recorded output digest.
@@ -51,7 +67,7 @@ for (const item of [...manifest,{path:cutout,bytes:report.bytes,sha256:report.sh
   assert.ok(content.equals(await readFile(join(root,'apps/web/public',item.path))),item.path);
 }
 assert.deepEqual(files.filter(f=>/\.(?:mp4|webm|avif|gif|webp|png|jpe?g|wav|mp3|flac|ogg|onnx|bin)$/i.test(f)).sort(),
-  [...manifest.map(x=>x.path),cutout].sort());
+  [...manifest.map(x=>x.path),cutout,...icons].sort());
 assert.deepEqual(Object.keys(MODELS).sort(),['birefnet','depth','esrgan','modnet']);
 for (const item of [...Object.values(MODELS),RUNTIME]) {
   assert.match(item.license,/^(?:MIT|Apache-2\.0|BSD-3-Clause)$/);
@@ -95,4 +111,4 @@ for (const method of ['texture','detail']) {
   }
   assert.equal(network,0);
 }
-console.log('Verified preview inventory, original cutout input and result, packaged credits, exact runtime, permitted image models and two offline repair modes.');
+console.log('Verified preview inventory, original cutout input and result, packaged credits, runtimes, permitted image models and two offline repair modes.');

@@ -26,9 +26,10 @@ const guard=async(page,base)=>page.route('**/*',route=>{
 });
 async function setup({page,button,link,goto,route,shot,facts}) {
   await goto('#/gpu');
-  await button('Use the cloud').waitFor();
+  await button('Use API').waitFor();
   await shot('gpu');
-  await button('Use the cloud').click();
+  await button('Advanced').click();
+  await button('Google Colab').click();
   assert.equal(await link('Open Colab').getAttribute('href'),'https://colab.research.google.com/');
   const original=await download(page,link('Download notebook'));
   facts.notebook=hash(original);
@@ -54,29 +55,31 @@ async function setup({page,button,link,goto,route,shot,facts}) {
   await route('#/assets?import=colab');
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),page.getByRole('button',{name:/Choose your Colab result/}).click()]);
   await chooser.setFiles(join(root,'apps/web/public/reel/amber-dunes.avif'));
-  await button('Open amber-dunes.jpg').waitFor();
+  await button('Open amber-dunes.avif').waitFor();
   await page.reload();
-  await button('Open amber-dunes.jpg').waitFor();
+  await button('Open amber-dunes.avif').waitFor();
   facts.reload=true;
   await shot('import');
-  await button('Open amber-dunes.jpg').click();
+  await button('Open amber-dunes.avif').click();
   facts.returned=hash(await download(page,page.getByRole('dialog').getByRole('button',{name:'Download',exact:true})));
   await page.getByRole('dialog').getByRole('button',{name:'Close',exact:true}).click();
   await goto('#/sources');
-  await button('Use the cloud').click();
+  await button('Advanced').click();
+  await button('Google Colab').click();
   await link('Download notebook').waitFor();
   await shot('sources');
   await button('Back').click();
-  // Model selection checks whether this computer has ComfyUI. Exercise its offline case without a socket.
+  // Entering provider setup should never probe the GPU.
   facts.offlineChecks=0;
   await page.route('http://127.0.0.1:8188/system_stats',route=>{
     if(route.request().method()!=='GET')return route.fallback();
     facts.offlineChecks++;
     return route.abort('connectionrefused');
   });
-  await button('Choose a model').click();
-  await button('Use a provider').click();
+  await button('Use API').click();
+  await button('Private launcher').click();
   await link('Get the launcher').waitFor();
+  assert.equal(facts.offlineChecks, 0);
   facts.noProvider=await page.locator('input[type=password]').count()===0;
   await shot('launcher');
   await goto('#/gpu');

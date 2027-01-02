@@ -35,7 +35,7 @@ await checkBrowser(async({page,width,goto,button,link,capture})=>{
   await form.getByLabel('Extra direction (optional)').fill('Finish on the original pose.');
   assert(await make.isEnabled());
   await make.click();
-  const setup=page.getByRole('dialog',{name:/^Connect |^Get started$/});
+  const setup=page.getByRole('dialog',{name:/^Connect |^Set up generation$/});
   await setup.waitFor();
   await page.keyboard.press('Escape');
   await setup.waitFor({state:'detached'});

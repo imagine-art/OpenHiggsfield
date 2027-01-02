@@ -36,7 +36,7 @@ export interface EvolutionEstimate {
 
 export interface DirectionAnswer {
   direction: string;
-  by: "claude" | "ollama" | "offline";
+  by: "hosted" | "claude" | "ollama" | "offline";
   why?: string;
 }
 

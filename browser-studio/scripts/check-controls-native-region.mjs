@@ -180,8 +180,9 @@ async function capture(browser) {
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await page.screenshot({path:fileURLToPath(file(name+'.jpg')),animations:'disabled'});
     };
-    await page.goto(url);
-    await button('Pick the best available model').click();
+    await page.goto(url + '#/gpu');
+    await button('Advanced').click();
+    await button('Other GPU tasks').click();
     await button('Edit a picture').click();
     await button('Open Image editor').waitFor();
     await page.getByRole('heading',{name,exact:true}).waitFor();

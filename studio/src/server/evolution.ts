@@ -112,7 +112,7 @@ const mustBeOffered = (engine: Engine) => {
 export interface DirectionAnswer {
   direction: string;
   /** Who wrote it. */
-  by: "claude" | "ollama" | "offline";
+  by: "hosted" | "claude" | "ollama" | "offline";
   /** Why the offline writer wrote it, when it did. */
   why?: string;
 }
@@ -146,7 +146,7 @@ export async function writeDirection(body: z.infer<typeof DirectionSchema>): Pro
   const textModel = getModel(body.engine === "open" ? "oss-text-llm" : "text-llm");
   if (!textModel || !offeredModel(textModel)) return offline(`the text model is switched off in ${ACCESS_PLACE}`);
   const backend = llmTextBackend();
-  const ollama = backend === "ollama" || (backend === "claude" && body.engine === "open");
+  const ollama = backend === "ollama" || ((backend === "claude" || backend === "hosted") && body.engine === "open");
   if (!backend) return offline("no text model is set up (Settings → AI helper)");
   if (ollama && !(await probeOllama())) return offline("Ollama isn't running");
   const max = EVOLUTION.llmReferences[body.engine];
@@ -155,7 +155,7 @@ export async function writeDirection(body: z.infer<typeof DirectionSchema>): Pro
   const user = directionRequest({ intensity: body.intensity as Intensity, idea: body.idea, references: body.references.length, sent: refs.length, frame: frame.length > 0, seconds: body.seconds });
   const answer = tidyDirection(await llmText(DIRECTION_SYSTEM, user, [...frame, ...refs], { ollamaOnly: body.engine === "open" }));
   if (!answer) return offline(ollama ? "Ollama didn't answer (it needs a vision model to see the references: qwen3-vl, gemma3…)" : "the text model didn't answer");
-  return { direction: answer, by: ollama ? "ollama" : "claude" };
+  return { direction: answer, by: ollama ? "ollama" : backend === "hosted" ? "hosted" : "claude" };
 }
 
 // ---------------------------------------------------------------------------

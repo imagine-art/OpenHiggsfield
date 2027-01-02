@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, ListFilter, Sparkles, WandSparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown, Cloud, Download, Laptop, KeyRound } from 'lucide-react';
 import { browserSpeech, inspectDevice, installModel, isTurbo, isWan, pixelArt, preferredImage, startDesktop, wan, type Device } from '@openhiggsfield/providers';
 import { Button, Spinner } from '@openhiggsfield/ui';
 import { launcher } from './launcher.ts';
 import { modelRoute } from './model-route.ts';
 import { NotebookCard } from './notebook-card.tsx';
-import { applyDeviceStatus, connect } from './studio.ts';
+import { applyDeviceStatus, connect, mediaProvider, type SetupKind } from './studio.ts';
+import { ApiSetup, TextSetup } from './api-setup.tsx';
+import { GpuCommand } from './gpu-command.tsx';
 import { bestMatch, discover, goals, names, runner, type Goal, type Inventory, type Match } from './setup-models.ts';
 import { SetupDiagnostics } from './setup-diagnostics.tsx';
 import './quick-setup.css';
@@ -18,7 +20,7 @@ const browserTools = [
   ['Make an animatic', 'Turn a story and your audio into video', '#/storyboard-generator?mode=animatic', 'storyboard-sheet'],
   ['Design motion', 'Animate titles, logos and charts', '#/motion-design', 'ember-tide']
 ] as const;
-type Page = 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud' | 'provider';
+type Page = 'api' | 'text' | 'start' | 'goal' | 'best' | 'choose' | 'browser' | 'cloud' | 'provider';
 
 function ProviderSetup({close}:{close?:()=>void}) {
   const [status,set] = useState<Device>();
@@ -54,7 +56,7 @@ function ProviderSetup({close}:{close?:()=>void}) {
         <ol className="starter-provider">
           <li>On your computer, unzip the desktop launcher and open <strong>Start with provider</strong> in the folder.</li>
           <li>Use the arrow keys to choose a service and press Enter. Paste your key into the private launcher prompt. It lasts until you close that window.</li>
-          <li>In the new studio tab, open <strong>Choose a model → Use a provider</strong> and select Open Image.</li>
+          <li>In the new studio tab, open <strong>Use API → Private launcher</strong> and select Open Image.</li>
         </ol>
         <a className="btn btn-lime" href={release} target="_blank" rel="noreferrer"><Download size={15}/>Get the launcher</a>
       </>}
@@ -63,7 +65,7 @@ function ProviderSetup({close}:{close?:()=>void}) {
   </section>;
 }
 
-function LocalLauncher({ desktop, busy, start }: { desktop?: Device['desktop']; busy: boolean; start: () => void }) {
+function LocalLauncher({ desktop, busy, start, video }: { video: boolean; desktop?: Device['desktop']; busy: boolean; start: () => void }) {
   if (launcher) {
     if (desktop === 'opening') return <div className="row"><Spinner />Opening ComfyUI Desktop. We’ll check again automatically.</div>;
     if (desktop === 'start') return <>
@@ -72,20 +74,13 @@ function LocalLauncher({ desktop, busy, start }: { desktop?: Device['desktop']; 
     </>;
     if (desktop === 'restart') return <p>Close the studio launcher and open Start OpenHiggsfield again to find your installation.</p>;
     if (desktop === 'manual') return <p>Open ComfyUI separately on this computer, then check again.</p>;
-    return <>
-      <p>{desktop === 'install' ? 'Install the separate ComfyUI Desktop app, finish its setup and restart the studio launcher.' :
-        'Open ComfyUI on this computer and check again. If you just installed it, restart the studio launcher.'}</p>
-      <a className="btn btn-lime" href="https://www.comfy.org/download" target="_blank" rel="noreferrer">Get ComfyUI Desktop <ArrowRight size={15} /></a>
-    </>;
+    return <GpuCommand video={video} />;
   }
   if (/Android|iPhone|iPad/i.test(navigator.userAgent)) return <p>For local generation, open the desktop launcher on your computer. On this device, choose a browser tool or use the cloud.</p>;
-  return <div className="starter-help">
-    <p>Download the launcher for your computer, unzip it and open <strong>Start OpenHiggsfield</strong>. The studio opens with your computer connected. Local generation also needs ComfyUI.</p>
-    <a className="btn btn-lime" href={release} target="_blank" rel="noreferrer"><Download size={15} />Get the launcher</a>
-  </div>;
+  return <GpuCommand video={video} />;
 }
 
-function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
+function LocalSetup({ goal, close, onUse }: { onUse?: (id: string) => boolean; goal?: Goal; close?: () => void }) {
   const [found, set] = useState<Inventory>();
   const [attempt, refresh] = useState(0);
   const [busy, wait] = useState(false);
@@ -150,7 +145,13 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       } else if (option.url) {
         await connect('comfyui', { key: '', url: option.url, remember: false });
       }
+      if (onUse && !onUse(option.model.provider)) {
+        warn('This model cannot use the current inputs. Choose another model or adjust your draft.');
+        return;
+      }
+      mediaProvider.set(option.model.provider);
       close?.();
+      if (onUse) return;
       if (goal?.id === 'edit') {
         if (!/^#\/(?:image-editing|ai\/image\/edit)(?:\?|$)/.test(window.location.hash)) window.location.hash = '#/image-editing';
       } else window.location.hash = modelRoute(option.model);
@@ -177,7 +178,7 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
       <CheckCircle2 size={24} /><h2>{names(selected)}</h2>
       <p>{selected.device ? 'This model is installed and fits the memory reported by your computer.' : 'We found the required tools and files on this computer. No model download is needed.'}</p>
       {selected.device && selected.model.output === 'video' && <p>{selected.model.about}</p>}
-      <Button tone="lime" busy={busy} onClick={() => void open(selected)}>Open {goal.id === 'edit' ? 'Image editor' : goal.tool} <ArrowRight size={15} /></Button>
+      <Button tone="lime" busy={busy} onClick={() => void open(selected)}>{onUse ? 'Use model' : 'Open ' + (goal.id === 'edit' ? 'Image editor' : goal.tool)} <ArrowRight size={15} /></Button>
     </div>}
     {found && (noMatch || (!goal && (canInstall || status?.installing))) && <div className="starter-help">
       {status?.installing ? <>
@@ -189,7 +190,8 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
         <Button tone="lime" busy={busy} onClick={() => void install()}><Download size={16} />{status?.error ? 'Retry download' : 'Download model'}</Button>
       </> : noMatch && !canFilm && <>
         <h2>{found.engine ? 'No verified match yet' : 'No local model found'}</h2>
-        {!found.engine ? <LocalLauncher desktop={status?.desktop} busy={busy} start={() => void start()} /> :
+        {!found.engine ? <LocalLauncher video={goal?.id === 'video'} desktop={status?.desktop} busy={busy} start={() => void start()} /> :
+          !status && (imageGoal || goal?.id === 'video') ? <GpuCommand video={goal?.id === 'video'} /> :
           goal?.id === 'video' && film?.reason ? <p>{film.reason}</p> :
           status?.progress === 100 && recommendation && !recommendation.installed && !status.error ? <p>Refresh the model list in ComfyUI Desktop, then check again.</p> :
           imageGoal && !recommendation?.installed && status?.diskGB != null && status.diskGB < 14 ? <p>Free up space so at least 14 GB is available, then check again.</p> :
@@ -237,51 +239,64 @@ function LocalSetup({ goal, close }: { goal?: Goal; close?: () => void }) {
   </section>;
 }
 
-export function QuickSetup({ children, close }: { children: ReactNode; close?: () => void }) {
-  const [page, choose] = useState<Page>('start');
-  const [goal, select] = useState<Goal>();
+export function QuickSetup({ children, close, kind, onUse }: {
+  children: ReactNode; close?: () => void; kind?: SetupKind; onUse?: (id: string) => boolean;
+}) {
+  const [page, choose] = useState<Page>(kind === 'text' ? 'text' : kind === 'edit' ? 'best' : 'start');
+  const [goal, select] = useState<Goal>(goals[kind === 'video' ? 1 : kind === 'edit' ? 2 : 0]);
   const [advanced, toggle] = useState(false);
   function enter(next: Page) { choose(next); toggle(false); }
-  const title = page === 'start' ? 'How would you like to start?' : page === 'goal' ? 'What do you want to do?' :
-    page === 'best' ? 'Your best available model' : page === 'choose' ? 'Choose a model' : page === 'browser' ? 'Create in this browser' :
-      page === 'provider' ? 'Use a provider' : 'Use the cloud';
+  const titles: Record<Page, string> = {
+    start: 'How do you want to run it?', api: 'Use API', best: 'Run on your own GPU',
+    text: 'Language model', choose: 'Choose a model', goal: 'What do you want to make?',
+    provider: 'Private launcher', browser: 'Browser tools', cloud: 'Google Colab'
+  };
   return <div className="starter">
     <div className="starter-body">
-      {page !== 'start' && <Button tone="plain" size="small" onClick={() => enter(page === 'best' ? 'goal' : page==='provider' ? 'choose' : 'start')}><ArrowLeft size={14} />Back</Button>}
-      <h1>{title}</h1>
-      {page === 'start' && <>
-        <p>Make pictures, videos and sound in your browser or with a model on your computer.</p>
-        <a className="starter-film" href="#/home?start=film" onClick={close}>
-          <img alt="" src="./reel/after-hours.avif"/><span><strong>Try your first film</strong>
-            <small>Two pictures, a title and a fade. No key or model needed.</small></span><ArrowRight size={18}/>
-        </a>
-        <div className="starter-decision">
-          <button type="button" aria-label="Pick the best available model" onClick={() => enter('goal')}><Sparkles /><strong>Pick the best available model</strong><span>Tell us what you want to make. We’ll check what’s ready on this computer.</span><ArrowRight /></button>
-          <button type="button" aria-label="Choose a model" onClick={() => enter('choose')}><ListFilter /><strong>Choose a model</strong><span>See which models you can use and open one directly.</span><ArrowRight /></button>
-        </div>
-      </>}
-      {page === 'goal' && <div className="starter-goals">{goals.map(item => <button type="button" key={item.id} onClick={() => { select(item); enter('best'); }}>
-        {item.title}<ArrowRight size={14} /></button>)}
-        <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(browserSpeech); }}>Make speech<ArrowRight size={14} /></button>
-        <button type="button" onClick={() => { close?.(); window.location.hash = modelRoute(pixelArt); }}>Make pixel art<ArrowRight size={14} /></button>
+      {page !== 'start' && !(kind === 'edit' && page === 'best') && <Button tone="plain" size="small" onClick={() => enter(
+        kind === 'edit' ? 'best' : page === 'provider' || (page === 'text' && kind !== 'text') ? 'api' : 'start'
+      )}><ArrowLeft size={14} />Back</Button>}
+      <h1>{titles[page]}</h1>
+      {page === 'start' && <div className="starter-decision">
+        <button type="button" aria-label="Use API" onClick={() => enter(kind === 'text' ? 'text' : 'api')}>
+          <KeyRound /><strong>Use API</strong><span>Compare prices and add your key once.</span><ArrowRight />
+        </button>
+        <button type="button" aria-label="Run on your own GPU" onClick={() => enter('best')}>
+          <Laptop /><strong>Run on your own GPU</strong><span>Set up a model on your computer.</span><ArrowRight />
+        </button>
       </div>}
+      {page === 'api' && <ApiSetup kind={kind} close={close} onUse={onUse} text={() => enter('text')} privateSetup={() => enter('provider')} />}
+      {page === 'text' && <TextSetup close={close} />}
+      {page === 'provider' && <ProviderSetup close={close} />}
+      {page === 'best' && (kind === 'text' ? <TextSetup close={close} local /> :
+        kind === 'audio' ? <a className="btn btn-lime" href={modelRoute(browserSpeech)} onClick={close}>Use Kokoro on this device · 124 MB</a> :
+        <>
+          {!kind && <div className="row">
+            {goals.slice(0,2).map(item => <Button key={item.id} tone={goal === item ? 'lime' : 'soft'} onClick={() => select(item)}>{item.title}</Button>)}
+          </div>}
+          <LocalSetup key={goal.id} goal={goal} close={close} onUse={onUse} />
+        </>)}
+      {page === 'goal' && <div className="starter-goals">{goals.map(item => <button type="button" key={item.id} onClick={() => { select(item); enter('best'); }}>
+        {item.title}<ArrowRight size={14} /></button>)}</div>}
       {page === 'choose' && <>
-        <Button tone="soft" onClick={()=>enter('provider')}><Cloud size={16}/>Use a provider</Button>
         <a href={modelRoute(pixelArt)} onClick={close} className="btn btn-soft">Mini Pixel Art · 16 × 16 · 50 MB</a>
         <a href={modelRoute(browserSpeech)} onClick={close} className="btn btn-soft">Kokoro · English speech · 124 MB</a>
+        <LocalSetup close={close} />
       </>}
-      {page==='provider' && <ProviderSetup close={close}/>}
-      {(page === 'best' || page === 'choose') && <LocalSetup goal={page === 'best' ? goal : undefined} close={close} />}
       {page === 'browser' && <div className="starter-browser">{browserTools.map(([name, about, href, cover]) =>
         <a key={href} href={href} onClick={close}><img src={'./reel/' + cover + '.avif'} alt="" /><span><strong>{name}</strong><small>{about}</small></span></a>)}</div>}
       {page === 'cloud' && <NotebookCard close={close} />}
-      <div className="starter-alternatives">
-        {page !== 'browser' && <Button tone="soft" onClick={() => enter('browser')}><WandSparkles size={16} />Use browser tools</Button>}
-        {page !== 'cloud' && <Button tone="soft" onClick={() => enter('cloud')}><Cloud size={16} />Use the cloud</Button>}
-        {(page === 'browser' || page === 'cloud') && <Button tone="soft" onClick={() => enter('goal')}><Laptop size={16} />Use my computer</Button>}
-      </div>
       <button type="button" className="starter-advanced" aria-expanded={advanced} onClick={() => toggle(!advanced)}>Advanced <ChevronDown size={14} /></button>
     </div>
-    {advanced && <div className="starter-manual">{children}</div>}
+    {advanced && <div className="starter-manual">
+      <div className="starter-alternatives">
+        <a className="btn btn-soft" href="#/home?start=film" onClick={close}>Try your first film</a>
+        <Button onClick={() => enter('choose')}>Choose a model</Button>
+        <Button onClick={() => enter('goal')}>Other GPU tasks</Button>
+        <Button onClick={() => enter('browser')}>Use browser tools</Button>
+        <Button onClick={() => enter('cloud')}>Google Colab</Button>
+      </div>
+      {children}
+    </div>}
   </div>;
 }

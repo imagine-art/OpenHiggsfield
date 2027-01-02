@@ -5,6 +5,7 @@ import { writeCaption } from "@/lib/ideogram-caption";
 import { normalizeLyrics } from "@/lib/lyrics";
 import { lyricsLanguageHint } from "@/lib/lyrics-language";
 import { activeLocal, aiHelper, chatLocal, type JsonSpec } from "./llm";
+import { selectedWriter, writeHosted } from "./llm/writer";
 import { engineMode, getSetting } from "./settings";
 import { tenant } from "./tenant";
 import { askHelper, freeHelperOn, helperWho, type HelperAnswer, type HelperTask } from "./text-helper";
@@ -120,7 +121,7 @@ export interface LlmTextOptions {
   /** Hears why the free helper gave no text. */
   onHelper?: (a: Exclude<HelperAnswer, { text: string }>) => void;
   /** Hears who answered. */
-  onAnswer?: (by: "claude" | "local" | "free") => void;
+  onAnswer?: (by: "claude" | "hosted" | "local" | "free") => void;
   /** The pictures help but aren't needed: a free helper that reads words only may answer without them. */
   imagesOptional?: boolean;
 }
@@ -143,18 +144,19 @@ async function viaLocal(system: string, user: string, images: LlmImage[], opts: 
 }
 
 /**
- * Which LLM llmText would ask right now (Claude is the one that costs money). "ollama" means a local
+ * Which LLM llmText would ask right now. Both Claude and other hosted providers can incur charges. "ollama" means a local
  * model, whichever server runs it (Ollama, LM Studio, Unsloth Studio or the custom one: Settings → AI helper).
  */
-export function llmTextBackend(): "claude" | "ollama" | null;
-export function llmTextBackend(task?: HelperTask): "claude" | "ollama" | "free" | null;
-export function llmTextBackend(task?: HelperTask): "claude" | "ollama" | "free" | null {
+export function llmTextBackend(): "claude" | "hosted" | "ollama" | null;
+export function llmTextBackend(task?: HelperTask): "claude" | "hosted" | "ollama" | "free" | null;
+export function llmTextBackend(task?: HelperTask): "claude" | "hosted" | "ollama" | "free" | null {
   // An account's run or a visitor's price check never uses the install's AI helper (its LLM, its Claude key): the free
   // helper for a task it takes, else the offline wording (heuristicEnhance).
   const free = !!task && freeHelperOn();
   if (tenant()) return free ? "free" : null;
   const choice = aiHelper();
   if (choice === "none") return null;
+  if (choice === "hosted") return engineMode() === "open" ? "ollama" : selectedWriter() ? "hosted" : null;
   if (choice === "free") return free ? "free" : "ollama";
   if (choice === "anthropic" || (choice === "auto" && engineMode() !== "open" && !!getSetting("anthropicKey"))) return "claude";
   return "ollama";
@@ -171,13 +173,14 @@ export async function llmText(system: string, user: string, images?: LlmImage[],
 export async function llmText(system: string, user: string, a: LlmImage[] | LlmTextOptions = [], b: LlmTextOptions = {}): Promise<string | null> {
   const images: LlmImage[] = Array.isArray(a) ? a : [];
   const opts: LlmTextOptions = Array.isArray(a) ? b : a;
-  const said = (by: "claude" | "local" | "free", text: string | null) => {
+  const said = (by: "claude" | "hosted" | "local" | "free", text: string | null) => {
     if (text !== null) opts.onAnswer?.(by);
     return text;
   };
   // The open engine never calls a paid API: a local model, unless the AI helper is off.
   const first = llmTextBackend(opts.task);
-  const backend = opts.ollamaOnly && first === "claude" ? "ollama" : first;
+  const backend = opts.ollamaOnly && (first === "claude" || first === "hosted") ? "ollama" : first;
+  if (backend === "hosted") return said("hosted", await writeHosted(system, user, images).catch(() => null));
   if (backend === "claude") return said("claude", await viaClaude(system, user, images).catch(() => null));
   const free = freeFor(images, opts);
   if (backend === "ollama" || (backend === "free" && !free.on && !tenant())) {
@@ -216,7 +219,9 @@ const VISION_TTL_MS = 10 * 60_000;
  * old to say, or none answering: false, so nothing is judged by a model that only reads the words.
  */
 export async function llmSeesImages(o: { ollamaOnly?: boolean } = {}): Promise<boolean> {
-  const backend = o.ollamaOnly && llmTextBackend() === "claude" ? "ollama" : llmTextBackend();
+  const first = llmTextBackend();
+  const backend = o.ollamaOnly && (first === "claude" || first === "hosted") ? "ollama" : first;
+  if (backend === "hosted") return !!selectedWriter()?.model.vision;
   if (backend === "claude") return true;
   if (backend !== "ollama") return false;
   const url = getSetting("ollamaUrl").replace(/\/+$/, "");

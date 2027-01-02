@@ -31,13 +31,14 @@ Each address has its own browser storage. [Save an editable project](../docs/too
 
 See [Studio tools](docs/studio-tools.md) for implementation details, file formats and collaboration.
 
-## Choose a model or start in the browser
+## Set up generation
 
-Choose **Use browser tools** to edit existing media. Some tools, including English speech and pixel art, download model files on first use. For generation with ComfyUI, follow the [local model guide](../docs/local-model.md).
+Choose **Get started** or open **Sources**.
 
-### Use a provider for one image
+- **Use API** compares example prices for the same image or video. Choose a provider and select **Test and connect**. Compatible tools share the connection. [ImagineArt setup](../docs/provider.md#use-imagineart-for-images-and-video) keeps the key in the local helper.
+- **Run on your own GPU** checks for a compatible model. If needed, copy the [setup command](../runtime/README.md#automatic-setup) and run it from the repository root. Review the download size and licence first.
 
-Follow the [provider guide](../docs/provider.md#make-one-image-with-the-launcher) to enter a key in the launcher's private prompt. Keep credentials out of the web build. Confirm the service and price before submitting a prompt.
+For Agent, Improve prompt, Canvas writing steps and Playables, open **Use API → Text provider & API key**. For tools that work without a provider, choose **Advanced → Use browser tools**. Some browser tools download model files on first use.
 
 ## Verification and limits
 

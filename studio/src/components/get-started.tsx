@@ -2,10 +2,10 @@
 
 import { BRAND } from "@/lib/brand";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, AudioLines, Bot, ChevronDown, Clapperboard, Cloud, Copy, Cpu, ExternalLink, ImageIcon, Layers, Megaphone, Mic2, Video, Wand2, X } from "lucide-react";
+import { AudioLines, Bot, ChevronDown, Clapperboard, Cloud, Copy, Cpu, ExternalLink, ImageIcon, Megaphone, Mic2, Video, Wand2, X } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { goToHash } from "@/components/use-hash-anchor";
+import { GenerationSetup } from "@/components/gpu/generation-setup";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConnectField, useSettings } from "@/components/connect-field";
@@ -181,31 +181,12 @@ export function GetStarted({
   const lead = !!remote && remote.state !== "linked";
   const [ownOpen, setOwnOpen] = useOpenState("get-started-own", false);
 
-  if (!intents && !remote && place === "here") {
-    const choices = [
-      { id: "comfyui", title: "This computer", icon: Cpu, detail: "Run your own models in ComfyUI.", show: mode !== "cloud" },
-      { id: "colab", title: "Google Colab", icon: Cloud, detail: "Use a notebook or pair a Google GPU.", show: mode !== "cloud" },
-      { id: "cloud", title: "Your API key", icon: Layers, detail: "Pay ImagineArt, fal or Replicate directly.", show: mode !== "open" },
-    ].filter(choice => choice.show);
+  if (status && (!remote || remote.state === "none") && place === "here") {
     return (
-      <section className="mt-1 space-y-4 rounded-2xl border bg-card p-4 sm:p-5" aria-labelledby={titleId}>
-        <div className="flex items-center justify-between gap-2">
-          <h2 id={titleId} className="font-heading text-[22px] leading-tight">Choose where to run</h2>
-          <Button variant="ghost" size="icon-sm" disabled={hiding} onClick={() => void hide()} aria-label="Hide the setup guide"><X /></Button>
-        </div>
-        <div className={cn("grid gap-2.5", choices.length === 3 ? "lg:grid-cols-3" : choices.length === 2 && "lg:grid-cols-2")}>
-          {choices.map(({ id, title, icon: Icon, detail }) => (
-            <button key={id} type="button" onClick={() => goToHash(id)}
-              className="group flex min-w-0 items-center gap-3 rounded-xl border bg-background p-3 text-left transition-colors hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring sm:p-4">
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-faint text-brand-text"><Icon className="size-4" /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-medium">{title}</span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">{detail}</span>
-              </span>
-              <ArrowUpRight className="size-4 shrink-0 text-muted-foreground group-hover:text-brand-text" />
-            </button>
-          ))}
-        </div>
+      <section className={cn("relative rounded-2xl border bg-card p-5", className)} aria-labelledby={titleId}>
+        <h2 id={titleId} className="pr-10 font-heading text-[22px]">How do you want to run it?</h2>
+        <Button className="absolute right-2 top-2" variant="ghost" size="icon-sm" disabled={hiding} onClick={() => void hide()} aria-label="Hide the setup guide"><X /></Button>
+        <GenerationSetup status={status} />
       </section>
     );
   }

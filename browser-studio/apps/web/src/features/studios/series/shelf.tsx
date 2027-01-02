@@ -1,3 +1,4 @@
+import { sampleClip } from '../../../kit/reel.ts';
 import { Button, SearchBox, toast } from '@openhiggsfield/ui';
 import { useEffect, useState } from 'react';
 import { FILMS, type Film } from '../../../kit/films.ts';
@@ -70,7 +71,7 @@ export function Originals({create}:{create:(show:Series)=>void}) {
     </div>
     <div className="episode-shelf-grid">
       {matches.map(film=><article key={film.id}>
-        <video src={'./reel/'+film.cover+'.mp4'} poster={'./reel/'+film.cover+'.avif'} playsInline controls preload="none" aria-label={film.title+' example clip'}/>
+        <video src={sampleClip(film.cover)} poster={'./reel/'+film.cover+'.avif'} playsInline controls preload="none" aria-label={film.title+' example clip'}/>
         <strong>{film.title}</strong>
         <small>{film.description}</small>
         <Button size="small" onClick={()=>create(fromFilm(film,false))}>Use {film.title}</Button>

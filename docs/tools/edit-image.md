@@ -13,6 +13,6 @@ To brighten a face, remove a distraction or replace an object, start by marking 
 | --- | --- |
 | **Adjust** | Change brightness, contrast or saturation in your browser. |
 | **Remove** | Fill the selection with nearby texture in your browser. Leave some background outside the selection for the tool to sample. |
-| **AI edit** | Choose **Set up a model → Pick the best available model → Edit a picture** for Z-Image Turbo. Describe the replacement, such as “a blue ceramic pitcher”. Raise **Edit strength** for a bigger change. |
+| **AI edit** | Choose **Set up a model → Advanced → Other GPU tasks → Edit a picture** for Z-Image Turbo. Describe the replacement, such as “a blue ceramic pitcher”. Raise **Edit strength** for a bigger change. |
 
 Z-Image Turbo processes a 512 × 512 copy on the paired computer. Qwen Image Edit sends the full image and a black-and-white guide to your [connected ComfyUI server](../local-model.md#connect-comfyui-for-other-workflows). If both models are connected, choose between them under **AI edit**. The browser applies the result inside your selection.

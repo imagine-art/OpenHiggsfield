@@ -36,7 +36,7 @@ import { useEvolutionActions, useEvolutionEstimate, type EvolutionBody } from ".
 const LIMITS = `MP4, MOV or WebM · ${EVOLUTION.minSeconds}–${EVOLUTION.maxSeconds} s · ${EVOLUTION.maxBytes / 1024 / 1024} MB`;
 const INTENSITY_KEY = memoryKey("evolution.intensity");
 const INTENSITY_IDS = INTENSITIES.map((i) => i.id);
-const BY: Record<string, string> = { claude: "Written by Claude", ollama: "Written by Ollama on your computer", offline: `Written by ${BRAND.name}'s offline writer`, you: "Your direction" };
+const BY: Record<string, string> = { hosted: "Written by your text provider", claude: "Written by Claude", ollama: "Written by Ollama on your computer", offline: `Written by ${BRAND.name}'s offline writer`, you: "Your direction" };
 
 interface Run {
   final: string;

@@ -1,3 +1,4 @@
+import { sampleClip } from '../../kit/reel.ts';
 import { toast } from '@openhiggsfield/ui';
 import { useEffect, useRef, useState } from 'react';
 import { CountStepper, GenerateButton, InputStatus, PromptBox, SettingChips } from '../../kit/composer.tsx';
@@ -42,7 +43,7 @@ export function Extend({ query, initial, close }: { query: URLSearchParams; init
     const revision = ++pending.current;
     load(true);
     try {
-      const reply = await fetch('./reel/after-hours.mp4');
+      const reply = await fetch(sampleClip('after-hours'));
       if (!reply.ok) throw Error();
       const blob = await reply.blob();
       if (revision !== pending.current) return;

@@ -53,6 +53,32 @@
 .starter-film span {display:grid; flex:1}
 .starter-film svg {color:var(--lime); margin-inline-end:8px}
 .starter-film:hover strong {color:var(--lime)}
+
+.api-setup {width:min(100%,560px);text-align:left;min-width:0;gap:10px}
+.api-setup>p {margin:0 auto 8px;text-align:center}
+.api-setup .api-caption,.api-setup small,.api-setup .source p {font-size:13px;color:#b2b2b5}
+.api-option {background:#171719;border:1px solid #ffffff1f;border-radius:15px;overflow:hidden}
+.api-option[data-best=true] {background:#202418;border-color:#d4fc4255}
+.api-row {display:flex;align-items:center;text-align:left;gap:12px;padding:15px 18px;width:100%;line-height:1.4}
+.api-row:hover {background:#ffffff08}
+.api-row svg {flex-shrink:0;vertical-align:middle}
+.api-row[aria-expanded=true]>svg {transform:rotate(90deg)}
+.api-row>span:first-child {flex:1}
+.api-row strong {font-weight:600;margin-right:6px}
+.api-row small {display:block;margin-top:3px;font-size:12px}
+.api-price {text-align:right;font-variant-numeric:tabular-nums}
+.api-option[data-best=true] .api-price,.api-price small,.api-row span svg {color:#d4fc42}
+.api-form {padding:0 16px 16px}
+.api-setup .source {min-width:0;padding:12px}
+.api-setup .source .row {flex-wrap:wrap}
+.api-setup [role=alert] {color:#ffab96}
+.gpu-command {display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#09090a;padding:12px;border-radius:12px;max-width:100%}
+.gpu-command code {font-size:14px;user-select:all}
+@container (max-width:460px) {
+  .api-row {padding:12px;gap:8px}
+  .api-form {padding:0 8px 8px}
+  .api-row small {font-size:11px}
+}
 .setup-diag {width:100%;max-width:560px;display:flex;flex-direction:column;gap:8px;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#19191b}
 .setup-diag-details summary {cursor:pointer;user-select:none}
 .setup-diag-pre {margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#0e0e10;border:1px solid #ffffff14;font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:#d6d6da}

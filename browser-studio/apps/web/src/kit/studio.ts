@@ -13,7 +13,7 @@ const listed = [browserSpeech, pixelArt, ...LOCAL_MODELS, ...(snapshot.models as
 export const LISTED_ON = snapshot.taken;
 export const modelLists = live<Record<string, ModelList>>(Object.fromEntries(PROVIDERS.map((p) => [p.id, { models: listed.filter((m) => m.provider === p.id), state: p.needs === 'none' ? 'ready' : 'listed' }])));
 const setList = (id: string, list: ModelList) => modelLists.set((now) => ({ ...now, [id]: list }));
-export const contextOf = (id: string): ProviderContext => {
+export const contextOf = (id: string, candidate?: Omit<Source, 'on'>): ProviderContext => {
   if (id === 'imagineart') return { key: '', url: '', connected: () => isOn(id) };
   if (id === launcherImage.id) return {
     key: launcher?.token ?? '',url:launcher?.origin ?? '',
@@ -27,7 +27,7 @@ export const contextOf = (id: string): ProviderContext => {
     const kit = await import('@openhiggsfield/on-device').catch(() => { throw new PlainError('Could not load browser speech. Reload the page and try again.'); });
     return kit.speak({ ...options, localFiles: Boolean(launcher) });
   } };
-  const s = sources.get()[id];
+  const s = candidate ?? sources.get()[id];
   if (id === 'comfyui') return localContext(s?.url || launcher?.comfy || providerById(id)!.defaultUrl!);
   return { key: s?.key ?? '', url: s?.url || (providerById(id)?.defaultUrl ?? ''),
     connected: () => isOn(id) && sources.get()[id]?.key === s?.key,
@@ -41,14 +41,31 @@ export const isOn = (id: string) => id===launcherImage.id ? !!launcher && modelL
 export const anySource = (all: Record<string, Source> = sources.get()) => Object.values(all).some((s) => s.on);
 
 /** Opened when something needs a source, with the reason as its first line. */
-export const sourceDialog = live<{ open: boolean; reason: string; provider?: string }>({ open: false, reason: '' });
+export type SetupKind = MediaKind | 'text' | 'edit';
+export const sourceDialog = live<{ open: boolean; reason: string; provider?: string; kind?: SetupKind; use?: (id: string) => boolean }>({ open: false, reason: '' });
 export const askForSource = (reason = '', provider?: string) => sourceDialog.set({ open: true, reason, provider });
 
-async function refresh(id: string): Promise<void> {
-  const provider = providerById(id); if (!provider) return; const before = modelLists.get()[id]; setList(id, { models: before?.models ?? [], state: 'loading' });
+export const askForSetup = (kind: SetupKind, use?: (id: string) => boolean, reason = '') =>
+  sourceDialog.set({ open: true, reason, kind, use });
+
+function preference(key: string) {
+  const name = 'openhiggsfield.preferred.' + key;
+  let saved = '';
+  try { saved = localStorage.getItem(name) || ''; } catch { /* In-memory only. */ }
+  const value = live(saved);
+  value.subscribe(() => {
+    try { localStorage.setItem(name, value.get()); } catch { /* In-memory only. */ }
+  });
+  return value;
+}
+export const mediaProvider = preference('media');
+export const textProvider = preference('text');
+
+async function refresh(id: string, candidate?: Omit<Source, 'on'>): Promise<void> {
+  const provider = providerById(id); if (!provider) throw new PlainError('Unknown provider.'); const before = modelLists.get()[id]; setList(id, { models: before?.models ?? [], state: 'loading' });
   try {
     let text: string[] | undefined;
-    const context = contextOf(id);
+    const context = contextOf(id, candidate);
     if (id === 'imagineart') {
       // The public catalogue alone cannot verify the local runner's key.
       context.signal = AbortSignal.timeout(30_000);
@@ -60,7 +77,11 @@ async function refresh(id: string): Promise<void> {
   } catch (error) { setList(id, { models: before?.models ?? [], state: 'failed', error: error instanceof Error ? error.message : 'It did not answer.' }); throw error; }
 }
 /** Tries a source and keeps it only when it answers. */
-export async function connect(id: string, source: Omit<Source, 'on'>): Promise<void> { const before = sources.get()[id]; saveSource(id, { ...source, on: false }); try { await refresh(id); saveSource(id, { ...source, on: true }); } catch (error) { saveSource(id, before); throw error; } }
+export async function connect(id: string, source: Omit<Source, 'on'>): Promise<void> {
+  const candidate = id === 'imagineart' ? { key: '', url: '', remember: false } : source;
+  await refresh(id, candidate);
+  saveSource(id, { ...candidate, on: true });
+}
 export function disconnect(id: string) { saveSource(id, undefined); setList(id, { models: listed.filter((m) => m.provider === id), state: 'listed' }); }
 
 /** Publish exactly the checkpoint list that was verified with this pairing token. */
@@ -78,7 +99,12 @@ export function applyDeviceStatus(key: string, status: Device, url = launcher?.o
   saveSource('device', { key, url, remember: false, on: true });
 }
 
-const order = (m: ModelSpec) => (isOn(m.provider) ? 0 : 1);
+const order = (m: ModelSpec) => {
+  if (!isOn(m.provider)) return 3;
+  if (m.provider !== mediaProvider.get()) return 2;
+  // Start with a prompt-only model when possible. Editors still apply their own filters.
+  return Object.values(m.slots).some(slot => slot?.required) ? 1 : 0;
+};
 /** Every known model of one kind, the ones that can run now first. */
 export const modelsOf = (kind: MediaKind, lists = modelLists.get()) => Object.values(lists).flatMap((l) => l.models).filter((m) => m.output === kind).sort((a, b) => order(a) - order(b));
 /** Respect a connected source first, then offer the local workflow before a cloud signup. */
@@ -95,13 +121,13 @@ export function fit(r: GenerateRequest): GenerateRequest {
   return r;
 }
 /** Starts a generation. Returns undefined when something is missing, after telling the user what. */
-interface RunOptions { id?: string; signal?: AbortSignal; onStatus?: (note: string) => void; canStart?: () => boolean }
+interface RunOptions { useSource?: (id: string) => boolean; id?: string; signal?: AbortSignal; onStatus?: (note: string) => void; canStart?: () => boolean }
 export function run(request: GenerateRequest, from: string, options?: RunOptions): Promise<Creation> | undefined {
   return submit(request,from,1,options)[0];
 }
 
-export function runBatch(request: GenerateRequest, from: string, count:number): Promise<Creation>[] {
-  return submit(request,from,count);
+export function runBatch(request: GenerateRequest, from: string, count:number, useSource?: (id: string) => boolean): Promise<Creation>[] {
+  return submit(request,from,count,{useSource});
 }
 
 // The paired runner accepts one job at a time. Record every job immediately
@@ -136,12 +162,12 @@ function submit(request: GenerateRequest, from: string, count:number, options?: 
   const expired = () => options?.signal?.aborted || options?.canStart?.() === false;
   if (!provider || !Number.isSafeInteger(count) || count < 1 || count > 64 || expired()) return [];
   request = fit(request);
-  const lack = missing(request);
-  if (lack) { toast(lack, { bad: true }); return []; }
   if (!isOn(provider.id)) {
-    askForSource(`${request.model.name} runs on ${provider.name}. Connect it, or choose a model from another source.`, provider.id);
+    askForSetup(request.model.output, options?.useSource);
     return [];
   }
+  const lack = missing(request);
+  if (lack) { toast(lack, { bad: true }); return []; }
   const source = sources.get()[provider.id];
   if (provider.id === launcherImage.id) {
     // The launcher verifies its active service immediately before one mandatory approval.
@@ -172,9 +198,10 @@ function submit(request: GenerateRequest, from: string, count:number, options?: 
 }
 export function pickUp(creation: Creation): Promise<Creation> | undefined { const provider = providerById(creation.provider); if (!provider) return undefined; if (!isOn(provider.id)) { askForSource(`Connect ${provider.name} again to collect this result.`, provider.id); return undefined; } return resume(creation, provider, contextOf(provider.id)); }
 
-export const talkers = (): Provider[] => PROVIDERS.filter((p) => p.chat && isOn(p.id));
+export const talkers = (): Provider[] => PROVIDERS.filter((p) =>
+  p.chat && isOn(p.id) && (!textProvider.get() || textProvider.get() === p.id));
 export const canChat = () => talkers().length > 0;
-export async function chat(messages: ChatMessage[], tools: ChatTool[] = [], signal?: AbortSignal): Promise<ChatMessage> { const p = talkers()[0]; if (!p) { askForSource('This needs a text model. Connect OpenRouter, or a chat server on your computer such as Ollama.'); throw new PlainError('Connect a text model first.'); } return p.chat!(messages, tools, sources.get()[p.id]?.chat || p.chatModel || '', { ...contextOf(p.id), ...(signal ? { signal } : {}) }); }
+export async function chat(messages: ChatMessage[], tools: ChatTool[] = [], signal?: AbortSignal): Promise<ChatMessage> { const p = talkers()[0]; if (!p) { askForSetup('text'); throw new PlainError('Connect a text model first.'); } return p.chat!(messages, tools, sources.get()[p.id]?.chat || p.chatModel || '', { ...contextOf(p.id), ...(signal ? { signal } : {}) }); }
 
 let begun = false;
 /** Reads saved work, refreshes the connected sources and picks up jobs that were still running. */

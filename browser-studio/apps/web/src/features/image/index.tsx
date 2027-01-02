@@ -12,6 +12,7 @@ import { MediaButton } from '../../kit/media-pick.tsx';
 import type { Media } from '../../kit/media.ts';
 import { linkedSettings, useLinkedInput } from '../../kit/linked-input.ts';
 import { Results, useMade } from '../../kit/results.tsx';
+import { stylePhoto } from '../../kit/featured-covers.ts';
 import { photosFor } from '../../kit/photos.ts';
 import { Art } from '../../kit/scene.tsx';
 import { Variations } from './variations.tsx';
@@ -27,7 +28,7 @@ const IDEAS = [
 function StyleDialog({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (id: string) => void }) {
   const [find, setFind] = useState(''); const [group, setGroup] = useState('All'); const groups = ['All', ...new Set(STYLES.map((s) => s.category))]; const list = STYLES.filter((s) => (group === 'All' || s.category === group) && `${s.name} ${s.about}`.toLowerCase().includes(find.toLowerCase()));
   const photos = photosFor(list);
-  return <Dialog open={open} onClose={onClose} title="Style" width={860}><div className="stack"><SearchBox value={find} onChange={setFind} label={`Search ${STYLES.length} styles`} /><div className="pills">{groups.map((g) => <button key={g} type="button" className="pill" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}</div>{!list.length && <p role="status" className="dim">No matching style. Try another category or clear your search.</p>}<div className="style-grid">{list.map((s, i) => <button key={s.id} type="button" title={s.about} onClick={() => { onPick(s.id); onClose(); }}><Art name={s.name} about={s.about} photo={photos[i]} /><span>{s.name}</span></button>)}</div></div></Dialog>;
+  return <Dialog open={open} onClose={onClose} title="Style" width={860}><div className="stack"><SearchBox value={find} onChange={setFind} label={`Search ${STYLES.length} styles`} /><div className="pills">{groups.map((g) => <button key={g} type="button" className="pill" aria-pressed={g === group} onClick={() => setGroup(g)}>{g}</button>)}</div>{!list.length && <p role="status" className="dim">No matching style. Try another category or clear your search.</p>}<div className="style-grid">{list.map((s, i) => <button key={s.id} type="button" title={s.about} onClick={() => { onPick(s.id); onClose(); }}><Art name={s.name} about={s.about} photo={stylePhoto(s.id) ?? photos[i]} /><span>{s.name}</span></button>)}</div></div></Dialog>;
 }
 export default function ImagePage({ path, query }: PageProps) {
   const draft = useDraft({ kind: 'image', from: 'image', keep: 'image', initial: linkedSettings(query), prompt: query.get('prompt') ?? '', ...(query.get('model') ? { model: query.get('model')! } : {}) }); const [style, setStyle] = useState(query.get('style') ?? ''); const [choosing, setChoosing] = useState(false); const [all, setAll] = useState(false); const [wall, setWall] = useState<boolean>();

@@ -44,7 +44,7 @@ export interface RestoreEstimate {
 export interface PromptAnswer {
   prompt: string;
   negative: string;
-  by: "claude" | "local" | "free" | "offline";
+  by: "hosted" | "claude" | "local" | "free" | "offline";
   why?: string;
 }
 

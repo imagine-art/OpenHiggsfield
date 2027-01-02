@@ -6,7 +6,7 @@ import {save} from '../../kit/media.ts';
 type Guide = readonly [category:string,name:string,advice:string,destination:string,button:string];
 export const guides:Guide[] = [
   ['getting-started','Start with a photo','Choose a photo you have rights to. Try a camera move, preview it, then download the clip. No account or key is needed.','#/learn?lesson=move','Try a lesson'],
-  ['getting-started','Choose a model','Open GPU. Pick the best available model and tell the studio what you want to make. Review memory, licence and download size. Use a browser tool if the model will not fit.','#/gpu','Check my options'],
+  ['getting-started','Choose a model','Open GPU. Choose Use API to compare provider prices or Run on your own GPU to set up a local image or video model. Check the licence and download size before running the setup command.','#/gpu','Check my options'],
   ['getting-started','Write a prompt','Describe the subject, one action and the light. Compare a second take with only one detail changed. For video add the camera direction and keep other movement simple.','#/learn?lesson=prompt','Practice with a picture'],
   ['account','Profile, login and recovery','The name in this browser is a local label. It does not create an online identity. Use the original device and browser profile to recover local work. Import copies you downloaded if you cleared the site.','#/profile','Open profile'],
   ['account','Privacy and deletion','Download a backup before clearing site data. Disconnect saved providers in Sources. Clear site storage in your browser to remove local records. Contact any provider you used separately about its records.','#/sources','Review sources'],

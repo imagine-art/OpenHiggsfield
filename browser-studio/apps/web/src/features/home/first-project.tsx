@@ -8,7 +8,7 @@ import { go } from '../../kit/router.ts';
 import { usePictureHistory } from '../../kit/picture-history.ts';
 import { firstEdit, type Still } from './first-edit.ts';
 
-const examples = [
+export const examples = [
   { url: './reel/after-hours.avif', name: 'Example · After hours' },
   { url: './reel/amber-dunes.avif', name: 'Example · Morning dunes' },
 ];

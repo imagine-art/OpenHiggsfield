@@ -33,7 +33,7 @@ it('opens the studio profile and a credited project, saves it and remixes withou
   const page = render(<Community path={profile} query={new URLSearchParams()}/>);
   expect(screen.getByRole('link', { name: /After the Storm/ }).getAttribute('href')).toBe('#/@studio-library/projects/' + film.id);
   page.rerender(<Community path={[...profile, 'projects', film.id]} query={new URLSearchParams()}/>);
-  expect(screen.getByLabelText(film.title).getAttribute('src')).toBe('./reel/' + film.cover + '.mp4');
+  expect(screen.getByLabelText(film.title).getAttribute('src')?.split('?')[0]).toBe('./reel/' + film.cover + '.mp4');
   fireEvent.click(screen.getByText('Save film'));
   expect(screen.getByText('Remove saved film')).toBeTruthy();
   page.unmount();

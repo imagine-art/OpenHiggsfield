@@ -61,3 +61,23 @@ export const pagesIn = (book:Book) => book.chapters.flatMap((chapter,c) =>
 let storage:ReturnType<typeof createStore>|undefined;
 const store=()=>storage??=createStore('openhiggsfield-comics','books');
 export const bookDraft = ()=>sharedDraft<Book>(store,'openhiggsfield-comics','draft');
+
+/** Panel arrays already follow reading order, including for right-to-left books. */
+export function bookScript(book: Book) {
+  const lines = [book.title.trim() || 'Untitled comic'];
+  for (const [c, chapter] of book.chapters.entries()) {
+    lines.push('', 'Chapter ' + (c + 1) + (chapter.title.trim() ? ' · ' + chapter.title.trim() : ''));
+    if (chapter.outline.trim()) lines.push(chapter.outline.trim());
+    for (const [p, page] of chapter.pages.entries()) {
+      lines.push('', 'Page ' + (p + 1));
+      for (const [i, panel] of page.panels.entries()) {
+        lines.push('Panel ' + (i + 1));
+        const scene = panel.image?.name || panel.scene;
+        if (scene.trim()) lines.push('Scene: ' + scene.trim());
+        if (panel.caption.trim()) lines.push('Caption: ' + panel.caption.trim());
+        if (panel.speech.trim()) lines.push((panel.speaker.trim() || 'Dialogue') + ': ' + panel.speech.trim());
+      }
+    }
+  }
+  return lines.join('\n') + '\n';
+}

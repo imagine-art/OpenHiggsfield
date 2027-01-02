@@ -2,10 +2,10 @@ import { strToU8, zipSync } from 'fflate';
 import { stagePicture } from '@openhiggsfield/scenes';
 import { addCreation } from '@openhiggsfield/studio-core';
 import { fileName, save } from '../../../kit/media.ts';
-import { pagesIn, paper, slots, type Book } from './book.ts';
+import { bookScript, pagesIn, paper, slots, type Book } from './book.ts';
 import { drawPage } from './art.ts';
 
-export type Format = 'Page PNG' | 'PDF' | 'CBZ' | 'Webtoon';
+export type Format = 'Script TXT' | 'Page PNG' | 'PDF' | 'CBZ' | 'Webtoon';
 const xml = (text:string) => text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const archive = (files:Record<string,Uint8Array>,type:string) =>
   new Blob([Uint8Array.from(zipSync(files,{level:0}))],{type});
@@ -21,6 +21,11 @@ async function download(book:Book, canvas:HTMLCanvasElement, suffix:string) {
 export async function output(book:Book,current:string,format:Format,signal:AbortSignal,progress:(value:number)=>void) {
   const list = pagesIn(book);
   const stem = fileName(book.title,'image/png').replace(/\.png$/,'');
+  if (format === 'Script TXT') {
+    signal.throwIfAborted();
+    save(new Blob([bookScript(book)], { type: 'text/plain;charset=utf-8' }), stem + '-script.txt');
+    return;
+  }
   const files:Record<string,Uint8Array> = {};
   const pdf = format==='PDF' ? await (await import('pdf-lib')).PDFDocument.create() : undefined;
   pdf?.setTitle(book.title);

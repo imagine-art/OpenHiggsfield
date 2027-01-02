@@ -13,6 +13,8 @@ Under **Local video export**, choose a conversion and select **Convert locally**
 
 To smooth out handheld movement, choose [Steady in browser](steady.md).
 
+To share a short loop where video doesn’t play, [save it as a GIF](gif.md).
+
 ## Ask a model to change the scene
 
 Select a connected model that accepts video and text instructions. Choose **Edit video** and describe a change, or choose **Extend** and describe what happens next. Review the settings and choose **Generate**. Each preset adds a request to the prompt, so results depend on the model.

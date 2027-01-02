@@ -27,6 +27,7 @@ export type { MixSettings } from './sound-mix.ts';
 export { dialogueRenderer, type DialogueLine } from './voice/dialogue.ts';
 export { enlargeClip, enlargedSize, inspectClip, processClip, type ClipInfo, type PixelSize } from './frames.ts';
 export { dubMux } from './dub-mux.ts';
+export { clipToGif, type Gif, type GifLoop, type GifSettings } from './gif.ts';
 export { channelsOf, matchLoudness, measureLoudness, PEAK_CEILING, type Level, type LevelChange, type LoudnessGoal } from './loudness.ts';
 export { movieSource, audioForMix } from './movie-source.ts';
 export { pauseLevel, quietRanges, soundLevels } from './pauses.ts';

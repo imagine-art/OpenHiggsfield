@@ -35,6 +35,10 @@ Sounds on a linked timeline in Editing Room can fade in and out, and **Lower und
 
 [Steady a clip](docs/tools/steady.md) smooths handheld movement in the browser, without an upload or a model, and compares the result with the original. Enlarged clips also no longer repeat an earlier frame when the browser reports a seek too soon.
 
+### Save a clip as a GIF
+
+**Video → Clip to GIF** turns up to 15 seconds of a clip into a GIF in the browser. Choose the part, size and frame rate, and let it repeat, play back and forth or play once. See [Save a clip as a GIF](docs/tools/gif.md).
+
 ### Cut the pauses out of a recording
 
 **Find pauses** in a linked timeline marks the silent parts of a voiceover or a talking clip. Choose which to remove and the picture, voice, captions, titles and effects close up together, while music plays on. It runs in the browser, and one Undo brings everything back.

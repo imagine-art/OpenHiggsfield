@@ -88,18 +88,17 @@ test('Ollama uses the local service and only a selected chat model', async (t) =
   assert.deepEqual(JSON.parse(requests.at(-1)).messages.at(-1), messages[0])
 })
 
-test('Wan applies supported output sizes and lengths only', async () => {
+test('hosted video turns the task contract into the fields H3 Max accepts', async () => {
+  const sent = []
   const client = {
     queue: {
-      submit: async (_, { input }) => {
-        assert.equal(input.resolution, '480p')
-        assert.equal(input.num_frames, 129)
-        assert.equal(input.frames_per_second, 16)
+      submit: async (endpoint, { input }) => {
+        sent.push({ endpoint, input })
         return { request_id: 'job' }
       },
     },
   }
-  const body = {
+  const film = {
     action: 'submit',
     confirmed: true,
     kind: 'film',
@@ -108,12 +107,35 @@ test('Wan applies supported output sizes and lengths only', async () => {
     frames: 129,
     resolution: '480p',
   }
-  await runMedia(body, client)
-  await assert.rejects(
-    runMedia({ ...body, kind: 'animate', source: 'data:image/png;base64,YQ==' }, client),
-    /resolution/,
+  const animate = { ...film, kind: 'animate', resolution: '720p', source: 'data:image/png;base64,YQ==' }
+  await runMedia(film, client)
+  assert.deepEqual(sent[0], {
+    endpoint: 'minimax/h3-max/text-to-video',
+    input: {
+      prompt: 'Autumn leaves',
+      aspect_ratio: '9:16',
+      duration: 8,
+      resolution: '480P',
+      generate_audio: false,
+    },
+  })
+  await runMedia(animate, client)
+  assert.equal(sent[1].endpoint, 'minimax/h3-max-turbo/image-to-video')
+  const { image_url, ...settings } = sent[1].input
+  assert.equal(image_url.type, 'image/png')
+  assert.deepEqual(settings, {
+    prompt: 'Autumn leaves',
+    duration: 8,
+    resolution: '768P',
+    generate_audio: false,
+  })
+  for (const frames of [49, 81, 161]) await runMedia({ ...film, frames }, client)
+  assert.deepEqual(
+    sent.slice(2).map(({ input }) => input.duration),
+    [3, 5, 10],
   )
-  await assert.rejects(runMedia({ ...body, frames: 200 }, client), /frame count/)
+  await assert.rejects(runMedia({ ...animate, resolution: '480p' }, client), /resolution/)
+  await assert.rejects(runMedia({ ...film, frames: 200 }, client), /frame count/)
 })
 
 test('face edits require consent for both original and references, then submit only SDK blobs', async () => {

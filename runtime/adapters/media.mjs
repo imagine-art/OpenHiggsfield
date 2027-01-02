@@ -2,14 +2,17 @@
 export const endpoints = {
   recast: 'fal-ai/kling-video/o1/video-to-video/edit',
   lipsync: 'fal-ai/sync-lipsync/v2',
-  film: 'fal-ai/wan/v2.2-a14b/text-to-video',
-  animate: 'fal-ai/wan/v2.2-5b/image-to-video',
+  film: 'minimax/h3-max/text-to-video',
+  animate: 'minimax/h3-max-turbo/image-to-video',
   speech: 'fal-ai/kokoro/american-english',
   train: 'fal-ai/flux-lora-fast-training',
   mesh: 'fal-ai/trellis',
   remove: 'fal-ai/birefnet/v2',
   style: 'fal-ai/flux-lora',
 }
+
+// The task contract keeps its 16 fps frame counts and sizes; H3 Max takes seconds and its own size names.
+const clipSizes = { '480p': '480P', '580p': '768P', '720p': '768P' }
 
 function dataFile(data, pattern) {
   if (typeof data !== 'string' || !pattern.test(data)) throw Error('Select a compatible file.')
@@ -88,10 +91,11 @@ function buildInput({
   if (frames !== undefined && ![49, 81, 129, 161].includes(frames)) throw Error('Unsupported frame count.')
   return {
     prompt,
-    aspect_ratio: ratio,
-    ...(image && { image_url: image }),
-    ...(frames && { num_frames: frames, frames_per_second: 16 }),
-    ...(resolution && { resolution }),
+    // An animated picture keeps its own shape: only text-to-video takes a ratio.
+    ...(image ? { image_url: image } : { aspect_ratio: ratio }),
+    ...(frames && { duration: (frames - 1) / 16 }),
+    ...(resolution && { resolution: clipSizes[resolution] }),
+    generate_audio: false,
   }
 }
 

@@ -36,6 +36,9 @@ describe('English speech', () => {
     ['COVID-19, F-16 and mid-2024', 'COVID nineteen, F sixteen and mid two thousand twenty four'],
     ['from -5 to -$2', 'from minus five to minus two dollars'],
     ['$3 million, $1.5 Billion and $20 each', 'three million dollars, one point five Billion dollars and twenty dollars each'],
+    ['$5M, $20k and $1.5bn', 'five million dollars, twenty thousand dollars and one point five billion dollars'],
+    ['Only $1m. Was $3B', 'Only one million dollars. Was three billion dollars'],
+    ['$5 more for a 10m cable', 'five dollars more for a ten m cable'],
     ['9:00am, 12:30 pm, 7:05 p.m. or 10AM', 'nine AM, twelve thirty PM, seven oh five PM or ten AM'],
     ['the 1990s, 1920’s, 1900s, 2000s and 2010s', 'the nineteen nineties, nineteen twenties, nineteen hundreds, two thousands and twenty tens'],
   ])('normalizes %s', (text, expected) => expect(normalize(text)).toBe(expected));

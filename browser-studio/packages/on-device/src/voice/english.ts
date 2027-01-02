@@ -50,8 +50,9 @@ export function normalize(text: string) {
     })
     .replace(/\b(\d{1,2})([ap])m\b/gi, (_, h: string, half: string) => h + ' ' + half.toUpperCase() + 'M')
     .replace(/\b(1[1-9]|20)(\d)0'?s\b/g, (_, century: string, ten: string) => decade(Number(century), Number(ten)))
-    // "$3 million" is three million dollars, not three dollars million.
-    .replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)\s+(hundred|thousand|million|billion|trillion)\b/gi, '$1 $2 dollars')
+    // "$3 million" and "$3M" are three million dollars, not three dollars million.
+    .replace(/\$(\d+(?:,\d{3})*(?:\.\d+)?)(?:\s+(hundred|thousand|million|billion|trillion)|(k|m|bn|b))\b/gi, (_, amount: string, word?: string, short?: string) =>
+      `${amount} ${word ?? { k: 'thousand', m: 'million', b: 'billion' }[short![0]!.toLowerCase() as 'k' | 'm' | 'b']} dollars`)
     // The hyphen in "COVID-19" or "F-16" joins a name. It is not a minus sign.
     .replace(/(?<=[a-z])-(?=\$?\d)/gi, ' ')
     .replace(/(?<!\d)-?\$?\d+(?:,\d{3})*(?:\.\d+)?(?:st\b|nd\b|rd\b|th\b|%)?/gi, numberWords)

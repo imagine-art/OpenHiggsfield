@@ -11,7 +11,8 @@ export function ClipPreview({ id }: { id: Clip }) {
 
 function play(event: MouseEvent | FocusEvent) {
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    void event.currentTarget.querySelector('video')?.play().catch(() => {});
+    void event.currentTarget.querySelector('video')?.play()
+      .catch(error => { if (error.name !== 'AbortError') console.warn(error); });
 }
 function pause(event: MouseEvent | FocusEvent) {
   event.currentTarget.querySelector('video')?.pause();

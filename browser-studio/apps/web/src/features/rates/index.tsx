@@ -7,7 +7,8 @@ import { localImagine } from '../../kit/imagine-access.ts';
 import { useLive } from '../../kit/live.ts';
 import { liveRates, refreshRates } from '../../kit/live-rates.ts';
 import { dollars, isOfficial, normalizeName, prepareRates } from '../../kit/rate.ts';
-import { compare, groupRates, kinds, lengthHint, positiveCount, type Comparison, type Order } from './rates.ts';
+import { compare, groupRates, kinds, estimate, ratesCsv, positiveCount, type Comparison, type Batch, type Order } from './rates.ts';
+import { save } from '../../kit/media.ts';
 import './rates.css';
 
 const date = (iso: string) => new Date(iso).toLocaleDateString('en-GB', {
@@ -18,23 +19,6 @@ const sourceNames: Record<string, string> = {
   '/pricing': 'Provider comparisons', '/api': 'ImagineArt API', '/api/pricing': 'Published rates',
   '/api/image': 'Image comparisons', '/api/models/kling': 'Kling', '/api/models/seedance': 'Seedance',
 };
-
-interface Batch { count?: number; seconds?: number; references?: number }
-
-function estimate(model: Comparison, offer: Comparison['offers'][number], batch: Batch) {
-  const { count, seconds, references } = batch;
-  if (!count) return '—';
-  let units = count;
-  if (offer.unit === 'second') {
-    const extra = offer.billsReferences ? references : 0;
-    if (!seconds || extra == null) return '—';
-    const hint = isOfficial(offer.provider) && lengthHint(model, seconds, extra);
-    if (hint) return hint;
-    units *= seconds + extra;
-  }
-  if (!Number.isSafeInteger(units)) return '—';
-  return (offer.approximate ? '≈ ' : '') + dollars(offer.usd * units);
-}
 
 function ModelRates({ model, batch }: { model: Comparison; batch: Batch }) {
   const local = LOCAL_MODELS.find(option => normalizeName(option.name) === normalizeName(model.name));
@@ -98,6 +82,7 @@ function RateBrowser({ query }: PageProps) {
   const timed = groups.some(([, models]) => models.some(m => m.offers.some(o => o.unit === 'second')));
   const hasReferences = groups.some(([, models]) => models.some(m => m.offers.some(o => o.billsReferences)));
   const references = !hasReferences || referenceSeconds === '0' ? 0 : positiveCount(referenceSeconds);
+  const batch = { count, seconds, references };
   const valid = count && (!timed || (seconds && references != null && Number.isSafeInteger(count * (seconds + references))));
 
   return <div className="page rate-page">
@@ -135,6 +120,9 @@ function RateBrowser({ query }: PageProps) {
       <section className={'panel rate-calculator' + (hasReferences ? ' rate-references' : '')} aria-label="Cost calculator">
         <div>
           <h2 className="row"><Calculator size={18} aria-hidden /> Cost calculator</h2>
+          <Button size="small" disabled={!valid} onClick={() => save(
+            new Blob([ratesCsv(groups, batch)], { type: 'text/csv;charset=utf-8' }), 'model-rates.csv',
+          )}>Download CSV</Button>
           <p className={valid ? 'dim' : 'bad-text'} role="status">
             {valid ? timed
               ? `${count} ${count === 1 ? 'clip' : 'clips'} of ${seconds} ${seconds === 1 ? 'second' : 'seconds'} each`
@@ -164,7 +152,7 @@ function RateBrowser({ query }: PageProps) {
       </p>
       {groups.map(([label, models]) => <section className="rate-group" key={label}>
         <div className="section-head"><h2>{label}</h2><span className="dim">{models.length} {models.length === 1 ? 'model' : 'models'}</span></div>
-        {models.map(model => <ModelRates key={model.id} model={model} batch={{ count, seconds, references }} />)}
+        {models.map(model => <ModelRates key={model.id} model={model} batch={batch} />)}
       </section>)}
     </> : <Empty title="No matching rates" action={<Button onClick={() => { setSearch(''); setKind(''); }}>Show all rates</Button>}>
       Try another model name or clear the filters.

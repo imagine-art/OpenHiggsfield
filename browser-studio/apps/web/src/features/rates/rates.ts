@@ -1,4 +1,4 @@
-import { isOfficial, normalizeName, type RateModel } from '../../kit/rate.ts';
+import { dollars, isOfficial, normalizeName, type RateModel } from '../../kit/rate.ts';
 
 export const kinds: Record<string, string> = {
   video: 'Video', image: 'Images', edit: 'Image editing', avatar: 'Talking avatars',
@@ -67,4 +67,47 @@ export function lengthHint(model: RateModel, seconds: number, references: number
   if (references > 0 && ref && (references < ref.min || references > ref.max)) {
     return `Use ${ref.min}–${ref.max} s of references`;
   }
+}
+
+export interface Batch { count?: number; seconds?: number; references?: number }
+
+export function estimate(model: Comparison, offer: Comparison['offers'][number], batch: Batch) {
+  const { count, seconds, references } = batch;
+  if (!count) return '—';
+  let units = count;
+  if (offer.unit === 'second') {
+    const extra = offer.billsReferences ? references : 0;
+    if (!seconds || extra == null) return '—';
+    const hint = isOfficial(offer.provider) && lengthHint(model, seconds, extra);
+    if (hint) return hint;
+    units *= seconds + extra;
+  }
+  if (!Number.isSafeInteger(units)) return '—';
+  return (offer.approximate ? '≈ ' : '') + dollars(offer.usd * units);
+}
+
+
+function cell(value: string | number) {
+  const text = String(value);
+  // A provider's name or note can start with a spreadsheet formula marker.
+  const safe = /^[\s]*[=+@-]/.test(text) ? "'" + text : text;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+export function ratesCsv(groups: [string, Comparison[]][], batch: Batch) {
+  const rows: (string | number)[][] = [[
+    'Model', 'Provider', 'Settings', 'USD per unit', 'Unit', 'Quantity', 'Seconds per clip',
+    'Billed reference seconds per clip', 'Estimate', 'Rate date', 'Source',
+  ]];
+  for (const [, models] of groups) {
+    for (const model of models) {
+      for (const offer of model.offers) {
+        const timed = offer.unit === 'second';
+        rows.push([model.name, offer.provider, offer.condition, offer.usd, offer.unit, batch.count ?? '',
+          timed ? batch.seconds ?? '' : '', timed && offer.billsReferences ? batch.references ?? '' : '',
+          estimate(model, offer, batch), offer.date, offer.url]);
+      }
+    }
+  }
+  return rows.map(row => row.map(cell).join(',')).join('\r\n') + '\r\n';
 }

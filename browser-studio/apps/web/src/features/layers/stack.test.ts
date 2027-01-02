@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { archive } from '../../kit/archive.ts';
-import { alphaBounds, composite, frame, layer, reorder, transform } from './stack.ts';
+import { alphaBounds, composite, corners, flip, frame, layer, reorder, transform, wrapAngle } from './stack.ts';
 
 const image = { width: 40, height: 20 } as HTMLCanvasElement;
 it('ignores nearly transparent pixels and crops tightly including the last pixel', () => {
@@ -14,6 +14,21 @@ it('moves in picture pixels and scales around the object centre', () => {
   expect(frame(transform(l, 'move', path, 100, 200))).toEqual({ x: 60, y: 10, width: 40, height: 20 });
   expect(frame(transform(l, 'scale', path, 100, 200))).toEqual({ x: -10, y: 0, width: 80, height: 40 });
   expect(l.scale).toBe(1);
+});
+it('turns around the layer centre, settles at 45° and covers its corners', () => {
+  const l = layer(image, 'Object', 50, 50); const at = (x: number, y: number) => ({ x, y });
+  expect(transform(l, 'turn', [at(1, .5), at(.5, 1)], 100, 100).angle).toBe(90);
+  expect(transform({ ...l, angle: 170 }, 'turn', [at(1, .5), at(.9, .7)], 100, 100).angle).toBeCloseTo(-163.4, 1);
+  expect(transform(l, 'turn', [at(1, .5), at(1, .98)], 100, 100).angle).toBe(45);
+  expect(frame({ ...l, angle: 90 })).toEqual({ x: 40, y: 30, width: 20, height: 40 });
+  expect(frame({ ...l, angle: 45 })).toMatchObject({ width: 43, height: 43 });
+  expect(corners({ ...l, angle: 90 }).map(p => [p.x, p.y])).toEqual([[60, 30], [60, 70], [40, 70], [40, 30]]);
+  expect([190, -190, 180, -180, 540].map(wrapAngle)).toEqual([-170, 170, 180, 180, 180]);
+});
+it('mirrors a turned layer as it looks, and back', () => {
+  const l = { ...layer(image, 'Object'), angle: 30 }; const once = { ...l, ...flip(l, 'flipX') };
+  expect(once).toMatchObject({ flipX: true, angle: -30 });
+  expect({ ...once, ...flip(once, 'flipX') }).toMatchObject({ flipX: false, angle: 30 });
 });
 it('composites visible layers bottom to top with their own opacity after reorder', () => {
   const a = layer(image, 'A', 20, 10); const b = { ...a, name: 'B', x: 50, opacity: 0.5 };

@@ -11,7 +11,7 @@ const project = (layer: object, level: 0 | 6 = 0) => {
   }, { level }))]);
 };
 it('rejects incomplete, compressed and unsupported layer files before decoding any image', async () => {
-  for (const file of [new Blob(['incomplete']), project({}, 6), project({ scale: 999 }), project({}), project({ mask: [{ tool: 'text' }] })]) {
+  for (const file of [new Blob(['incomplete']), project({}, 6), project({ scale: 999 }), project({ angle: 400 }), project({ flipX: 'yes' }), project({}), project({ mask: [{ tool: 'text' }] })]) {
     await expect(readProject(file)).rejects.toThrow(/complete layered file/);
   }
 });

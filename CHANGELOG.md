@@ -47,6 +47,10 @@ Check the loudness and peaks of a linked timeline in Editing Room before you exp
 
 Storyboard Generator finds the tempo of an animatic soundtrack in the browser and moves every cut to the nearest beat, or every two, four or eight beats. A beat line compares the old and new cuts before anything changes, and Undo restores the previous timing. Production files keep shot lengths to the hundredth of a second. See [Animatic](docs/tools/animatic.md).
 
+### Turn, flip and duplicate layers
+
+Objects in [Layers](docs/tools/layers.md#turn-flip-or-repeat-a-layer) can be turned by dragging or to an exact angle, mirrored and duplicated. Turns stay editable in drafts and `.ora` files, and carry over to the layer editor.
+
 ### Google Gemini as a source
 
 Connect a Google AI Studio key in Sources to make Nano Banana pictures, Gemini Omni video and Gemini speech directly with Google. See [the setup guide](docs/provider.md#google-gemini).

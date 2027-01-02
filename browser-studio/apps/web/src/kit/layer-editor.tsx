@@ -14,7 +14,7 @@ type SelectionMask = Rect & {data:Uint8Array};
 type View = { x:number; y:number; zoom:number; tool:string; selection:SelectionMask|null };
 type Draft = {name:string; assetId?:string; blob:Blob; view:View};
 type Plane = Rect & {
-  image:HTMLCanvasElement; mask?:Mark[]; name:string; opacity:number; visible:boolean;
+  image:HTMLCanvasElement; mask?:Mark[]|HTMLCanvasElement; name:string; opacity:number; visible:boolean;
 };
 type Stack = {width:number; height:number; selected:number; layers:Plane[]};
 export type LayerProject = { name:string; assetId?:string } & (
@@ -63,7 +63,8 @@ function pixels(canvas:HTMLCanvasElement) {
 function migrate({width,height,layers,selected}:Stack) {
   const data = layers.map(({image,mask,width,height},i)=>{
     let alpha: string|undefined;
-    if (mask?.length) {
+    if (mask instanceof HTMLCanvasElement) alpha=pixels(mask);
+    else if (mask?.length) {
       if (width*height>32e6 || Math.max(width,height)>16384)
         throw Error('Reduce the scale of the masked layer before editing a copy.');
       const g=surface(width,height);

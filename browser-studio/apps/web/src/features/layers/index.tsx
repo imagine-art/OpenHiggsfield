@@ -1,6 +1,6 @@
-import { addCreation, hasExtent, sourceIds, type Mark, type Point } from '@openhiggsfield/studio-core';
+import { addCreation, hasExtent, newId, sourceIds, type Mark, type Point } from '@openhiggsfield/studio-core';
 import { Button, Field, IconButton, Range, Segments, toast } from '@openhiggsfield/ui';
-import { ArrowDown, ArrowUp, Brush, Download, Eraser, Eye, EyeOff, Move, Redo2, Scaling, Scissors, Square, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Brush, CaretsToAxisDashedHorizontal, CaretsToAxisDashedVertical, Copy, Download, Eraser, Eye, EyeOff, Move, Redo2, RotateCcw, RotateCw, Scaling, Scissors, Square, Undo2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { PageProps } from '../../features.ts';
 import { Fan } from '../../kit/fan.tsx';
@@ -13,7 +13,7 @@ import { usePictureSession, type PictureHistory } from '../../kit/picture-histor
 import { PictureView, fitPicture, type PictureViewState } from '../../kit/picture-view.tsx';
 import { Surface, surfaceHelp } from '../../kit/surface.tsx';
 import { exportLayers, type Format } from './export.ts';
-import { composite, extract, frame, layer, masked, readImage, reorder, transform, typeset, type Layer, type Scene, type Tool } from './stack.ts';
+import { composite, corners, extract, flip, frame, layer, masked, readImage, reorder, transform, turned, typeset, upright, wrapAngle, type Layer, type Scene, type Tool } from './stack.ts';
 import { colourLayer, neutral } from './colour.ts';
 import { readProject } from './project.ts';
 import { packHistory, unpackHistory, type LayerFrame, type LayersDraft } from './draft.ts';
@@ -21,7 +21,7 @@ import { SubjectLanding } from './subject.tsx';
 import './layers.css';
 
 const DrawingSurface = lazy(() => import('./drawing-adapter.tsx'));
-const tools = [['box', 'Box', Square], ['brush', 'Paint', Brush], ['move', 'Move', Move], ['scale', 'Scale', Scaling]] as const;
+const tools = [['box', 'Box', Square], ['brush', 'Paint', Brush], ['move', 'Move', Move], ['scale', 'Scale', Scaling], ['turn', 'Turn', RotateCw]] as const;
 const colours = ['none', '#ffffff', '#111111', '#d1fe17', '#ff4a90', '#2a6bff', '#f0cfc4'];
 function Thumbnail({item}:{item:Layer}) {
   const ref=useRef<HTMLCanvasElement>(null);
@@ -36,6 +36,11 @@ function Thumbnail({item}:{item:Layer}) {
   return <canvas className="checker" width={64} height={64} ref={ref} aria-hidden/>;
 }
 
+function opaque({width,height}:HTMLCanvasElement) {
+  const g=surface(width,height);
+  g.fillStyle='#fff'; g.fillRect(0,0,width,height);
+  return g.canvas;
+}
 type OpenProject = {name:string; assetId?:string; original:Layer; scene:Scene; history?:PictureHistory<LayerFrame>; zoom?:PictureViewState; draftId?:string};
 function Editor({ photo, original, reset, restored, quick }: {
   quick?:boolean; photo: Pick<Media, 'name' | 'assetId'>; original: Layer; reset: () => void; restored?: OpenProject;
@@ -71,6 +76,12 @@ function Editor({ photo, original, reset, restored, quick }: {
     const caption = { ...layer(lettering.image, 'Text', width / 2, height / 2), ...lettering };
     update({ layers: [caption, ...layers], id: caption.id,tool:'move' });
   };
+  const duplicate = () => {
+    const shift = Math.round(Math.min(width, height) / 25);
+    const copy = { ...current, id: newId('layer'), name: `${current.name.slice(0, 75)} copy`, x: current.x + shift, y: current.y + shift };
+    update({ layers: layers.flatMap(l => l === current ? [copy, l] : [l]), id: copy.id, tool: 'move' });
+  };
+  const turnBy = (degrees: number) => change({ angle: wrapAngle((current.angle ?? 0) + degrees) });
   const commit = (points: Point[]) => {
     if (busy) return;
     if (masking) { if (points.length) change({ mask: stroke(points) }); }
@@ -89,8 +100,9 @@ function Editor({ photo, original, reset, restored, quick }: {
       if (back !== 'none') { g.fillStyle = back; g.fillRect(0, 0, width, height); }
       const l = transform(current, tool, path, width, height); composite(g, replace(l));
       if (l.visible && layers.length > 1) {
-        const f = frame(l); g.save(); g.strokeStyle = '#d1fe17'; g.lineWidth = Math.max(1, width / 600);
-        g.setLineDash([g.lineWidth * 4, g.lineWidth * 3]); g.strokeRect(f.x, f.y, f.width, f.height); g.restore();
+        const [first, ...rest] = corners(l); g.save(); g.strokeStyle = '#d1fe17'; g.lineWidth = Math.max(1, width / 600);
+        g.setLineDash([g.lineWidth * 4, g.lineWidth * 3]); 
+        g.beginPath(); g.moveTo(first!.x, first!.y); for (const p of rest) g.lineTo(p.x, p.y); g.closePath(); g.stroke(); g.restore();
       }
     }
   };
@@ -162,21 +174,23 @@ function Editor({ photo, original, reset, restored, quick }: {
       }
       return {
         width,height,selected:all.indexOf(current),
-        layers:all.map(item=>({
-          ...frame(item),name:item.name,visible:item.visible,opacity:item.opacity,mask:item.mask,
-          image:colourLayer(item.image,item.tone),
-        })),
+        layers:all.map(item=>{
+          const image=colourLayer(item.image,item.tone), turn=turned(item);
+          // The layer editor places upright pictures, so turn the pixels and the mask before handing them over.
+          const mask=turn && item.mask?.length ? upright(item,masked({...item,image:opaque(item.image),tone:undefined})) : item.mask;
+          return {...frame(item),name:item.name,visible:item.visible,opacity:item.opacity,mask,image:turn ? upright(item,image) : image};
+        }),
       };
     }});
   }
-  const hint = masking ? 'Paint on this layer alone. Black hides pixels in the mask. White shows them.' : selecting ? 'Select one object on the base picture. Other layers are out of view.' : !current.visible ? 'Show this layer to move or scale it.' : tool === 'move' ? 'Drag to move the selected layer.' : 'Drag right or up to enlarge the selected layer.';
+  const hint = masking ? 'Paint on this layer alone. Black hides pixels in the mask. White shows them.' : selecting ? 'Select one object on the base picture. Other layers are out of view.' : !current.visible ? 'Show this layer to move, scale or turn it.' : tool === 'move' ? 'Drag to move the selected layer.' : tool === 'turn' ? 'Drag around the selected layer to turn it. It settles at every 45°.' : 'Drag right or up to enlarge the selected layer.';
   return <div className="page layers" onBlur={endGroup} onPointerUp={endGroup} onPointerCancel={endGroup}>
     <section className="layers-stage stack">
       <div className="row wrap">{tools.map(([t, label, Icon]) => <Button key={t} size="small" aria-pressed={tool === t} tone={tool === t ? 'lime' : 'soft'} disabled={!!busy} onClick={() => setTool(t)}><Icon size={15} />{label}</Button>)}</div>
       <p className="small dim">{hint}</p>
       <div className="layers-mat">
         <PictureView ratio={view.width/view.height} view={zoom} onView={setZoom} disabled={!!busy}>
-        <div className="paint-frame checker" style={{width:'100%',height:'100%',cursor: selecting || masking ? 'crosshair' : tool === 'move' ? 'move' : 'nesw-resize' }}>
+        <div className="paint-frame checker" style={{width:'100%',height:'100%',cursor: selecting || masking ? 'crosshair' : tool === 'move' ? 'move' : tool === 'turn' ? 'grab' : 'nesw-resize' }}>
         {(selecting || masking) && !keyboard ?
           <Suspense fallback={<p role="status">Opening drawing tools…</p>}>
             <DrawingSurface key={tool + id} width={view.width} height={view.height} zoom={zoom.zoom}
@@ -239,6 +253,7 @@ function Editor({ photo, original, reset, restored, quick }: {
       {!selecting && <>
         <div className="row wrap">
           <Button size="small" onClick={addText}>Add text</Button>
+          <Button size="small" onClick={duplicate}><Copy size={14} />Duplicate layer</Button>
           <Button size="small" aria-pressed={masking} onClick={() => setTool(masking ? 'move' : 'mask')}>Edit mask</Button>
           {current.id !== base.id && <Button size="small" onClick={() => { update({ layers: layers.filter(l => l !== current), id: base.id,tool:'move' }); }}>Remove layer</Button>}
         </div>
@@ -249,6 +264,13 @@ function Editor({ photo, original, reset, restored, quick }: {
         <Field label="Layer name"><input className="input" value={current.name} maxLength={80} onChange={(e) => change({ name: e.target.value },'name')} /></Field>
         <Range label="Opacity" min={0} max={100} value={Math.round(current.opacity * 100)} show={`${Math.round(current.opacity * 100)}%`} onChange={(n) => change({ opacity: n / 100 },'opacity')} />
         <Range label="Scale" min={5} max={400} value={Math.round(current.scale * 100)} show={`${Math.round(current.scale * 100)}%`} onChange={(n) => change({ scale: n / 100 },'scale')} />
+        <Range label="Turn" min={-180} max={180} value={Math.round(current.angle ?? 0)} show={`${Math.round(current.angle ?? 0)}°`} onChange={(angle) => change({ angle },'turn')} />
+        <div className="row wrap" role="group" aria-label="Turn and flip">
+          <IconButton label="Turn left 90°" onClick={() => turnBy(-90)}><RotateCcw size={16} /></IconButton>
+          <IconButton label="Turn right 90°" onClick={() => turnBy(90)}><RotateCw size={16} /></IconButton>
+          <IconButton label="Flip left to right" onClick={() => change(flip(current, 'flipX'))}><CaretsToAxisDashedVertical size={16} /></IconButton>
+          <IconButton label="Flip top to bottom" onClick={() => change(flip(current, 'flipY'))}><CaretsToAxisDashedHorizontal size={16} /></IconButton>
+        </div>
         {!current.type && current.visible && !masking && <details className="layer-colours">
           <summary>Light and colour</summary>
           <div className="stack">

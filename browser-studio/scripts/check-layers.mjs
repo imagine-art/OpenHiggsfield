@@ -98,7 +98,7 @@ await checkBrowser(async ({ page, width, goto, button, write, capture }) => {
   const source = await measure(page, zip['3-base.png']);
   const before = await measure(page, files['openhiggsfield/source0.png']);
   const after = await measure(page, files['data/layer0.png']);
-  assert.equal(source.opaque, 1120 * 630);
+  assert.equal(source.opaque, source.width * source.height);
   assert.ok(visible.clear > 600000 && visible.opaque > 1000 && visible.translucent > 10000);
   assert.ok(after.clear / after.width ** 2 > before.clear / before.width ** 2 + .04);
 
@@ -126,7 +126,7 @@ await checkBrowser(async ({ page, width, goto, button, write, capture }) => {
   assert.ok(restored.translucent > masked.translucent + 500);
   await button('Show Base').click();
   const opaque = await measure(page, await download('Visible layers as one PNG'));
-  assert.equal(opaque.opaque, 1120 * 630);
+  assert.equal(opaque.opaque, opaque.width * opaque.height);
   await canvas.evaluate(c => c.scrollIntoView({ block: 'center' }));
   await capture('reopened');
   await write('layers', { visible, before, after, masked, restored, opaque, order: await order(), identicalPNG: digest(reopened), editableBytes: ora.length });

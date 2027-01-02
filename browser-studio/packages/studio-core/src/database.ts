@@ -33,6 +33,16 @@ export class EditConflictError extends Error {
   }
 }
 
+export class ProjectConflictError extends Error {
+  readonly code = 'PROJECT_CONFLICT';
+  readonly projectId: string;
+  constructor(projectId: string) {
+    super('Another tab saved a newer version of this project. This save was not applied. Reload Cinema or export a project copy before continuing.');
+    this.name = 'ProjectConflictError';
+    this.projectId = projectId;
+  }
+}
+
 export const editRevision = (record: { _revision?: unknown }) =>
   Number.isSafeInteger(record._revision) && (record._revision as number) >= 0 ? record._revision as number : 0;
 
@@ -72,22 +82,56 @@ export async function writeEdit(value: { id: string }, expectedRevision: number 
   });
 }
 
-export async function write(table: Table, value: { id: string }) {
-  if (table === 'edits') return writeEdit(value, undefined).then(() => undefined);
-  if (table !== 'projects') return run(table, 'readwrite', (s) => s.put(value)).then(() => undefined);
-  // The board may still be open in a different tab. Never write over a film in Trash.
+/** Create or compare-and-write a project without exposing its persistence revision to callers, while never writing over a film in Trash. */
+export async function writeProject(value: { id: string }, expectedRevision: number | undefined) {
   const db = await open();
-  return new Promise<void>((resolve, reject) => {
+  return new Promise<number>((resolve, reject) => {
     const tx = db.transaction(['projects', 'projectTrash'], 'readwrite');
+    const store = tx.objectStore('projects');
     const check = tx.objectStore('projectTrash').getKey(value.id);
+    const request = store.get(value.id);
+    let revision = 0;
+    let conflict = false;
     let removed = false;
-    tx.oncomplete = () => resolve();
-    tx.onabort = () => reject(Error(removed ? 'This project was moved to Trash. Reload Cinema to restore it.' : 'Could not save the film. Check available browser storage.'));
+    const fail = () => {
+      if (removed) {
+        reject(Error('This project was moved to Trash. Reload Cinema to restore it.'));
+        return;
+      }
+      const full = (tx.error ?? request.error)?.name === 'QuotaExceededError';
+      reject(new Error(full
+        ? 'This browser has no space left. Permanently delete unused files from Library Trash and try again.'
+        : 'Could not save the film. Check available browser storage.'));
+    };
+    tx.oncomplete = () => conflict ? reject(new ProjectConflictError(value.id)) : resolve(revision);
+    tx.onerror = fail;
+    tx.onabort = fail;
     check.onsuccess = () => {
-      if (check.result !== undefined) { removed = true; tx.abort(); return; }
-      try { tx.objectStore('projects').put(value); } catch { tx.abort(); }
+      if (check.result !== undefined) { removed = true; tx.abort(); }
+    };
+    request.onsuccess = () => {
+      if (removed) return;
+      const current = request.result as ({ _revision?: unknown } & { id: string }) | undefined;
+      if (expectedRevision === undefined) {
+        if (current) { conflict = true; return; }
+        revision = 0;
+        store.add({ ...value, _revision: revision });
+        return;
+      }
+      if (!current || editRevision(current) !== expectedRevision) {
+        conflict = true;
+        return;
+      }
+      revision = expectedRevision + 1;
+      store.put({ ...value, _revision: revision });
     };
   });
+}
+
+export async function write(table: Table, value: { id: string }) {
+  if (table === 'edits') return writeEdit(value, undefined).then(() => undefined);
+  if (table === 'projects') return writeProject(value, undefined).then(() => undefined);
+  return run(table, 'readwrite', (s) => s.put(value)).then(() => undefined);
 }
 export interface EditDraftRecord {
   id: string;
@@ -238,7 +282,7 @@ export async function writeBundle(table: 'edits' | 'projects' | 'creations', ite
       for (const record of Array.isArray(item) ? item : [item]) {
         // Only a generation replaces an existing record (its waiting job).
         if (table === 'creations') store.put(record);
-        else store.add(table === 'edits' ? { ...record, _revision: 0 } : record);
+        else store.add(table === 'edits' || table === 'projects' ? { ...record, _revision: 0 } : record);
       }
     } catch { tx.abort(); }
   });

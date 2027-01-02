@@ -1,5 +1,5 @@
 import type { Creation, Project } from '@openhiggsfield/contracts';
-import { asset, creations, isRunning, stop, breakdown, buildPrompt, editShot, exportBundle, keep, moveShot, moveName, newId, newShot, positionAt, projects, projectSources, recordTake, removeShot, shotDrawing, withDrawing, toCsv, toMarkdown } from '@openhiggsfield/studio-core';
+import { asset, creations, isRunning, stop, breakdown, buildPrompt, editShot, exportBundle, keep, moveShot, moveName, newId, newShot, positionAt, projects, ProjectConflictError, projectSources, recordTake, removeShot, shotDrawing, withDrawing, toCsv, toMarkdown } from '@openhiggsfield/studio-core';
 import { Button, Dialog, Empty, IconButton, MenuItem, Pick, Pop, toast } from '@openhiggsfield/ui';
 import { ArrowLeft, ArrowRight, Box, Camera, Copy, Download, FileJson, Film, ImageIcon, Pause, Play, Plus, Undo2, Redo2, Scissors, Sheet, Text, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -88,11 +88,13 @@ export function Board({ project }: { project: Project }) {
       setPending(false);
       setProblem(false);
       if (manual) toast('Film saved on this device.');
-    }, () => {
+    }, (error) => {
       if (latest.current !== next) return;
       setPending(false);
       setProblem(true);
-      toast('Could not save the film. Export a project copy or free space and retry.', { bad: true });
+      toast(error instanceof ProjectConflictError
+        ? error.message
+        : 'Could not save the film. Export a project copy or free space and retry.', { bad: true });
     });
   };
   const history = useFilmHistory(project, next => { setPlaying(false); persist(next); }, !blocking);

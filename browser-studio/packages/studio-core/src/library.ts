@@ -1,14 +1,17 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, MediaResult, Project } from '@openhiggsfield/contracts';
-import { deleteFlow, editRevision, EditConflictError, erase, eraseEditDraftRow, freeFiles, purgeTrashed, readAll, readEditDraftRows, readOne, updateSelection, write, writeBundle, writeEdit, writeEditDraftRow, type EditDraftRecord, type Table } from './database.ts';
+import { deleteFlow, editRevision, EditConflictError, erase, eraseEditDraftRow, freeFiles, ProjectConflictError, purgeTrashed, readAll, readEditDraftRows, readOne, updateSelection, write, writeBundle, writeEdit, writeEditDraftRow, writeProject, type EditDraftRecord, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
-export { EditConflictError } from './database.ts';
+export { EditConflictError, ProjectConflictError } from './database.ts';
 
 /** A saved list that the screen can follow. */
 export interface Shelf<T extends { id: string }> { items: Live<T[]>; ready: Live<boolean>; load(): Promise<void>; save(item: T): Promise<void>; remove(id: string): Promise<void>; find(id: string): T | undefined }
 const editRevisions = new Map<string, number>();
 const editSaveTails = new Map<string, Promise<void>>();
 const committedEdits = new Map<string, { id: string }>();
+const projectRevisions = new Map<string, number>();
+const projectSaveTails = new Map<string, Promise<void>>();
+const committedProjects = new Map<string, { id: string }>();
 const editDraftRecords = new Map<string, EditDraftRecord>();
 export const editDraftUpdates = live(0);
 
@@ -54,6 +57,22 @@ async function saveEdit(item: { id: string }) {
   }
 }
 
+async function saveProject(item: { id: string }) {
+  const previous = projectSaveTails.get(item.id) ?? Promise.resolve();
+  let release!: () => void;
+  const gate = new Promise<void>(resolve => { release = resolve; });
+  const tail = previous.then(() => gate);
+  projectSaveTails.set(item.id, tail);
+  await previous;
+  try {
+    const revision = await writeProject(item, projectRevisions.get(item.id));
+    projectRevisions.set(item.id, revision);
+  } finally {
+    release();
+    if (projectSaveTails.get(item.id) === tail) projectSaveTails.delete(item.id);
+  }
+}
+
 function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => number): Shelf<T> {
   const items = live<T[]>([]); const ready = live(false); let loading: Promise<void> | undefined;
   const load = () => (loading ??= Promise.all([
@@ -64,11 +83,11 @@ function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => nu
       for (const record of draftRows) editDraftRecords.set(record.id, record);
       editDraftUpdates.set(value => value + 1);
     }
-    const visible = table === 'edits' ? rows.map(row => {
-      editRevisions.set(row.id, editRevision(row));
+    const visible = table === 'edits' || table === 'projects' ? rows.map(row => {
+      (table === 'edits' ? editRevisions : projectRevisions).set(row.id, editRevision(row));
       const item = { ...row };
       delete item._revision;
-      committedEdits.set(row.id, item);
+      (table === 'edits' ? committedEdits : committedProjects).set(row.id, item);
       return item as T;
     }) : rows;
     items.set((now) => [...now, ...visible.filter((r) => !now.some((n) => n.id === r.id))].sort(order));
@@ -79,35 +98,39 @@ function shelf<T extends { id: string }>(table: Table, order: (a: T, b: T) => nu
       items.set((now) => (now.some((i) => i.id === item.id) ? now.map((i) => (i.id === item.id ? item : i)) : [item, ...now]).toSorted(order));
       try {
         if (table === 'edits') await saveEdit(item);
+        else if (table === 'projects') await saveProject(item);
         else await write(table, item);
         if (table === 'edits') committedEdits.set(item.id, item);
+        else if (table === 'projects') committedProjects.set(item.id, item);
       } catch (error) {
-        if (table === 'edits' && items.get().find((saved) => saved.id === item.id) === item) {
+        if ((table === 'edits' || table === 'projects') && items.get().find((saved) => saved.id === item.id) === item) {
+          const revisions = table === 'edits' ? editRevisions : projectRevisions;
+          const committed = table === 'edits' ? committedEdits : committedProjects;
           try {
-            const stored = await readOne<T & { _revision?: unknown }>('edits', item.id);
+            const stored = await readOne<T & { _revision?: unknown }>(table, item.id);
             if (stored) {
-              editRevisions.set(item.id, editRevision(stored));
+              revisions.set(item.id, editRevision(stored));
               const restored = { ...stored };
               delete restored._revision;
-              committedEdits.set(item.id, restored);
+              committed.set(item.id, restored);
               items.set((now) => now.map((saved) => saved.id === item.id ? restored as T : saved).toSorted(order));
             } else {
-              committedEdits.delete(item.id);
+              committed.delete(item.id);
               items.set((now) => now.filter((saved) => saved.id !== item.id));
             }
           } catch (refreshError) {
-            trouble.set(`The saved edit could not be refreshed: ${(refreshError as Error).message}`);
-            const restored = committedEdits.get(item.id);
+            trouble.set(`The saved ${table === 'edits' ? 'edit' : 'project'} could not be refreshed: ${(refreshError as Error).message}`);
+            const restored = committed.get(item.id);
             items.set((now) => (restored
               ? now.map((saved) => saved.id === item.id ? restored as T : saved)
               : now.filter((saved) => saved.id !== item.id)).toSorted(order));
           }
         }
-        if (!(error instanceof EditConflictError)) trouble.set((error as Error).message);
+        if (!(error instanceof EditConflictError) && !(error instanceof ProjectConflictError)) trouble.set((error as Error).message);
         throw error;
       }
     },
-    async remove(id) { await erase(table, id); if (table === 'edits') { editRevisions.delete(id); committedEdits.delete(id); } items.set((now) => now.filter((i) => i.id !== id)); },
+    async remove(id) { await erase(table, id); if (table === 'edits') { editRevisions.delete(id); committedEdits.delete(id); } else if (table === 'projects') { projectRevisions.delete(id); committedProjects.delete(id); } items.set((now) => now.filter((i) => i.id !== id)); },
   };
 }
 /** Set when the browser could not save something. The app shows it to the user. */
@@ -167,14 +190,20 @@ type RemovedFilm = Project & { removedAt: number };
 export const projectTrash = shelf<RemovedFilm>('projectTrash', (a, b) => b.removedAt - a.removedAt);
 export async function removeFilm(id: string) {
   const [film] = await updateSelection<Project, RemovedFilm>([id], 'projects', 'projectTrash', p => ({ ...p, removedAt: Date.now() }));
+  projectRevisions.delete(id);
+  committedProjects.delete(id);
   projects.items.set(items => items.filter(item => item.id !== id));
   projectTrash.items.set(items => [film!, ...items.filter(item => item.id !== id)]);
 }
 export async function restoreFilm(id: string) {
-  const [film] = await updateSelection<RemovedFilm, Project>([id], 'projectTrash', 'projects',
+  const [film] = await updateSelection<RemovedFilm & { _revision?: unknown }, Project & { _revision?: unknown }>([id], 'projectTrash', 'projects',
     ({ removedAt: _date, ...project }) => ({ ...project, updatedAt: Date.now() }));
+  projectRevisions.set(film!.id, editRevision(film!));
+  const clean = { ...film! };
+  delete clean._revision;
+  committedProjects.set(clean.id, clean);
   projectTrash.items.set(items => items.filter(item => item.id !== id));
-  projects.items.set(items => [film!, ...items.filter(item => item.id !== id)]);
+  projects.items.set(items => [clean, ...items.filter(item => item.id !== id)]);
 }
 export const flows = shelf<Flow>('flows', latest);
 /** A box keeps its own file and its last result. Most of them are not in Library. */

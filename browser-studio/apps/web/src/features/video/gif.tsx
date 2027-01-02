@@ -57,12 +57,16 @@ export function ClipToGif({ query }: { query: URLSearchParams }) {
   useEffect(() => {
     const video = player.current;
     if (!video || made) return;
-    video.currentTime = from;
-    void video.play()?.catch(() => {});
+    let active = true;
+    // A newer start interrupts an older one, which is not a problem.
+    const play = () => void video.play()?.catch(error => {
+      if (active && error?.name !== 'AbortError') fail('The preview could not play. You can still make the GIF.');
+    });
+    video.currentTime = from; play();
     const timer = setInterval(() => {
-      if (video.ended || video.currentTime >= from + length || video.currentTime < from - .1) { video.currentTime = from; void video.play()?.catch(() => {}); }
+      if (video.ended || video.currentTime >= from + length || video.currentTime < from - .1) { video.currentTime = from; play(); }
     }, 40);
-    return () => clearInterval(timer);
+    return () => { active = false; clearInterval(timer); };
   }, [from, length, full, made]);
 
   const pick = (next?: Media) => { setClip(next); show(undefined); fail(''); };

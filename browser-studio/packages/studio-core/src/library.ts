@@ -1,6 +1,7 @@
 import type { Moment } from './moments.ts';
 import type { Board, Creation, Element, Flow, MediaKind, MediaResult, Project } from '@openhiggsfield/contracts';
 import { deleteFlow, editRevision, EditConflictError, erase, eraseEditDraftRow, freeFiles, purgeTrashed, readAll, readEditDraftRows, readOne, updateSelection, write, writeBundle, writeEdit, writeEditDraftRow, type EditDraftRecord, type Table } from './database.ts';
+import { aiUse } from './origin.ts';
 import { live, newId, type Live } from './store.ts';
 export { EditConflictError } from './database.ts';
 
@@ -149,13 +150,14 @@ export function discardCachedAsset(id: string) {
   links.delete(id);
   known.delete(id);
 }
-export async function annotateFiles(ids:string[],changes:Pick<Creation,'title'|'description'|'collection'|'favourite'>){
+export async function annotateFiles(ids:string[],changes:Pick<Creation,'title'|'description'|'collection'|'favourite'|'ai'>){
   const saved=await updateSelection<Creation,Creation>(ids,'creations','creations',row=>({
     ...row,
     ...(changes.title!==undefined&&ids.length===1&&{title:changes.title.trim().slice(0,140)}),
     ...(changes.description!==undefined&&ids.length===1&&{description:changes.description.trim().slice(0,2000)}),
     ...(changes.collection!==undefined&&{collection:changes.collection.trim().slice(0,80)}),
     ...(changes.favourite!==undefined&&{favourite:changes.favourite}),
+    ...(changes.ai!==undefined&&{ai:changes.ai}),
   }));
   const revised=new Map(saved.map(c=>[c.id,c]));
   creations.items.set(items=>items.map(item=>revised.get(item.id)??item));
@@ -285,10 +287,12 @@ export async function saveResults(creation: Creation, results: MediaResult[]): P
   if (!results.length || results.some(result => !result.blob?.size))
     throw Error('A result was empty. Check the source before trying again.');
   const { handle: _handle, note: _note, error: _error, ...base } = creation;
+  // Written down now, because the sources may be deleted later.
+  const ai = base.sourceIds?.length ? aiUse(base, creations.find) : base.ai;
   const createdAt = Date.now();
   const files: Asset[] = results.map(({blob}) => ({id:newId('asset'), name:'', blob, createdAt}));
   const records = results.map(({kind},index): Creation => ({
-    ...base, ...(index ? { id:newId('made'), createdAt } : {}),
+    ...base, ...(ai && { ai }), ...(index ? { id:newId('made'), createdAt } : {}),
     status:'done', kind, assetId:files[index]!.id,
   }));
   try { await writeBundle('creations', records, files); }

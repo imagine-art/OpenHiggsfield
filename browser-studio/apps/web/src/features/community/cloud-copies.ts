@@ -32,6 +32,7 @@ function annotations(item: Partial<Creation>) {
     prompt: text(item.prompt) ?? '', modelName: text(item.modelName) ?? 'Cloud file',
     provider: text(item.provider) ?? '', model: text(item.model) ?? '', from: text(item.from) ?? 'upload',
     title: text(item.title), collection: text(item.collection), description: text(item.description),
+    ...((item.ai === 'generated' || item.ai === 'edited' || item.ai === 'none') && { ai: item.ai }),
     favourite: item.favourite === true, aspect: text(item.aspect), resolution: text(item.resolution),
     duration: text(item.duration), voice: text(item.voice), seed: Number.isFinite(item.seed) ? item.seed : undefined,
     createdAt: Number.isSafeInteger(item.createdAt) ? item.createdAt : Date.now()

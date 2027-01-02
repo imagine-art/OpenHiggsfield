@@ -59,6 +59,10 @@ When a provider answers that it gets too many requests, the studio waits and sen
 
 In Motion Design, drag a title, chart, logo or text layer on the preview to move, resize or turn it, or use the keyboard. Layers snap to the middle and the margins. The screen is also translated into Spanish and Arabic, and its preview no longer misplaces text in Arabic. See [Motion Design](docs/tools/motion-design.md#arrange-layers-on-the-preview).
 
+### Label AI files
+
+Turn on **Label AI files when downloading** in Library to mark downloaded PNG, JPEG, WebP and MP4 files as made or edited with AI. It uses the IPTC tag that other programs read and never includes the prompt. It is off at first.
+
 ### New pictures and clips
 
 Film stills replace the drawn 3D scenes on every cover, and six new clips loop on the home page and in Community. We made them with ImagineArt and Happy Wan from our own prompts, which are in [the record](browser-studio/docs/preview-media.json). The pictures are AVIF files, checked to look the same as the originals, and the README header is a smooth animation at a fraction of its earlier size.

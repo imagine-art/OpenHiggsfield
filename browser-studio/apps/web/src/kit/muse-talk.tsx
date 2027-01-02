@@ -44,7 +44,7 @@ export function MuseTalk({ picture, audio, allowed, disabled, from, selection, o
       setupDisabled={!rights} disabled={disabled || !rights || !picture || !audio || !allowed}
       onBusy={value => { wait(value); onBusy(value); }}
       onResult={async file => {
-        await addCreation(file, { kind: 'video', from, modelName: 'MuseTalk 1.5',
+        await addCreation(file, { kind: 'video', from, ai: 'edited', modelName: 'MuseTalk 1.5',
           prompt: picture!.name + ' · ' + audio!.name, sourceIds: sourceIds(picture?.assetId, audio?.assetId) });
       }}/>
   </div>;

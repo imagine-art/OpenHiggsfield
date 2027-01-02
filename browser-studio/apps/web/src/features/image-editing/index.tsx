@@ -152,6 +152,7 @@ function Retouch({ photo, source, reset, instruction, restored, relight }: {
       const name = original && (original.title || (original.from === 'upload' && original.prompt));
       const result = await addCreation(proposal.blob, { kind: 'image', from: 'image-editing', sourceIds: parents,
         modelName: proposal.modelName ? proposal.modelName+(marks.length?' · masked':'') : proposal.strength ? 'Z-Image Turbo · masked' : mode === 'prompt' ? 'Qwen Image Edit · masked' : mode === 'adjust' ? 'Local adjustment' : mode === 'repair' ? 'Detail repair' : 'Texture fill',
+        ...(!photoMode && (proposal.modelName || proposal.strength || mode === 'prompt') && {ai:'edited' as const}),
         ...(proposal.strength && {provider:'device',model:'Z-Image Turbo',note:'Edit strength '+proposal.strength+'%'}),
         prompt: mode === 'prompt' ? prompt : 'Edited ' + (name || photo.name) });
       view({saved:result.id});

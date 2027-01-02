@@ -110,6 +110,7 @@ function Duel({ round, record, archived }: {
   const reference = useAsset(round.referenceAsset);
   const [showReference, enlarge] = useState(false);
   const canVote = !saving && loaded.every(Boolean);
+  const made = useLive(creations.items), clips = round.sides.flatMap(s => made.find(c => c.assetId === s.asset)?.id ?? []);
   const vote = async (pick: Pick) => {
     if (!canVote || round.ballot) return;
     wait(true);
@@ -139,6 +140,7 @@ function Duel({ round, record, archived }: {
         <p className="arena-verdict" role="status">{verdict(round)} · Vote saved</p>
         <div className="row wrap">
           <Button onClick={() => void record(old => undoVote(old, round.id, round.ballot!.at))}>Undo vote</Button>
+          {round.track !== 'image' && clips.length === 2 && <LinkButton href={to('video/side-by-side', { use: clips.join(','), names: round.sides.map(s => s.name.replaceAll('|', '/')).join('|') })}>Share as one video</LinkButton>}
           <LinkButton href={href(round.track, 'new', { repeat: round.id })}>Reuse brief</LinkButton>
         </div>
       </div>

@@ -39,6 +39,7 @@ Start with a task below. Each guide links to the hosted studio. If you’re usin
 | Smooth out shaky footage | [Steady a clip](steady.md) |
 | Assemble a movie, edit a time range or follow another clip’s timing | [Editing Room](editing-room.md) · [Moments](moments.md) · [Match cuts](match-cuts.md) |
 | Create a voiceover, dialogue, music or sound effects | [Audio](audio.md) · [Chatterbox](audio.md#record-with-chatterbox) · [Two speakers](two-speakers.md) |
+| Compare clips in one split-screen video | [Clips side by side](side-by-side.md) |
 | Add sounds or replace a soundtrack | [Mix with video](mix-audio.md) · [Translate](translate.md) |
 
 ## Workflows and models

@@ -9,6 +9,7 @@ import type { Progress } from './stage.ts';
 export { PhotoStage, measureDepth, guessDepth, FINISHES, LOCAL_EFFECTS, type Depth } from './stage.ts';
 export { cutOut, enlarge, enlargeFrame, eraseArea, enlargeLimit, firstUse, clearModels, type LocalModel } from './pictures.ts';
 export { writeMovie, movieSize, type Movie } from './movie.ts';
+export { drawGrid, gridMoment, gridSeconds, planGrid, sideBySide, type GridEnd, type GridLayout, type GridSettings } from './side-by-side.ts';
 export { MOVIE_FORMATS, movieFormats, type MovieFormat } from './formats.ts';
 export { speak } from './voice/client.ts';
 export { makeSprite } from './vendor/pixel/client.js';

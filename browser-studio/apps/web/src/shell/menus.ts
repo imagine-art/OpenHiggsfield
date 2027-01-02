@@ -74,6 +74,7 @@ export const menus: Record<string, () => Menu> = {
         { name: 'Anime Studio', href: '#/anime-studio' },
         { name: 'Editing Room', href: '#/editing-room' },
         { name: 'Match cuts', href: '#/katana' },
+        { name: 'Clips side by side', href: '#/video/side-by-side' },
         { name: 'Reframe', href: '#/reframe' },
         { name: 'Steady a clip', href: '#/video/steady' },
         { name: 'Edit a moment', href: '#/editing-room?tool=moments' },

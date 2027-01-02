@@ -21,6 +21,7 @@ const ALL: Hit[] = [
   { name: 'Animatic audio', about: 'Storyboard soundtrack, shot narration and video export', href: '#/storyboard-generator?mode=animatic', kind: 'Tool' },
   { name: 'Edit a moment', about: 'Relight, colour, move camera, change angle or focus on the timeline', href: '#/editing-room?tool=moments', kind: 'Tool' },
   { name: 'Live Canvas', about: 'Collaborate on a shared graph', href: '#/canvas/room', kind: 'Tool' },
+  { name: 'Clips side by side', about: 'Compare two to four videos in one split-screen video', href: '#/video/side-by-side', kind: 'Tool' },
   { name: 'Projects', about: 'Share a film, timeline or graph', href: '#/community/projects', kind: 'Tool' },
   ...FEATURES.filter(x => !x.hidden).map(x => ({ name: x.name, about: x.about, href: '#/' + x.id, kind: 'Page' })),
   ...STUDIOS.map(s => ({ name: s.name, about: s.about, href: '#/studios/' + s.id, kind: 'Studio' })),

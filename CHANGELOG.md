@@ -18,6 +18,10 @@ Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list s
 
 A linked timeline in Editing Room now exports with its original files as OpenTimelineIO and Final Cut Pro 7 XML, with captions as SRT, so the work can continue in DaVinci Resolve, Premiere Pro or Kdenlive.
 
+### Compare clips in one video
+
+**Video → Clips side by side** puts two to four clips in one video, started together and with a name on each. After a vote in Arena, **Share as one video** opens both results there. See [Clips side by side](docs/tools/side-by-side.md).
+
 ### Check a local setup
 
 **Check setup** in the downloaded studio, or `node runtime/launch.mjs --doctor`, explains why local generation is not working: the connection to ComfyUI, the graphics device, missing or interrupted model files and disk space. The report hides home folders and keys, so it can go into an issue.

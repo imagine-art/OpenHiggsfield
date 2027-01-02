@@ -40,7 +40,7 @@ export interface TrainerField {
 
 /** A hosted LoRA trainer. */
 export interface HostedTrainer {
-  /** The fal endpoint, e.g. "fal-ai/z-image-turbo-trainer-v2". */
+  /** The fal endpoint, e.g. "fal-ai/z-image-trainer". */
   id: string;
   provider: "fal";
   /** The base model as the research names it ("Z-Image Turbo"). */
@@ -111,7 +111,7 @@ export interface FamilyInfo {
   lead: Partial<Record<Engine, string>>;
   /** Every model a LoRA of this family runs on (on the engines each runs on). */
   models: string[];
-  /** fal's trainer for this base: the family's licence is the licence of the weights it trains. */
+  /** fal's trainer for this base, even one fal has since removed: the family's licence is the licence of the weights it trains. */
   trainer: string;
 }
 
@@ -126,7 +126,7 @@ export const TRAINING_FAMILIES: Record<TrainingFamily, FamilyInfo> = {
     original: true,
     lead: { open: "fuobe-soul", cloud: "fuobe-soul" },
     models: ["fuobe-soul", "fuobe-soul-cinema", "oss-z-image-turbo", "z-image-turbo-cloud"],
-    trainer: "fal-ai/z-image-turbo-trainer-v2",
+    trainer: "fal-ai/z-image-trainer",
   },
   "qwen-image-2512": {
     name: "OpenHiggsfield Portraits HD",
@@ -261,10 +261,10 @@ const TO_FAL = "Your photos go to fal for the training.";
 
 /**
  * Where a Soul ID trains (research §3.3, §4.5, plan O3), family by family. Fuobe Soul (Z-Image Turbo): AI-Toolkit
- * with ostris's training adapter v2 on the user's GPU, or fal's Z-Image Turbo trainer v2 (2,000 steps at 5e-4); a
- * style (a moodboard) in the cloud trains on fal's Z-Image trainer with training_type style. Fuobe Soul HD: fal's
- * Qwen-Image 2512 trainer, or AI-Toolkit. The other bases train on their fal trainer at its own defaults (steps,
- * learning rate), and on AI-Toolkit where it supports the base and Fuobe runs it on the open engine.
+ * with ostris's training adapter v2 on the user's GPU, or fal's Z-Image trainer, with training_type content for a
+ * subject and style for a style (a moodboard). Fuobe Soul HD and FLUX.2 [klein] 4B: AI-Toolkit only, since fal removed
+ * their trainers. The other bases train on their fal trainer at its own defaults (steps, learning rate), and on
+ * AI-Toolkit where it supports the base and Fuobe runs it on the open engine.
  */
 export const TRAINING_TARGETS: TrainingTarget[] = [
   target({
@@ -285,11 +285,11 @@ export const TRAINING_TARGETS: TrainingTarget[] = [
     provider: "fal",
     family: "z-image-turbo",
     kinds: ["subject"],
-    trainer: "fal-ai/z-image-turbo-trainer-v2",
-    steps: 2000,
-    learningRate: 0.0005,
-    description: `fal's Z-Image Turbo trainer. ${TO_FAL}`,
-    eta: "~10 min",
+    trainer: "fal-ai/z-image-trainer",
+    steps: 1500,
+    extra: { training_type: "content" },
+    description: `fal's Z-Image trainer in content mode: the person, not the look. ${TO_FAL}`,
+    eta: "~20–35 min",
   }),
   target({
     id: "fal-z-image-style",
@@ -314,19 +314,6 @@ export const TRAINING_TARGETS: TrainingTarget[] = [
     steps: 2000,
     description: `AI-Toolkit on your own GPU (32 GB; 20B weights in 8-bit). ${LOCAL}`,
     eta: "~1–2 h on a 32 GB GPU",
-  }),
-  target({
-    id: "fal-qwen-2512",
-    name: "Cloud",
-    engine: "cloud",
-    provider: "fal",
-    family: "qwen-image-2512",
-    kinds: ["subject", "style"],
-    trainer: "fal-ai/qwen-image-2512-trainer",
-    steps: 1000,
-    learningRate: 0.0005,
-    description: `fal's Qwen-Image 2512 trainer, for OpenHiggsfield Portraits HD (clean lettering). ${TO_FAL}`,
-    eta: "~10–20 min",
   }),
   target({
     id: "aitk-flux1-dev",
@@ -385,18 +372,6 @@ export const TRAINING_TARGETS: TrainingTarget[] = [
     steps: 2000,
     description: `AI-Toolkit on your own GPU (16 GB), on the FLUX.2 [klein] 4B base; ${BRAND.name} sends the LoRA to fal when a run uses it. ${LOCAL}`,
     eta: "~30–60 min on a 16 GB GPU",
-  }),
-  target({
-    id: "fal-flux2-klein-4b",
-    name: "Cloud",
-    engine: "cloud",
-    provider: "fal",
-    family: "flux2-klein-4b",
-    kinds: ["subject", "style"],
-    trainer: "fal-ai/flux-2-klein-4b-base-trainer",
-    steps: 1000,
-    description: `fal's FLUX.2 [klein] 4B base trainer. ${TO_FAL}`,
-    eta: "~10–20 min",
   }),
   target({
     id: "fal-flux2-klein-9b",

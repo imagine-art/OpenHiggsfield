@@ -79,11 +79,11 @@
     {
       "id": "soul-id/hd",
       "title": "Fuobe Portraits HD · retrained on Qwen-Image 2512, with lettering",
-      "models": { "open": ["fuobe-soul-hd"], "cloud": ["fuobe-soul-hd"], "demo": ["fuobe-soul-hd"] },
+      "models": { "open": ["fuobe-soul-hd"], "demo": ["fuobe-soul-hd"] },
       "train": {
         "photos": "local/characters/default",
         "name": "Eval character HD",
-        "targets": { "open": "aitk-qwen-2512", "cloud": "fal-qwen-2512" },
+        "targets": { "open": "aitk-qwen-2512" },
         "minPhotos": 5,
         "consent": false
       },

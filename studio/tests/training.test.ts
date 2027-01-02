@@ -6,6 +6,7 @@ import { applyMentions, type ElementLora, type StudioElement } from "@/lib/catal
 import { onEngine, runsOn } from "@/lib/catalog/engines";
 import { planGeneration } from "@/lib/catalog/plan";
 import { HOSTED_TRAINERS } from "@/lib/catalog/trainers.generated";
+import { TRAINING_REPLACED_BY } from "@/lib/catalog/replaced";
 import {
   aiToolkitJob,
   AITK_FAMILIES,
@@ -57,7 +58,7 @@ describe("Fuobe Identity targets (build plan O3)", () => {
     }
     expect(getTrainingTarget("fal-z-image")!.modelIds).toEqual(expect.arrayContaining(["fuobe-soul", "fuobe-soul-cinema"]));
     expect(getTrainingTarget("aitk-z-image")!.modelIds).toEqual(expect.arrayContaining(["fuobe-soul", "fuobe-soul-cinema"]));
-    expect(getTrainingTarget("fal-qwen-2512")!.modelIds).toContain("fuobe-soul-hd");
+    expect(getTrainingTarget("aitk-qwen-2512")!.modelIds).toContain("fuobe-soul-hd");
     // An Original family's lead model is one model on both engines; another base leads with its own model per engine.
     for (const f of TRAINING_FAMILY_IDS) {
       const fam = TRAINING_FAMILIES[f];
@@ -96,22 +97,30 @@ describe("Fuobe Identity targets (build plan O3)", () => {
   });
 
   it("prices every cloud training at fal's price for its steps (research §3.3)", () => {
-    // $0.85 per 1,000 steps: the default 2,000-step run is $1.70 (research §4.5).
-    expect(getTrainingTarget("fal-z-image")).toMatchObject({ steps: 2000, learningRate: 0.0005, costUsd: 1.7, price: "≈ $1.70 (2,000 steps)" });
-    expect(getTrainingTarget("fal-qwen-2512")).toMatchObject({ steps: 1000, costUsd: 1.5 });
+    // $2.26 per 1,000 steps, for a subject as for a style.
+    expect(getTrainingTarget("fal-z-image")).toMatchObject({ steps: 1500, costUsd: 3.39, price: "≈ $3.39 (1,500 steps)", extra: { training_type: "content" } });
     expect(getTrainingTarget("fal-z-image-style")).toMatchObject({ steps: 1500, costUsd: 3.39, extra: { training_type: "style" } });
     expect(getTrainingTarget("aitk-z-image")).toMatchObject({ price: "Free", costUsd: 0 });
     // fal's floors: 500 billed steps on Z-Image Turbo v2.
     expect(trainerCost(getTrainer("fal-ai/z-image-turbo-trainer-v2"), 100)).toBe(0.43);
     // The other bases at their trainer's own defaults: FLUX portrait $2.40 per 1,000 (at least $2.40), FLUX.2 [dev]
-    // $0.0064 a step, klein 4B $0.005, klein 9B $0.0043, Krea 2 $0.003.
+    // $0.0064 a step, klein 9B $0.0043, Krea 2 $0.003.
     expect(getTrainingTarget("fal-flux1-portrait")).toMatchObject({ steps: 2500, costUsd: 6 });
     expect(trainerCost(getTrainer("fal-ai/flux-lora-portrait-trainer"), 300)).toBe(2.4);
     expect(getTrainingTarget("fal-flux2-dev")).toMatchObject({ steps: 1000, costUsd: 6.4 });
-    expect(getTrainingTarget("fal-flux2-klein-4b")).toMatchObject({ costUsd: 5 });
     expect(getTrainingTarget("fal-flux2-klein-9b")).toMatchObject({ costUsd: 4.3 });
     expect(getTrainingTarget("fal-krea-2")).toMatchObject({ costUsd: 3, price: "≈ $3.00 (1,000 steps)" });
     for (const t of TRAINING_TARGETS) expect(t.price).toBe(t.provider === "ai-toolkit" ? "Free" : `≈ $${t.costUsd.toFixed(2)} (${t.steps.toLocaleString("en-US")} steps)`);
+  });
+
+  it("sends no training to a trainer fal removed, and says what to do instead", () => {
+    // Their queue answers 404 "Application not found" (checked 2027-01-01).
+    const removed = ["fal-ai/z-image-turbo-trainer-v2", "fal-ai/qwen-image-2512-trainer", "fal-ai/flux-2-klein-4b-base-trainer"];
+    for (const t of TRAINING_TARGETS) expect(removed, t.id).not.toContain(t.trainer);
+    for (const [id, family] of [["fal-qwen-2512", "qwen-image-2512"], ["fal-flux2-klein-4b", "flux2-klein-4b"]] as const) {
+      expect(getTrainingTarget(id)).toBeUndefined();
+      expect(getTrainingTarget(TRAINING_REPLACED_BY[id].id)).toMatchObject({ provider: "ai-toolkit", family });
+    }
   });
 
   it("offers subject trainings to characters and style trainings to styles, consent for people only", () => {
@@ -119,13 +128,11 @@ describe("Fuobe Identity targets (build plan O3)", () => {
       "aitk-z-image",
       "fal-z-image",
       "aitk-qwen-2512",
-      "fal-qwen-2512",
       "aitk-flux1-dev",
       "fal-flux1-portrait",
       "aitk-flux2-dev",
       "fal-flux2-dev",
       "aitk-flux2-klein-4b",
-      "fal-flux2-klein-4b",
       "fal-flux2-klein-9b",
       "fal-krea-2",
       "aitk-flux3-klein",
@@ -159,15 +166,15 @@ describe("Fuobe Identity targets (build plan O3)", () => {
   it("writes fal's request from the trainer's own fields: zip, steps, caption, learning rate, training type", () => {
     expect(falTrainingInput(getTrainingTarget("fal-z-image")!, "https://fal/zip", "photo of mayafz")).toEqual({
       image_data_url: "https://fal/zip",
-      steps: 2000,
+      steps: 1500,
       default_caption: "photo of mayafz",
-      learning_rate: 0.0005,
+      training_type: "content",
     });
     expect(falTrainingInput(getTrainingTarget("fal-z-image-style")!, "z", "mayafz style")).toEqual({ image_data_url: "z", steps: 1500, default_caption: "mayafz style", training_type: "style" });
     // Trainers that take the zip in images_data_url and a trigger phrase instead of a default caption.
     expect(falTrainingInput(getTrainingTarget("fal-flux1-portrait")!, "z", "photo of mayafz", "mayafz")).toEqual({ images_data_url: "z", steps: 2500, trigger_phrase: "mayafz" });
     expect(falTrainingInput(getTrainingTarget("fal-krea-2")!, "z", "photo of mayafz", "mayafz")).toEqual({ images_data_url: "z", steps: 1000, trigger_phrase: "mayafz", resolution: 1024 });
-    // FLUX.2 [dev] also runs on ComfyUI: its LoRA comes back with ComfyUI's key names. The cloud-only klein families keep fal's.
+    // FLUX.2 [dev] also runs on ComfyUI: its LoRA comes back with ComfyUI's key names. The cloud-only klein 9B keeps fal's.
     expect(falTrainingInput(getTrainingTarget("fal-flux2-dev")!, "z", "photo of mayafz", "mayafz")).toEqual({
       image_data_url: "z",
       steps: 1000,
@@ -175,7 +182,6 @@ describe("Fuobe Identity targets (build plan O3)", () => {
       output_lora_format: "comfy",
     });
     expect(falTrainingInput(getTrainingTarget("fal-flux2-klein-9b")!, "z", "photo of mayafz")).not.toHaveProperty("output_lora_format");
-    expect(falTrainingInput(getTrainingTarget("fal-flux2-klein-4b")!, "z", "photo of mayafz")).not.toHaveProperty("output_lora_format");
     expect(datasetName(0, "jpg")).toBe("001.jpg");
     expect(datasetName(11, "txt")).toBe("012.txt");
   });

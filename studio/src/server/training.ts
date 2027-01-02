@@ -201,7 +201,7 @@ export function startTraining(elementId: string, targetId: string, opts: { conse
   const el = getElement(elementId);
   const target = getTrainingTarget(targetId);
   if (!el) throw new Error("Element not found");
-  if (!target) throw new Error("Unknown training target");
+  if (!target) throw new Error(retiredTraining(targetId) ?? "Unknown training target");
   if (el.kind === "voice") throw new Error("Voices don't need training — they're cloned from the sample");
   if (!target.kinds.includes(trainingKind(el.kind))) {
     throw new Error(trainingKind(el.kind) === "style" ? `${el.name} is a style: pick a style training` : `That training is for styles: pick a character training for ${el.name}`);

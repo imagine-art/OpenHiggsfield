@@ -95,7 +95,9 @@ describe("starting an Identity training", () => {
     expect(() => startTraining(room.id, "fal-flux1-portrait")).toThrow(/for characters only/);
     const el = character();
     expect(() => startTraining(el.id, "fal-z-image-style", { consent: true })).toThrow(/for styles/);
-    expect(() => startTraining(el.id, "soul-id-v2", { consent: true })).toThrow(/Unknown training target/);
+    // A target whose trainer fal removed names what to use instead.
+    expect(() => startTraining(el.id, "fal-qwen-2512", { consent: true })).toThrow(/was retired: train it on your own GPU/);
+    expect(() => startTraining(el.id, "soul-id-v2", { consent: true })).toThrow(/was retired: train the character again/);
   });
 
   it("holds the engine mode: a cloud training on an open-only install never starts, not even as a demo", () => {
@@ -107,19 +109,19 @@ describe("starting an Identity training", () => {
   });
 
   it("sends fal a zip of 001.png + 001.txt pairs with the trainer's fields, priced first", async () => {
-    routes["https://queue.fal.run/fal-ai/z-image-turbo-trainer-v2"] = () => json({ request_id: "req-1", status_url: "https://queue.fal.run/test/s/1", response_url: "https://queue.fal.run/test/r/1" });
+    routes["https://queue.fal.run/fal-ai/z-image-trainer"] = () => json({ request_id: "req-1", status_url: "https://queue.fal.run/test/s/1", response_url: "https://queue.fal.run/test/r/1" });
     const el = character(6);
     const t = startTraining(el.id, "fal-z-image", { consent: true });
     await wait(() => listTrainings(el.id)[0].status === "running");
-    const sent = calls.find((c) => c.url.includes("z-image-turbo-trainer-v2"))!;
+    const sent = calls.find((c) => c.url.includes("z-image-trainer") && c.body?.includes("content"))!;
     const body = JSON.parse(sent.body!);
-    expect(body).toEqual({ image_data_url: "https://fal.test/upload/1/dataset.zip", steps: 2000, default_caption: `photo of ${t.trigger}`, learning_rate: 0.0005 });
+    expect(body).toEqual({ image_data_url: "https://fal.test/upload/1/dataset.zip", steps: 1500, default_caption: `photo of ${t.trigger}`, training_type: "content" });
     // The dataset: one caption per photo, named as fal's trainers read them.
     const zipFile = path.join(dir, "dataset.zip");
     fs.writeFileSync(zipFile, uploads[0].data);
     const names = readZip(fs.readFileSync(zipFile)).namelist().sort();
     expect(names).toEqual(["001.png", "001.txt", "002.png", "002.txt", "003.png", "003.txt", "004.png", "004.txt", "005.png", "005.txt", "006.png", "006.txt"]);
-    expect(listTrainings(el.id)[0]).toMatchObject({ status: "running", costUsd: 1.7, family: "z-image-turbo", photos: 6 });
+    expect(listTrainings(el.id)[0]).toMatchObject({ status: "running", costUsd: 3.39, family: "z-image-turbo", photos: 6 });
     db().prepare("UPDATE trainings SET status = 'failed' WHERE id = ?").run(t.id);
   });
 

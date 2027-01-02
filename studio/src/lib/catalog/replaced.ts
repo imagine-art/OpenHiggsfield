@@ -81,6 +81,9 @@ export const REPLACED_BY: Readonly<Record<string, Replacement>> = {
 export const TRAINING_REPLACED_BY: Readonly<Record<string, Replacement>> = {
   "soul-id-v2": { id: "fal-z-image", was: "Identity for Portraits II (earlier version)", note: "Train the character again for OpenHiggsfield Portraits on the same photos" },
   "soul-id-cinema": { id: "fal-z-image", was: "Identity for Film portrait (earlier version)", note: "Train the character again for OpenHiggsfield Portraits on the same photos" },
+  // fal removed its Qwen-Image 2512 and FLUX.2 [klein] 4B trainers, and has no other for either base.
+  "fal-qwen-2512": { id: "aitk-qwen-2512", was: "Cloud training for OpenHiggsfield Portraits HD", note: "Train it on your own GPU, or train OpenHiggsfield Portraits in the cloud on the same photos" },
+  "fal-flux2-klein-4b": { id: "aitk-flux2-klein-4b", was: "Cloud training for FLUX.2 [klein] 4B", note: "Train it on your own GPU, or train FLUX.2 [klein] 9B in the cloud on the same photos" },
 };
 
 /**

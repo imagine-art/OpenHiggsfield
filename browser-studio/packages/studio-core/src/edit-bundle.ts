@@ -4,6 +4,7 @@ import { writeBundle } from './database.ts';
 import { newEdit, pack, syncAnimatic } from './edit.ts';
 import { asset, edits, exportLoudness, registerNewEdit, type Clip, type Edit, type Framing, type TransitionKind } from './library.ts';
 import { newId } from './store.ts';
+import { LAYER_SHAPES, MAX_LAYERS, type Layer } from './layers.ts';
 
 // Eight magic bytes, big-endian JSON byte count, UTF-8 timeline, then the unique source files in order.
 const MAGIC = 'OHFEDIT1';
@@ -30,7 +31,7 @@ export async function exportEditBundle(edit: Edit) {
   if (edit.room) throw new Error('Open this multitrack edit in Editing Room and export its project archive to include all tracks and media.');
   // Older splits could leave an unlinked sound with no length. It plays nothing, and the reader rejects it.
   const sounds = edit.sounds.filter(c => c.follow || c.length > 0);
-  const ids = [...new Set([...edit.clips, ...sounds, ...(edit.moments ?? []).flatMap(m => m.render ? [m.render] : [])].map(c => c.assetId))];
+  const ids = [...new Set([...edit.clips, ...sounds, ...(edit.layers ?? []), ...(edit.moments ?? []).flatMap(m => m.render ? [m.render] : [])].map(c => c.assetId))];
   const media: Blob[] = [];
   for (const id of ids) {
     const file = await asset(id);
@@ -48,6 +49,9 @@ export async function exportEditBundle(edit: Edit) {
   const manifest = {
     name: edit.name, aspect: edit.aspect, loudness: edit.loudness, clips: edit.clips.map(clip), sounds: sounds.map(clip),
     titles: edit.titles.map(cue), captions: edit.captions?.map(c => ({ ...cue(c), shot: c.shotId ? edit.clips.findIndex(s => s.id === c.shotId) : undefined })) ?? [], captionStyle: edit.captionStyle ?? 'box',
+    layers: edit.layers?.map(({ fadeIn, fadeOut, place: { x, y, width, opacity, shape, ratio }, ...l }) => ({
+      ...clip(l), place: { x, y, width, opacity, shape, ratio, fadeIn, fadeOut }
+    })),
     moments: edit.moments?.map(({ kind, start, length, strength, x, y, fade, render }) => ({
       kind, start, length, strength, x, y, fade,
       render: render && { source: ids.indexOf(render.assetId), label: render.label, full: render.full, from: render.from, box: render.box }
@@ -154,6 +158,14 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   const cues = (values: unknown) => rows(values).map(c => ({
     id: newId('cue'), ...(c.shot !== undefined ? { shotId: shotId(c.shot) } : {}), text: text(c.text), start: positive(c.start), length: positive(c.length, 0.001)
   }));
+  const over = data.layers === undefined ? undefined : rows(data.layers);
+  if (over && over.length > MAX_LAYERS) throw invalid();
+  const layers = over && track(over, false).map((l, i): Layer => {
+    const p = object(over[i]!.place); const shape = LAYER_SHAPES.find(value => value === p.shape);
+    if (!shape || l.transition || l.framing) throw invalid();
+    return { ...l, id: newId('layer'), ...(p.fadeIn !== undefined && { fadeIn: positive(p.fadeIn) }), ...(p.fadeOut !== undefined && { fadeOut: positive(p.fadeOut) }),
+      place: { shape, x: positive(p.x, 0, 100), y: positive(p.y, 0, 100), width: positive(p.width, 5, 100), opacity: positive(p.opacity, 10, 100), ratio: positive(p.ratio, .01, 100) } };
+  });
   const moments = data.moments === undefined ? undefined : rows(data.moments).map((m): Moment => {
     const kind = m.kind === 'render' ? 'render' : momentKinds.find(k => k === m.kind);
     if (!kind) throw invalid();
@@ -180,18 +192,19 @@ export async function readEditBundle(file: Blob, inspect?: (file: Blob) => Promi
   if (moments && moments.length > 64) throw invalid();
   const timeline: Edit = syncAnimatic({
     ...newEdit(text(data.name)), aspect, ...(loudness !== undefined && { loudness }), clips: pictures, sounds: track(data.sounds, true),
-    moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
+    ...(layers && { layers }), moments, titles: cues(data.titles), captions: cues(data.captions), captionStyle: style
   });
   if (used.size !== media.length) throw invalid();
   if (inspect) for (const blob of media) await inspect(blob);
   return {
-    name: timeline.name, aspect, files: media.length, clips: timeline.clips.length, sounds: timeline.sounds.length,
+    name: timeline.name, aspect, files: media.length, clips: timeline.clips.length, sounds: timeline.sounds.length, layers: timeline.layers?.length ?? 0,
     captions: timeline.captions!.length, titles: timeline.titles.length,
     async importCopy() {
       const assets = media.map(blob => ({ id: newId('asset'), blob, name: timeline.name, createdAt: Date.now() }));
-      const bind = (clip: Clip) => ({ ...clip, assetId: assets[Number(clip.assetId)]!.id });
+      const bind = <T extends Clip>(clip: T): T => ({ ...clip, assetId: assets[Number(clip.assetId)]!.id });
       const edit: Edit = { ...timeline, id: newId('edit'), name: 'Remix of ' + (timeline.name || 'Untitled edit'),
         updatedAt: Date.now(), clips: timeline.clips.map(bind), sounds: timeline.sounds.map(bind),
+        ...(timeline.layers && { layers: timeline.layers.map(bind) }),
         moments: timeline.moments?.map(m => m.render ? { ...m, render: { ...m.render, assetId: assets[Number(m.render.assetId)]!.id } } : m) };
       await writeBundle('edits', edit, assets);
       registerNewEdit(edit.id);

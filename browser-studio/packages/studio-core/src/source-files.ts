@@ -42,6 +42,7 @@ export async function editSources(edit: Edit): Promise<SourceFile[]> {
   const clip = (c: Clip) => add(c.assetId, c.name, c.kind, c.full, { from: c.from, to: c.from + c.length, silent: c.volume === 0 });
   edit.clips.forEach(clip);
   edit.sounds.forEach(clip);
+  edit.layers?.forEach(clip);
   for (const { render, length } of edit.moments ?? [])
     if (render) add(render.assetId, render.label, 'video', render.full, { from: render.from, to: render.from + length });
   return Promise.all([...found].map(async ([id, { name, kind, full, uses }]) => (

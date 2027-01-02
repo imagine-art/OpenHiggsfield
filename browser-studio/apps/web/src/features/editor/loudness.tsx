@@ -15,7 +15,7 @@ export function LoudnessTools({ edit, put }: { edit: Edit; put: (change: (edit: 
   const [message, tell] = useState('');
   const [busy, setBusy] = useState(false);
   const job = useRef<AbortController | undefined>(undefined);
-  const heard = JSON.stringify([edit.clips, edit.sounds, edit.loudness]);
+  const heard = JSON.stringify([edit.clips, edit.sounds, edit.loudness, edit.layers]);
   // A result describes one mix. Any change to the sound makes it out of date.
   useEffect(() => { setReport(undefined); tell(''); return () => job.current?.abort(); }, [heard]);
 

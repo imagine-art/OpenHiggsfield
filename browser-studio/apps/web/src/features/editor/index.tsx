@@ -84,7 +84,7 @@ function Projects({ list }: {list: Edit[]}) {
     {list.map(edit => <article className="room-item" key={edit.id}>
       <a className="grow" href={to(pathFor(edit.id))}><Film size={18}/><div><strong>{edit.name || 'Untitled edit'}</strong>
         <small>{edit.room ? 'Multitrack' : 'Linked timeline'} · {clock(lengthOf(edit))} · {edit.aspect}{getEditDrafts(edit.id).length ? ' · Local recovery needed' : ''}</small></div></a>
-      {!edit.room && <a className="chip" href={to('editor/new', {copy: edit.id})}>{flatten(edit) ? 'Copy as one clip' : 'Copy tracks'}</a>}
+      {!edit.room && <a className="chip" href={to('editor/new', {copy: edit.id})}>{flatten(edit) || edit.layers?.length ? 'Copy as one clip' : 'Copy tracks'}</a>}
     </article>)}
   </section>;
 }
@@ -132,7 +132,7 @@ function Session({ project, source, query }: {project?: Edit; source?: Edit; que
       }
       if (source) {
         initial.aspect = source.aspect;
-        if (flatten(source)) {
+        if (flatten(source) || source.layers?.length) {
           const { exportTimeline } = await import('../../kit/edit-renderer/transport.ts');
           let master: Blob | undefined;
           await exportTimeline(source, control.signal, value => setStatus('Rendering copy · ' + Math.round(value * 100) + '%'),

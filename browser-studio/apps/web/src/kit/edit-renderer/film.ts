@@ -1,4 +1,5 @@
 /** Drawing and mixing for the editing room. The preview and the export use the same drawing code, so they match. */
+import { paintLayers } from './layers.ts';
 import { EffectPass } from './effects.ts';
 import { paintFramed } from '../framing.tsx';
 import { asset, clipAt, clipVolume, momentAt, momentClip, soundFades, soundVolume, wrapLine, type Clip, type Edit, type Moment, type TransitionKind } from '@openhiggsfield/studio-core';
@@ -59,6 +60,7 @@ export class Pictures {
     };
     edit?.clips.forEach(nearby);
     edit?.sounds.forEach(nearby);
+    edit?.layers?.forEach(nearby);
     edit?.moments?.forEach(m => { const clip = momentClip(m); if (clip) nearby(clip); });
     for (const players of [this.videos, this.sounds]) for (const [key, pending] of players) {
       if (keep.has(key)) continue;
@@ -104,6 +106,7 @@ export class Pictures {
       const c = momentClip(m);
       if (c && near(c)) follow(this.video(c).then(v => { if (v) v.muted = true; return v; }), c);
     }
+    for (const l of e.layers ?? []) if (l.kind === 'video' && near(l)) follow(this.video(l), l, soundVolume(l, t));
     if (!mixedSounds) for (const c of e.sounds) if (near(c)) follow(this.sound(c), c, soundVolume(c, t));
   }
   async pauseAll() {
@@ -267,6 +270,10 @@ export async function drawFrame(canvas: HTMLCanvasElement, e: Edit, t: number, p
       pictures.warn((error as Error).message);
     }
   }
+  if (e.layers?.length) {
+    await paintLayers(g, e, t, pictures, frame, exact ? seekTo : undefined);
+    if (frame !== pictures.frame) return;
+  }
   const captions = drawCaptions(g, e, t);
   for (const title of e.titles) { if (t < title.start || t >= title.start + title.length) continue; const fade = Math.min(1, (t - title.start) / 0.25, (title.start + title.length - t) / 0.25); const size = Math.round(Math.min(W, H) * 0.085); g.save(); g.globalAlpha = Math.max(0, fade); g.font = `700 ${size}px 'Space Grotesk Variable', sans-serif`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = size * 0.4; const lines = title.text.split('\n').flatMap((line) => wrapLine(line, W * 0.86, (row) => g.measureText(row).width)); lines.forEach((line, i) => g.fillText(line, W / 2, H * 0.86 - captions - (lines.length - 1 - i) * size * 1.12)); g.restore(); }
 }
@@ -330,9 +337,12 @@ async function voicesIn(e: Edit, seconds: number, files: Files, signal?: AbortSi
   heardBefore = { key, ranges };
   return ranges;
 }
+/** To the mixer, a video layer is one more sound with its own start time. */
+const withLayers = (e: Edit): Edit => e.layers?.length ? { ...e, layers: undefined, sounds: [...e.sounds, ...e.layers.filter(l => l.kind === 'video')] } : e;
 /** Puts the sound of clips and the sound track into one recording. `whole` is the timeline to listen to for
  * voices when `e` leaves part of it out, as the preview does with clips that play by themselves. */
 export async function mixSound(e: Edit, seconds: number, speech = false, signal?: AbortSignal, whole = e): Promise<AudioBuffer | null> {
+  [e, whole] = [withLayers(e), withLayers(whole)];
   const heard = audible(e, seconds);
   if (!heard.length) return null;
   const rate = speech ? 16000 : 48000; const mix = new OfflineAudioContext(speech ? 1 : 2, Math.ceil(seconds * rate), rate);

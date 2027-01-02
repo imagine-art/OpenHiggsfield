@@ -1,4 +1,5 @@
 import type { Moment } from './moments.ts';
+import type { Layer } from './layers.ts';
 import type { Board, Creation, Element, Flow, MediaKind, MediaResult, Project } from '@openhiggsfield/contracts';
 import { deleteFlow, editRevision, EditConflictError, erase, eraseEditDraftRow, freeFiles, purgeTrashed, readAll, readEditDraftRows, readOne, updateSelection, write, writeBundle, writeEdit, writeEditDraftRow, type EditDraftRecord, type Table } from './database.ts';
 import { live, newId, type Live } from './store.ts';
@@ -206,6 +207,8 @@ export type CaptionStyle = 'box' | 'outline' | 'yellow';
 export type ExportLoudness = 'peak' | -14 | -16 | -23;
 export const exportLoudness: readonly ExportLoudness[] = ['peak', -14, -16, -23];
 export interface Edit {
+  /** Pictures and videos over the film, lowest first. */
+  layers?: Layer[];
   loudness?: ExportLoudness;
   /** Native multitrack projects keep their full scene and media in the browser file system. */
   room?: { id: string; clips: number; duration: number; sourceId?: string };

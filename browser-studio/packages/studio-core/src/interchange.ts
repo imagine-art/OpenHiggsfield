@@ -195,6 +195,9 @@ export function interchange(edit: Edit, sources: ReadonlyMap<string, Interchange
   if (pictures.length) tracks.push({ name: 'Picture', kind: 'Video', items: pictures });
   if (clipSound.length) tracks.push({ name: 'Clip sound', kind: 'Audio', items: clipSound });
   soundTracks(edit.sounds, media).forEach((items, i) => tracks.push({ name: `Sound ${i + 1}`, kind: 'Audio', items }));
+  const layers = edit.layers ?? [];
+  soundTracks(layers, media).forEach((items, i) => tracks.push({ name: `Layer ${i + 1}`, kind: 'Video', items }));
+  soundTracks(layers.filter(l => l.kind === 'video' && media(l).hasAudio), media).forEach((items, i) => tracks.push({ name: `Layer sound ${i + 1}`, kind: 'Audio', items }));
 
   const titles = edit.titles.filter(t => t.text.trim() && t.length > 0);
   const captions = (edit.captions ?? []).filter(c => c.text.trim() && c.length > 0);
@@ -202,6 +205,7 @@ export function interchange(edit: Edit, sources: ReadonlyMap<string, Interchange
   const marker = (start: number, length: number, name: string, comment: string) =>
     notes.push({ start: frame(start), length: Math.max(1, frame(length)), name, comment });
   for (const title of titles) marker(title.start, title.length, `Title: ${title.text.replace(/\s+/g, ' ').slice(0, 60)}`, title.text);
+  for (const l of layers) marker(l.start, l.length, `Layer: ${l.name}`, `Scale to ${Math.round(l.place.width)}% of the frame width. Centre at ${Math.round(l.place.x)}% from the left and ${Math.round(l.place.y)}% from the top.`);
   for (const moment of edit.moments ?? []) marker(moment.start, moment.length, `Moment: ${moment.kind}`, 'This effect is drawn by the studio and is not in the timeline.');
   const approximated = pictures.flatMap(p => p.out && p.out.kind !== 'fade' && p.out.kind !== 'black' ? [p.out] : []);
   for (const span of approximated) notes.push({ start: span.start, length: span.end - span.start, name: `Transition: ${span.kind}`, comment: 'Shown as a dissolve. Apply a similar transition in your editor.' });
@@ -211,6 +215,7 @@ export function interchange(edit: Edit, sources: ReadonlyMap<string, Interchange
   if (titles.length) caveats.push('Titles are markers and titles.srt. Their look is not carried over.');
   if (captions.length) caveats.push('Import captions.srt to add the captions.');
   if (edit.clips.some(c => c.framing)) caveats.push('Framing (crop, pan and zoom) is not carried over. Adjust it in your editor.');
+  if (layers.length) caveats.push('Layers arrive on their own video tracks without their size, position, shape or fades. The markers say where each one goes.');
   if (edit.moments?.length) caveats.push('Moments are not carried over. Markers show where they were.');
 
   const total = Math.max(1, frame(lengthOf(edit)));

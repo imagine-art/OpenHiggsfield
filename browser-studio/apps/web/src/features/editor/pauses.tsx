@@ -7,14 +7,14 @@ import { clock } from '../../kit/media.ts';
 
 type Put = (f: (e: Edit) => Edit) => void;
 type Scan = { edit: string; levels: Float32Array; find: (levels: Float32Array, level: number, shortest: number) => { start: number; end: number }[] };
-const losses = { shot: 'removes a whole shot', title: 'a title is on screen', caption: 'removes a caption', effect: 'removes an effect' };
+const losses = { shot: 'removes a whole shot', title: 'a title is on screen', caption: 'removes a caption', effect: 'removes an effect', layer: 'removes a layer' };
 const CLIPS = 'clips';
 /** Everything that decides when something is heard or seen. Another title does not make a scan out of date. */
-const timing = (e: Edit) => JSON.stringify([e.id, e.clips, e.sounds]);
+const timing = (e: Edit) => JSON.stringify([e.id, e.clips, e.sounds, e.layers?.map(l => [l.id, l.start, l.from, l.length, l.volume])]);
 
 /** What can be listened to: the sound of the clips, then each sound file. */
 function sourcesOf(edit: Edit) {
-  const list = edit.clips.some(c => c.kind === 'video' && c.volume > 0) ? [{ id: CLIPS, name: 'Sound in clips', music: false }] : [];
+  const list = [...edit.clips, ...edit.layers ?? []].some(c => c.kind === 'video' && c.volume > 0) ? [{ id: CLIPS, name: 'Sound in clips', music: false }] : [];
   for (const s of edit.sounds) if (s.volume > 0 && !list.some(x => x.id === s.assetId))
     list.push({ id: s.assetId, name: s.name, music: !!s.follow && !s.follow.shotId });
   return list;
@@ -29,7 +29,7 @@ export function usePauses(edit?: Edit) {
   const [choices, choose] = useState<Record<string, boolean>>({});
   const [listen, setListen] = useState<Record<string, boolean>>({});
   // The clips can hold long tracking paths. Playback redraws the editor often, so compare them only after a change.
-  const stamp = useMemo(() => edit && timing(edit), [edit?.id, edit?.clips, edit?.sounds]);
+  const stamp = useMemo(() => edit && timing(edit), [edit?.id, edit?.clips, edit?.sounds, edit?.layers]);
   const current = !!scan && scan.edit === stamp;
   const quiet = useMemo(() => current ? scan.find(scan.levels, level, shortest) : [], [current, scan, level, shortest]);
   const cuts = useMemo(() => current && edit ? planPauses(edit, quiet, keep) : [], [current, edit, quiet, keep]);
@@ -60,7 +60,8 @@ export function PauseTools({ edit, pauses, put, jump, time }: { edit: Edit; paus
     try {
       if (typeof OfflineAudioContext === 'undefined') throw Error('This browser cannot read sound.');
       const quiet = <T extends { volume: number }>(item: T, on: boolean) => on ? item : { ...item, volume: 0 };
-      const mix = await mixSound({ ...edit, clips: edit.clips.map(c => quiet(c, hears(CLIPS))), sounds: edit.sounds.map(s => quiet(s, heard.has(s.id))) },
+      const mix = await mixSound({ ...edit, clips: edit.clips.map(c => quiet(c, hears(CLIPS))), sounds: edit.sounds.map(s => quiet(s, heard.has(s.id))),
+        layers: edit.layers?.map(l => quiet(l, hears(CLIPS))) },
         lengthOf(edit), true, controller.signal);
       const { soundLevels, pauseLevel, quietRanges } = await import('@openhiggsfield/on-device');
       if (controller.signal.aborted) return;

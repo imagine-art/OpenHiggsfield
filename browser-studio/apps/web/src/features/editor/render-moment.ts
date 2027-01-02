@@ -83,7 +83,7 @@ export function renderPlan(d: RangeDraft, aspect: string) {
 
 type Status = (note: string) => void;
 const canvasOf = (width: number, height: number) => Object.assign(document.createElement('canvas'), { width, height });
-export const picturesOnly = (edit: Edit): Edit => ({ ...edit, sounds: [], captions: [], titles: [] });
+export const picturesOnly = (edit: Edit): Edit => ({ ...edit, sounds: [], captions: [], titles: [], layers: [] });
 
 async function renderSelection(edit: Edit, d: RangeDraft, signal: AbortSignal, status: Status) {
   const kit = await import('@openhiggsfield/on-device');

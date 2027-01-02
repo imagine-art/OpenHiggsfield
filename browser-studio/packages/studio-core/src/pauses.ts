@@ -8,7 +8,7 @@ export interface PauseCut extends TimeRange {
   /** The same while the margin around a pause changes, so a choice survives moving a slider. */
   id: string;
   /** What would disappear with this pause. */
-  loses?: 'shot' | 'title' | 'caption' | 'effect';
+  loses?: 'shot' | 'title' | 'caption' | 'effect' | 'layer';
 }
 
 // Whole milliseconds, so that hundreds of cuts add up without drift.
@@ -48,7 +48,8 @@ export function planPauses(edit: Edit, quiet: TimeRange[], keep: number): PauseC
       if (end - start < 100) continue;
       const cut = { start, end };
       const loses = clips.some(c => covers(cut, c)) ? 'shot' as const : titles.some(t => touches(cut, t)) ? 'title' as const
-        : captions.some(c => covers(cut, c)) ? 'caption' as const : effects.some(m => covers(cut, m)) ? 'effect' as const : undefined;
+        : captions.some(c => covers(cut, c)) ? 'caption' as const : effects.some(m => covers(cut, m)) ? 'effect' as const
+        : edit.layers?.some(l => covers(cut, extent(l))) ? 'layer' as const : undefined;
       cuts.push({ id: from + '/' + i, start: start / 1000, end: end / 1000, ...(loses && { loses }) });
       last = end;
     }
@@ -73,7 +74,7 @@ export function removePauses(edit: Edit, cuts: TimeRange[], heard: ReadonlySet<s
     const start = timeAfter(cuts, item.start);
     return { ...item, start, length: ms(timeAfter(cuts, item.start + item.length) - start) / 1000 };
   };
-  const pieces = (clip: Clip): Clip[] => {
+  const pieces = <T extends Clip>(clip: T): T[] => {
     const whole = extent(clip); const parts = without(whole, holes);
     return parts.map((part, i) => ({
       ...clip,
@@ -103,6 +104,8 @@ export function removePauses(edit: Edit, cuts: TimeRange[], heard: ReadonlySet<s
   const captions = edit.captions?.map(cue => move(free(cue.shotId) ? { ...cue, shotId: undefined } : cue)).filter(c => c.length > 0);
   const titles = edit.titles.map(move).filter(t => t.length > 0);
   const moments = edit.moments?.map(move).filter(m => m.length >= 0.05);
+  // A video layer is cut with the film under it, so someone talking in a corner stays in sync.
+  const layers = edit.layers?.flatMap(l => l.kind === 'video' ? pieces(l) : [move(l)]).filter(l => l.length >= 0.05);
   return syncAnimatic({ ...edit, clips: pack(clips), sounds, titles,
-    ...(captions && { captions }), ...(moments && { moments }), updatedAt: Date.now() });
+    ...(captions && { captions }), ...(moments && { moments }), ...(layers && { layers }), updatedAt: Date.now() });
 }

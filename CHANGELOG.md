@@ -14,6 +14,10 @@ Linked timelines in the Editing Room export as H.264, VP9 or AV1, and the list s
 
 **Library → Back up** downloads everything the studio keeps in this browser as one file and restores it in another browser, computer or address, without provider keys. The same page can ask the browser to keep the studio's storage.
 
+### Put layers over a film
+
+Linked timelines in the Editing Room can hold logos, pictures and videos on top of the film. Drag them on the preview, or use the keyboard, and choose a shape, opacity and fades. See [Editing Room](docs/tools/editing-room.md#put-a-logo-or-a-second-video-on-top).
+
 ### Finish an edit in another editor
 
 A linked timeline in Editing Room now exports with its original files as OpenTimelineIO and Final Cut Pro 7 XML, with captions as SRT, so the work can continue in DaVinci Resolve, Premiere Pro or Kdenlive.

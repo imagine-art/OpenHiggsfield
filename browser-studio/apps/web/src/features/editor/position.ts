@@ -12,7 +12,7 @@ export function readPosition(edit: Edit, query: URLSearchParams): Position {
   try { view = JSON.parse(localStorage.getItem(key(edit.id)) ?? '{}') ?? {}; }
   catch { /* The film itself is stored independently in IndexedDB. */ }
   const target = edit.clips.find(c => c.id === query.get('clip'));
-  const chosen = [...edit.clips, ...edit.sounds, ...edit.titles, ...edit.captions ?? []].find(c => c.id === view.chosen);
+  const chosen = [...edit.clips, ...edit.sounds, ...edit.titles, ...edit.captions ?? [], ...edit.layers ?? []].find(c => c.id === view.chosen);
   const moments = !target && (query.get('tool') === 'moments' || view.moments === true);
   return {
     time: Number.isFinite(view.time) ? Math.min(lengthOf(edit), Math.max(0, view.time!)) : target?.start ?? 0,

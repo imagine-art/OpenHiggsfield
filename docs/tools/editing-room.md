@@ -50,9 +50,21 @@ Choose **Edits → Export for another editor** to keep cutting in DaVinci Resolv
 | Clip order, trims and timing at 30 frames per second | Framing: crop, pan and zoom |
 | Fades and dips to black, as transitions with handles | Slide, push, zoom and blur transitions, which become marked dissolves |
 | Clip sound and separate sounds on their own tracks | Moments, which leave a marker |
+| Layers, on their own tracks | Their size, position, shape and fades, which a marker describes |
 | Volume and mute (volume in the XML only), but not fades or **Lower under voices** | The look of titles, which become markers and `titles.srt` |
 
 WebP and AVIF pictures are saved as PNG. Premiere Pro cannot read WebM, so convert those files first. Multitrack projects use **Download project** instead. The originals together must be under 4 GB.
+
+## Put a logo or a second video on top
+
+On a linked timeline, **Layers** in the **Media** tab puts pictures and videos over the film, such as a logo or someone talking in a corner.
+
+1. Move the playhead to where the layer should start. Choose **Picture on top** or **Video on top** and pick a file. The layer lasts until the end of the film, or of its own file.
+2. Drag it on the preview. Pull the dot at its corner to resize it. With the keyboard, select the layer on the preview and use the arrow keys, **+** and **−**. Hold **Shift** for bigger steps.
+3. Set its shape, opacity and fades in the **Media** tab. **Circle** shows the middle of the file.
+4. Drag the layer or its edges in its own row on the timeline to change when it plays. **S** cuts the selected layer at the playhead and **Delete** removes it.
+
+Layers cover transitions and Moments, and lie under captions and titles. With several layers, **Forward** and **Backward** decide which one is on top. Transparent parts of a PNG or WebP stay transparent. A video layer plays its sound, and its **Volume** can be turned down to 0. An edit holds up to 32 layers. In a multitrack copy, they become part of one rendered clip.
 
 ## Cut out the pauses
 
@@ -70,6 +82,7 @@ On a linked timeline, **Pauses** in the **Media** tab finds the silent parts of 
 | Clips, and the sounds you listened to | Cut at the same places, so lips and voice stay in sync |
 | Music and other sounds | Play on without a cut and end at the same point of the film |
 | A still picture | Gets shorter |
+| Layers | Videos are cut with the film under them. Pictures get shorter |
 | Transitions and rendered sections | Are never cut. A pause stops at their edge |
 | Titles, captions and Moments | Move with the picture and get shorter if a pause was under them |
 

@@ -9,6 +9,7 @@ import { connectedModels, estimateMedia, makeMedia } from './assistant.ts';
 import { checkMedia } from './media.ts';
 import { go } from './router.ts';
 import { isOn, pickUp } from './studio.ts';
+import { changeLayer } from '@openhiggsfield/studio-core';
 
 export const opened = live<string | undefined>(undefined);
 type Inputs = ToolArgs & { text?: string; clipId?: string; start?: number };
@@ -24,7 +25,7 @@ function page<T>(items: T[], offset = 0) {
 }
 function timeline(edit: Edit) {
   return { id: edit.id, name: edit.name, aspect: edit.aspect, seconds: lengthOf(edit), updatedAt: edit.updatedAt,
-    clipCount: edit.room?.clips ?? edit.clips.length + edit.sounds.length, summaryOnly: !!edit.room };
+    clipCount: edit.room?.clips ?? edit.clips.length + edit.sounds.length + (edit.layers?.length ?? 0), summaryOnly: !!edit.room };
 }
 export function canResume(c: Creation) {
   const provider = providerById(c.provider);
@@ -114,7 +115,7 @@ export async function execute(name: string, args: Inputs, signal: AbortSignal, e
           if (name === 'read_timeline') return answer(timeline(edit));
           return fail('Use open with this timeline ID to trim the multitrack edit in Editing Room.');
         }
-        const clips = [...edit.clips, ...edit.sounds];
+        const clips = [...edit.clips, ...edit.sounds, ...edit.layers ?? []];
         if (name === 'read_timeline') return answer({ ...timeline(edit), clips: page(clips.map(c => ({
           id: c.id, name: c.name, kind: c.kind, start: c.start, sourceStart: c.from, length: c.length, full: c.full,
         })), args.offset) });
@@ -123,7 +124,8 @@ export async function execute(name: string, args: Inputs, signal: AbortSignal, e
         if (clip.kind === 'image' ? args.start !== 0 : args.start! + args.durationSec! > clip.full) {
           return fail('Keep the trim inside the source. Pictures start at zero.');
         }
-        const copy = { ...changeClip(edit, clip.id, { from: args.start, length: args.durationSec }),
+        const trim = { from: args.start, length: args.durationSec };
+        const copy = { ...changeLayer(changeClip(edit, clip.id, trim), clip.id, trim),
           id: newId('edit'), name: edit.name + ' · Trim' };
         await edits.save(copy);
         return answer(timeline(copy));

@@ -83,7 +83,7 @@ export function Share({ incoming, editId }: { incoming: string | null; editId?: 
     </div>
     {pending && <section className="com-preview stack" aria-label="Review edit" aria-live="polite">
       <h3>{pending.name || 'Untitled edit'} · {pending.aspect}</h3>
-      <p>{count(pending.clips, 'picture clip')} · {count(pending.sounds, 'audio clip')} · {count(pending.titles, 'title')} · {count(pending.captions, 'caption')}</p>
+      <p>{count(pending.clips, 'picture clip')} · {count(pending.sounds, 'audio clip')} ·{pending.layers > 0 && <> {count(pending.layers, 'layer')} ·</>} {count(pending.titles, 'title')} · {count(pending.captions, 'caption')}</p>
       <p className="dim">This saves a new timeline and {count(pending.files, 'source file')} in this browser. Existing projects stay intact.</p>
       <div className="row wrap">
         <Button disabled={busy} tone="lime" onClick={() => void run(async () => {

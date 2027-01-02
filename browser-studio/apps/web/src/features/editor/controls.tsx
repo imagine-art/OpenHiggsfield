@@ -62,7 +62,7 @@ export function CaptionTools({ edit, time, chosen, put, select, drop }: { edit: 
       const lines = await transcribe(samples, (p, label) => setStatus(label.startsWith('Listening') ? label : `${label} · ${Math.round(p * 100)}%`));
       if (!current.current) return;
       if (!lines.length) throw new Error('No English speech found.');
-      const sources = (e: Edit) => JSON.stringify([e.clips, e.sounds]);
+      const sources = (e: Edit) => JSON.stringify([e.clips, e.sounds, e.layers]);
       if (sources(current.current) !== sources(edit)) throw new Error('The sound changed. Transcribe again.');
       append(lines.map((line) => ({ ...line, start: ms(line.start), length: Math.max(0.001, ms(line.length)), id: newId('caption') })));
     } catch (err) { fail(err); } finally { setStatus(''); }

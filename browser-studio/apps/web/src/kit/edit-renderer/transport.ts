@@ -32,7 +32,7 @@ export function playTimeline({ edit, canvas, pictures, from, original, tick, end
       await context.resume();
       if (!alive) return;
       const [buffer] = await Promise.all([
-        mixSound({ ...edit, clips: [] }, total, false, leaving.signal, edit),
+        mixSound({ ...edit, clips: [], layers: [] }, total, false, leaving.signal, edit),
         ...edit.clips.filter(c => c.kind === 'image').map(c => pictures.image(c))
       ]);
       if (!alive) return;
@@ -104,8 +104,9 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
     const source = clock && Math.abs(clock.duration - total) < .05 &&
       clock.times.every((t, i) => t < clock.duration && (!i || t > clock.times[i - 1]!)) ? clock : undefined;
     // A chosen loudness changes the samples, so the original audio packets cannot be copied.
-    const originalAudio = edit.loudness === undefined && !edit.sounds.length && edit.clips.every(c => c.volume === 1) ? source?.audio : undefined;
-    const sound = originalAudio || (!edit.sounds.length && source?.hasAudio === false) ? null : await mixSound(edit, total, false, signal);
+    const extra = !!edit.sounds.length || !!edit.layers?.some(l => l.kind === 'video' && l.volume > 0);
+    const originalAudio = edit.loudness === undefined && !extra && edit.clips.every(c => c.volume === 1) ? source?.audio : undefined;
+    const sound = originalAudio || (!extra && source?.hasAudio === false) ? null : await mixSound(edit, total, false, signal);
     if (signal.aborted) return;
     if (sound && edit.loudness !== undefined) await matchLoudness(channelsOf(sound), sound.sampleRate, edit.loudness, signal);
     const blob = await writeMovie({ canvas, seconds: source?.duration ?? total,
@@ -124,7 +125,7 @@ export async function exportTimeline(edit: Edit, signal: AbortSignal, progress: 
     await addCreation(blob, {
       kind: 'video', prompt: edit.name, from: 'editor', modelName: 'Editing Room', editId: timeline.id,
       aspect: edit.aspect, duration: String(Math.round(total * 1000) / 1000),
-      sourceIds: sourceIds(...[...timeline.clips, ...timeline.sounds].map(clip => clip.assetId),
+      sourceIds: sourceIds(...[...timeline.clips, ...timeline.sounds, ...timeline.layers ?? []].map(clip => clip.assetId),
         ...(timeline.moments ?? []).map(m => m.render?.assetId)),
     });
     save(blob, fileName(edit.name, blob.type));

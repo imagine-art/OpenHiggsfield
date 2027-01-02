@@ -1,23 +1,10 @@
 import { asset, interchange, type Clip, type Edit, type InterchangeMedia } from '@openhiggsfield/studio-core';
 import { ratioOf } from '../../kit/local.ts';
+import { videoSize } from '../../kit/media-shape.ts';
 import { ending, fileName, picture, save } from '../../kit/media.ts';
 
 /** The zip written here has no 64-bit sizes. */
 const LIMIT = 0xffff_0000;
-
-async function videoSize(blob: Blob) {
-  const video = document.createElement('video');
-  const url = URL.createObjectURL(blob);
-  try {
-    return await new Promise<{ width: number; height: number }>((resolve, reject) => {
-      const timer = setTimeout(() => reject(Error('timeout')), 15_000);
-      video.onloadedmetadata = () => { clearTimeout(timer); resolve({ width: video.videoWidth, height: video.videoHeight }); };
-      video.onerror = () => { clearTimeout(timer); reject(Error('unreadable')); };
-      video.preload = 'metadata';
-      video.src = url;
-    });
-  } finally { video.removeAttribute('src'); URL.revokeObjectURL(url); }
-}
 
 /** An editor shows an empty, offline track if the file promises sound it does not have. */
 async function hasSound(blob: Blob) {

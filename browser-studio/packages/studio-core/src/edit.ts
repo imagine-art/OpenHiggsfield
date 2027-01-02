@@ -41,7 +41,7 @@ export function soundVolume(c: Clip, seconds: number) {
 export function lengthOf(e: Edit) {
   if (e.room) return e.room.duration;
   let length = 0;
-  for (const track of [e.clips, e.sounds, e.titles, e.captions ?? []]) for (const c of track) length = Math.max(length, c.start + c.length);
+  for (const track of [e.clips, e.sounds, e.titles, e.captions ?? [], e.layers ?? []]) for (const c of track) length = Math.max(length, c.start + c.length);
   return length;
 }
 export const newEdit = (name = 'Untitled edit'): Edit => ({ id: newId('edit'), name, aspect: '16:9', clips: [], sounds: [], titles: [], updatedAt: Date.now() });
@@ -97,5 +97,5 @@ export function splitAt(e: Edit, id: string, seconds: number): Edit {
   return touch({ ...e, clips, sounds, captions });
 }
 export function moveClip(e: Edit, id: string, by: number): Edit { const from = e.clips.findIndex((c) => c.id === id); if (from < 0) return e; const to = Math.min(e.clips.length - 1, Math.max(0, from + by)); const clips = [...e.clips]; clips.splice(to, 0, clips.splice(from, 1)[0]!); return touch({ ...e, clips }); }
-export const removeItem = (e: Edit, id: string): Edit => touch({ ...e, clips: e.clips.filter((c) => c.id !== id), sounds: e.sounds.filter((c) => c.id !== id), captions: e.captions?.filter((t) => t.id !== id), titles: e.titles.filter((t) => t.id !== id) });
+export const removeItem = (e: Edit, id: string): Edit => touch({ ...e, clips: e.clips.filter((c) => c.id !== id), sounds: e.sounds.filter((c) => c.id !== id), layers: e.layers?.filter((l) => l.id !== id), captions: e.captions?.filter((t) => t.id !== id), titles: e.titles.filter((t) => t.id !== id) });
 export const clipAt = (e: Edit, seconds: number) => e.clips.find((c) => seconds >= c.start && seconds < c.start + c.length);
